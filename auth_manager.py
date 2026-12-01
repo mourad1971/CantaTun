@@ -1,0 +1,375 @@
+﻿import time as _am_time
+_FAILED_LOGINS = {}
+
+def _check_rate_limit(ident):
+    k = str(ident or "").strip().lower()
+    rec = _FAILED_LOGINS.get(k)
+    if rec and rec["count"] >= 5 and (_am_time.time() - rec["last"]) < 900:
+        return False, int((900 - (_am_time.time() - rec["last"])) // 60) + 1
+    return True, 0
+
+def _record_login_failure(ident):
+    k = str(ident or "").strip().lower()
+    rec = _FAILED_LOGINS.get(k, {"count": 0, "last": 0})
+    if (_am_time.time() - rec["last"]) > 900:
+        rec = {"count": 0, "last": 0}
+    rec["count"] += 1
+    rec["last"] = _am_time.time()
+    _FAILED_LOGINS[k] = rec
+    try:
+        conn = sqlite3.connect("data/bvmt.db")
+        conn.execute("INSERT INTO security_audit_log (username, action, details) VALUES (?, 'LOGIN_FAILURE', ?)", (k, f"Tentative echouee ({rec['count']}/5)"))
+        conn.commit()
+        conn.close()
+    except Exception:
+        pass
+
+import os, hmac, hashlib, sqlite3
+from datetime import datetime
+import pandas as pd
+
+def _hash_password(password: str, salt: bytes = None) -> str:
+    if salt is None:
+        salt = os.urandom(16)
+    dk = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, 120000)
+    return salt.hex() + ":" + dk.hex()
+
+def verify_password(password: str, stored: str) -> bool:
+    try:
+        salt_hex, dk_hex = stored.split(":")
+        check = _hash_password(password, bytes.fromhex(salt_hex)).split(":")[1]
+        return hmac.compare_digest(check, dk_hex)
+    except Exception:
+        return False
+
+def init_auth_db(db_path: str = "data/bvmt.db"):
+    conn = sqlite3.connect(db_path)
+    cur = conn.cursor()
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            username TEXT UNIQUE NOT NULL,
+            full_name TEXT,
+            role TEXT NOT NULL DEFAULT 'free',
+            password_hash TEXT NOT NULL,
+            is_active INTEGER NOT NULL DEFAULT 1,
+            created_at TEXT,
+            last_login TEXT
+        )
+    """)
+    cur.execute("SELECT COUNT(*) FROM users")
+    if cur.fetchone()[0] == 0:
+        now = datetime.now().strftime("%Y-%m-%d %H:%M")
+        defaults = [
+            ("admin", "Administrateur Principal", "admin", _hash_password("Admin@2026"), 1, now, None),
+            ("moderateur", "Equipe Data BVMT", "moderator", _hash_password("Mod@2026"), 1, now, None),
+            ("client_pro", "Abonné Investisseur Pro", "pro", _hash_password("Pro@2026"), 1, now, None),
+            ("visiteur", "Compte Découverte", "free", _hash_password("Free@2026"), 1, now, None),
+        ]
+        cur.executemany(
+            "INSERT INTO users (username, full_name, role, password_hash, is_active, created_at, last_login) VALUES (?, ?, ?, ?, ?, ?, ?)",
+            defaults
+        )
+    conn.commit()
+    conn.close()
+
+def authenticate_user(username: str, password: str, db_path: str = "data/bvmt.db"):
+    _ok_rl, _wait_m = _check_rate_limit(username)
+    if not _ok_rl:
+        return False, f'Compte temporairement verrouillé (5 échecs). Réessayez dans {_wait_m} min.', None
+    import time
+    init_auth_db(db_path)
+    uname = (username or "").strip().lower()
+    if not uname or not password:
+        return None
+    conn = sqlite3.connect(db_path)
+    cur = conn.cursor()
+    cur.execute("CREATE TABLE IF NOT EXISTS login_attempts (username TEXT PRIMARY KEY, fail_count INTEGER DEFAULT 0, locked_until REAL DEFAULT 0)")
+    now_ts = time.time()
+    att = cur.execute("SELECT fail_count, locked_until FROM login_attempts WHERE username = ?", (uname,)).fetchone()
+    att_fails, att_lock = (int(att[0] or 0), float(att[1] or 0.0)) if att else (0, 0.0)
+    if att_lock > now_ts:
+        conn.close()
+        return None
+
+    cur.execute("SELECT id, username, full_name, role, password_hash, is_active FROM users WHERE LOWER(username) = ?", (uname,))
+    row = cur.fetchone()
+    if row:
+        uid, u_name, f_name, u_role, p_hash, is_act = row
+        if is_act == 1 and verify_password(password, p_hash):
+            now_str = datetime.now().strftime("%Y-%m-%d %H:%M")
+            cur.execute("UPDATE users SET last_login = ? WHERE id = ?", (now_str, uid))
+            cur.execute("DELETE FROM login_attempts WHERE username = ?", (uname,))
+            conn.commit()
+            conn.close()
+            return {"id": uid, "username": u_name, "full_name": f_name, "role": u_role}
+
+    new_fails = (att_fails if att_lock <= now_ts else 0) + 1
+    lock_until = (now_ts + 900.0) if new_fails >= 5 else 0.0
+    cur.execute("INSERT INTO login_attempts(username, fail_count, locked_until) VALUES (?, ?, ?) ON CONFLICT(username) DO UPDATE SET fail_count=excluded.fail_count, locked_until=excluded.locked_until", (uname, new_fails, lock_until))
+    if lock_until > 0:
+        try:
+            cur.execute("INSERT INTO security_audit_log(timestamp, username, action, details) VALUES (?, ?, ?, ?)", (datetime.now().strftime("%Y-%m-%d %H:%M:%S"), uname, "BRUTEFORCE_LOCK", "Blocage 15 min apres 5 echecs"))
+        except Exception:
+            pass
+    conn.commit()
+    conn.close()
+    return None
+
+def list_users(db_path: str = "data/bvmt.db") -> pd.DataFrame:
+    init_auth_db(db_path)
+    ensure_kyc_columns(db_path)
+    conn = sqlite3.connect(db_path)
+    df = pd.read_sql_query("SELECT id, username AS Identifiant, account_type AS Type, full_name AS Nom_Contact, email AS Email, phone AS Telephone, address AS Adresse, company_name AS Societe, tax_id AS Immatriculation_MF_RNE, hq_address AS Siege_Social, role AS Role, is_active AS Actif, subscription_end AS Expiration_Pro FROM users ORDER BY id", conn)
+    conn.close()
+    return df
+
+def create_user(username: str, full_name: str, role: str, password: str, db_path: str = "data/bvmt.db"):
+    if not username.strip():
+        return False, "Identifiant requis."
+    ok_pw, msg_pw = validate_strong_password(password)
+    if not ok_pw:
+        return False, msg_pw
+    try:
+        conn = sqlite3.connect(db_path)
+        now = datetime.now().strftime("%Y-%m-%d %H:%M")
+        conn.execute("INSERT INTO users (username, full_name, role, password_hash, is_active, created_at) VALUES (?, ?, ?, ?, 1, ?)", (username.strip().lower(), full_name.strip(), role, _hash_password(password), now))
+        conn.commit()
+        conn.close()
+        return True, f"Compte '{username}' ({role}) créé avec succès."
+    except sqlite3.IntegrityError:
+        return False, "Cet identifiant existe déjà."
+
+def update_user_role_status(user_id: int, new_role: str, is_active: int, db_path: str = "data/bvmt.db"):
+    conn = sqlite3.connect(db_path)
+    conn.execute("UPDATE users SET role = ?, is_active = ? WHERE id = ?", (new_role, is_active, user_id))
+    conn.commit()
+    conn.close()
+
+
+def init_billing_db(db_path: str = "data/bvmt.db"):
+    conn = sqlite3.connect(db_path)
+    cur = conn.cursor()
+    try:
+        cur.execute("ALTER TABLE users ADD COLUMN subscription_end TEXT")
+    except Exception:
+        pass
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS payments (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            username TEXT NOT NULL,
+            plan TEXT NOT NULL,
+            amount_tnd REAL NOT NULL,
+            method TEXT NOT NULL,
+            reference TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'pending',
+            created_at TEXT NOT NULL,
+            validated_by TEXT
+        )
+    """)
+    conn.commit()
+    conn.close()
+
+def submit_payment_request(user_id: int, username: str, plan: str, amount_tnd: float, method: str, reference: str, db_path: str = "data/bvmt.db"):
+    init_billing_db(db_path)
+    if not reference.strip():
+        return False, "Veuillez saisir la référence de votre transaction (D17, virement ou reçu)."
+    conn = sqlite3.connect(db_path)
+    now = datetime.now().strftime("%Y-%m-%d %H:%M")
+    conn.execute(
+        "INSERT INTO payments (user_id, username, plan, amount_tnd, method, reference, status, created_at) VALUES (?, ?, ?, ?, ?, ?, 'pending', ?)",
+        (user_id, username, plan, amount_tnd, method, reference.strip(), now)
+    )
+    conn.commit()
+    conn.close()
+    return True, "Votre demande de paiement a été enregistrée. Elle sera activée après vérification."
+
+def list_payments(username: str = None, db_path: str = "data/bvmt.db") -> pd.DataFrame:
+    init_billing_db(db_path)
+    conn = sqlite3.connect(db_path)
+    if username:
+        df = pd.read_sql_query(
+            "SELECT id, plan AS Offre, amount_tnd AS Montant_TND, method AS Mode, reference AS Reference, status AS Statut, created_at AS Date FROM payments WHERE LOWER(username) = ? ORDER BY id DESC",
+            conn, params=(username.lower(),)
+        )
+    else:
+        df = pd.read_sql_query(
+            "SELECT id, username AS Utilisateur, plan AS Offre, amount_tnd AS Montant_TND, method AS Mode, reference AS Reference, status AS Statut, created_at AS Date, validated_by AS Valide_par FROM payments ORDER BY id DESC",
+            conn
+        )
+    conn.close()
+    return df
+
+def approve_payment(payment_id: int, validator_name: str, db_path: str = "data/bvmt.db"):
+    from datetime import timedelta
+    init_billing_db(db_path)
+    conn = sqlite3.connect(db_path)
+    cur = conn.cursor()
+    cur.execute("SELECT user_id, plan, status FROM payments WHERE id = ?", (payment_id,))
+    row = cur.fetchone()
+    if row and row[2] == "pending":
+        uid, plan, _ = row
+        days = 365 if "Annuel" in plan else (90 if ("Trimestriel" in plan or "Institutionnel" in plan) else 30)
+        exp_date = (datetime.now() + timedelta(days=days)).strftime("%Y-%m-%d")
+        cur.execute("UPDATE payments SET status = 'approved', validated_by = ? WHERE id = ?", (validator_name, payment_id))
+        cur.execute("UPDATE users SET role = 'pro', subscription_end = ? WHERE id = ?", (exp_date, uid))
+        conn.commit()
+    conn.close()
+
+def reject_payment(payment_id: int, validator_name: str, db_path: str = "data/bvmt.db"):
+    init_billing_db(db_path)
+    conn = sqlite3.connect(db_path)
+    conn.execute("UPDATE payments SET status = 'rejected', validated_by = ? WHERE id = ?", (validator_name, payment_id))
+    conn.commit()
+    conn.close()
+
+
+def get_user_subscription_info(user_id: int, db_path: str = "data/bvmt.db"):
+    init_billing_db(db_path)
+    conn = sqlite3.connect(db_path)
+    cur = conn.cursor()
+    cur.execute("SELECT role, subscription_end FROM users WHERE id = ?", (user_id,))
+    row = cur.fetchone()
+    if row:
+        r_role, r_exp = row
+        if r_role == "pro" and r_exp:
+            try:
+                if datetime.strptime(r_exp, "%Y-%m-%d") < datetime.now():
+                    cur.execute("UPDATE users SET role = 'free' WHERE id = ?", (user_id,))
+                    conn.commit()
+                    conn.close()
+                    return "free", r_exp
+            except Exception:
+                pass
+        conn.close()
+        return r_role, r_exp
+    conn.close()
+    return "free", None
+
+
+def get_payment_details(db_path: str = "data/bvmt.db") -> dict:
+    conn = sqlite3.connect(db_path)
+    cur = conn.cursor()
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS app_settings (
+            key TEXT PRIMARY KEY,
+            value TEXT
+        )
+    """)
+    defaults = {
+        "beneficiary": "CantaTun",
+        "d17_number": "+216 XX XXX XXX",
+        "bank_name": "BIAT / Banque Tunisienne",
+        "rib_number": "XX XXX XXXXXXXXXXXXXXX XX",
+        "support_email": "contact@cantatun.tn"
+    }
+    for k, v in defaults.items():
+        cur.execute("INSERT OR IGNORE INTO app_settings (key, value) VALUES (?, ?)", (k, v))
+    conn.commit()
+    rows = dict(cur.execute("SELECT key, value FROM app_settings").fetchall())
+    conn.close()
+    return rows
+
+def update_payment_details(details: dict, db_path: str = "data/bvmt.db"):
+    get_payment_details(db_path)
+    conn = sqlite3.connect(db_path)
+    for k, v in details.items():
+        conn.execute("UPDATE app_settings SET value = ? WHERE key = ?", (str(v).strip(), k))
+    conn.commit()
+    conn.close()
+
+
+def ensure_kyc_columns(db_path: str = "data/bvmt.db"):
+    conn = sqlite3.connect(db_path)
+    cur = conn.cursor()
+    cols = [
+        ("account_type", "TEXT DEFAULT 'Particulier'"),
+        ("email", "TEXT"),
+        ("phone", "TEXT"),
+        ("address", "TEXT"),
+        ("company_name", "TEXT"),
+        ("tax_id", "TEXT"),
+        ("hq_address", "TEXT")
+    ]
+    for col_name, col_def in cols:
+        try:
+            cur.execute(f"ALTER TABLE users ADD COLUMN {col_name} {col_def}")
+        except Exception:
+            pass
+    conn.commit()
+    conn.close()
+
+def register_client_profile(username: str, full_name: str, password: str, account_type: str, email: str, phone: str, address: str, company_name: str = "", tax_id: str = "", hq_address: str = "", db_path: str = "data/bvmt.db"):
+    init_auth_db(db_path)
+    ensure_kyc_columns(db_path)
+    if not username.strip():
+        return False, "Identifiant requis."
+    ok_pw, msg_pw = validate_strong_password(password)
+    if not ok_pw:
+        return False, msg_pw
+    if not email.strip() or not phone.strip() or not address.strip():
+        return False, "Veuillez renseigner votre email, numéro de téléphone et adresse."
+    if account_type == "Société" and (not company_name.strip() or not tax_id.strip() or not hq_address.strip()):
+        return False, "Pour une société, veuillez renseigner la raison sociale, l'immatriculation (MF / RNE) et l'adresse du siège social."
+    try:
+        conn = sqlite3.connect(db_path)
+        now = datetime.now().strftime("%Y-%m-%d %H:%M")
+        conn.execute(
+            """INSERT INTO users (username, full_name, role, password_hash, is_active, created_at, account_type, email, phone, address, company_name, tax_id, hq_address)
+               VALUES (?, ?, 'free', ?, 1, ?, ?, ?, ?, ?, ?, ?, ?)""",
+            (username.strip().lower(), full_name.strip(), _hash_password(password), now, account_type, email.strip(), phone.strip(), address.strip(), company_name.strip(), tax_id.strip(), hq_address.strip())
+        )
+        conn.commit()
+        conn.close()
+        return True, "Compte créé avec succès !"
+    except sqlite3.IntegrityError:
+        return False, "Cet identifiant est déjà utilisé."
+    except Exception as e:
+        return False, str(e)
+
+
+def validate_strong_password(password: str) -> tuple:
+    if len(password) < 10:
+        return False, "Sécurité : le mot de passe doit contenir au moins 10 caractères."
+    if not any(c.isupper() for c in password):
+        return False, "Sécurité : le mot de passe doit contenir au moins une lettre majuscule (A-Z)."
+    if not any(c.islower() for c in password):
+        return False, "Sécurité : le mot de passe doit contenir au moins une lettre minuscule (a-z)."
+    if not any(c.isdigit() for c in password):
+        return False, "Sécurité : le mot de passe doit contenir au moins un chiffre (0-9)."
+    if not any(not c.isalnum() for c in password):
+        return False, "Sécurité : le mot de passe doit contenir au moins un caractère spécial (@, #, $, !, %, *, ?, &...)."
+    return True, "OK"
+
+
+
+def change_user_password(user_id: int, new_password: str, db_path: str = "data/bvmt.db") -> tuple:
+    ok, msg = validate_strong_password(new_password)
+    if not ok:
+        return False, msg
+    conn = sqlite3.connect(db_path)
+    try:
+        conn.execute("UPDATE users SET password_hash = ? WHERE id = ?", (_hash_password(new_password), int(user_id)))
+        conn.commit()
+        return True, "Mot de passe mis à jour avec succès."
+    finally:
+        conn.close()
+
+
+def delete_user_account(user_id: int, db_path: str = "data/bvmt.db") -> tuple:
+    conn = sqlite3.connect(db_path)
+    try:
+        row = conn.execute("SELECT username FROM users WHERE id = ?", (int(user_id),)).fetchone()
+        if not row:
+            return False, "Compte introuvable."
+        if str(row).lower() == "admin":
+            return False, "Le compte admin principal est protégé et ne peut pas être supprimé."
+        conn.execute("DELETE FROM users WHERE id = ?", (int(user_id),))
+        conn.commit()
+        return True, f"Compte '{row}' supprimé définitivement."
+    except sqlite3.IntegrityError:
+        return False, "Action bloquée : le compte Administrateur principal est protégé par la base de données."
+    finally:
+        conn.close()
+
