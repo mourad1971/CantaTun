@@ -1,6 +1,6 @@
 ﻿import os
 import shutil
-import sqlite3
+import os, sqlite3
 import time
 from datetime import datetime
 
@@ -8,7 +8,7 @@ DB_PATH = "data/bvmt.db"
 
 def harden_database() -> dict:
     """Applique les protections structurelles SQLite (WAL, Triggers anti-suppression, Audit Log)."""
-    conn = sqlite3.connect(DB_PATH)
+    os.makedirs(os.path.dirname(DB_PATH) or '.', exist_ok=True); conn = sqlite3.connect(DB_PATH)
     conn.execute("PRAGMA journal_mode=WAL;")
     conn.execute("PRAGMA synchronous=FULL;")
     conn.execute("PRAGMA foreign_keys=ON;")
@@ -76,7 +76,7 @@ def harden_database() -> dict:
 
 def log_security_event(actor: str, action: str, details: str = ""):
     try:
-        conn = sqlite3.connect(DB_PATH)
+        os.makedirs(os.path.dirname(DB_PATH) or '.', exist_ok=True); conn = sqlite3.connect(DB_PATH)
         conn.execute(
             "INSERT INTO security_audit_log (event_time, actor, action, details) VALUES (?, ?, ?, ?)",
             (datetime.now().strftime("%Y-%m-%d %H:%M:%S"), str(actor), str(action), str(details)),
@@ -137,4 +137,5 @@ if __name__ == "__main__":
     res = harden_database()
     log_security_event("ADMIN_CLI", "DB_HARDENING", f"Mode={res['journal_mode']}, Triggers={len(res['triggers'])}")
     print("SECURITE DB ACTIVEE :", res)
+
 
