@@ -928,13 +928,24 @@ with st.sidebar:
         "🤖 IA Analytique & Prévisionnelle": "IA Prévisionnelle",
         "💳 Abonnement & Paiement": "Abonnement"
     }
+    if current_user and user_role not in ("admin", "moderator"):
+        try:
+            _verified_role, _ = auth_manager.get_user_subscription_info(int(current_user["id"]))
+            user_role = _verified_role if _verified_role == "pro" else "free"
+        except Exception:
+            user_role = "free"
+        if isinstance(st.session_state.get("auth_user"), dict):
+            st.session_state["auth_user"]["role"] = user_role
+    elif user_role not in ("admin", "moderator", "pro", "free"):
+        user_role = "free"
+
     _ROLE_ALLOWED = {
         'admin': None,
-        'moderator': ['Accueil', 'Marché & risque', 'Statistiques Sectorielles', 'Point de Presse & Actualité', 'Alertes & Exports PDF/Excel', 'Agent IA Financier', 'Alertes & Exports PDF/Excel', 'Agent IA Financier', 'Académie Finance CFA', 'Analyse technique', 'Comparaison', 'Analyse fondamentale', 'Screening', 'Portefeuille', 'IA Prévisionnelle', 'Import des données', 'Compte Virtuel', 'Messagerie', 'Abonnement'],
+        'moderator': ['Accueil', 'Marché & risque', 'Statistiques Sectorielles', 'Point de Presse & Actualité', 'Alertes & Exports PDF/Excel', 'Agent IA Financier', 'Académie Finance CFA', 'Analyse technique', 'Comparaison', 'Analyse fondamentale', 'Screening', 'Portefeuille', 'IA Prévisionnelle', 'Import des données', 'Compte Virtuel', 'Messagerie', 'Abonnement'],
         'pro': ['Accueil', 'Marché & risque', 'Statistiques Sectorielles', 'Point de Presse & Actualité', 'Alertes & Exports PDF/Excel', 'Agent IA Financier', 'Académie Finance CFA', 'Analyse technique', 'Comparaison', 'Analyse fondamentale', 'Screening', 'Portefeuille', 'IA Prévisionnelle', 'Compte Virtuel', 'Messagerie', 'Abonnement'],
-        'free': ['Accueil', 'Marché & risque', 'Statistiques Sectorielles', 'Point de Presse & Actualité', 'Académie Finance CFA', 'Compte Virtuel', 'Messagerie', 'Abonnement']
+        'free': ['Accueil', 'Marché & risque', 'Point de Presse & Actualité', 'Messagerie', 'Abonnement']
     }
-    _allow = _ROLE_ALLOWED.get(user_role)
+    _allow = None if user_role == "admin" else _ROLE_ALLOWED.get(user_role, _ROLE_ALLOWED['free'])
     if _allow is not None:
         import messaging as _msg_mod
         _unread_msg = _msg_mod.get_unread_count(int(current_user["id"]), user_role)
@@ -945,6 +956,8 @@ with st.sidebar:
     _def_idx = next((idx for idx, k in enumerate(_opts_pg) if pages_map.get(k) == _qp_pg), 0)
     selected_label = st.radio("Choisir un module :", _opts_pg, index=_def_idx, label_visibility="collapsed", key="main_mod_radio")
     page = pages_map[selected_label]
+    if user_role != "admin" and _allow is not None and page not in _allow:
+        page = "Abonnement"
     st.query_params["page"] = str(page)
     st.divider()
 
