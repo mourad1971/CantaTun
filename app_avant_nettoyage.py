@@ -1,4 +1,4 @@
-﻿import db_security
+import db_security
 db_security.harden_database()
 import os
 import sqlite3
@@ -342,11 +342,11 @@ if "auth_user" not in st.session_state or st.session_state["auth_user"] is None:
     with top_c1:
         st.markdown("### 📊 CantaTun")
     with top_c2:
-        if st.button("🔐 Se connecter", use_container_width=True):
+        if st.button("🔐 Se connecter", width='stretch'):
             st.session_state["public_view"] = "login"
             st.rerun()
     with top_c3:
-        if st.button("🚀 S'inscrire", type="primary", use_container_width=True):
+        if st.button("🚀 S'inscrire", type="primary", width='stretch'):
             st.session_state["public_view"] = "register"
             st.rerun()
 
@@ -548,7 +548,7 @@ if "auth_user" not in st.session_state or st.session_state["auth_user"] is None:
                 ca, cb = st.session_state["captcha_a"], st.session_state["captcha_b"]
                 cap_ans = st.text_input(f"🤖 Vérification anti-robot : Combien font {ca} + {cb} ? *", placeholder="Saisissez le résultat en chiffres")
 
-                if st.form_submit_button("Créer mon compte sécurisé", type="primary", use_container_width=True):
+                if st.form_submit_button("Créer mon compte sécurisé", type="primary", width='stretch'):
                     if not cap_ans.strip().isdigit() or int(cap_ans.strip()) != (ca + cb):
                         st.session_state["captcha_a"] = random.randint(4, 19)
                         st.session_state["captcha_b"] = random.randint(3, 15)
@@ -580,7 +580,7 @@ if "auth_user" not in st.session_state or st.session_state["auth_user"] is None:
             with st.form("login_form"):
                 u_in = st.text_input("Identifiant", placeholder="ex: admin ou moderateur")
                 p_in = st.text_input("Mot de passe", type="password")
-                if st.form_submit_button("Se connecter", type="primary", use_container_width=True):
+                if st.form_submit_button("Se connecter", type="primary", width='stretch'):
                     user_obj = auth_manager.authenticate_user(u_in, p_in)
                     if user_obj:
                         st.session_state["auth_user"] = user_obj
@@ -595,7 +595,7 @@ current_user = st.session_state["auth_user"]
 user_role = current_user["role"]
 ROLE_BADGES = {"admin": "🛡️ Administrateur", "moderator": "🛠️ Modérateur", "pro": "⭐ Abonné Pro", "free": "👤 Visiteur"}
 st.sidebar.success(f"**{current_user['full_name']}**\n\nRôle : {ROLE_BADGES.get(user_role, user_role)}")
-if st.sidebar.button("🚪 Déconnexion", use_container_width=True):
+if st.sidebar.button("🚪 Déconnexion", width='stretch'):
     _clear_persistent_session()
     st.session_state["auth_user"] = None
     st.rerun()
@@ -604,7 +604,7 @@ if user_role != "admin":
     with st.sidebar.expander("🔐 Changer mon mot de passe"):
         old_p = st.text_input("Mot de passe actuel", type="password", key="self_old_p")
         new_p = st.text_input("Nouveau mot de passe", type="password", key="self_new_p")
-        if st.button("Valider le changement", key="btn_self_pwd", use_container_width=True):
+        if st.button("Valider le changement", key="btn_self_pwd", width='stretch'):
             ok_auth, _ = auth_manager.authenticate_user(current_user["username"], old_p)
             if not ok_auth:
                 st.error("Mot de passe actuel incorrect.")
@@ -712,7 +712,7 @@ def pct(x): return "–" if pd.isna(x) else f"{x:.2%}"
 st.sidebar.markdown("---")
 if user_role in ("admin", "moderator"):
     st.sidebar.markdown("### 🌐 Données de Marché")
-    if st.sidebar.button("🔄 Actualiser les données", use_container_width=True, help="Met à jour les indices et les cotations de la base de données."):
+    if st.sidebar.button("🔄 Actualiser les données", width='stretch', help="Met à jour les indices et les cotations de la base de données."):
         import importlib, market_sync
         importlib.reload(market_sync)
         with st.sidebar.status("Mise à jour en cours...", expanded=True) as status:
@@ -748,8 +748,8 @@ def get_cached_market_indices():
                 [
                     ("last_tunindex", "19933,51"),
                     ("last_tunindex_var", "+0,85"),
-                    ("last_tunindex20", "8842,15"),
-                    ("last_tunindex20_var", "+0,92"),
+                    ("last_tunindex20", "8 712,40"),
+                    ("last_tunindex20_var", "-0,52"),
                 ],
             )
         _s_map = db_manager.get_app_settings()
@@ -772,8 +772,8 @@ def get_cached_market_indices():
         except Exception:
             pass
     else:
-        _v20_s = str(_s_map.get("last_tunindex20", "8842,15")).replace("%", "")
-        _p20_s = str(_s_map.get("last_tunindex20_var", "+0,92")).replace("%", "")
+        _v20_s = str(_s_map.get("last_tunindex20", "8 712,40")).replace("%", "")
+        _p20_s = str(_s_map.get("last_tunindex20_var", "-0,52")).replace("%", "")
 
     return _t1_v, _t1_p, _v20_s, _p20_s
 
@@ -841,12 +841,12 @@ elif page == "Accueil":
             top5 = df_summary.sort_values("Var. Période (%)", ascending=False).head(5)
             fig_g = go.Figure(go.Bar(x=top5["Var. Période (%)"], y=top5["Valeur"], orientation="h", marker_color="#10B981", text=top5["Var. Période (%)"].apply(lambda x: f"{x:+.2f}%"), textposition="auto"))
             fig_g.update_layout(title="🟢 Top 5 Meilleures Performances", yaxis=dict(autorange="reversed"), height=280, margin=dict(l=10, r=10, t=40, b=10), template="plotly_white")
-            st.plotly_chart(fig_g, use_container_width=True, config={"displayModeBar": False})
+            st.plotly_chart(fig_g, width='stretch', config={"displayModeBar": False})
         with c_l:
             flop5 = df_summary.sort_values("Var. Période (%)", ascending=True).head(5)
             fig_l = go.Figure(go.Bar(x=flop5["Var. Période (%)"], y=flop5["Valeur"], orientation="h", marker_color="#EF4444", text=flop5["Var. Période (%)"].apply(lambda x: f"{x:+.2f}%"), textposition="auto"))
             fig_l.update_layout(title="🔴 Top 5 Plus Fortes Baisses", yaxis=dict(autorange="reversed"), height=280, margin=dict(l=10, r=10, t=40, b=10), template="plotly_white")
-            st.plotly_chart(fig_l, use_container_width=True, config={"displayModeBar": False})
+            st.plotly_chart(fig_l, width='stretch', config={"displayModeBar": False})
 
     st.markdown("---")
     with st.expander(f"📋 Annuaire & Fiches Boursières des {len(tickers)} valeurs disponibles", expanded=True):
@@ -857,7 +857,7 @@ elif page == "Accueil":
             clicked_btn = False
             cols = st.columns(6)
             for idx, tk in enumerate(sorted(tickers)):
-                if cols[idx % 6].button(f"📈 {tk}", key=f"btn_tk_{tk}", use_container_width=True):
+                if cols[idx % 6].button(f"📈 {tk}", key=f"btn_tk_{tk}", width='stretch'):
                     st.session_state["accueil_fiche_ticker"] = tk
                     clicked_btn = True
 
@@ -919,12 +919,12 @@ elif page == "Accueil":
                         height=260, template="plotly_white", margin=dict(l=10, r=10, t=40, b=10),
                         hovermode="x unified"
                     )
-                    st.plotly_chart(fig_mini, use_container_width=True, config=dict(displayModeBar=False))
+                    st.plotly_chart(fig_mini, width='stretch', config=dict(displayModeBar=False))
 
                 # Données financières fondamentales liées
                 if not df_fin.empty:
                     st.markdown(f"**📑 Derniers états financiers enregistrés pour {fiche_ticker} :**")
-                    st.dataframe(df_fin.drop(columns=["id"], errors="ignore").fillna("\u2014"), use_container_width=True, hide_index=True)
+                    st.dataframe(df_fin.drop(columns=["id"], errors="ignore").fillna("\u2014"), width='stretch', hide_index=True)
                 else:
                     st.caption(f"Aucun état financier annuel enregistré pour {fiche_ticker} (importable via '⚙️ Administration des données').")
 
@@ -938,10 +938,10 @@ elif page == "Marché & risque":
         for c, (k, v) in zip(cols, s.items()):
             c.metric(k, f"{v:.2f}" if k == "Ratio de Sharpe" else pct(v))
     st.plotly_chart(go.Figure(go.Scatter(x=close.index, y=close, name=t)).update_layout(
-        title=f"Cours de clôture – {t}", height=380), use_container_width=True)
+        title=f"Cours de clôture – {t}", height=380), width='stretch')
     dd = an.drawdown(close)
     st.plotly_chart(go.Figure(go.Scatter(x=dd.index, y=dd, fill="tozeroy", name="Drawdown")).update_layout(
-        title="Drawdown", yaxis_tickformat=".0%", height=280), use_container_width=True)
+        title="Drawdown", yaxis_tickformat=".0%", height=280), width='stretch')
 
     st.subheader("Synthèse de toutes les valeurs")
     rows = {tk: an.risk_summary(an.load_prices(tk)["close"], rf) for tk in tickers}
@@ -951,7 +951,7 @@ elif page == "Marché & risque":
             _df_syn[_col] = _df_syn[_col].apply(lambda v: f'{v:.2%}' if isinstance(v, (int, float)) and pd.notna(v) else '\u2014')
     if 'Ratio de Sharpe' in _df_syn.columns:
         _df_syn['Ratio de Sharpe'] = _df_syn['Ratio de Sharpe'].apply(lambda v: f'{v:.2f}' if isinstance(v, (int, float)) and pd.notna(v) else '\u2014')
-    st.dataframe(_df_syn.fillna('\u2014'), use_container_width=True)
+    st.dataframe(_df_syn.fillna('\u2014'), width='stretch')
 
 # ---------------------------------------------------------------- Technique
 
@@ -985,7 +985,7 @@ elif page == "Marché & risque":
             }
         ))
         fig_fg.update_layout(height=280, margin=dict(l=20, r=20, t=50, b=10))
-        st.plotly_chart(fig_fg, use_container_width=True)
+        st.plotly_chart(fig_fg, width='stretch')
 
     with col_d:
         st.markdown("**Composantes de l'indice (0 a 100)**")
@@ -1000,7 +1000,7 @@ elif page == "Marché & risque":
             opts = list(("Eleve", "Modere", "A surveiller"))
             niveaux = st.multiselect("Filtrer par niveau d'alerte :", options=opts, default=opts)
             filtered_anom = anom_df.loc[anom_df.Niveau.isin(niveaux)] if niveaux else anom_df
-            st.dataframe(filtered_anom, use_container_width=True, hide_index=True)
+            st.dataframe(filtered_anom, width='stretch', hide_index=True)
         else:
             st.info("Aucune anomalie majeure detectee sur les 5 dernieres seances.")
     else:
@@ -1009,7 +1009,7 @@ elif page == "Marché & risque":
     st.divider()
     st.subheader("Palmares des OPCVM Tunisiens (SICAV / FCP)")
     if not _opcvm_df.empty:
-        st.dataframe(_opcvm_df, use_container_width=True, hide_index=True)
+        st.dataframe(_opcvm_df, width='stretch', hide_index=True)
     else:
         st.info("Aucune donnee OPCVM disponible.")
 
@@ -1113,7 +1113,7 @@ elif page == "Analyse technique":
     _tm2.metric('Plus Haut 52 sem.', f'{_hi52:.3f} TND', f'{_dist_hi:.2f}% vs sommet')
     _tm3.metric('Couloir 52 semaines', f'{_pos_52:.0f}%', 'Zone haute' if _pos_52 >= 75 else ('Zone basse' if _pos_52 <= 25 else 'Zone médiane'))
     _tm4.metric('Stop-Loss ATR(14)', f'{_sl_atr:.3f} TND', f'{_sl_pct:.2f}% (ATR={_atr14:.3f})')
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width='stretch')
 
 # ---------------------------------------------------------------- Comparaison
 elif page == "Comparaison":
@@ -1130,11 +1130,11 @@ elif page == "Comparaison":
     else:
         base100 = px / px.iloc[0] * 100
         st.plotly_chart(go.Figure([go.Scatter(x=base100.index, y=base100[c], name=c) for c in base100]).update_layout(
-            title="Performance relative (base 100)", height=420), use_container_width=True)
+            title="Performance relative (base 100)", height=420), width='stretch')
         corr = px.pct_change().dropna().corr()
         st.plotly_chart(go.Figure(go.Heatmap(z=corr.values, x=corr.columns, y=corr.index, zmin=-1, zmax=1,
                                              colorscale="RdBu", text=corr.round(2).values, texttemplate="%{text}"))
-                        .update_layout(title="Corrélation des rendements quotidiens", height=450), use_container_width=True)
+                        .update_layout(title="Corrélation des rendements quotidiens", height=450), width='stretch')
 
 # ---------------------------------------------------------------- Fondamental
 elif page == "Analyse fondamentale":
@@ -1150,7 +1150,7 @@ elif page == "Analyse fondamentale":
     st.subheader("📊 Derniers ratios fondamentaux par valeur")
     st.caption("PER, PBR et rendement calculés sur la base du dernier cours enregistré.")
     _df_disp = latest[show].round(2).astype(object).where(latest[show].notna(), "—")
-    st.dataframe(_df_disp, use_container_width=True)
+    st.dataframe(_df_disp, width='stretch')
 
     t = st.sidebar.selectbox("Valeur", sorted(ratios.ticker.unique()))
     d = ratios[ratios.ticker == t].set_index("year")
@@ -1189,10 +1189,10 @@ elif page == "Analyse fondamentale":
     c1.plotly_chart(go.Figure([go.Bar(x=d.index, y=d.revenue, name="CA"),
                                go.Bar(x=d.index, y=d.net_income, name="Résultat net")])
                     .update_layout(barmode="group", title=f"{t} – CA et résultat net", height=350),
-                    use_container_width=True)
+                    width='stretch')
     c2.plotly_chart(go.Figure([go.Scatter(x=d.index, y=d["ROE %"], name="ROE %"),
                                go.Scatter(x=d.index, y=d["Marge nette %"], name="Marge nette %")])
-                    .update_layout(title=f"{t} – rentabilité", height=350), use_container_width=True)
+                    .update_layout(title=f"{t} – rentabilité", height=350), width='stretch')
 
 # ---------------------------------------------------------------- Screening
 
@@ -1228,7 +1228,7 @@ elif page == "Screening":
 
     st.subheader(f"{len(res)} valeur(s) filtr\u00e9e(s) sur {len(uni)} sociétés cot\u00e9es")
     _res_sorted = res.sort_values(sort_col, ascending=asc).round(2) if not res.empty else res
-    st.dataframe(_res_sorted.fillna("\u2014"), use_container_width=True)
+    st.dataframe(_res_sorted.fillna("\u2014"), width='stretch')
     if not _res_sorted.empty:
         st.download_button(
             "\U0001f4e5 Exporter les r\u00e9sultats du Screening (CSV)",
@@ -1272,7 +1272,7 @@ elif page == "Portefeuille":
                 st.rerun()
             except Exception as e:
                 st.error(e)
-        st.dataframe(tx, use_container_width=True)
+        st.dataframe(tx, width='stretch')
         if not tx.empty:
             rid = st.selectbox("Supprimer la transaction n°", tx["id"])
             if st.button("Supprimer"):
@@ -1381,11 +1381,11 @@ elif page == "Portefeuille":
             for _c in _num_cols:
                 if _c in _disp_pos.columns:
                     _disp_pos[_c] = pd.to_numeric(_disp_pos[_c], errors="coerce")
-            st.dataframe(_disp_pos.fillna("\u2014").style.format({"Quantit\u00e9": lambda v: f"{v:,.0f}" if isinstance(v, (int, float)) and pd.notna(v) else "\u2014", "PRU": lambda v: f"{v:,.3f}" if isinstance(v, (int, float)) and pd.notna(v) else "\u2014", "Cible +7% net": lambda v: f"{v:,.3f}" if isinstance(v, (int, float)) and pd.notna(v) else "\u2014", "Co\u00fbt de revient": lambda v: f"{v:,.0f}" if isinstance(v, (int, float)) and pd.notna(v) else "\u2014", "Dernier cours": lambda v: f"{v:,.3f}" if isinstance(v, (int, float)) and pd.notna(v) else "\u2014", "Valeur de march\u00e9": lambda v: f"{v:,.0f}" if isinstance(v, (int, float)) and pd.notna(v) else "\u2014", "+/- value latente": lambda v: f"{v:+,.0f}" if isinstance(v, (int, float)) and pd.notna(v) else "\u2014", "+/- value latente %": lambda v: f"{v:+.2%}" if isinstance(v, (int, float)) and pd.notna(v) else "\u2014", "Gain net %": lambda v: f"{v:+.2%}" if isinstance(v, (int, float)) and pd.notna(v) else "\u2014", "+/- value r\u00e9alis\u00e9e": lambda v: f"{v:,.0f}" if isinstance(v, (int, float)) and pd.notna(v) else "\u2014", "Poids": lambda v: f"{v:.1%}" if isinstance(v, (int, float)) and pd.notna(v) else "\u2014"}), use_container_width=True)
+            st.dataframe(_disp_pos.fillna("\u2014").style.format({"Quantit\u00e9": lambda v: f"{v:,.0f}" if isinstance(v, (int, float)) and pd.notna(v) else "\u2014", "PRU": lambda v: f"{v:,.3f}" if isinstance(v, (int, float)) and pd.notna(v) else "\u2014", "Cible +7% net": lambda v: f"{v:,.3f}" if isinstance(v, (int, float)) and pd.notna(v) else "\u2014", "Co\u00fbt de revient": lambda v: f"{v:,.0f}" if isinstance(v, (int, float)) and pd.notna(v) else "\u2014", "Dernier cours": lambda v: f"{v:,.3f}" if isinstance(v, (int, float)) and pd.notna(v) else "\u2014", "Valeur de march\u00e9": lambda v: f"{v:,.0f}" if isinstance(v, (int, float)) and pd.notna(v) else "\u2014", "+/- value latente": lambda v: f"{v:+,.0f}" if isinstance(v, (int, float)) and pd.notna(v) else "\u2014", "+/- value latente %": lambda v: f"{v:+.2%}" if isinstance(v, (int, float)) and pd.notna(v) else "\u2014", "Gain net %": lambda v: f"{v:+.2%}" if isinstance(v, (int, float)) and pd.notna(v) else "\u2014", "+/- value r\u00e9alis\u00e9e": lambda v: f"{v:,.0f}" if isinstance(v, (int, float)) and pd.notna(v) else "\u2014", "Poids": lambda v: f"{v:.1%}" if isinstance(v, (int, float)) and pd.notna(v) else "\u2014"}), width='stretch')
             if not held.empty:
                 st.plotly_chart(go.Figure(go.Pie(labels=held["Valeur"], values=held["Valeur de marché"], hole=.45))
                                 .update_layout(title="Allocation (valeur de marché)", height=380),
-                                use_container_width=True)
+                                width='stretch')
         with tab_perf:
             perf = pf.performance(tx, an.load_close_matrix(sorted(tx.ticker.unique())))
             if perf.empty:
@@ -1398,9 +1398,9 @@ elif page == "Portefeuille":
                         c.metric(k, f"{v:.2f}" if k == "Ratio de Sharpe" else pct(v))
                 st.plotly_chart(go.Figure(go.Scatter(x=perf.index, y=perf["indice"])).update_layout(
                     title="Indice de performance du portefeuille (base 100, hors flux)", height=380),
-                    use_container_width=True)
+                    width='stretch')
                 st.plotly_chart(go.Figure(go.Scatter(x=perf.index, y=perf["valeur"], fill="tozeroy")).update_layout(
-                    title="Valeur du portefeuille", height=300), use_container_width=True)
+                    title="Valeur du portefeuille", height=300), width='stretch')
 
     st.markdown("---")
     with st.expander("🧠 Optimisation Quantitative de Portefeuille (Markowitz Strict – Normes UCITS)", expanded=True):
@@ -1543,8 +1543,8 @@ elif page == "Portefeuille":
                 )
 
                 col_g1, col_g2 = st.columns(2)
-                col_g1.plotly_chart(fig_ef, use_container_width=True, config=dict(displayModeBar=False))
-                col_g2.plotly_chart(fig_corr, use_container_width=True, config=dict(displayModeBar=False))
+                col_g1.plotly_chart(fig_ef, width='stretch', config=dict(displayModeBar=False))
+                col_g2.plotly_chart(fig_corr, width='stretch', config=dict(displayModeBar=False))
 
                 # --- 5. Métriques & Tableau strict ---
                 st.markdown(f"#### 🎯 Allocation Optimale Sous Contrainte Stricte (Max {max_weight_pct}% / titre)")
@@ -1560,7 +1560,7 @@ elif page == "Portefeuille":
                     "Montant à allouer (TND)": np.round(best_w * capital_inv, 2),
                     "Poids Risque Min (%)": np.round(minv_w * 100, 2)
                 }).sort_values("Poids Optimal (%)", ascending=False)
-                st.dataframe(df_alloc, use_container_width=True, hide_index=True)
+                st.dataframe(df_alloc, width='stretch', hide_index=True)
             else:
                 st.warning("Historique commun insuffisant entre ces titres.")
         else:
@@ -1608,7 +1608,7 @@ elif page == "IA Prévisionnelle":
         fig.add_trace(go.Scatter(x=hx, y=r['closes'][-hl:], mode="lines", line=dict(color="#1E3A8A", width=2.5), name="Historique (60 séances)"))
         fig.add_trace(go.Scatter(x=fx, y=[lp]+list(r['median_path']), mode="lines+markers", line=dict(color="#059669", width=2.5, dash="dash"), name="Projection Médiane IA"))
         fig.update_layout(title=dict(text=f"Projection Prévisionnelle IA - {r['ticker']} (J+{ai_hor}) séances)", y=0.97), xaxis_title="Séances (0 = Dernière clôture)", yaxis_title="Cours (TND)", height=430, template="plotly_white", margin=dict(l=20, r=20, t=105, b=30), legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0))
-        st.plotly_chart(fig, use_container_width=True, config=dict(displayModeBar=False))
+        st.plotly_chart(fig, width='stretch', config=dict(displayModeBar=False))
     else:
         st.warning("Historique insuffisant pour la modélisation prévisionnelle sur ce titre.")
 
@@ -1625,11 +1625,11 @@ elif page == "IA Prévisionnelle":
     df_scan = _cached_ai_scan(tuple(sorted(t for t in tickers if t.upper() not in ('PX1', 'PX2', 'TUNINDEX', 'TUNINDEX20'))), ai_hor)
     if not df_scan.empty:
         st.markdown("#### 🟢 Top 10 Meilleurs Scores IA")
-        st.dataframe(df_scan.head(10), use_container_width=True, hide_index=True)
+        st.dataframe(df_scan.head(10), width='stretch', hide_index=True)
         st.markdown("#### 🔴 Top 5 Sous Pression")
         st.dataframe(
             df_scan.tail(5).sort_values("Score IA (/100)", ascending=True),
-            use_container_width=True,
+            width='stretch',
             hide_index=True
         )
 
@@ -1680,7 +1680,7 @@ elif page == "Abonnement":
             sel_plan = st.selectbox("Formule choisie", ["Mensuel Pro (49 TND / 30 jours)", "Annuel Pro (450 TND / 365 jours)"])
             sel_method = st.selectbox("Moyen de règlement", ["D17 (La Poste Tunisienne)", "Virement Bancaire (RIB)", "Carte CIB / e-Dinar (Konnect / Paymee)"])
             ref_in = st.text_input("Référence de transaction / N° de reçu", placeholder="ex: D17-849201 ou VIR-2026-441")
-            if st.form_submit_button("Confirmer ma demande d'activation", type="primary", use_container_width=True):
+            if st.form_submit_button("Confirmer ma demande d'activation", type="primary", width='stretch'):
                 amt = 450.0 if "Annuel" in sel_plan else 49.0
                 ok_p, msg_p = auth_manager.submit_payment_request(current_user["id"], current_user["username"], sel_plan, amt, sel_method, ref_in)
                 if ok_p:
@@ -1691,7 +1691,7 @@ elif page == "Abonnement":
         st.markdown("#### 📜 Historique de mes paiements")
         df_my_pay = auth_manager.list_payments(username=current_user["username"])
         if not df_my_pay.empty:
-            st.dataframe(df_my_pay, use_container_width=True, hide_index=True)
+            st.dataframe(df_my_pay, width='stretch', hide_index=True)
         else:
             st.caption("Aucune transaction enregistrée sur ce compte.")
 
@@ -1701,7 +1701,7 @@ elif page == "Abonnement":
         st.caption("Vérifiez la référence D17 ou le virement reçu puis validez en un clic pour activer automatiquement l'accès Pro du client.")
         df_all_pay = auth_manager.list_payments()
         if not df_all_pay.empty:
-            st.dataframe(df_all_pay, use_container_width=True, hide_index=True)
+            st.dataframe(df_all_pay, width='stretch', hide_index=True)
             pending_df = df_all_pay[df_all_pay["Statut"] == "pending"]
             if not pending_df.empty:
                 cp1, cp2, cp3 = st.columns([2, 1, 1])
@@ -1710,11 +1710,11 @@ elif page == "Abonnement":
                     options=pending_df["id"].tolist(),
                     format_func=lambda x: f"#{x} - {pending_df.loc[pending_df['id']==x, 'Utilisateur'].iloc} | {pending_df.loc[pending_df['id']==x, 'Offre'].iloc} ({pending_df.loc[pending_df['id']==x, 'Reference'].iloc})"
                 )
-                if cp2.button("✅ Valider & Activer Pro", type="primary", use_container_width=True):
+                if cp2.button("✅ Valider & Activer Pro", type="primary", width='stretch'):
                     auth_manager.approve_payment(int(sel_pid), current_user["username"])
                     st.success("Paiement validé et abonnement Pro activé !")
                     st.rerun()
-                if cp3.button("❌ Refuser", use_container_width=True):
+                if cp3.button("❌ Refuser", width='stretch'):
                     auth_manager.reject_payment(int(sel_pid), current_user["username"])
                     st.warning("Demande refusée.")
                     st.rerun()
@@ -1751,7 +1751,7 @@ elif page == "Gestion Utilisateurs":
         pg = st.number_input(f"Page (1 à {total_pages} — {len(target_df)} comptes)", min_value=1, max_value=total_pages, value=1, step=1, key=f"{prefix_key}_pg")
         start_idx = (pg - 1) * page_size
         page_df = target_df.iloc[start_idx:start_idx + page_size]
-        st.dataframe(page_df, use_container_width=True, hide_index=True)
+        st.dataframe(page_df, width='stretch', hide_index=True)
         
         st.markdown("#### 🛠️ Action sur un compte de cette page")
         labels = {int(r["id"]): f"#{int(r['id'])} — {r['Identifiant']} | {r['Nom_Contact']} | {r['Role'].upper()} | {'✅ Actif' if r['Actif'] else '🚫 Bloqué'}" for _, r in page_df.iterrows()}
@@ -1765,7 +1765,7 @@ elif page == "Gestion Utilisateurs":
         new_pw = c3.text_input("Nouveau mot de passe (optionnel)", type="password", key=f"{prefix_key}_pwd")
         
         b1, b2 = st.columns(2)
-        if b1.button("💾 Enregistrer (Rôle / Blocage / Mot de passe)", type="primary", use_container_width=True, key=f"{prefix_key}_save"):
+        if b1.button("💾 Enregistrer (Rôle / Blocage / Mot de passe)", type="primary", width='stretch', key=f"{prefix_key}_save"):
             if not is_main_admin:
                 auth_manager.update_user_role_status(int(uid), ur, 1 if ua else 0)
             if new_pw and new_pw.strip():
@@ -1777,7 +1777,7 @@ elif page == "Gestion Utilisateurs":
             st.rerun()
         if not is_main_admin:
             conf = b2.checkbox(f"Confirmer suppression de '{row['Identifiant']}'", key=f"{prefix_key}_conf")
-            if b2.button("🗑️ Supprimer définitivement", disabled=not conf, use_container_width=True, key=f"{prefix_key}_del"):
+            if b2.button("🗑️ Supprimer définitivement", disabled=not conf, width='stretch', key=f"{prefix_key}_del"):
                 ok_d, msg_d = auth_manager.delete_user_account(int(uid))
                 if ok_d:
                     st.success(msg_d)
@@ -1813,7 +1813,7 @@ elif page == "Gestion Utilisateurs":
         nu_cat = c_n3.selectbox("Catégorie", ["Client Abonné (Pro)", "Client Découverte (Free)", "Employé / Analyste (moderator)", "Dirigeant (admin)"], key="new_u_cat")
         nu_pwd = c_n4.text_input("Mot de passe initial", type="password", key="new_u_pwd")
         role_map = {"Client Abonné (Pro)": "pro", "Client Découverte (Free)": "free", "Employé / Analyste (moderator)": "moderator", "Dirigeant (admin)": "admin"}
-        if st.button("➕ Créer le compte", type="primary", use_container_width=True, key="btn_create_u"):
+        if st.button("➕ Créer le compte", type="primary", width='stretch', key="btn_create_u"):
             ok_c, msg_c = auth_manager.create_user(nu_id, nu_name, role_map[nu_cat], nu_pwd)
             if ok_c:
                 st.success(msg_c)
@@ -1829,7 +1829,7 @@ elif page == "Gestion Utilisateurs":
         in_d17 = eb1.text_input("Numéro D17 / Mobile Money", value=p_det["d17_number"])
         in_bnk = eb2.text_input("Nom de la Banque", value=p_det["bank_name"])
         in_rib = eb2.text_input("RIB Bancaire (20 chiffres)", value=p_det["rib_number"])
-        if st.form_submit_button("💾 Enregistrer les coordonnées de paiement", use_container_width=True):
+        if st.form_submit_button("💾 Enregistrer les coordonnées de paiement", width='stretch'):
             auth_manager.update_payment_details({
                 "beneficiary": in_ben,
                 "d17_number": in_d17,
@@ -1857,7 +1857,7 @@ elif page == "Import des données":
                 _aud_df = _pd_aud.read_sql_query("SELECT event_time AS Horodatage, actor AS Acteur, action AS Action, details AS D\u00e9tails FROM security_audit_log ORDER BY id DESC LIMIT 25", _ca)
                 _ca.close()
                 if not _aud_df.empty:
-                    st.dataframe(_aud_df, use_container_width=True, hide_index=True)
+                    st.dataframe(_aud_df, width='stretch', hide_index=True)
             except Exception:
                 pass
     st.markdown("---")
@@ -1902,7 +1902,7 @@ elif page == "Import des données":
                     _c_log
                 )
             if not _df_logs.empty:
-                st.dataframe(_df_logs, use_container_width=True, hide_index=True)
+                st.dataframe(_df_logs, width='stretch', hide_index=True)
             else:
                 st.info("Aucune exécution enregistrée pour le moment.")
     except Exception as _e_log:
