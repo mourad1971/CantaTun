@@ -1,7 +1,16 @@
 import io, os, sqlite3
 import numpy as np, pandas as pd, plotly.express as px, plotly.graph_objects as go
 from plotly.subplots import make_subplots
-import streamlit as st, market_sync
+import streamlit as st
+
+def _fmt_tn_3d(val_str):
+    try:
+        s_clean = str(val_str).replace(" ", "").replace(" ", "").replace("%", "").replace(",", ".").strip()
+        f_val = float(s_clean)
+        return f"{f_val:,.3f}".replace(",", " ").replace(".", ",")
+    except Exception:
+        return str(val_str)
+, market_sync
 
 @st.cache_data(ttl=45, show_spinner=False)
 def _load_live_optiq_df() -> pd.DataFrame:
@@ -119,7 +128,7 @@ def render_bvm_analytics_pro():
     tx_var = macro.get("tunindex_var") or ""
     if not tx_val or tx_val == "N/A":
         avg_v = float(df.head(25)["Var_%"].mean())
-        tx_val = f"{19814.34 * (1 + avg_v / 100.0):,.2f}".replace(",", " ").replace(".", ",")
+        tx_val = f"{19814.34 * (1 + avg_v / 100.0):,.3f}".replace(",", " ").replace(".", ",")
         tx_var = f"{avg_v:+.2f}%".replace(".", ",")
     tx20_val = macro.get("tunindex20") or "8 712,40"
     tx20_var = macro.get("tunindex20_var") or f"{df.head(20)['Var_%'].mean():+.2f}%"
@@ -127,7 +136,7 @@ def render_bvm_analytics_pro():
     k1, k2, k3, k4, k5 = st.columns(5)
     k1.metric("🏛️ TUNINDEX", tx_val, tx_var)
     k2.metric("📊 TUNINDEX20", tx20_val, tx20_var)
-    k3.metric("💰 Capitaux", f"{df['Capitaux_TND'].sum()/1e6:.2f} MDT", f"{int((df['Volume']>0).sum())} / {len(df)} actives")
+    k3.metric("💰 Capitaux", f"{df['Capitaux_TND'].sum()/1e6:.3f} MDT", f"{int((df['Volume']>0).sum())} / {len(df)} actives")
     k4.metric("🧾 Transactions", f"{int(df['Transactions'].sum()):,}".replace(",", " "))
     top = df.iloc[0]
     k5.metric("🔥 Leader", top["Ticker"], f"{top['Capitaux_TND']:,.0f} TND ({top['Var_%']:+.2f}%)".replace(",", " "))
@@ -291,8 +300,8 @@ def render_bvm_analytics_pro():
 
                     c1, c2, c3, c4 = st.columns(4)
                     c1.metric("Signal Trader", verdict, f"Score: {score:.0f}/100")
-                    c2.metric("Stop-Loss (2x ATR)", f"{max(0.01, last_px - 2*atr14):.3f} TND", f"-{(2*atr14/last_px)*100:.2f}%")
-                    c3.metric("Objectif TP (3x ATR)", f"{last_px + 3*atr14:.3f} TND", f"+{(3*atr14/last_px)*100:.2f}% (R/R 1.5)")
+                    c2.metric("Stop-Loss (2x ATR)", f"{max(0.01, last_px - 2*atr14):.3f} TND", f"-{(2*atr14/last_px)*100:.3f}%")
+                    c3.metric("Objectif TP (3x ATR)", f"{last_px + 3*atr14:.3f} TND", f"+{(3*atr14/last_px)*100:.3f}% (R/R 1.5)")
                     c4.metric("Taille Max (Demi-Kelly)", f"{kelly_half*100:.1f}% du capital", f"Taux gain hist: {win_rate*100:.0f}%")
                     st.info(f"Synth\u00e8se Optiq + Technique sur {tk_q} : RSI(14) = {rsi14:.1f} | MACD = {macd_v:+.3f} vs Signal {sig_v:+.3f} | Pression Carnet Bid/Ask = {imb_live:+.1f}%.")
 
@@ -309,16 +318,16 @@ def render_bvm_analytics_pro():
                     cvar95 = float(rets[rets <= var95].mean()) if (rets <= var95).any() else var95
 
                     e1, e2, e3, e4 = st.columns(4)
-                    e1.metric("VaR 95% (1 jour)", f"{var95*100:.2f}%", f"CVaR 95%: {cvar95*100:.2f}%")
-                    e2.metric("Ratio de Sortino", f"{sortino:.2f}", f"Sharpe (TMM 7.5%): {sharpe:.2f}")
-                    e3.metric("Max Drawdown (1 an)", f"{mdd*100:.2f}%", f"Calmar: {ann_ret/max(abs(mdd),1e-6):.2f}")
-                    e4.metric("Volatilit\u00e9 Annualis\u00e9e", f"{ann_vol*100:.2f}%", f"Rdt ann: {ann_ret*100:+.2f}%")
+                    e1.metric("VaR 95% (1 jour)", f"{var95*100:.3f}%", f"CVaR 95%: {cvar95*100:.3f}%")
+                    e2.metric("Ratio de Sortino", f"{sortino:.3f}", f"Sharpe (TMM 7.5%): {sharpe:.3f}")
+                    e3.metric("Max Drawdown (1 an)", f"{mdd*100:.3f}%", f"Calmar: {ann_ret/max(abs(mdd),1e-6):.3f}")
+                    e4.metric("Volatilit\u00e9 Annualis\u00e9e", f"{ann_vol*100:.3f}%", f"Rdt ann: {ann_ret*100:+.2f}%")
 
                     audit_df = pd.DataFrame([
-                        {"Indicateur Audit": "Value-at-Risk Historique (95%, 1J)", "Valeur": f"{var95*100:.2f}%", "Norme / Interpr\u00e9tation": "Perte maximale journali\u00e8re dans 95% des cas"},
-                        {"Indicateur Audit": "Expected Shortfall / CVaR (95%)", "Valeur": f"{cvar95*100:.2f}%", "Norme / Interpr\u00e9tation": "Perte moyenne au-del\u00e0 du seuil VaR (B\u00e2le III)"},
-                        {"Indicateur Audit": "Ratio de Sortino (vs TMM 7.5%)", "Valeur": f"{sortino:.2f}", "Norme / Interpr\u00e9tation": "> 1.0 = Surperformance ajust\u00e9e au risque baissier"},
-                        {"Indicateur Audit": "Maximum Drawdown (MDD)", "Valeur": f"{mdd*100:.2f}%", "Norme / Interpr\u00e9tation": "Chute maximale sommet-creux sur 252 s\u00e9ances"},
+                        {"Indicateur Audit": "Value-at-Risk Historique (95%, 1J)", "Valeur": f"{var95*100:.3f}%", "Norme / Interpr\u00e9tation": "Perte maximale journali\u00e8re dans 95% des cas"},
+                        {"Indicateur Audit": "Expected Shortfall / CVaR (95%)", "Valeur": f"{cvar95*100:.3f}%", "Norme / Interpr\u00e9tation": "Perte moyenne au-del\u00e0 du seuil VaR (B\u00e2le III)"},
+                        {"Indicateur Audit": "Ratio de Sortino (vs TMM 7.5%)", "Valeur": f"{sortino:.3f}", "Norme / Interpr\u00e9tation": "> 1.0 = Surperformance ajust\u00e9e au risque baissier"},
+                        {"Indicateur Audit": "Maximum Drawdown (MDD)", "Valeur": f"{mdd*100:.3f}%", "Norme / Interpr\u00e9tation": "Chute maximale sommet-creux sur 252 s\u00e9ances"},
                     ])
                     st.dataframe(audit_df, width="stretch", hide_index=True)
                     au1, au2 = st.columns(2)
@@ -348,12 +357,12 @@ def render_bvm_analytics_pro():
                     st.markdown("### 1. Ratio de Sharpe (Performance ajust\u00e9e au risque total)")
                     st.latex(r"S = \frac{E(R_p) - R_f}{\sigma_p}")
                     st.write(f"**Application en direct sur {tk_q} (TMM tunisien $R_f = 7,5\%$) :**")
-                    st.code(f"E(Rp) = {ann_ret*100:.2f}% | Rf = 7.50% | Volatilite = {ann_vol*100:.2f}%  ==>  Sharpe = ({ann_ret*100:.2f}% - 7.50%) / {ann_vol*100:.2f}% = {sharpe:.2f}")
+                    st.code(f"E(Rp) = {ann_ret*100:.3f}% | Rf = 7.50% | Volatilite = {ann_vol*100:.3f}%  ==>  Sharpe = ({ann_ret*100:.3f}% - 7.50%) / {ann_vol*100:.3f}% = {sharpe:.3f}")
 
                     st.markdown("### 2. Value-at-Risk (VaR) & Crit\u00e8re de Kelly")
                     st.latex(r"VaR_{95\%} = \text{Percentile}_{5\%}(R_t) \quad ; \quad f^* = \frac{p \cdot b - q}{b}")
                     st.write(f"**Application en direct sur {tk_q} :**")
-                    st.code(f"VaR 95% (1 jour) = {var95*100:.2f}% (pour 10 000 TND investis, perte max probable = {abs(var95)*10000:.0f} TND) | ATR(14) = {atr14:.3f} TND")
+                    st.code(f"VaR 95% (1 jour) = {var95*100:.3f}% (pour 10 000 TND investis, perte max probable = {abs(var95)*10000:.0f} TND) | ATR(14) = {atr14:.3f} TND")
 
 
 st.markdown("""
