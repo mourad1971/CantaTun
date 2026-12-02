@@ -471,26 +471,30 @@ button[kind="primary"] {
 
 /* Contraste garanti sur TOUS les boutons (Download, Secondary, Primary, Link) */
 div[data-testid="stDownloadButton"] > button,
+div[data-testid="stDownloadButton"] > a,
 button[kind="secondary"],
 a[data-testid="stLinkButton"] {
-    background-color: #ffffff !important;
-    color: #1e3a8a !important;
-    border: 1.5px solid #1e3a8a !important;
+    background-color: #1e3a8a !important;
+    color: #ffffff !important;
+    border: none !important;
     border-radius: 8px !important;
-    font-weight: 700 !important;
 }
 div[data-testid="stDownloadButton"] > button *,
+div[data-testid="stDownloadButton"] > a *,
 button[kind="secondary"] *,
 a[data-testid="stLinkButton"] * {
-    color: #1e3a8a !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
     font-weight: 700 !important;
 }
 div[data-testid="stDownloadButton"] > button:hover,
+div[data-testid="stDownloadButton"] > a:hover,
 button[kind="secondary"]:hover,
 a[data-testid="stLinkButton"]:hover {
-    background-color: #eff6ff !important;
-    color: #172554 !important;
-    border-color: #172554 !important;
+    background-color: #172554 !important;
+    color: #ffffff !important;
 }
 button[kind="primary"] * {
     color: #ffffff !important;
