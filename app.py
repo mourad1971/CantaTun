@@ -1134,9 +1134,9 @@ def get_cached_market_indices():
             conn.executemany(
                 "INSERT OR IGNORE INTO app_settings (key, value) VALUES (?, ?)",
                 [
-                    ("last_tunindex", "19 727,16"),
+                    ("last_tunindex", "19 727,160"),
                     ("last_tunindex_var", "-0,44"),
-                    ("last_tunindex20", "8 712,40"),
+                    ("last_tunindex20", "8 712,400"),
                     ("last_tunindex20_var", "-0,52"),
                 ],
             )
@@ -1144,7 +1144,7 @@ def get_cached_market_indices():
     except Exception:
         _s_map = {}
 
-    _t1_v = str(_s_map.get("last_tunindex", "19 727,16")).replace("%", "")
+    _t1_v = str(_s_map.get("last_tunindex", "19 727,160")).replace("%", "")
     _t1_p = str(_s_map.get("last_tunindex_var", "-0,44")).replace("%", "")
 
     try:
@@ -1160,7 +1160,7 @@ def get_cached_market_indices():
         except Exception:
             pass
     else:
-        _v20_s = str(_s_map.get("last_tunindex20", "8 712,40")).replace("%", "")
+        _v20_s = str(_s_map.get("last_tunindex20", "8 712,400")).replace("%", "")
         _p20_s = str(_s_map.get("last_tunindex20_var", "-0,52")).replace("%", "")
 
     return _t1_v, _t1_p, _v20_s, _p20_s
