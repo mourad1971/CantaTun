@@ -801,9 +801,9 @@ if "auth_user" not in st.session_state or st.session_state["auth_user"] is None:
         if st.button("⬅️ Retour à la page d'accueil"):
             st.session_state["public_view"] = "landing"
             st.rerun()
-        import registration_form as _rf
-    _rf.render_registration_form(_create_persistent_session)
-    st.stop()
+            import registration_form as _rf
+        _rf.render_registration_form(_create_persistent_session)
+        st.stop()
 
     else:
         if st.button("⬅️ Retour à la page d'accueil"):
