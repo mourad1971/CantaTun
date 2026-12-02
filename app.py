@@ -185,39 +185,30 @@ section[data-testid="stSidebar"] div[role="radiogroup"] label p {
 }
 
 /* CHARTE UNIFIEE DE TOUS LES BOUTONS (Secondaires, Exports CSV/PDF/Excel, Liens, Formulaires) */
-[data-testid="stAppViewContainer"] [data-testid="stDownloadButton"] button,
-[data-testid="stAppViewContainer"] [data-testid="stDownloadButton"] button *,
-[data-testid="stAppViewContainer"] button[kind="secondary"],
-[data-testid="stAppViewContainer"] button[kind="secondary"] *,
-[data-testid="stAppViewContainer"] [data-testid="stBaseButton-secondary"],
-[data-testid="stAppViewContainer"] [data-testid="stBaseButton-secondary"] *,
-[data-testid="stAppViewContainer"] a[data-testid="stLinkButton"],
-[data-testid="stAppViewContainer"] a[data-testid="stLinkButton"] *,
-section[data-testid="stSidebar"] button[kind="secondary"],
-section[data-testid="stSidebar"] button[kind="secondary"] * {
-    background-color: #ffffff !important;
-    color: #ffffff !important;
-    -webkit-text-fill-color: #ffffff !important;
-    border-color: #ffffff !important;
-    font-weight: 700 !important;
-}
-
-[data-testid="stAppViewContainer"] [data-testid="stDownloadButton"] button,
 [data-testid="stAppViewContainer"] button[kind="secondary"],
 [data-testid="stAppViewContainer"] [data-testid="stBaseButton-secondary"],
 [data-testid="stAppViewContainer"] a[data-testid="stLinkButton"],
 section[data-testid="stSidebar"] button[kind="secondary"] {
+    background-color: #ffffff !important;
+    color: #1e3a8a !important;
     border: 1.5px solid #1e3a8a !important;
     border-radius: 8px !important;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06) !important;
 }
-
-[data-testid="stAppViewContainer"] [data-testid="stDownloadButton"] button:hover,
+[data-testid="stAppViewContainer"] button[kind="secondary"] *,
+[data-testid="stAppViewContainer"] [data-testid="stBaseButton-secondary"] *,
+[data-testid="stAppViewContainer"] a[data-testid="stLinkButton"] *,
+section[data-testid="stSidebar"] button[kind="secondary"] * {
+    background: transparent !important;
+    color: #1e3a8a !important;
+    -webkit-text-fill-color: #1e3a8a !important;
+    font-weight: 700 !important;
+}
 [data-testid="stAppViewContainer"] button[kind="secondary"]:hover,
 [data-testid="stAppViewContainer"] [data-testid="stBaseButton-secondary"]:hover,
 [data-testid="stAppViewContainer"] a[data-testid="stLinkButton"]:hover,
 section[data-testid="stSidebar"] button[kind="secondary"]:hover {
     background-color: #eff6ff !important;
+    color: #172554 !important;
 }
 
 /* CHARTE UNIFIEE DES BOUTONS PRIMAIRES */
@@ -471,9 +462,8 @@ button[kind="primary"] {
 
 /* Contraste garanti sur TOUS les boutons (Download, Secondary, Primary, Link) */
 div[data-testid="stDownloadButton"] > button,
-div[data-testid="stDownloadButton"] > a,
-button[kind="secondary"],
-a[data-testid="stLinkButton"] {
+div[data-testid="stDownloadButton"] > a {
+    background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%) !important;
     background-color: #1e3a8a !important;
     color: #ffffff !important;
     border: none !important;
@@ -481,8 +471,9 @@ a[data-testid="stLinkButton"] {
 }
 div[data-testid="stDownloadButton"] > button *,
 div[data-testid="stDownloadButton"] > a *,
-button[kind="secondary"] *,
-a[data-testid="stLinkButton"] * {
+div[data-testid="stDownloadButton"] p,
+div[data-testid="stDownloadButton"] span,
+div[data-testid="stDownloadButton"] div {
     background: transparent !important;
     background-color: transparent !important;
     color: #ffffff !important;
@@ -490,11 +481,9 @@ a[data-testid="stLinkButton"] * {
     font-weight: 700 !important;
 }
 div[data-testid="stDownloadButton"] > button:hover,
-div[data-testid="stDownloadButton"] > a:hover,
-button[kind="secondary"]:hover,
-a[data-testid="stLinkButton"]:hover {
+div[data-testid="stDownloadButton"] > a:hover {
+    background: #172554 !important;
     background-color: #172554 !important;
-    color: #ffffff !important;
 }
 button[kind="primary"] * {
     color: #ffffff !important;
