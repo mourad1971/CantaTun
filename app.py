@@ -1254,9 +1254,9 @@ elif page == "Accueil":
                     st.caption(f"Aucun état financier annuel enregistré pour {fiche_ticker} (importable via '⚙️ Administration des données').")
 
 import visitor_analytics as _va
-_va.track_visit(page_name=str(page), user_role=str(st.session_state.get("user_role") or "visiteur"))
+_va.track_visit(page_name=str(page), user_role=str(user_role or "visiteur"))
 
-if page == "Audience & Régions" and (st.session_state.get("role") == "admin" or st.session_state.get("user_role") == "admin" or st.session_state.get("is_admin")):
+if page == "Audience & Régions" and user_role == "admin":
     _va.render_audience_dashboard()
 
 elif page == "BVM Analytics Pro":
