@@ -1,4 +1,4 @@
-﻿import sqlite3
+import sqlite3
 import streamlit as st
 
 
@@ -11,9 +11,7 @@ def render_public_vitrine():
         '<div style="display:inline-block; background:#1d4ed8; color:#ffffff; font-size:11px; '
         'font-weight:700; letter-spacing:0.6px; padding:4px 12px; border-radius:20px; margin-bottom:10px;">'
         '🏛️ PLACE FINANCIÈRE DE TUNIS (BVMT) • ANALYSE QUANTITATIVE &amp; IA</div>'
-        '<h2 style="color:#ffffff !important; -webkit-text-fill-color:#ffffff !important; font-size:23px; '
-        'font-weight:800; margin:0 0 8px 0; line-height:1.25;">'
-        'Analysez, Optimisez et Anticipez la Bourse de Tunis avec une Précision Institutionnelle</h2>'
+        ''
         '<p style="color:#e2e8f0 !important; -webkit-text-fill-color:#e2e8f0 !important; font-size:14px; '
         'margin:0 0 16px 0; line-height:1.55;">'
         'Terminal complet d\'aide à la décision dédié aux investisseurs tunisiens : '
@@ -38,10 +36,10 @@ def render_public_vitrine():
     )
 
     cta1, cta2, _ = st.columns([1.4, 1.4, 2.2])
-    if cta1.button("✨ Créer un compte gratuit (Free)", type="primary", use_container_width=True):
+    if cta1.button("✨ Créer un compte gratuit (Free)", type="primary", width='stretch'):
         st.session_state["public_view"] = "register"
         st.rerun()
-    if cta2.button("🔑 Accéder à mon espace", use_container_width=True):
+    if cta2.button("🔑 Accéder à mon espace", width='stretch'):
         st.session_state["public_view"] = "login"
         st.rerun()
 
@@ -89,7 +87,7 @@ def render_public_vitrine():
         if not df_top_v.empty:
             st.markdown("<div style='font-size:18.5px; font-weight:800; color:#1e3a8a; background-color:#f8fafc; border-left:4px solid #1e3a8a; padding:6px 12px; border-radius:0 6px 6px 0; line-height:1.3; margin-top:14px; margin-bottom:4px;'>📡 Aperçu en direct — Top 3 des Opportunités IA BVMT du jour</div>", unsafe_allow_html=True)
             cols_show = [col for col in ["Valeur BVMT", "Signal IA", "Score IA (/100)", "Dernier Cours (TND)", "Liquidité BVMT"] if col in df_top_v.columns]
-            st.dataframe(df_top_v[cols_show].head(3), use_container_width=True, hide_index=True)
+            st.dataframe(df_top_v[cols_show].head(3), width='stretch', hide_index=True)
     except Exception:
         pass
 
@@ -133,14 +131,14 @@ def render_public_vitrine():
             with st.container(border=True):
                 c_txt, c_btn = st.columns([4.6, 1])
                 c_txt.markdown(f"<div style='font-size:12px; color:#64748b; margin-bottom:2px;'>{imp} &nbsp;|&nbsp; <b>{rub}</b> &nbsp;•&nbsp; {sec} <i>({dt})</i></div><div style='font-size:14.5px; font-weight:600; color:#0f172a;'>{tit}</div>", unsafe_allow_html=True)
-                if c_btn.button("Lire plus →", key=f"vit_ed_{eid}", type="tertiary", use_container_width=True):
+                if c_btn.button("Lire plus →", key=f"vit_ed_{eid}", type="tertiary", width='stretch'):
                     st.session_state["public_view"] = "register"
                     st.rerun()
         for idx_l, it in enumerate(live_vit):
             with st.container(border=True):
                 c_txt, c_btn = st.columns([4.6, 1])
                 c_txt.markdown(f"<div style='font-size:12px; color:#64748b; margin-bottom:2px;'>{it['impact']} &nbsp;|&nbsp; <b>{it['categorie']}</b> &nbsp;•&nbsp; {it['secteur']} <i>({it['date']})</i></div><div style='font-size:14.5px; font-weight:600; color:#0f172a;'>{it['titre']}</div>", unsafe_allow_html=True)
-                if c_btn.button("Lire plus →", key=f"vit_lv_{idx_l}", type="tertiary", use_container_width=True):
+                if c_btn.button("Lire plus →", key=f"vit_lv_{idx_l}", type="tertiary", width='stretch'):
                     st.session_state["public_view"] = "register"
                     st.rerun()
     except Exception:
@@ -156,7 +154,7 @@ def render_public_vitrine():
             st.markdown("##### 👤 Découverte — Gratuit")
             st.markdown("**0 TND / mois**")
             st.markdown("- Vue d'ensemble du marché & 17 secteurs\n- Point de Presse, Lois & Macro-économie\n- Suivi des cotations et indicateurs de risque")
-            if st.button("Démarrer gratuitement", key="plan_free", use_container_width=True):
+            if st.button("Démarrer gratuitement", key="plan_free", width='stretch'):
                 st.session_state["public_view"] = "register"
                 st.rerun()
     with p2:
@@ -164,7 +162,7 @@ def render_public_vitrine():
             st.markdown("##### ⭐ Investisseur Pro — Mensuel")
             st.markdown("**49 TND / mois**")
             st.markdown("- **Accès complet à toutes les sociétés cotées**\n- **IA Prévisionnelle & Palmarès Top 10**\n- **Optimiseur UCITS, Compte Virtuel CTO/CEA & Screening**")
-            if st.button("Choisir l'offre Mensuelle", key="plan_pro_m", type="primary", use_container_width=True):
+            if st.button("Choisir l'offre Mensuelle", key="plan_pro_m", type="primary", width='stretch'):
                 st.session_state["public_view"] = "register"
                 st.rerun()
     with p3:
@@ -172,7 +170,7 @@ def render_public_vitrine():
             st.markdown("##### 🏆 Investisseur Pro — Annuel")
             st.markdown("**450 TND / an** *(2 mois offerts)*")
             st.markdown("- **Tous les avantages Investisseur Pro**\n- Économie de 138 TND par an\n- Support prioritaire & accès anticipé aux nouveautés")
-            if st.button("Choisir l'offre Annuelle", key="plan_pro_y", use_container_width=True):
+            if st.button("Choisir l'offre Annuelle", key="plan_pro_y", width='stretch'):
                 st.session_state["public_view"] = "register"
                 st.rerun()
 
@@ -197,5 +195,4 @@ def render_public_vitrine():
     except Exception:
         pass
     st.markdown("<div style='height:95px;'></div>", unsafe_allow_html=True)
-
 
