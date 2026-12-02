@@ -128,7 +128,7 @@ def render_public_vitrine():
         c_vit.close()
         live_vit = press_and_news._fetch_live_economic_press()[:3]
         for eid, dt, rub, sec, imp, tit in ed_vit:
-            with st.container(border=True):
+            with st.container(border=True, height=315):
                 c_txt, c_btn = st.columns([4.6, 1])
                 c_txt.markdown(f"<div style='font-size:12px; color:#64748b; margin-bottom:2px;'>{imp} &nbsp;|&nbsp; <b>{rub}</b> &nbsp;•&nbsp; {sec} <i>({dt})</i></div><div style='font-size:14.5px; font-weight:600; color:#0f172a;'>{tit}</div>", unsafe_allow_html=True)
                 if c_btn.button("Lire plus →", key=f"vit_ed_{eid}", type="tertiary", width='stretch'):
