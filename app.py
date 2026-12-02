@@ -196,9 +196,9 @@ section[data-testid="stSidebar"] div[role="radiogroup"] label p {
 section[data-testid="stSidebar"] button[kind="secondary"],
 section[data-testid="stSidebar"] button[kind="secondary"] * {
     background-color: #ffffff !important;
-    color: #1e3a8a !important;
-    -webkit-text-fill-color: #1e3a8a !important;
-    border-color: #1e3a8a !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    border-color: #ffffff !important;
     font-weight: 700 !important;
 }
 
