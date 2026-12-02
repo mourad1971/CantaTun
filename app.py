@@ -110,58 +110,6 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="auto"
 )
-
-# --- HARMONISATION GLOBALE DES BOUTONS ---
-st.markdown("""
-<style>
-/* Reafficher l'en-tete et le bouton d'ouverture de la barre laterale gauche */
-header[data-testid="stHeader"],
-[data-testid="stSidebarCollapsedControl"],
-[data-testid="collapsedControl"] {
-    visibility: visible !important;
-    display: flex !important;
-    opacity: 1 !important;
-}
-section[data-testid="stSidebar"] {
-    visibility: visible !important;
-}
-
-/* Uniformisation de TOUS les boutons (bleu corporate + texte blanc) */
-html body div[data-testid="stButton"] button,
-html body div[data-testid="stDownloadButton"] button,
-html body div[data-testid="stFormSubmitButton"] button,
-html body div.stButton > button,
-html body div.stDownloadButton > button {
-    background-color: #1f6feb !important;
-    background: #1f6feb !important;
-    border: 1px solid #1f6feb !important;
-    border-radius: 6px !important;
-    color: #ffffff !important;
-    -webkit-text-fill-color: #ffffff !important;
-}
-html body div[data-testid="stButton"] button:hover,
-html body div[data-testid="stDownloadButton"] button:hover,
-html body div[data-testid="stFormSubmitButton"] button:hover,
-html body div.stButton > button:hover,
-html body div.stDownloadButton > button:hover {
-    background-color: #1158c7 !important;
-    background: #1158c7 !important;
-    border-color: #1158c7 !important;
-    color: #ffffff !important;
-    -webkit-text-fill-color: #ffffff !important;
-}
-html body div[data-testid="stButton"] button *,
-html body div[data-testid="stDownloadButton"] button *,
-html body div[data-testid="stFormSubmitButton"] button *,
-html body div.stButton > button *,
-html body div.stDownloadButton > button * {
-    color: #ffffff !important;
-    -webkit-text-fill-color: #ffffff !important;
-}
-</style>
-""", unsafe_allow_html=True)
-
-
 st.markdown('''
 <style>
 /* Masquer bouton Deploy et barres parasites */
