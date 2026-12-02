@@ -83,9 +83,9 @@ def _ask_local_ollama(user_prompt: str, quant_context: str, df_kb: pd.DataFrame,
         except Exception: api_key = str(os.environ.get("LLM_API_KEY") or "").strip()
         if api_key:
             url = "https://groq.com" if api_key.startswith("gsk_") else "https://huggingface.co"
-            mid = "qwen-2.5-32b" if api_key.startswith("gsk_") else "Qwen/Qwen2.5-7B-Instruct"
+            mid = "qwen-2.5-32b" if api_key.startswith("gsk_") else "Qwen/Qwen2.5-7B-Instruct:fastest"
             body = _json.dumps({"model": mid, "messages": [{"role": "user", "content": full_prompt}], "temperature": 0.25, "max_tokens": 450}).encode("utf-8")
-            req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json", "Authorization": f"Bearer {api_key}"})
+            req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json", "Authorization": f"Bearer {api_key}", "User-Agent": "CantaTun/1.0"})
             with urllib.request.urlopen(req, timeout=20) as resp:
                 txt = str(_json.loads(resp.read().decode("utf-8"))["choices"][0]["message"]["content"] or "").strip()
                 if txt: return f"🌐 **Synthèse IA Cloud 24h/24 (Qwen 2.5)**\n\n{txt}"
