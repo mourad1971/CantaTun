@@ -903,31 +903,64 @@ if user_role != "admin":
                 else:
                     st.error(msg_c)
 
-# --- REACTIVATION SIDEBAR ---
+# --- STYLE GLOBAL UNIFIE & SIDEBAR ---
 st.markdown("""
 <style>
-header[data-testid="stHeader"] {
-    background: transparent !important;
-    visibility: visible !important;
-    display: flex !important;
-}
-[data-testid="stSidebarCollapsedControl"],
-[data-testid="collapsedControl"] {
+/* 1. Rendre la barre superieure et le bouton d'ouverture de sidebar 100% visibles */
+header[data-testid="stHeader"],
+div[data-testid="stToolbar"],
+div[data-testid="stSidebarCollapsedControl"],
+div[data-testid="collapsedControl"],
+button[data-testid="stExpandSidebarButton"],
+button[data-testid="baseButton-headerNoPadding"] {
     visibility: visible !important;
     display: flex !important;
     opacity: 1 !important;
+}
+button[data-testid="stExpandSidebarButton"],
+div[data-testid="stSidebarCollapsedControl"] button,
+div[data-testid="collapsedControl"] button {
     background-color: #1f6feb !important;
     color: #ffffff !important;
     border-radius: 6px !important;
+    margin: 6px !important;
     z-index: 999999 !important;
 }
-[data-testid="stSidebarCollapsedControl"] svg,
-[data-testid="collapsedControl"] svg {
+button[data-testid="stExpandSidebarButton"] svg,
+div[data-testid="stSidebarCollapsedControl"] svg,
+div[data-testid="collapsedControl"] svg {
     fill: #ffffff !important;
     color: #ffffff !important;
 }
 section[data-testid="stSidebar"] {
     visibility: visible !important;
+}
+
+/* 2. Uniformisation de TOUS les boutons du site */
+html body .stApp div[data-testid="stButton"] button,
+html body .stApp div[data-testid="stDownloadButton"] button,
+html body .stApp div[data-testid="stFormSubmitButton"] button {
+    background-color: #1f6feb !important;
+    background: #1f6feb !important;
+    border: 1px solid #1f6feb !important;
+    border-radius: 6px !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+}
+html body .stApp div[data-testid="stButton"] button:hover,
+html body .stApp div[data-testid="stDownloadButton"] button:hover,
+html body .stApp div[data-testid="stFormSubmitButton"] button:hover {
+    background-color: #1158c7 !important;
+    background: #1158c7 !important;
+    border-color: #1158c7 !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+}
+html body .stApp div[data-testid="stButton"] button *,
+html body .stApp div[data-testid="stDownloadButton"] button *,
+html body .stApp div[data-testid="stFormSubmitButton"] button * {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
 }
 </style>
 """, unsafe_allow_html=True)
@@ -935,9 +968,9 @@ st.components.v1.html("""
 <script>
 setTimeout(function() {
     const doc = window.parent.document;
-    const btn = doc.querySelector('[data-testid="stSidebarCollapsedControl"] button, [data-testid="collapsedControl"] button');
+    const btn = doc.querySelector('button[data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"] button, [data-testid="collapsedControl"] button');
     if (btn) { btn.click(); }
-}, 300);
+}, 400);
 </script>
 """, height=0)
 
