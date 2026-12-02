@@ -155,7 +155,8 @@ def render_alerts_and_exports_page(db_path: str = "data/bvmt.db", username: str 
     except Exception:
         pass
     st.markdown("""<style>
-    div[data-testid="stDownloadButton"] button {
+    div[data-testid="stDownloadButton"] > a,
+    div[data-testid="stDownloadButton"] > button {
         background: #1e3a8a !important;
         background-color: #1e3a8a !important;
         color: #ffffff !important;
@@ -163,14 +164,18 @@ def render_alerts_and_exports_page(db_path: str = "data/bvmt.db", username: str 
         border-radius: 8px !important;
         font-weight: 600 !important;
         padding: 0.5rem 1.1rem !important;
+        text-decoration: none !important;
     }
-    div[data-testid="stDownloadButton"] button * {
+    div[data-testid="stDownloadButton"] > a *,
+    div[data-testid="stDownloadButton"] > button * {
         background: transparent !important;
         background-color: transparent !important;
         color: #ffffff !important;
         -webkit-text-fill-color: #ffffff !important;
     }
-    div[data-testid="stDownloadButton"] button:hover {
+    div[data-testid="stDownloadButton"] > a:hover,
+    div[data-testid="stDownloadButton"] > button:hover {
+        background: #172554 !important;
         background-color: #172554 !important;
     }
     </style>""", unsafe_allow_html=True)
@@ -209,7 +214,7 @@ def render_alerts_and_exports_page(db_path: str = "data/bvmt.db", username: str 
             for aid, tk, ctype, tval, cur_p, cur_v, note in triggered:
                 st.markdown(f"- **{tk}** : Cours actuel **{cur_p:.3f} TND** (`{cur_v:+.2f}%`) — Condition atteinte : *{ctype} {tval}* {f'({note})' if note else ''}")
 
-        with st.form("form_new_alert", clear_on_submit=True):
+        with st.container(border=True):
             st.markdown("###### ➕ Créer une nouvelle alerte personnalisée")
             c1, c2, c3, c4 = st.columns([1.2, 1.5, 1, 1.5])
             a_tk = c1.selectbox("Valeur BVMT", df_q["Code"].tolist())
@@ -218,7 +223,7 @@ def render_alerts_and_exports_page(db_path: str = "data/bvmt.db", username: str 
             _def_val = 0.0 if _is_pct else float(price_map.get(a_tk, 10.0))
             a_val = c3.number_input("Seuil", value=_def_val, step=0.01 if not _is_pct else 0.1, format="%.3f" if not _is_pct else "%.2f", key=f"seuil_{a_tk}_{_is_pct}")
             a_note = c4.text_input("Note (optionnel)", placeholder="Ex: Objectif prise de bénéfice")
-            if st.form_submit_button("🔔 Activer l'alerte", type="primary"):
+            if st.button("🔔 Activer l'alerte", type="primary"):
                 c_in = sqlite3.connect(db_path)
                 c_in.execute(
                     "INSERT INTO user_alerts (username, ticker, condition_type, target_value, note, created_at) VALUES (?, ?, ?, ?, ?, ?)",
