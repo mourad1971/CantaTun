@@ -920,6 +920,7 @@ with st.sidebar:
         st.sidebar.error(f"🔔 Vous avez **{_unread_msg}** nouveau(x) message(s) dans votre Messagerie !")
     pages_map = {
         "💎 BVM Analytics Pro": "BVM Analytics Pro",
+        **({"🌍 Audience & Régions": "Audience & Régions"} if user_role == "admin" else {}),
         "🏠 Accueil & Vue d'ensemble": "Accueil",
         "📈 Marché & risque": "Marché & risque",
         "🏛️ Statistiques Sectorielles": "Statistiques Sectorielles",
