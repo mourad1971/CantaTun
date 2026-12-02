@@ -1166,18 +1166,22 @@ def get_cached_market_indices():
     return _t1_v, _t1_p, _v20_s, _p20_s
 
 _t1_v, _t1_p, _v20_s, _p20_s = get_cached_market_indices()
-def _render_sidebar_idx(label, val, var_str):
+def _render_sidebar_idx(label, val, var_str, icon):
     v_clean = str(var_str).strip()
     is_neg = v_clean.startswith("-") and v_clean not in ["-0,00", "-0.00", "-0"]
-    icon = "📉" if is_neg else "📈"
-    msg = f"{icon} **{label} :** {val} ({v_clean}%)"
-    if is_neg:
-        st.sidebar.error(msg)
-    else:
-        st.sidebar.success(msg)
+    color = "#dc2626" if is_neg else "#16a34a"
+    st.sidebar.markdown(
+        f"""
+        <div style="background-color:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px 14px;margin-bottom:8px;">
+            <div style="font-size:0.95rem;color:#0f172a;">{icon} <b>{label} :</b> {val}</div>
+            <div style="font-size:0.9rem;font-weight:700;color:{color};margin-top:2px;">({v_clean}%)</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
-_render_sidebar_idx("TUNINDEX", _t1_v, _t1_p)
-_render_sidebar_idx("TUNINDEX20", _v20_s, _p20_s)
+_render_sidebar_idx("TUNINDEX", _t1_v, _t1_p, "📈")
+_render_sidebar_idx("TUNINDEX20", _v20_s, _p20_s, "📊")
 
 
 
