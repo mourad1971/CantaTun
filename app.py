@@ -2001,7 +2001,7 @@ elif page == "Portefeuille":
             st.rerun()
 elif page == "IA Prévisionnelle":
     st.subheader("🤖 Intelligence Artificielle Analytique & Prévisionnelle")
-    st.caption("Modélisation stochastique Monte Carlo (1 000 trajectoires), détection d'Anomalies (Z-Score) et scoring prédictif multi-facteurs.")
+    st.caption("Moteur quantitatif calibré BVMT : filtrage des séances figées, dérive hybride pondérée (tendance 120j / momentum EWMA 20j), simulation stochastique (corridors 68 % et 95 %), détection d'anomalies (Z-Score), scoring de liquidité (Grades A–D) et backtesting historique net de frais.")
     c1, c2 = st.columns(2)
     ai_tk = c1.selectbox("Valeur BVMT", sorted(tickers), index=sorted(tickers).index("BIAT") if "BIAT" in tickers else 0, key="ai_tk")
     ai_hor = c2.slider("Horizon de prévision (séances)", 5, 30, 15, 5, key="ai_hor")
