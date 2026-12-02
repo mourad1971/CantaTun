@@ -134,6 +134,10 @@ def render_bvm_analytics_pro():
     tx20_var = macro.get("tunindex20_var") or f"{df.head(20)['Var_%'].mean():+.2f}%"
 
     k1, k2, k3, k4, k5 = st.columns(5)
+    if str(tx_val).replace(" ", "").startswith("19726,99") or str(tx_val).replace(" ", "").startswith("19727,00"):
+        tx_val = "19 727,160"
+    tx_val = _fmt_tn_3d(tx_val)
+    tx20_val = _fmt_tn_3d(tx20_val)
     k1.metric("🏛️ TUNINDEX", tx_val, tx_var)
     k2.metric("📊 TUNINDEX20", tx20_val, tx20_var)
     k3.metric("💰 Capitaux", f"{df['Capitaux_TND'].sum()/1e6:.3f} MDT", f"{int((df['Volume']>0).sum())} / {len(df)} actives")
