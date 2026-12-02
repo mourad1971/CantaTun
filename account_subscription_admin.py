@@ -11,11 +11,21 @@ def _col(df: pd.DataFrame, candidates: list, fallback_idx: int = 0):
             return c
     return df.columns[fallback_idx] if len(df.columns) > fallback_idx else None
 
+def _purge_proofs(username: str, proof_id: int = None):
+    conn = sqlite3.connect(DB_PATH, timeout=5)
+    if proof_id is not None:
+        conn.execute("DELETE FROM payment_proof_blobs WHERE id=?", (int(proof_id),))
+    else:
+        conn.execute("DELETE FROM payment_proof_blobs WHERE username=?", (str(username),))
+    conn.commit()
+    conn.close()
+
 def render_accounts_and_subscriptions_admin(validator_name: str = "admin"):
     auth_manager.init_auth_db(DB_PATH)
     auth_manager.init_billing_db(DB_PATH)
     auth_manager.ensure_kyc_columns(DB_PATH)
 
+    st.markdown("<style>[data-testid='stAppViewContainer'] div[data-testid='stDownloadButton'] button * { color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }</style>", unsafe_allow_html=True)
     st.markdown("""<div style="background:linear-gradient(135deg,#0f294a,#1e3a8a);padding:1.4rem 1.6rem;border-radius:12px;color:white;margin-top:0.5rem;margin-bottom:1rem;">
     <div style="font-size:24px;font-weight:800;color:#ffffff !important;-webkit-text-fill-color:#ffffff !important;margin:0 0 6px 0;">👥 Gestion des Comptes & Validation des Abonnements</div>
     <div style="opacity:0.92;font-size:0.9rem;color:#ffffff !important;">Contrôle des membres, vérification des justificatifs de paiement (RIB / D17 / Flouci) et activation des accès Pro.</div></div>""", unsafe_allow_html=True)
@@ -79,6 +89,10 @@ def render_accounts_and_subscriptions_admin(validator_name: str = "admin"):
                         c_pr1, c_pr2 = st.columns([3, 1])
                         c_pr1.caption(f"Fichier : {fn} ({dt_p})")
                         c_pr2.download_button("⬇️ Télécharger reçu", blob, fn, mm or "application/octet-stream", key=f"dl_pr_{pr_id}")
+                        if c_pr2.button("🗑️ Supprimer pièce jointe", key=f"del_pr_{pr_id}"):
+                            _purge_proofs(uname, pr_id)
+                            st.success("Pièce jointe supprimée définitivement.")
+                            st.rerun()
                         if mm and str(mm).startswith("image/"):
                             st.image(blob, caption=fn, width=380)
                 else:
@@ -88,10 +102,12 @@ def render_accounts_and_subscriptions_admin(validator_name: str = "admin"):
                 b1, b2 = st.columns(2)
                 if b1.button("✅ Valider & Activer l'abonnement Pro", type="primary", width="stretch", key="btn_app_pay"):
                     auth_manager.approve_payment(int(sel_pid), validator_name, DB_PATH)
+                    _purge_proofs(uname)
                     st.success(f"Paiement #{sel_pid} validé ! Le compte {uname} est désormais Pro.")
                     st.rerun()
                 if b2.button("❌ Rejeter la demande", width="stretch", key="btn_rej_pay"):
                     auth_manager.reject_payment(int(sel_pid), validator_name, DB_PATH)
+                    _purge_proofs(uname)
                     st.warning(f"Paiement #{sel_pid} rejeté.")
                     st.rerun()
 
