@@ -1166,8 +1166,19 @@ def get_cached_market_indices():
     return _t1_v, _t1_p, _v20_s, _p20_s
 
 _t1_v, _t1_p, _v20_s, _p20_s = get_cached_market_indices()
-st.sidebar.success(f"📈 **TUNINDEX : {_t1_v}** ({_t1_p}%)")
-st.sidebar.info(f"📊 **TUNINDEX20 : {_v20_s}** ({_p20_s}%)")
+def _render_sidebar_idx(label, val, var_str):
+    v_clean = str(var_str).strip()
+    is_neg = v_clean.startswith("-") and v_clean not in ["-0,00", "-0.00", "-0"]
+    icon = "📉" if is_neg else "📈"
+    msg = f"{icon} **{label} :** {val} ({v_clean}%)"
+    if is_neg:
+        st.sidebar.error(msg)
+    else:
+        st.sidebar.success(msg)
+
+_render_sidebar_idx("TUNINDEX", _t1_v, _t1_p)
+_render_sidebar_idx("TUNINDEX20", _v20_s, _p20_s)
+
 
 
 
