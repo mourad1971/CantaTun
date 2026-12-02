@@ -5,6 +5,12 @@ import auth_manager
 
 DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "bvmt.db")
 
+def _col(df: pd.DataFrame, candidates: list, fallback_idx: int = 0):
+    for c in candidates:
+        if c in df.columns:
+            return c
+    return df.columns[fallback_idx] if len(df.columns) > fallback_idx else None
+
 def render_accounts_and_subscriptions_admin(validator_name: str = "admin"):
     auth_manager.init_auth_db(DB_PATH)
     auth_manager.init_billing_db(DB_PATH)
@@ -17,9 +23,22 @@ def render_accounts_and_subscriptions_admin(validator_name: str = "admin"):
     df_users = auth_manager.list_users(DB_PATH)
     df_pay = auth_manager.list_payments(db_path=DB_PATH)
 
-    pending_cnt = int((df_pay["status"] == "pending").sum()) if (not df_pay.empty and "status" in df_pay.columns) else 0
-    pro_cnt = int((df_users["role"] == "pro").sum()) if (not df_users.empty and "role" in df_users.columns) else 0
-    active_cnt = int((df_users["is_active"] == 1).sum()) if (not df_users.empty and "is_active" in df_users.columns) else len(df_users)
+    u_id_col = _col(df_users, ["id", "ID", "Id"], 0)
+    u_name_col = _col(df_users, ["username", "Identifiant", "Utilisateur"], 1)
+    u_full_col = _col(df_users, ["full_name", "Nom complet", "Nom"], 2)
+    u_role_col = _col(df_users, ["role", "Rôle", "Role"], 3)
+    u_act_col = _col(df_users, ["is_active", "Actif", "Statut"], 4)
+
+    p_id_col = _col(df_pay, ["id", "ID", "Id"], 0)
+    p_user_col = _col(df_pay, ["username", "Utilisateur", "Identifiant"], 1)
+    p_plan_col = _col(df_pay, ["plan", "Formule", "Offre"], 2)
+    p_amt_col = _col(df_pay, ["amount_tnd", "Montant", "Montant (TND)"], 3)
+    p_stat_col = _col(df_pay, ["status", "Statut"], 6)
+    p_ref_col = _col(df_pay, ["reference", "Référence", "Reference"], 5)
+
+    pending_cnt = int(df_pay[p_stat_col].astype(str).str.lower().isin(["pending", "en attente"]).sum()) if (not df_pay.empty and p_stat_col) else 0
+    pro_cnt = int((df_users[u_role_col].astype(str).str.lower() == "pro").sum()) if (not df_users.empty and u_role_col) else 0
+    active_cnt = int(df_users[u_act_col].isin([1, True, "1", "Actif", "Oui"]).sum()) if (not df_users.empty and u_act_col) else len(df_users)
 
     k1, k2, k3, k4 = st.columns(4)
     k1.metric("👤 Comptes Inscrits", f"{len(df_users)}")
@@ -33,28 +52,23 @@ def render_accounts_and_subscriptions_admin(validator_name: str = "admin"):
         "🏦 Coordonnées de Paiement (RIB / D17)",
     ])
 
-    # --- ONGLET 1 : VALIDATION DES PAIEMENTS & RE?US ---
     with tab_pay:
         if df_pay.empty:
             st.info("Aucune demande de paiement enregistrée pour le moment.")
         else:
-            f_stat = st.selectbox("Filtrer par statut", ["Tous", "pending", "approved", "rejected"], index=0, key="flt_pay_stat")
-            view_pay = df_pay if f_stat == "Tous" else df_pay[df_pay["status"] == f_stat]
-            st.dataframe(view_pay, width="stretch", hide_index=True)
-
+            st.dataframe(df_pay, width="stretch", hide_index=True)
             st.markdown("#### ⚡ Traiter une demande & Vérifier le justificatif")
-            pay_ids = view_pay["id"].tolist()
+            pay_ids = df_pay[p_id_col].tolist()
             if pay_ids:
                 sel_pid = st.selectbox(
                     "Sélectionner l'ID de transaction",
                     pay_ids,
-                    format_func=lambda x: f"#{x} ? {view_pay.loc[view_pay['id']==x, 'username'].values[0]} ({view_pay.loc[view_pay['id']==x, 'plan'].values[0]} | {view_pay.loc[view_pay['id']==x, 'amount_tnd'].values[0]} TND | {view_pay.loc[view_pay['id']==x, 'status'].values[0]})",
+                    format_func=lambda x: f"#{x} — {df_pay.loc[df_pay[p_id_col]==x, p_user_col].values[0]} ({df_pay.loc[df_pay[p_id_col]==x, p_plan_col].values[0]} | {df_pay.loc[df_pay[p_id_col]==x, p_amt_col].values[0]} TND | {df_pay.loc[df_pay[p_id_col]==x, p_stat_col].values[0]})",
                     key="sel_pay_id",
                 )
-                row_p = view_pay[view_pay["id"] == sel_pid].iloc[0]
-                uname = str(row_p["username"])
+                row_p = df_pay[df_pay[p_id_col] == sel_pid].iloc[0]
+                uname = str(row_p[p_user_col])
 
-                # Chercher un recu uploade dans payment_proof_blobs
                 conn = sqlite3.connect(DB_PATH, timeout=5)
                 proofs = conn.execute("SELECT id, filename, mime, data, created_at FROM payment_proof_blobs WHERE username=? ORDER BY id DESC LIMIT 3", (uname,)).fetchall()
                 conn.close()
@@ -68,7 +82,8 @@ def render_accounts_and_subscriptions_admin(validator_name: str = "admin"):
                         if mm and str(mm).startswith("image/"):
                             st.image(blob, caption=fn, width=380)
                 else:
-                    st.caption(f"Aucun fichier justificatif uploadé pour {uname} (Référence déclarée : {row_p.get('reference', 'N/A')}).")
+                    ref_txt = row_p[p_ref_col] if p_ref_col else "N/A"
+                    st.caption(f"Aucun fichier justificatif uploadé pour {uname} (Référence déclarée : {ref_txt}).")
 
                 b1, b2 = st.columns(2)
                 if b1.button("✅ Valider & Activer l'abonnement Pro", type="primary", width="stretch", key="btn_app_pay"):
@@ -80,31 +95,31 @@ def render_accounts_and_subscriptions_admin(validator_name: str = "admin"):
                     st.warning(f"Paiement #{sel_pid} rejeté.")
                     st.rerun()
 
-    # --- ONGLET 2 : GESTION DIRECTE DES COMPTES ---
     with tab_users:
         st.dataframe(df_users, width="stretch", hide_index=True)
         if not df_users.empty:
             st.markdown("#### 🛠️ Modifier le rôle ou le statut d'un compte")
-            u_ids = df_users["id"].tolist()
+            u_ids = df_users[u_id_col].tolist()
             sel_uid = st.selectbox(
                 "Choisir un utilisateur",
                 u_ids,
-                format_func=lambda x: f"#{x} ? {df_users.loc[df_users['id']==x, 'username'].values[0]} ({df_users.loc[df_users['id']==x, 'full_name'].values[0]} | Rôle: {df_users.loc[df_users['id']==x, 'role'].values[0]})",
+                format_func=lambda x: f"#{x} — {df_users.loc[df_users[u_id_col]==x, u_name_col].values[0]} ({df_users.loc[df_users[u_id_col]==x, u_full_col].values[0]} | Rôle: {df_users.loc[df_users[u_id_col]==x, u_role_col].values[0]})",
                 key="sel_edit_uid",
             )
-            cur_u = df_users[df_users["id"] == sel_uid].iloc[0]
+            cur_u = df_users[df_users[u_id_col] == sel_uid].iloc[0]
             roles_list = ["free", "pro", "moderator", "admin"]
-            cur_idx = roles_list.index(cur_u["role"]) if cur_u["role"] in roles_list else 0
+            cur_role_val = str(cur_u[u_role_col]).lower()
+            cur_idx = roles_list.index(cur_role_val) if cur_role_val in roles_list else 0
 
             cu1, cu2, cu3 = st.columns([2, 1, 1])
             new_r = cu1.selectbox("Nouveau rôle", roles_list, index=cur_idx, key="sel_new_role")
-            new_act = cu2.checkbox("Compte actif", value=bool(cur_u.get("is_active", 1)), key="chk_u_act")
+            is_act_now = cur_u[u_act_col] in [1, True, "1", "Actif", "Oui"]
+            new_act = cu2.checkbox("Compte actif", value=bool(is_act_now), key="chk_u_act")
             if cu3.button("💾 Enregistrer", type="primary", width="stretch", key="btn_save_u"):
                 auth_manager.update_user_role_status(int(sel_uid), new_r, 1 if new_act else 0, DB_PATH)
-                st.success(f"Compte {cur_u['username']} mis à jour (Rôle : {new_r}, Actif : {new_act}).")
+                st.success(f"Compte {cur_u[u_name_col]} mis à jour (Rôle : {new_r}, Actif : {new_act}).")
                 st.rerun()
 
-    # --- ONGLET 3 : PARAM?TRES RIB / D17 ---
     with tab_rib:
         det = auth_manager.get_payment_details(DB_PATH)
         with st.container(border=True):
