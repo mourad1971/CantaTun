@@ -154,6 +154,7 @@ def render_public_vitrine():
         ("🎓 ÉTUDIANT (-50 %)", "Pack Étudiant", "24,5 TND", "/ mois", ["Accès complet Pro + CFA", "Carte d'étudiant valide requise", "Idéal étudiants & chercheurs"], "Offre Étudiant", False),
         ("⭐ POPULAIRE", "Pro Mensuel", "49 TND", "/ mois", ["Toutes les sociétés cotées", "IA Prévisionnelle & Top 10", "Optimiseur UCITS & Screening"], "Offre Mensuelle", True),
         ("🏆 ÉCONOMIE", "Pro Annuel", "450 TND", "/ an (2 mois offerts)", ["Tous les avantages Pro", "Économie de 138 TND / an", "Support prioritaire & nouveautés"], "Offre Annuelle", False),
+        ("🏛️ INSTITUTIONNEL", "Pack Institutionnel", "390 TND", "/ trimestre (90 jours)", ["Accès multi-postes & API BVMT", "Rapports institutionnels & UCITS", "Support dédié & onboarding"], "Offre Institutionnelle", False),
     ]
     for idx, (badge, titre, prix, unite, feats, btn_txt, is_primary) in enumerate(plans):
         with cols[idx]:
