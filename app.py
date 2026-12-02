@@ -372,6 +372,32 @@ div.stButton > button[kind="secondary"] {
 }
 
 </style>
+
+div[data-testid="stButton"] button,
+div[data-testid="stDownloadButton"] button,
+div[data-testid="stFormSubmitButton"] button,
+div.stButton > button[kind="secondary"],
+div.stButton > button[kind="primary"] {
+    background-color: #1f6feb !important;
+    border: 1px solid #1f6feb !important;
+    border-radius: 6px !important;
+    color: #ffffff !important;
+}
+div[data-testid="stButton"] button:hover,
+div[data-testid="stDownloadButton"] button:hover,
+div[data-testid="stFormSubmitButton"] button:hover,
+div.stButton > button:hover {
+    background-color: #1158c7 !important;
+    border-color: #1158c7 !important;
+    color: #ffffff !important;
+}
+div[data-testid="stButton"] button *,
+div[data-testid="stDownloadButton"] button *,
+div[data-testid="stFormSubmitButton"] button *,
+div.stButton > button * {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+}
 </style>""", unsafe_allow_html=True)
 
 # --- CONFIGURATION MOBILE / PWA ---
