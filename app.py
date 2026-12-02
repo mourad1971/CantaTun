@@ -914,6 +914,7 @@ with st.sidebar:
     pages_map = {
         "💎 BVM Analytics Pro": "BVM Analytics Pro",
         **({"🌍 Audience & Régions": "Audience & Régions"} if user_role == "admin" else {}),
+        **({"👥 Comptes & Abonnements": "Comptes & Abonnements"} if user_role == "admin" else {}),
         "🏠 Accueil & Vue d'ensemble": "Accueil",
         "📈 Marché & risque": "Marché & risque",
         "🏛️ Statistiques Sectorielles": "Statistiques Sectorielles",
@@ -1252,6 +1253,10 @@ _va.track_visit(page_name=str(page), user_role=str(user_role or "visiteur"))
 
 if page == "Audience & Régions" and user_role == "admin":
     _va.render_audience_dashboard()
+
+elif page == "Comptes & Abonnements" and user_role == "admin":
+    import account_subscription_admin as _asa
+    _asa.render_accounts_and_subscriptions_admin(validator_name=str(current_user.get("username") or "admin"))
 
 elif page == "BVM Analytics Pro":
     import importlib, bvm_analytics_pro
