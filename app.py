@@ -1994,7 +1994,9 @@ elif page == "Abonnement":
     elif real_role == "free":
         st.info("👤 **Statut actuel : Compte Découverte (Gratuit)** — Passez à l'offre Pro pour débloquer l'IA Prévisionnelle, le Palmarès Top 10 et l'Optimiseur UCITS.")
 
-    if real_role in ("free", "pro"):
+    if real_role == "admin":
+        st.info("👑 **Statut actif : Administrateur** — Aperçu complet de l'interface d'abonnement client ci-dessous.")
+    if real_role in ("free", "pro", "admin"):
         c_p1, c_p2 = st.columns(2)
         with c_p1:
             st.markdown("### 📅 Formule Mensuelle — `49 TND / mois`")
