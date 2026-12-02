@@ -95,9 +95,9 @@ def _ask_local_ollama(user_prompt: str, quant_context: str, df_kb: pd.DataFrame,
                 txt = str(_json.loads(resp.read().decode("utf-8"))["choices"][0]["message"]["content"] or "").strip()
                 if txt:
                     return f"?? **Synth?se IA Cloud 24h/24 (Qwen 2.5)**\n\n{txt}"
-    except Exception:
-        pass
-    return ""
+    except Exception as _cloud_err:
+        return f"{quant_context}\n\n---\n*?? Relais Cloud IA indisponible ({type(_cloud_err).__name__}: {_cloud_err}) ? V?rifiez LLM_API_KEY dans Streamlit Secrets.*"
+    return f"{quant_context}\n\n---\n*?? Mode quantitatif actif (ajoutez LLM_API_KEY dans Streamlit Secrets pour activer Qwen 2.5 24h/24).*"
 
 def _generate_ai_answer(prompt: str, df_kb: pd.DataFrame, macros: dict) -> str:
     if df_kb.empty:
