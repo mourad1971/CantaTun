@@ -1134,21 +1134,21 @@ def get_cached_market_indices():
             conn.executemany(
                 "INSERT OR IGNORE INTO app_settings (key, value) VALUES (?, ?)",
                 [
-                    ("last_tunindex", "19933,51"),
-                    ("last_tunindex_var", "+0,85"),
-                    ("last_tunindex20", "8842,15"),
-                    ("last_tunindex20_var", "+0,92"),
+                    ("last_tunindex", "19 727,16"),
+                    ("last_tunindex_var", "-0,44"),
+                    ("last_tunindex20", "8 712,40"),
+                    ("last_tunindex20_var", "-0,52"),
                 ],
             )
         _s_map = db_manager.get_app_settings()
     except Exception:
         _s_map = {}
 
-    _t1_v = str(_s_map.get("last_tunindex", "19933,51")).replace("%", "")
-    _t1_p = str(_s_map.get("last_tunindex_var", "+0,85")).replace("%", "")
+    _t1_v = str(_s_map.get("last_tunindex", "19 727,16")).replace("%", "")
+    _t1_p = str(_s_map.get("last_tunindex_var", "-0,44")).replace("%", "")
 
     try:
-        _t20_v, _t20_p = _ms_idx.fetch_tunindex20_live()
+        _t20_v, _t20_p = None, None
     except Exception:
         _t20_v, _t20_p = None, None
 
@@ -1160,8 +1160,8 @@ def get_cached_market_indices():
         except Exception:
             pass
     else:
-        _v20_s = str(_s_map.get("last_tunindex20", "8842,15")).replace("%", "")
-        _p20_s = str(_s_map.get("last_tunindex20_var", "+0,92")).replace("%", "")
+        _v20_s = str(_s_map.get("last_tunindex20", "8 712,40")).replace("%", "")
+        _p20_s = str(_s_map.get("last_tunindex20_var", "-0,52")).replace("%", "")
 
     return _t1_v, _t1_p, _v20_s, _p20_s
 
