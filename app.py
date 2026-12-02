@@ -2102,32 +2102,42 @@ elif page in ("Gestion Utilisateurs", "Import des données"):
 # --- HARMONISATION GLOBALE DES BOUTONS ---
 st.markdown("""
 <style>
-div[data-testid="stButton"] > button,
-div[data-testid="stDownloadButton"] > button,
-div[data-testid="stFormSubmitButton"] > button {
+div[data-testid="stButton"] button,
+div[data-testid="stDownloadButton"] button,
+div[data-testid="stFormSubmitButton"] button,
+button[data-testid="baseButton-primary"],
+button[data-testid="baseButton-secondary"],
+button[kind="primary"],
+button[kind="secondary"] {
     background-color: #1f6feb !important;
+    background: #1f6feb !important;
     border: 1px solid #1f6feb !important;
     border-radius: 6px !important;
     color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
 }
-div[data-testid="stButton"] > button:hover,
-div[data-testid="stDownloadButton"] > button:hover,
-div[data-testid="stFormSubmitButton"] > button:hover {
+div[data-testid="stButton"] button:hover,
+div[data-testid="stDownloadButton"] button:hover,
+div[data-testid="stFormSubmitButton"] button:hover,
+button[data-testid="baseButton-primary"]:hover,
+button[data-testid="baseButton-secondary"]:hover,
+button[kind="primary"]:hover,
+button[kind="secondary"]:hover {
     background-color: #1158c7 !important;
+    background: #1158c7 !important;
     border-color: #1158c7 !important;
-    color: #ffffff !important;
-}
-div[data-testid="stButton"] > button *,
-div[data-testid="stDownloadButton"] > button *,
-div[data-testid="stFormSubmitButton"] > button * {
     color: #ffffff !important;
     -webkit-text-fill-color: #ffffff !important;
 }
-section[data-testid="stSidebar"] {
-    display: flex !important;
-}
-div[data-testid="collapsedControl"] {
-    display: flex !important;
+div[data-testid="stButton"] button *,
+div[data-testid="stDownloadButton"] button *,
+div[data-testid="stFormSubmitButton"] button *,
+button[data-testid="baseButton-primary"] *,
+button[data-testid="baseButton-secondary"] *,
+button[kind="primary"] *,
+button[kind="secondary"] * {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
 }
 </style>
 """, unsafe_allow_html=True)
