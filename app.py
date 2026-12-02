@@ -801,62 +801,8 @@ if "auth_user" not in st.session_state or st.session_state["auth_user"] is None:
         if st.button("⬅️ Retour à la page d'accueil"):
             st.session_state["public_view"] = "landing"
             st.rerun()
-        col_r1, col_r2, col_r3 = st.columns([0.5, 2.0, 0.5])
-        with col_r2:
-            st.markdown("#### 📝 Créer un compte client (Particulier ou Société)")
-            st.caption("Renseignez vos coordonnées pour activer votre accès Découverte gratuit et permettre l'édition de vos factures Pro.")
-            acc_type = st.radio("Type de souscripteur", ["Particulier", "Société"], horizontal=True, key="reg_acc_type")
-            with st.form("register_form"):
-                rc1, rc2 = st.columns(2)
-                reg_u = rc1.text_input("Identifiant souhaité *", placeholder="ex: karim_invest")
-                reg_fn = rc2.text_input("Nom complet / Représentant *", placeholder="ex: Karim Ben Salem")
-                reg_email = rc1.text_input("Adresse Email *", placeholder="ex: contact@domaine.tn")
-                reg_phone = rc2.text_input("Numéro de téléphone *", placeholder="ex: +216 98 000 000")
-                reg_addr = st.text_input("Adresse complète (Rue, Code postal, Ville) *", placeholder="ex: 14 Avenue Habib Bourguiba, 1001 Tunis")
-
-                reg_comp, reg_tax, reg_hq = "", "", ""
-                if acc_type == "Société":
-                    st.markdown("##### 🏢 Informations légales de la Société")
-                    sc1, sc2 = st.columns(2)
-                    reg_comp = sc1.text_input("Raison sociale *", placeholder="ex: Carthage Investissement SA")
-                    reg_tax = sc2.text_input("Immatriculation (Matricule Fiscal / RNE) *", placeholder="ex: 1234567/A/M/000")
-                    reg_hq = st.text_input("Adresse du siège social *", placeholder="ex: Rue du Lac Léman, Les Berges du Lac 1, 1053 Tunis")
-
-                st.markdown("##### 🔐 Sécurité du compte & Vérification Anti-Robot")
-                pc1, pc2 = st.columns(2)
-                reg_pw = pc1.text_input("Mot de passe haute sécurité *", type="password", help="Min. 10 caractères : 1 majuscule, 1 minuscule, 1 chiffre et 1 caractère spécial (@, #, !, $...)")
-                reg_pw2 = pc2.text_input("Confirmer le mot de passe *", type="password")
-                st.caption("🔒 Exigence de sécurité : minimum **10 caractères**, incluant **1 majuscule**, **1 minuscule**, **1 chiffre** et **1 caractère spécial** (ex: `@`, `#`, `!`, `$`).")
-
-                ca, cb = st.session_state["captcha_a"], st.session_state["captcha_b"]
-                cap_ans = st.text_input(f"🤖 Vérification anti-robot : Combien font {ca} + {cb} ? *", placeholder="Saisissez le résultat en chiffres")
-
-                if st.form_submit_button("Créer mon compte sécurisé", type="primary", width='stretch'):
-                    if not cap_ans.strip().isdigit() or int(cap_ans.strip()) != (ca + cb):
-                        st.session_state["captcha_a"] = random.randint(4, 19)
-                        st.session_state["captcha_b"] = random.randint(3, 15)
-                        st.error("🤖 Vérification anti-robot échouée : réponse incorrecte. Un nouveau calcul a été généré.")
-                    elif reg_pw != reg_pw2:
-                        st.error("Les deux mots de passe ne correspondent pas.")
-                    else:
-                        ok_r, msg_r = auth_manager.register_client_profile(
-                            reg_u, reg_fn, reg_pw, acc_type, reg_email, reg_phone, reg_addr, reg_comp, reg_tax, reg_hq
-                        )
-                        if ok_r:
-                            st.session_state.pop("captcha_a", None)
-                            st.session_state.pop("captcha_b", None)
-                            st.success("Compte sécurisé créé avec succès ! Connexion en cours...")
-                            st.session_state["auth_user"] = auth_manager.authenticate_user(reg_u, reg_pw)
-                            _create_persistent_session(st.session_state["auth_user"])
-                            st.query_params["page"] = "Abonnement"
-                            try:
-                                import cloud_sync
-                                cloud_sync.push_db_to_github(f"Inscription {reg_u}")
-                            except Exception:
-                                pass
-                            st.rerun()
-                        else:
-                            st.error(msg_r)
+        import registration_form as _rf
+    _rf.render_registration_form(_create_persistent_session)
         st.stop()
 
     else:
