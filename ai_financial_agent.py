@@ -1,3 +1,4 @@
+import os
 import re
 import sqlite3
 import numpy as np
@@ -59,36 +60,41 @@ import urllib.request, json as _json
 
 def _ask_local_ollama(user_prompt: str, quant_context: str, df_kb: pd.DataFrame, macros: dict) -> str:
     try:
-        if urllib.request.urlopen("http://localhost:11434/api/tags", timeout=0.4).status != 200:
-            return ""
         cols = [c for c in ["ticker", "name", "sector", "close", "var_1d", "perf_1m", "volatility"] if c in df_kb.columns]
-        top_movers = df_kb[cols].head(6).to_string(index=False) if (not df_kb.empty and cols) else ""
-        full_prompt = (
+        top_local = df_kb[cols].head(6).to_string(index=False) if (not df_kb.empty and cols) else ""
+        top_cloud = df_kb[cols].head(40).to_string(index=False) if (not df_kb.empty and cols) else ""
+        base_instr = (
             "Tu es l'Analyste Financier IA officiel de CantaTun (Bourse de Tunis - BVMT). "
-            "Réponds de manière claire et pédagogique en utilisant UNIQUEMENT les chiffres officiels ci-dessous.\n\n"
-            f"[MACRO BCT]\n{macros}\n\n[COTATIONS BVMT]\n{top_movers}\n\n"
-            f"[ANALYSE QUANTITATIVE]\n{quant_context[:650]}\n\n[QUESTION]\n{user_prompt}"
+            "Reponds directement et precisement a la question dans la MEME langue que l'utilisateur (francais ou arabe), "
+            "sans formule de bienvenue. Utilise UNIQUEMENT les chiffres officiels ci-dessous.\n\n"
+            f"[MACRO BCT]\n{macros}\n\n"
         )
-        payload = _json.dumps({"model": "qwen2.5:1.5b", "prompt": full_prompt, "stream": False, "options": {"temperature": 0.3, "num_predict": 220}}).encode("utf-8")
-        req = urllib.request.Request("http://localhost:11434/api/generate", data=payload, headers={"Content-Type": "application/json"})
-        with urllib.request.urlopen(req, timeout=25) as resp:
-            txt = str(_json.loads(resp.read().decode("utf-8")).get("response") or "").strip()
-            if txt:
-                return f"🤖 **Synthèse IA Locale (Ollama • Qwen 2.5)**\n\n{txt}"
-    except Exception:
-        pass
-    try:
+        try:
+            if urllib.request.urlopen("http://localhost:11434/api/tags", timeout=0.4).status == 200:
+                p_loc = f"{base_instr}[COTATIONS BVMT]\n{top_local}\n\n[ANALYSE]\n{quant_context[:650]}\n\n[QUESTION]\n{user_prompt}"
+                payload = _json.dumps({"model": "qwen2.5:1.5b", "prompt": p_loc, "stream": False, "options": {"temperature": 0.25, "num_predict": 220}}).encode("utf-8")
+                req = urllib.request.Request("http://localhost:11434/api/generate", data=payload, headers={"Content-Type": "application/json"})
+                with urllib.request.urlopen(req, timeout=45) as resp:
+                    txt = str(_json.loads(resp.read().decode("utf-8")).get("response") or "").strip()
+                    if txt:
+                        return f"?? **Synth?se IA Locale (Ollama ? Qwen 2.5)**\n\n{txt}"
+        except Exception:
+            pass
         api_key = ""
-        try: api_key = str(st.secrets.get("LLM_API_KEY") or os.environ.get("LLM_API_KEY") or "").strip()
-        except Exception: api_key = str(os.environ.get("LLM_API_KEY") or "").strip()
+        try:
+            api_key = str(st.secrets.get("LLM_API_KEY") or os.environ.get("LLM_API_KEY") or "").strip()
+        except Exception:
+            api_key = str(os.environ.get("LLM_API_KEY") or "").strip()
         if api_key:
+            p_cld = f"{base_instr}[COTATIONS BVMT (40 VALEURS)]\n{top_cloud}\n\n[ANALYSE]\n{quant_context[:1400]}\n\n[QUESTION]\n{user_prompt}"
             url = "https://groq.com" if api_key.startswith("gsk_") else "https://huggingface.co"
             mid = "qwen-2.5-32b" if api_key.startswith("gsk_") else "Qwen/Qwen2.5-7B-Instruct:fastest"
-            body = _json.dumps({"model": mid, "messages": [{"role": "user", "content": full_prompt}], "temperature": 0.25, "max_tokens": 450}).encode("utf-8")
+            body = _json.dumps({"model": mid, "messages": [{"role": "user", "content": p_cld}], "temperature": 0.25, "max_tokens": 700}).encode("utf-8")
             req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json", "Authorization": f"Bearer {api_key}", "User-Agent": "CantaTun/1.0"})
-            with urllib.request.urlopen(req, timeout=20) as resp:
+            with urllib.request.urlopen(req, timeout=25) as resp:
                 txt = str(_json.loads(resp.read().decode("utf-8"))["choices"][0]["message"]["content"] or "").strip()
-                if txt: return f"🌐 **Synthèse IA Cloud 24h/24 (Qwen 2.5)**\n\n{txt}"
+                if txt:
+                    return f"?? **Synth?se IA Cloud 24h/24 (Qwen 2.5)**\n\n{txt}"
     except Exception:
         pass
     return ""
