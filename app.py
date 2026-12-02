@@ -1166,15 +1166,38 @@ def get_cached_market_indices():
     return _t1_v, _t1_p, _v20_s, _p20_s
 
 _t1_v, _t1_p, _v20_s, _p20_s = get_cached_market_indices()
+st.sidebar.markdown("""
+<style>
+html body section[data-testid="stSidebar"] code.idx-neg {
+    color: #dc2626 !important;
+    -webkit-text-fill-color: #dc2626 !important;
+    background: transparent !important;
+    font-family: inherit !important;
+    font-size: 0.92rem !important;
+    font-weight: 700 !important;
+    padding: 0 !important;
+}
+html body section[data-testid="stSidebar"] code.idx-pos {
+    color: #16a34a !important;
+    -webkit-text-fill-color: #16a34a !important;
+    background: transparent !important;
+    font-family: inherit !important;
+    font-size: 0.92rem !important;
+    font-weight: 700 !important;
+    padding: 0 !important;
+}
+</style>
+""", unsafe_allow_html=True)
+
 def _render_sidebar_idx(label, val, var_str, icon):
     v_clean = str(var_str).strip()
     is_neg = v_clean.startswith("-") and v_clean not in ["-0,00", "-0.00", "-0"]
-    badge_color = "red" if is_neg else "green"
+    cls = "idx-neg" if is_neg else "idx-pos"
     st.sidebar.markdown(
         f"""
         <div style="background-color:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px 14px;margin-bottom:8px;">
         {icon} <b>{label} :</b> {val}<br>
-        <b>:{badge_color}[({v_clean}%)]</b>
+        <code class="{cls}">({v_clean}%)</code>
         </div>
         """,
         unsafe_allow_html=True,
