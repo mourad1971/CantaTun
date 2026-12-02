@@ -119,7 +119,7 @@ def render_bvm_analytics_pro():
     tx_var = macro.get("tunindex_var") or ""
     if not tx_val or tx_val == "N/A":
         avg_v = float(df.head(25)["Var_%"].mean())
-        tx_val = f"{19727.16 * (1 + avg_v / 100.0):,.2f}".replace(",", " ").replace(".", ",")
+        tx_val = f"{19814.34 * (1 + avg_v / 100.0):,.2f}".replace(",", " ").replace(".", ",")
         tx_var = f"{avg_v:+.2f}%".replace(".", ",")
     tx20_val = macro.get("tunindex20") or "8 712,40"
     tx20_var = macro.get("tunindex20_var") or f"{df.head(20)['Var_%'].mean():+.2f}%"
