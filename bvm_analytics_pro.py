@@ -354,3 +354,34 @@ def render_bvm_analytics_pro():
                     st.latex(r"VaR_{95\%} = \text{Percentile}_{5\%}(R_t) \quad ; \quad f^* = \frac{p \cdot b - q}{b}")
                     st.write(f"**Application en direct sur {tk_q} :**")
                     st.code(f"VaR 95% (1 jour) = {var95*100:.2f}% (pour 10 000 TND investis, perte max probable = {abs(var95)*10000:.0f} TND) | ATR(14) = {atr14:.3f} TND")
+
+
+st.markdown("""
+<style>
+html body .stApp div[data-testid="stButton"] button,
+html body .stApp div[data-testid="stDownloadButton"] button,
+html body .stApp div[data-testid="stFormSubmitButton"] button {
+    background-color: #1f6feb !important;
+    background: #1f6feb !important;
+    border: 1px solid #1f6feb !important;
+    border-radius: 6px !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+}
+html body .stApp div[data-testid="stButton"] button:hover,
+html body .stApp div[data-testid="stDownloadButton"] button:hover,
+html body .stApp div[data-testid="stFormSubmitButton"] button:hover {
+    background-color: #1158c7 !important;
+    background: #1158c7 !important;
+    border-color: #1158c7 !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+}
+html body .stApp div[data-testid="stButton"] button *,
+html body .stApp div[data-testid="stDownloadButton"] button *,
+html body .stApp div[data-testid="stFormSubmitButton"] button * {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+}
+</style>
+""", unsafe_allow_html=True)
