@@ -1,7 +1,9 @@
 import io, os, sqlite3
 import numpy as np, pandas as pd, plotly.express as px, plotly.graph_objects as go
 from plotly.subplots import make_subplots
-import streamlit as st
+import streamlit as st, market_sync
+
+@st.cache_data(ttl=45, show_spinner=False)
 
 def _fmt_tn_3d(val_str):
     try:
@@ -10,9 +12,7 @@ def _fmt_tn_3d(val_str):
         return f"{f_val:,.3f}".replace(",", " ").replace(".", ",")
     except Exception:
         return str(val_str)
-, market_sync
 
-@st.cache_data(ttl=45, show_spinner=False)
 def _load_live_optiq_df() -> pd.DataFrame:
     try:
         market_sync.sync_optiq_to_sqlite()
