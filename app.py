@@ -8,6 +8,28 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
+
+st.markdown("""<style>
+[data-testid="stButton"] button,
+[data-testid="stDownloadButton"] button,
+[data-testid="stFormSubmitButton"] button {
+    background-color: #1f6feb !important;
+    border-color: #1f6feb !important;
+    border-radius: 6px !important;
+}
+[data-testid="stButton"] button:hover,
+[data-testid="stDownloadButton"] button:hover,
+[data-testid="stFormSubmitButton"] button:hover {
+    background-color: #1158c7 !important;
+    border-color: #1158c7 !important;
+}
+[data-testid="stButton"] button *,
+[data-testid="stDownloadButton"] button *,
+[data-testid="stFormSubmitButton"] button * {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+}
+</style>""", unsafe_allow_html=True)
 st.components.v1.html('<script>window.parent.document.documentElement.setAttribute("translate", "no"); window.parent.document.documentElement.classList.add("notranslate");</script>', height=0)
 from plotly.subplots import make_subplots
 
