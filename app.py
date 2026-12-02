@@ -903,6 +903,44 @@ if user_role != "admin":
                 else:
                     st.error(msg_c)
 
+# --- REACTIVATION SIDEBAR ---
+st.markdown("""
+<style>
+header[data-testid="stHeader"] {
+    background: transparent !important;
+    visibility: visible !important;
+    display: flex !important;
+}
+[data-testid="stSidebarCollapsedControl"],
+[data-testid="collapsedControl"] {
+    visibility: visible !important;
+    display: flex !important;
+    opacity: 1 !important;
+    background-color: #1f6feb !important;
+    color: #ffffff !important;
+    border-radius: 6px !important;
+    z-index: 999999 !important;
+}
+[data-testid="stSidebarCollapsedControl"] svg,
+[data-testid="collapsedControl"] svg {
+    fill: #ffffff !important;
+    color: #ffffff !important;
+}
+section[data-testid="stSidebar"] {
+    visibility: visible !important;
+}
+</style>
+""", unsafe_allow_html=True)
+st.components.v1.html("""
+<script>
+setTimeout(function() {
+    const doc = window.parent.document;
+    const btn = doc.querySelector('[data-testid="stSidebarCollapsedControl"] button, [data-testid="collapsedControl"] button');
+    if (btn) { btn.click(); }
+}, 300);
+</script>
+""", height=0)
+
 with st.sidebar:
     st.markdown("### 🧭 Navigation")
     import messaging as _msg_mod
