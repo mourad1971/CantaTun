@@ -87,14 +87,26 @@ def _ask_local_ollama(user_prompt: str, quant_context: str, df_kb: pd.DataFrame,
             api_key = str(os.environ.get("LLM_API_KEY") or "").strip()
         if api_key:
             p_cld = f"{base_instr}[COTATIONS BVMT (40 VALEURS)]\n{top_cloud}\n\n[ANALYSE]\n{quant_context[:1400]}\n\n[QUESTION]\n{user_prompt}"
-            url = "https://groq.com" if api_key.startswith("gsk_") else "https://huggingface.co"
-            mid = "qwen-2.5-32b" if api_key.startswith("gsk_") else "Qwen/Qwen2.5-7B-Instruct"
-            body = _json.dumps({"model": mid, "messages": [{"role": "user", "content": p_cld}], "temperature": 0.25, "max_tokens": 700}).encode("utf-8")
-            req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json", "Authorization": f"Bearer {api_key}", "User-Agent": "CantaTun/1.0"})
-            with urllib.request.urlopen(req, timeout=25) as resp:
-                txt = str(_json.loads(resp.read().decode("utf-8"))["choices"][0]["message"]["content"] or "").strip()
-                if txt:
-                    return f"?? **Synth?se IA Cloud 24h/24 (Qwen 2.5)**\n\n{txt}"
+            import requests as _req
+            if api_key.startswith("gsk_"):
+                targets = [("https://groq.com", "qwen-2.5-32b"), ("https://groq.com", "llama-3.3-70b-versatile")]
+            elif api_key.startswith("sk-or-"):
+                targets = [("https://openrouter.ai", "qwen/qwen-2.5-72b-instruct:free"), ("https://openrouter.ai", "qwen/qwen-2.5-7b-instruct:free")]
+            else:
+                targets = [
+                    ("https://huggingface.co", "Qwen/Qwen2.5-7B-Instruct:together"),
+                    ("https://huggingface.co", "Qwen/Qwen2.5-72B-Instruct:together"),
+                    ("https://huggingface.co", "Qwen/Qwen2.5-7B-Instruct:hf-inference"),
+                ]
+            last_err = ""
+            for url, mid in targets:
+                r = _req.post(url, json={"model": mid, "messages": [{"role": "user", "content": p_cld}], "temperature": 0.25, "max_tokens": 700}, headers={"Authorization": f"Bearer {api_key}"}, timeout=25)
+                if r.status_code == 200:
+                    txt = str(r.json()["choices"][0]["message"]["content"] or "").strip()
+                    if txt:
+                        return f"?? **Synth?se IA Cloud 24h/24 (Qwen 2.5)**\n\n{txt}"
+                last_err = f"HTTP {r.status_code}: {r.text[:140]}"
+            raise RuntimeError(last_err)
     except Exception as _cloud_err:
         return f"{quant_context}\n\n---\n*?? Relais Cloud IA indisponible ({type(_cloud_err).__name__}: {_cloud_err}) ? V?rifiez LLM_API_KEY dans Streamlit Secrets.*"
     return f"{quant_context}\n\n---\n*?? Mode quantitatif actif (ajoutez LLM_API_KEY dans Streamlit Secrets pour activer Qwen 2.5 24h/24).*"
