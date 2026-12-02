@@ -162,7 +162,7 @@ def render_public_vitrine():
                 st.markdown(f"<div style='font-size:11px; font-weight:700; color:#1e3a8a;'>{badge}</div>", unsafe_allow_html=True)
                 st.markdown(f"**{titre}**")
                 st.markdown(f"<span style='font-size:17px; font-weight:800; color:#0f172a;'>{prix}</span> <span style='font-size:12px; color:#64748b;'>{unite}</span>", unsafe_allow_html=True)
-                st.markdown("<div style='min-height:142px; font-size:13.5px; line-height:1.55;'>" + "".join([f"<div style='margin-bottom:5px;'>? {x}</div>" for x in feats]) + "</div>", unsafe_allow_html=True)
+                st.markdown("<div style='min-height:142px; font-size:13.5px; line-height:1.55;'>" + "".join([f"<div style='margin-bottom:5px;'>&bull; {x}</div>" for x in feats]) + "</div>", unsafe_allow_html=True)
                 if st.button(btn_txt, key=f"plan_5_{idx}", type="primary" if is_primary else "secondary", width='stretch'):
                     st.session_state["public_view"] = "register"
                     st.rerun()
