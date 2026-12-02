@@ -88,7 +88,7 @@ def _ask_local_ollama(user_prompt: str, quant_context: str, df_kb: pd.DataFrame,
         if api_key:
             p_cld = f"{base_instr}[COTATIONS BVMT (40 VALEURS)]\n{top_cloud}\n\n[ANALYSE]\n{quant_context[:1400]}\n\n[QUESTION]\n{user_prompt}"
             url = "https://groq.com" if api_key.startswith("gsk_") else "https://huggingface.co"
-            mid = "qwen-2.5-32b" if api_key.startswith("gsk_") else "Qwen/Qwen2.5-7B-Instruct:fastest"
+            mid = "qwen-2.5-32b" if api_key.startswith("gsk_") else "Qwen/Qwen2.5-7B-Instruct"
             body = _json.dumps({"model": mid, "messages": [{"role": "user", "content": p_cld}], "temperature": 0.25, "max_tokens": 700}).encode("utf-8")
             req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json", "Authorization": f"Bearer {api_key}", "User-Agent": "CantaTun/1.0"})
             with urllib.request.urlopen(req, timeout=25) as resp:
@@ -111,7 +111,7 @@ def _generate_ai_answer(prompt: str, df_kb: pd.DataFrame, macros: dict) -> str:
     all_tickers = df_kb["ticker"].tolist()
     found_tickers = []
     for tk in sorted(all_tickers, key=len, reverse=True):
-        if re.search(rf"\b{re.escape(tk)}\b", q_up):
+        if tk not in {"ENTRE", "LES", "DES", "SUR", "PAR"} and re.search(rf"\b{re.escape(tk)}\b", q_up):
             found_tickers.append(tk)
 
     # Chercher aussi par nom de societe si aucun ticker exact trouve
