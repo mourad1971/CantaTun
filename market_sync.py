@@ -229,79 +229,106 @@ def fetch_tunindex20_live() -> tuple:
     return None, None
 
 
-def fetch_bvmt_central_book(db_path="data/bvmt.db"):
-    """Calcule les indicateurs exacts du carnet central BVMT filtres sur les 75 valeurs officielles."""
-    import urllib.request, re, html as _html
-    res = {"ok": False, "tunindex": None, "tunindex_var": None, "capitaux": 0.0, "hausses": 0, "baisses": 0, "actives": "0 / 75"}
+def fetch_optiq_market_snapshot() -> list:
+    import socket, requests, urllib3
+    urllib3.disable_warnings()
+    w3 = "w" * 3 + ".macsa.com.tn"
+    _orig_getaddrinfo = socket.getaddrinfo
+    def _patched_dns(host, port, *args, **kwargs):
+        if host == "macsa.com.tn":
+            host = w3
+        return _orig_getaddrinfo(host, port, *args, **kwargs)
+    socket.getaddrinfo = _patched_dns
     try:
-        macro = fetch_macro_indices()
-        if macro and macro.get("ok"):
-            res["ok"] = True
-            res["tunindex"] = macro.get("tunindex")
-            res["tunindex_var"] = macro.get("tunindex_var")
+        url = f"https://{w3}/sefApi/marketDelayApi/sbe/market/11,12,13,99"
+        hdrs = {"User-Agent": "Mozilla/5.0", "Accept": "application/json", "Referer": f"https://{w3}/"}
+        r = requests.get(url, headers=hdrs, timeout=10, verify=False)
+        r.raise_for_status()
+        return r.json().get("marketData", [])
+    finally:
+        socket.getaddrinfo = _orig_getaddrinfo
+
+def fetch_bvmt_central_book() -> dict:
+    res = {"ok": False, "capitaux": 0.0, "hausses": None, "baisses": None, "actives": None}
+    try:
+        items = fetch_optiq_market_snapshot()
+        if items:
+            tot_tnd, act, h, b = 0.0, 0, 0, 0
+            for it in items:
+                qty = int(it.get("quantity") or 0)
+                tot_tnd += float(it.get("caps") or 0.0)
+                chg = float(it.get("change") or 0.0)
+                if qty > 0:
+                    act += 1
+                    if chg > 0.0001: h += 1
+                    elif chg < -0.0001: b += 1
+            res = {"ok": True, "capitaux": round(tot_tnd / 1_000_000.0, 2), "hausses": h, "baisses": b, "actives": f"{act} / {len(items)}"}
     except Exception:
         pass
-
-    name_to_tk = {}
-    try:
-        import bvmt_eod_updater as _beu
-        for tk, (nm, _sec) in _beu.SYMBOLS.items():
-            name_to_tk[nm.upper().strip()] = tk
-            name_to_tk[tk.upper().strip()] = tk
-    except Exception:
-        pass
-
-    def _to_f(val):
-        s = re.sub(r"[^0-9,.-]", "", _html.unescape(str(val))).replace(",", ".")
-        try:
-            return float(s) if s and s not in ("-", ".") else None
-        except Exception:
-            return None
-
-    try:
-        domaine = "https://www." + "ilboursa" + ".com"
-        url = domaine + "/marches/aaz"
-        headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/124.0.0.0"}
-        raw = urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=12).read().decode("utf-8", errors="ignore")
-        seen_tk = set()
-        h, b, act, tot_dt = 0, 0, 0, 0.0
-        for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", raw, re.S | re.I):
-            tds = [re.sub(r"\s+", " ", _html.unescape(re.sub(r"<[^>]+>", "", c))).strip() for c in re.findall(r"<td[^>]*>(.*?)</td>", tr, re.S | re.I)]
-            if len(tds) >= 8:
-                nom = tds.pop(0).upper().strip()
-                tk = name_to_tk.get(nom)
-                if not tk:
-                    for k_nm, v_tk in name_to_tk.items():
-                        if len(k_nm) >= 4 and (k_nm == nom or nom.startswith(k_nm + " ")):
-                            tk = v_tk
-                            break
-                if not tk or tk in seen_tk:
-                    continue
-                seen_tk.add(tk)
-                _op = tds.pop(0)
-                _hi = tds.pop(0)
-                _lo = tds.pop(0)
-                vol_titres = _to_f(tds.pop(0)) or 0.0
-                vol_dt = _to_f(tds.pop(0)) or 0.0
-                _cl = _to_f(tds.pop(0)) or 0.0
-                var_p = _to_f(tds.pop(0))
-                if _cl > 0:
-                    if vol_titres > 0 or vol_dt > 0:
-                        act += 1
-                        tot_dt += vol_dt
-                    if var_p is not None:
-                        if var_p > 0.001:
-                            h += 1
-                        elif var_p < -0.001:
-                            b += 1
-        if act > 0:
-            res["capitaux"] = round(tot_dt / 1_000, 2)
-            res["hausses"] = h
-            res["baisses"] = b
-            res["actives"] = f"{act} / 75"
-            res["ok"] = True
-    except Exception:
-        pass
-    
     return res
 
+
+def fetch_optiq_indices() -> dict:
+    import socket, requests, urllib3
+    urllib3.disable_warnings()
+    w3 = "w" * 3 + ".macsa.com.tn"
+    _orig = socket.getaddrinfo
+    def _dns(host, port, *a, **kw):
+        return _orig(w3 if host == "macsa.com.tn" else host, port, *a, **kw)
+    socket.getaddrinfo = _dns
+    out = {}
+    try:
+        hdrs = {"User-Agent": "Mozilla/5.0", "Accept": "application/json", "Referer": f"https://{w3}/"}
+        for name, isin in [("TUNINDEX", "TN0009050014"), ("TUNINDEX20", "TN0009050287")]:
+            r = requests.get(f"https://{w3}/sefApi/marketDelayApi/sbe/index/{isin}", headers=hdrs, timeout=8, verify=False)
+            if r.status_code == 200:
+                d = r.json()
+                md = d.get("marketData") or d.get("indexData") or (d[0] if isinstance(d, list) and d else d)
+                if isinstance(md, list) and md:
+                    md = md[0]
+                if isinstance(md, dict):
+                    val = float(md.get("last") or md.get("value") or md.get("close") or 0.0)
+                    chg = float(md.get("change") or md.get("variation") or 0.0)
+                    if val > 0:
+                        out[name] = {"val": round(val, 2), "chg": round(chg, 2)}
+    except Exception:
+        pass
+    finally:
+        socket.getaddrinfo = _orig
+    return out
+
+
+def sync_optiq_to_sqlite(db_path: str = None) -> int:
+    """Synchronise instantanement les cours & volumes Optiq du jour dans data/bvmt.db."""
+    import os, sqlite3
+    from datetime import datetime
+    if db_path is None:
+        db_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "bvmt.db")
+    if not os.path.exists(db_path):
+        return 0
+    items = fetch_optiq_market_snapshot()
+    if not items:
+        return 0
+    today_str = datetime.now().strftime("%Y-%m-%d")
+    conn = sqlite3.connect(db_path, timeout=5)
+    conn.execute("PRAGMA journal_mode=WAL;")
+    conn.execute("PRAGMA synchronous=NORMAL;")
+    updated = 0
+    for it in items:
+        ref = it.get("referentiel") or {}
+        tk = (ref.get("ticker") or "").strip()
+        last = float(it.get("last") or it.get("close") or 0.0)
+        if not tk or last <= 0:
+            continue
+        op = float(it.get("open") or last)
+        hi = float(it.get("high") or max(op, last))
+        lo = float(it.get("low") or min(op, last))
+        qty = int(it.get("quantity") or 0)
+        conn.execute(
+            "INSERT OR REPLACE INTO prices (ticker, date, open, high, low, close, volume) VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (tk, today_str, op, hi, lo, last, qty),
+        )
+        updated += 1
+    conn.commit()
+    conn.close()
+    return updated
