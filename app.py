@@ -802,7 +802,7 @@ if "auth_user" not in st.session_state or st.session_state["auth_user"] is None:
             st.session_state["public_view"] = "landing"
             st.rerun()
             import registration_form as _rf
-        _rf.render_registration_form(_init_session_store)
+        _rf.render_registration_form(globals().get("_create_persistent_session") or (lambda u: None))
         st.stop()
 
     else:
