@@ -1,4 +1,4 @@
-﻿import threading
+import threading
 import db_security
 db_security.harden_database()
 import os
@@ -33,7 +33,7 @@ import db_manager
 
 import sqlite3
 
-@st.cache_data(ttl=300)
+@st.cache_data(ttl=45)
 def get_liquidity_metrics(ticker: str, db_path: str = "data/bvmt.db") -> dict:
     try:
         with db_manager.get_db_connection() as conn:
@@ -598,13 +598,13 @@ if "auth_user" not in st.session_state or st.session_state["auth_user"] is None:
         ''', unsafe_allow_html=True)
     with top_c2:
         if st.session_state.get("public_view", "landing") != "landing":
-            if st.button("📊 Afficher la Vitrine BVMT", type="primary", use_container_width=True):
+            if st.button("📊 Afficher la Vitrine BVMT", type="primary", width='stretch'):
                 st.session_state["public_view"] = "landing"
                 st.rerun()
         else:
-            st.link_button("🏛️ Bourse de Tunis (Live)", "https://tunis-stockexchange.com/market-watch", type="primary", use_container_width=True)
+            st.link_button("🏛️ Bourse de Tunis (Live)", "https://tunis-stockexchange.com/market-watch", type="primary", width='stretch')
     with top_c3:
-        if st.button("🧮 Simulateur CTO / CEA", type="primary", use_container_width=True):
+        if st.button("🧮 Simulateur CTO / CEA", type="primary", width='stretch'):
             st.session_state["public_view"] = "sim_cea"
             st.rerun()
 
@@ -839,7 +839,7 @@ if "auth_user" not in st.session_state or st.session_state["auth_user"] is None:
                 ca, cb = st.session_state["captcha_a"], st.session_state["captcha_b"]
                 cap_ans = st.text_input(f"🤖 Vérification anti-robot : Combien font {ca} + {cb} ? *", placeholder="Saisissez le résultat en chiffres")
 
-                if st.form_submit_button("Créer mon compte sécurisé", type="primary", use_container_width=True):
+                if st.form_submit_button("Créer mon compte sécurisé", type="primary", width='stretch'):
                     if not cap_ans.strip().isdigit() or int(cap_ans.strip()) != (ca + cb):
                         st.session_state["captcha_a"] = random.randint(4, 19)
                         st.session_state["captcha_b"] = random.randint(3, 15)
@@ -856,6 +856,12 @@ if "auth_user" not in st.session_state or st.session_state["auth_user"] is None:
                             st.success("Compte sécurisé créé avec succès ! Connexion en cours...")
                             st.session_state["auth_user"] = auth_manager.authenticate_user(reg_u, reg_pw)
                             _create_persistent_session(st.session_state["auth_user"])
+                            st.query_params["page"] = "Abonnement"
+                            try:
+                                import cloud_sync
+                                cloud_sync.push_db_to_github(f"Inscription {reg_u}")
+                            except Exception:
+                                pass
                             st.rerun()
                         else:
                             st.error(msg_r)
@@ -871,7 +877,7 @@ if "auth_user" not in st.session_state or st.session_state["auth_user"] is None:
             with st.form("login_form"):
                 u_in = st.text_input("Identifiant", placeholder="ex: admin ou moderateur")
                 p_in = st.text_input("Mot de passe", type="password")
-                if st.form_submit_button("Se connecter", type="primary", use_container_width=True):
+                if st.form_submit_button("Se connecter", type="primary", width='stretch'):
                     user_obj = auth_manager.authenticate_user(u_in, p_in)
                     if user_obj:
                         st.session_state["auth_user"] = user_obj
@@ -886,7 +892,7 @@ current_user = st.session_state["auth_user"]
 user_role = current_user["role"]
 ROLE_BADGES = {"admin": "🛡️ Administrateur", "moderator": "🛠️ Modérateur", "pro": "⭐ Abonné Pro", "free": "👤 Visiteur"}
 st.sidebar.success(f"**{current_user['full_name']}**\n\nRôle : {ROLE_BADGES.get(user_role, user_role)}")
-if st.sidebar.button("🚪 Déconnexion", use_container_width=True):
+if st.sidebar.button("🚪 Déconnexion", width='stretch'):
     _clear_persistent_session()
     st.session_state["auth_user"] = None
     st.rerun()
@@ -895,7 +901,7 @@ if user_role != "admin":
     with st.sidebar.expander("🔐 Changer mon mot de passe"):
         old_p = st.text_input("Mot de passe actuel", type="password", key="self_old_p")
         new_p = st.text_input("Nouveau mot de passe", type="password", key="self_new_p")
-        if st.button("Valider le changement", key="btn_self_pwd", use_container_width=True):
+        if st.button("Valider le changement", key="btn_self_pwd", width='stretch'):
             if not auth_manager.authenticate_user(current_user["username"], old_p):
                 st.error("Mot de passe actuel incorrect.")
             else:
@@ -909,8 +915,11 @@ with st.sidebar:
     st.markdown("### 🧭 Navigation")
     import messaging as _msg_mod
     _unread_msg = _msg_mod.get_unread_count(int(current_user["id"]), user_role)
-    _msg_label = f"\U0001f4e9 Messagerie ({_unread_msg})" if _unread_msg > 0 else "\U0001f4e9 Messagerie"
+    _msg_label = f"🔴 Messagerie ({_unread_msg} nouveau)" if _unread_msg > 0 else "\U0001f4e9 Messagerie"
+    if _unread_msg > 0:
+        st.sidebar.error(f"🔔 Vous avez **{_unread_msg}** nouveau(x) message(s) dans votre Messagerie !")
     pages_map = {
+        "💎 BVM Analytics Pro": "BVM Analytics Pro",
         "🏠 Accueil & Vue d'ensemble": "Accueil",
         "📈 Marché & risque": "Marché & risque",
         "🏛️ Statistiques Sectorielles": "Statistiques Sectorielles",
@@ -942,14 +951,16 @@ with st.sidebar:
     _ROLE_ALLOWED = {
         'admin': None,
         'moderator': ['Accueil', 'Marché & risque', 'Statistiques Sectorielles', 'Point de Presse & Actualité', 'Alertes & Exports PDF/Excel', 'Agent IA Financier', 'Académie Finance CFA', 'Analyse technique', 'Comparaison', 'Analyse fondamentale', 'Screening', 'Portefeuille', 'IA Prévisionnelle', 'Import des données', 'Compte Virtuel', 'Messagerie', 'Abonnement'],
-        'pro': ['Accueil', 'Marché & risque', 'Statistiques Sectorielles', 'Point de Presse & Actualité', 'Alertes & Exports PDF/Excel', 'Agent IA Financier', 'Académie Finance CFA', 'Analyse technique', 'Comparaison', 'Analyse fondamentale', 'Screening', 'Portefeuille', 'IA Prévisionnelle', 'Compte Virtuel', 'Messagerie', 'Abonnement'],
+        'pro': ['BVM Analytics Pro', 'Accueil', 'Marché & risque', 'Statistiques Sectorielles', 'Point de Presse & Actualité', 'Alertes & Exports PDF/Excel', 'Agent IA Financier', 'Académie Finance CFA', 'Analyse technique', 'Comparaison', 'Analyse fondamentale', 'Screening', 'Portefeuille', 'IA Prévisionnelle', 'Compte Virtuel', 'Messagerie', 'Abonnement'],
         'free': ['Accueil', 'Marché & risque', 'Point de Presse & Actualité', 'Messagerie', 'Abonnement']
     }
     _allow = None if user_role == "admin" else _ROLE_ALLOWED.get(user_role, _ROLE_ALLOWED['free'])
     if _allow is not None:
         import messaging as _msg_mod
         _unread_msg = _msg_mod.get_unread_count(int(current_user["id"]), user_role)
-        _msg_label = f"\U0001f4e9 Messagerie ({_unread_msg})" if _unread_msg > 0 else "\U0001f4e9 Messagerie"
+        _msg_label = f"🔴 Messagerie ({_unread_msg} nouveau)" if _unread_msg > 0 else "\U0001f4e9 Messagerie"
+    if _unread_msg > 0:
+        st.sidebar.error(f"🔔 Vous avez **{_unread_msg}** nouveau(x) message(s) dans votre Messagerie !")
         pages_map = {k: v for k, v in pages_map.items() if v in _allow}
     _qp_pg = st.query_params.get("page", "")
     _opts_pg = list(pages_map.keys())
@@ -961,7 +972,7 @@ with st.sidebar:
     st.query_params["page"] = str(page)
     st.divider()
 
-@st.cache_data(ttl=900)
+@st.cache_data(ttl=60)
 def get_cached_tickers():
     base = set(an.load_tickers())
     try:
@@ -1025,7 +1036,7 @@ def pct(x): return "–" if pd.isna(x) else f"{x:.2%}"
 st.sidebar.markdown("---")
 if user_role in ("admin", "moderator"):
     st.sidebar.markdown("### 🌐 Données de Marché")
-    if st.sidebar.button("🔄 Actualiser les données", use_container_width=True, help="Met à jour les indices et les cotations de la base de données."):
+    if st.sidebar.button("🔄 Actualiser les données", width='stretch', help="Met à jour les indices et les cotations de la base de données."):
         import market_sync
         with st.sidebar.status("Mise à jour en cours...", expanded=True) as status:
             res_sync = market_sync.sync_all_sources(tickers)
@@ -1050,7 +1061,7 @@ st.sidebar.markdown("### 🏛️ Indices Phares BVMT")
 import market_sync as _ms_idx
 import db_manager
 
-@st.cache_data(ttl=900, show_spinner=False)
+@st.cache_data(ttl=60, show_spinner=False)
 def get_cached_market_indices():
     try:
         with db_manager.get_db_connection() as conn:
@@ -1115,7 +1126,7 @@ elif page == "Compte Virtuel":
 
 elif page == "Accueil":
     st.subheader("🏛️ Tableau de bord général – Bourse de Tunis (BVMT)")
-    @st.cache_data(ttl=900)
+    @st.cache_data(ttl=60)
     def get_market_summary(tickers_list):
         if not tickers_list:
             return pd.DataFrame()
@@ -1155,12 +1166,12 @@ elif page == "Accueil":
             top5 = df_summary.sort_values("Var. Période (%)", ascending=False).head(5)
             fig_g = go.Figure(go.Bar(x=top5["Var. Période (%)"], y=top5["Valeur"], orientation="h", marker_color="#10B981", text=top5["Var. Période (%)"].apply(lambda x: f"{x:+.2f}%"), textposition="auto"))
             fig_g.update_layout(title="🟢 Top 5 Meilleures Performances", yaxis=dict(autorange="reversed"), height=280, margin=dict(l=10, r=10, t=40, b=10), template="plotly_white")
-            st.plotly_chart(fig_g, use_container_width=True, config={"displayModeBar": False})
+            st.plotly_chart(fig_g, width='stretch', config={"displayModeBar": False})
         with c_l:
             flop5 = df_summary.sort_values("Var. Période (%)", ascending=True).head(5)
             fig_l = go.Figure(go.Bar(x=flop5["Var. Période (%)"], y=flop5["Valeur"], orientation="h", marker_color="#EF4444", text=flop5["Var. Période (%)"].apply(lambda x: f"{x:+.2f}%"), textposition="auto"))
             fig_l.update_layout(title="🔴 Top 5 Plus Fortes Baisses", yaxis=dict(autorange="reversed"), height=280, margin=dict(l=10, r=10, t=40, b=10), template="plotly_white")
-            st.plotly_chart(fig_l, use_container_width=True, config={"displayModeBar": False})
+            st.plotly_chart(fig_l, width='stretch', config={"displayModeBar": False})
 
     st.markdown("---")
     with st.expander(f"📋 Annuaire & Fiches Boursières des {len(tickers)} valeurs disponibles", expanded=True):
@@ -1171,7 +1182,7 @@ elif page == "Accueil":
             clicked_btn = False
             cols = st.columns(6)
             for idx, tk in enumerate(sorted(tickers)):
-                if cols[idx % 6].button(f"📈 {tk}", key=f"btn_tk_{tk}", use_container_width=True):
+                if cols[idx % 6].button(f"📈 {tk}", key=f"btn_tk_{tk}", width='stretch'):
                     st.session_state["accueil_fiche_ticker"] = tk
                     clicked_btn = True
 
@@ -1233,14 +1244,19 @@ elif page == "Accueil":
                         height=260, template="plotly_white", margin=dict(l=10, r=10, t=40, b=10),
                         hovermode="x unified"
                     )
-                    st.plotly_chart(fig_mini, use_container_width=True, config=dict(displayModeBar=False))
+                    st.plotly_chart(fig_mini, width='stretch', config=dict(displayModeBar=False))
 
                 # Données financières fondamentales liées
                 if not df_fin.empty:
                     st.markdown(f"**📑 Derniers états financiers enregistrés pour {fiche_ticker} :**")
-                    st.dataframe(df_fin.drop(columns=["id"], errors="ignore").fillna("\u2014"), use_container_width=True, hide_index=True)
+                    st.dataframe(df_fin.drop(columns=["id"], errors="ignore").fillna("\u2014"), width='stretch', hide_index=True)
                 else:
                     st.caption(f"Aucun état financier annuel enregistré pour {fiche_ticker} (importable via '⚙️ Administration des données').")
+
+elif page == "BVM Analytics Pro":
+    import importlib, bvm_analytics_pro
+    importlib.reload(bvm_analytics_pro)
+    bvm_analytics_pro.render_bvm_analytics_pro()
 
 elif page == "Marché & risque":
     with st.container(border=True):
@@ -1256,10 +1272,10 @@ elif page == "Marché & risque":
         for c, (k, v) in zip(cols, s.items()):
             c.metric(k, f"{v:.2f}" if k == "Ratio de Sharpe" else pct(v))
     st.plotly_chart(go.Figure(go.Scatter(x=close.index, y=close, name=t)).update_layout(
-        title=f"Cours de clôture – {t}", height=380), use_container_width=True)
+        title=f"Cours de clôture – {t}", height=380), width='stretch')
     dd = an.drawdown(close)
     st.plotly_chart(go.Figure(go.Scatter(x=dd.index, y=dd, fill="tozeroy", name="Drawdown")).update_layout(
-        title="Drawdown", yaxis_tickformat=".0%", height=280), use_container_width=True)
+        title="Drawdown", yaxis_tickformat=".0%", height=280), width='stretch')
 
     st.subheader("Synthèse de toutes les valeurs")
     rows = {tk: an.risk_summary(an.load_prices(tk)["close"], rf) for tk in tickers}
@@ -1269,7 +1285,7 @@ elif page == "Marché & risque":
             _df_syn[_col] = _df_syn[_col].apply(lambda v: f'{v:.2%}' if isinstance(v, (int, float)) and pd.notna(v) else '\u2014')
     if 'Ratio de Sharpe' in _df_syn.columns:
         _df_syn['Ratio de Sharpe'] = _df_syn['Ratio de Sharpe'].apply(lambda v: f'{v:.2f}' if isinstance(v, (int, float)) and pd.notna(v) else '\u2014')
-    st.dataframe(_df_syn.fillna('\u2014'), use_container_width=True)
+    st.dataframe(_df_syn.fillna('\u2014'), width='stretch')
 
 # ---------------------------------------------------------------- Technique
 
@@ -1303,7 +1319,7 @@ elif page == "Marché & risque":
             }
         ))
         fig_fg.update_layout(height=280, margin=dict(l=20, r=20, t=50, b=10))
-        st.plotly_chart(fig_fg, use_container_width=True)
+        st.plotly_chart(fig_fg, width='stretch')
 
     with col_d:
         st.markdown("**Composantes de l'indice (0 a 100)**")
@@ -1318,7 +1334,7 @@ elif page == "Marché & risque":
             opts = list(("Eleve", "Modere", "A surveiller"))
             niveaux = st.multiselect("Filtrer par niveau d'alerte :", options=opts, default=opts)
             filtered_anom = anom_df.loc[anom_df.Niveau.isin(niveaux)] if niveaux else anom_df
-            st.dataframe(filtered_anom, use_container_width=True, hide_index=True)
+            st.dataframe(filtered_anom, width='stretch', hide_index=True)
         else:
             st.info("Aucune anomalie majeure detectee sur les 5 dernieres seances.")
     else:
@@ -1327,7 +1343,7 @@ elif page == "Marché & risque":
     st.divider()
     st.subheader("Palmares des OPCVM Tunisiens (SICAV / FCP)")
     if not _opcvm_df.empty:
-        st.dataframe(_opcvm_df, use_container_width=True, hide_index=True)
+        st.dataframe(_opcvm_df, width='stretch', hide_index=True)
     else:
         st.info("Aucune donnee OPCVM disponible.")
 
@@ -1430,7 +1446,7 @@ elif page == "Analyse technique":
     _tm2.metric('Plus Haut 52 sem.', f'{_hi52:.3f} TND', f'{_dist_hi:.2f}% vs sommet')
     _tm3.metric('Couloir 52 semaines', f'{_pos_52:.0f}%', 'Zone haute' if _pos_52 >= 75 else ('Zone basse' if _pos_52 <= 25 else 'Zone médiane'))
     _tm4.metric('Stop-Loss ATR(14)', f'{_sl_atr:.3f} TND', f'{_sl_pct:.2f}% (ATR={_atr14:.3f})')
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width='stretch')
 
 # ---------------------------------------------------------------- Comparaison
 elif page == "Comparaison":
@@ -1448,11 +1464,11 @@ elif page == "Comparaison":
     else:
         base100 = px / px.iloc[0] * 100
         st.plotly_chart(go.Figure([go.Scatter(x=base100.index, y=base100[c], name=c) for c in base100]).update_layout(
-            title="Performance relative (base 100)", height=420), use_container_width=True)
+            title="Performance relative (base 100)", height=420), width='stretch')
         corr = px.pct_change().dropna().corr()
         st.plotly_chart(go.Figure(go.Heatmap(z=corr.values, x=corr.columns, y=corr.index, zmin=-1, zmax=1,
                                              colorscale="RdBu", text=corr.round(2).values, texttemplate="%{text}"))
-                        .update_layout(title="Corrélation des rendements quotidiens", height=450), use_container_width=True)
+                        .update_layout(title="Corrélation des rendements quotidiens", height=450), width='stretch')
 
 # ---------------------------------------------------------------- Fondamental
 elif page == "Analyse fondamentale":
@@ -1468,7 +1484,7 @@ elif page == "Analyse fondamentale":
     st.subheader("📊 Derniers ratios fondamentaux par valeur")
     st.caption("PER, PBR et rendement calculés sur la base du dernier cours enregistré.")
     _df_disp = latest[show].round(2).astype(object).where(latest[show].notna(), "—")
-    st.dataframe(_df_disp, use_container_width=True)
+    st.dataframe(_df_disp, width='stretch')
 
     with st.container(border=True):
         t = st.selectbox("Valeur", sorted(ratios.ticker.unique()))
@@ -1508,10 +1524,10 @@ elif page == "Analyse fondamentale":
     c1.plotly_chart(go.Figure([go.Bar(x=d.index, y=d.revenue, name="CA"),
                                go.Bar(x=d.index, y=d.net_income, name="Résultat net")])
                     .update_layout(barmode="group", title=f"{t} – CA et résultat net", height=350),
-                    use_container_width=True)
+                    width='stretch')
     c2.plotly_chart(go.Figure([go.Scatter(x=d.index, y=d["ROE %"], name="ROE %"),
                                go.Scatter(x=d.index, y=d["Marge nette %"], name="Marge nette %")])
-                    .update_layout(title=f"{t} – rentabilité", height=350), use_container_width=True)
+                    .update_layout(title=f"{t} – rentabilité", height=350), width='stretch')
 
 # ---------------------------------------------------------------- Screening
 
@@ -1547,7 +1563,7 @@ elif page == "Screening":
 
     st.subheader(f"{len(res)} valeur(s) filtr\u00e9e(s) sur {len(uni)} sociétés cot\u00e9es")
     _res_sorted = res.sort_values(sort_col, ascending=asc).round(2) if not res.empty else res
-    st.dataframe(_res_sorted.fillna("\u2014"), use_container_width=True)
+    st.dataframe(_res_sorted.fillna("\u2014"), width='stretch')
     if not _res_sorted.empty:
         st.download_button(
             "\U0001f4e5 Exporter les r\u00e9sultats du Screening (CSV)",
@@ -1589,7 +1605,7 @@ elif page == "Portefeuille":
                 st.rerun()
             except Exception as e:
                 st.error(e)
-        st.dataframe(tx, use_container_width=True)
+        st.dataframe(tx, width='stretch')
         if not tx.empty:
             rid = st.selectbox("Supprimer la transaction n°", tx["id"])
             if st.button("Supprimer"):
@@ -1700,11 +1716,11 @@ elif page == "Portefeuille":
             for _c in _num_cols:
                 if _c in _disp_pos.columns:
                     _disp_pos[_c] = pd.to_numeric(_disp_pos[_c], errors="coerce")
-            st.dataframe(_disp_pos.fillna("\u2014").style.format({"Quantit\u00e9": lambda v: f"{v:,.0f}" if isinstance(v, (int, float)) and pd.notna(v) else "\u2014", "PRU": lambda v: f"{v:,.3f}" if isinstance(v, (int, float)) and pd.notna(v) else "\u2014", "Cible +7% net": lambda v: f"{v:,.3f}" if isinstance(v, (int, float)) and pd.notna(v) else "\u2014", "Co\u00fbt de revient": lambda v: f"{v:,.0f}" if isinstance(v, (int, float)) and pd.notna(v) else "\u2014", "Dernier cours": lambda v: f"{v:,.3f}" if isinstance(v, (int, float)) and pd.notna(v) else "\u2014", "Valeur de march\u00e9": lambda v: f"{v:,.0f}" if isinstance(v, (int, float)) and pd.notna(v) else "\u2014", "+/- value latente": lambda v: f"{v:+,.0f}" if isinstance(v, (int, float)) and pd.notna(v) else "\u2014", "+/- value latente %": lambda v: f"{v:+.2%}" if isinstance(v, (int, float)) and pd.notna(v) else "\u2014", "Gain net %": lambda v: f"{v:+.2%}" if isinstance(v, (int, float)) and pd.notna(v) else "\u2014", "+/- value r\u00e9alis\u00e9e": lambda v: f"{v:,.0f}" if isinstance(v, (int, float)) and pd.notna(v) else "\u2014", "Poids": lambda v: f"{v:.1%}" if isinstance(v, (int, float)) and pd.notna(v) else "\u2014"}), use_container_width=True)
+            st.dataframe(_disp_pos.fillna("\u2014").style.format({"Quantit\u00e9": lambda v: f"{v:,.0f}" if isinstance(v, (int, float)) and pd.notna(v) else "\u2014", "PRU": lambda v: f"{v:,.3f}" if isinstance(v, (int, float)) and pd.notna(v) else "\u2014", "Cible +7% net": lambda v: f"{v:,.3f}" if isinstance(v, (int, float)) and pd.notna(v) else "\u2014", "Co\u00fbt de revient": lambda v: f"{v:,.0f}" if isinstance(v, (int, float)) and pd.notna(v) else "\u2014", "Dernier cours": lambda v: f"{v:,.3f}" if isinstance(v, (int, float)) and pd.notna(v) else "\u2014", "Valeur de march\u00e9": lambda v: f"{v:,.0f}" if isinstance(v, (int, float)) and pd.notna(v) else "\u2014", "+/- value latente": lambda v: f"{v:+,.0f}" if isinstance(v, (int, float)) and pd.notna(v) else "\u2014", "+/- value latente %": lambda v: f"{v:+.2%}" if isinstance(v, (int, float)) and pd.notna(v) else "\u2014", "Gain net %": lambda v: f"{v:+.2%}" if isinstance(v, (int, float)) and pd.notna(v) else "\u2014", "+/- value r\u00e9alis\u00e9e": lambda v: f"{v:,.0f}" if isinstance(v, (int, float)) and pd.notna(v) else "\u2014", "Poids": lambda v: f"{v:.1%}" if isinstance(v, (int, float)) and pd.notna(v) else "\u2014"}), width='stretch')
             if not held.empty:
                 st.plotly_chart(go.Figure(go.Pie(labels=held["Valeur"], values=held["Valeur de marché"], hole=.45))
                                 .update_layout(title="Allocation (valeur de marché)", height=380),
-                                use_container_width=True)
+                                width='stretch')
         with tab_perf:
             perf = pf.performance(tx, an.load_close_matrix(sorted(tx.ticker.unique())))
             if perf.empty:
@@ -1717,9 +1733,9 @@ elif page == "Portefeuille":
                         c.metric(k, f"{v:.2f}" if k == "Ratio de Sharpe" else pct(v))
                 st.plotly_chart(go.Figure(go.Scatter(x=perf.index, y=perf["indice"])).update_layout(
                     title="Indice de performance du portefeuille (base 100, hors flux)", height=380),
-                    use_container_width=True)
+                    width='stretch')
                 st.plotly_chart(go.Figure(go.Scatter(x=perf.index, y=perf["valeur"], fill="tozeroy")).update_layout(
-                    title="Valeur du portefeuille", height=300), use_container_width=True)
+                    title="Valeur du portefeuille", height=300), width='stretch')
 
     st.markdown("---")
     with st.expander("🧠 Optimisation Quantitative de Portefeuille (Markowitz Strict – Normes UCITS)", expanded=True):
@@ -1862,8 +1878,8 @@ elif page == "Portefeuille":
                 )
 
                 col_g1, col_g2 = st.columns(2)
-                col_g1.plotly_chart(fig_ef, use_container_width=True, config=dict(displayModeBar=False))
-                col_g2.plotly_chart(fig_corr, use_container_width=True, config=dict(displayModeBar=False))
+                col_g1.plotly_chart(fig_ef, width='stretch', config=dict(displayModeBar=False))
+                col_g2.plotly_chart(fig_corr, width='stretch', config=dict(displayModeBar=False))
 
                 # --- 5. Métriques & Tableau strict ---
                 st.markdown(f"#### 🎯 Allocation Optimale Sous Contrainte Stricte (Max {max_weight_pct}% / titre)")
@@ -1879,7 +1895,7 @@ elif page == "Portefeuille":
                     "Montant à allouer (TND)": np.round(best_w * capital_inv, 2),
                     "Poids Risque Min (%)": np.round(minv_w * 100, 2)
                 }).sort_values("Poids Optimal (%)", ascending=False)
-                st.dataframe(df_alloc, use_container_width=True, hide_index=True)
+                st.dataframe(df_alloc, width='stretch', hide_index=True)
             else:
                 st.warning("Historique commun insuffisant entre ces titres.")
         else:
@@ -1935,7 +1951,7 @@ elif page == "IA Prévisionnelle":
         fig.add_trace(go.Scatter(x=hx, y=r['closes'][-hl:], mode="lines", line=dict(color="#1E3A8A", width=2.5), name="Historique (60 séances)"))
         fig.add_trace(go.Scatter(x=fx, y=[lp]+list(r['median_path']), mode="lines+markers", line=dict(color="#059669", width=2.5, dash="dash"), name="Projection Médiane IA"))
         fig.update_layout(title=dict(text=f"Projection Prévisionnelle IA - {r['ticker']} (J+{ai_hor}) séances)", y=0.97), xaxis_title="Séances (0 = Dernière clôture)", yaxis_title="Cours (TND)", height=430, template="plotly_white", margin=dict(l=20, r=20, t=105, b=30), legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0))
-        st.plotly_chart(fig, use_container_width=True, config=dict(displayModeBar=False))
+        st.plotly_chart(fig, width='stretch', config=dict(displayModeBar=False))
     else:
         st.warning("Historique insuffisant pour la modélisation prévisionnelle sur ce titre.")
 
@@ -1944,7 +1960,7 @@ elif page == "IA Prévisionnelle":
     st.markdown(f"### 🏆 Palmarès IA Automatique : Top 10 des Opportunités BVMT (Horizon J+{ai_hor})")
     st.caption("Classement quantitatif calculé automatiquement sur l'ensemble des valeurs cotées de la base selon leur Score IA multi-facteurs.")
 
-    @st.cache_data(ttl=900)
+    @st.cache_data(ttl=60)
     def _cached_ai_scan(tks_tuple, hor):
         import ai_engine
         return ai_engine.scan_bvmt_opportunities(list(tks_tuple), horizon_days=hor)
@@ -1952,11 +1968,11 @@ elif page == "IA Prévisionnelle":
     df_scan = _cached_ai_scan(tuple(sorted(t for t in tickers if t.upper() not in ('PX1', 'PX2', 'TUNINDEX', 'TUNINDEX20'))), ai_hor)
     if not df_scan.empty:
         st.markdown("#### 🟢 Top 10 Meilleurs Scores IA")
-        st.dataframe(df_scan.head(10), use_container_width=True, hide_index=True)
+        st.dataframe(df_scan.head(10), width='stretch', hide_index=True)
         st.markdown("#### 🔴 Top 5 Sous Pression")
         st.dataframe(
             df_scan.tail(5).sort_values("Score IA (/100)", ascending=True),
-            use_container_width=True,
+            width='stretch',
             hide_index=True
         )
 
@@ -2023,7 +2039,7 @@ elif page == "Abonnement":
             )
             ref_in = st.text_input("Référence de transaction / N° de reçu", placeholder="ex: FLOUCI-94821 ou D17-849201")
             proof_file = st.file_uploader("📎 Joindre votre reçu de paiement (et votre Carte d'Étudiant pour le Pack Étudiant -50 %) [JPG, PNG, PDF]", type=["png", "jpg", "jpeg", "pdf"])
-            if st.form_submit_button("Confirmer ma demande d'activation", type="primary", use_container_width=True):
+            if st.form_submit_button("Confirmer ma demande d'activation", type="primary", width='stretch'):
                 amt = 450.0 if "Annuel" in sel_plan else (390.0 if ("Institutionnel" in sel_plan or "Trimestriel" in sel_plan) else (24.5 if "Étudiant" in sel_plan else 49.0))
                 _clean_ref = (ref_in or "").strip()
                 if len(_clean_ref) < 4:
@@ -2038,7 +2054,8 @@ elif page == "Abonnement":
                     st.stop()
                 os.makedirs("data/payment_proofs", exist_ok=True)
                 _ext = os.path.splitext(proof_file.name)[1].lower() or ".png"
-                _fname = f"proof_{current_user['username']}_{datetime.now().strftime('%Y%m%d_%H%M%S')}{_ext}"
+                from datetime import datetime as _dt
+                _fname = f"proof_{current_user['username']}_{_dt.now().strftime('%Y%m%d_%H%M%S')}{_ext}"
                 _raw_bytes = bytes(proof_file.getbuffer())
                 with open(os.path.join("data/payment_proofs", _fname), "wb") as _fp:
                     _fp.write(_raw_bytes)
@@ -2046,7 +2063,7 @@ elif page == "Abonnement":
                     import sqlite3 as _sq
                     _c_blob = _sq.connect("data/bvmt.db")
                     _c_blob.execute("CREATE TABLE IF NOT EXISTS payment_proof_blobs (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT, filename TEXT, mime TEXT, data BLOB, created_at TEXT)")
-                    _c_blob.execute("INSERT INTO payment_proof_blobs (username, filename, mime, data, created_at) VALUES (?, ?, ?, ?, ?)", (current_user["username"], _fname, getattr(proof_file, "type", ""), _raw_bytes, datetime.now().strftime("%Y-%m-%d %H:%M")))
+                    _c_blob.execute("INSERT INTO payment_proof_blobs (username, filename, mime, data, created_at) VALUES (?, ?, ?, ?, ?)", (current_user["username"], _fname, getattr(proof_file, "type", ""), _raw_bytes, _dt.now().strftime("%Y-%m-%d %H:%M")))
                     _c_blob.commit()
                     _c_blob.close()
                 except Exception:
@@ -2066,7 +2083,7 @@ elif page == "Abonnement":
         st.markdown("#### 📜 Historique de mes paiements")
         df_my_pay = auth_manager.list_payments(username=current_user["username"])
         if not df_my_pay.empty:
-            st.dataframe(df_my_pay, use_container_width=True, hide_index=True)
+            st.dataframe(df_my_pay, width='stretch', hide_index=True)
         else:
             st.caption("Aucune transaction enregistrée sur ce compte.")
 
