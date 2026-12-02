@@ -1,4 +1,4 @@
-﻿import io
+import io
 import sqlite3
 from datetime import datetime
 import pandas as pd
@@ -143,6 +143,31 @@ def render_alerts_and_exports_page(db_path: str = "data/bvmt.db", username: str 
 
     price_map = dict(zip(df_q["Code"], df_q["Cours (TND)"]))
     var_map = dict(zip(df_q["Code"], df_q["Var. Séance (%)"]))
+    try:
+        import market_sync as _ms
+        for _it in _ms.fetch_optiq_market_snapshot():
+            _ref = _it.get("referentiel") or {}
+            _tk = (_ref.get("ticker") or "").strip()
+            _px = float(_it.get("last") or _it.get("close") or 0.0)
+            if _tk and _px > 0:
+                price_map[_tk] = round(_px, 3)
+                var_map[_tk] = round(float(_it.get("change") or 0.0), 2)
+    except Exception:
+        pass
+    st.markdown("""<style>
+    div[data-testid="stDownloadButton"] button {
+        background-color: #1e3a8a !important;
+        color: #ffffff !important;
+        -webkit-text-fill-color: #ffffff !important;
+        border: none !important;
+        border-radius: 8px !important;
+        font-weight: 600 !important;
+        padding: 0.5rem 1.1rem !important;
+    }
+    div[data-testid="stDownloadButton"] button:hover {
+        background-color: #172554 !important;
+    }
+    </style>""", unsafe_allow_html=True)
 
     t_al, t_exp = st.tabs(["🔔 Mes Alertes de Marché", "📥 Export Excel & Fiches PDF"])
 
@@ -183,7 +208,9 @@ def render_alerts_and_exports_page(db_path: str = "data/bvmt.db", username: str 
             c1, c2, c3, c4 = st.columns([1.2, 1.5, 1, 1.5])
             a_tk = c1.selectbox("Valeur BVMT", df_q["Code"].tolist())
             a_cond = c2.selectbox("Condition", ["Prix >= Cible (TND)", "Prix <= Cible (TND)", "Variation Séance >= (%)", "Variation Séance <= (%)"])
-            a_val = c3.number_input("Seuil", value=float(price_map.get(a_tk, 10.0)), step=0.1, format="%.3f")
+            _is_pct = "(%)" in str(a_cond)
+            _def_val = 0.0 if _is_pct else float(price_map.get(a_tk, 10.0))
+            a_val = c3.number_input("Seuil", value=_def_val, step=0.01 if not _is_pct else 0.1, format="%.3f" if not _is_pct else "%.2f", key=f"seuil_{a_tk}_{_is_pct}")
             a_note = c4.text_input("Note (optionnel)", placeholder="Ex: Objectif prise de bénéfice")
             if st.form_submit_button("🔔 Activer l'alerte", type="primary"):
                 c_in = sqlite3.connect(db_path)
@@ -231,6 +258,6 @@ def render_alerts_and_exports_page(db_path: str = "data/bvmt.db", username: str 
             file_name=f"Note_Synthese_{sel_pdf_tk}_{datetime.now().strftime('%Y%m%d')}.pdf",
             mime="application/pdf",
             type="primary",
-            use_container_width=True
+            width='stretch'
         )
 
