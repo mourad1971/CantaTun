@@ -2025,19 +2025,40 @@ elif page == "Abonnement":
             proof_file = st.file_uploader("📎 Joindre votre reçu de paiement (et votre Carte d'Étudiant pour le Pack Étudiant -50 %) [JPG, PNG, PDF]", type=["png", "jpg", "jpeg", "pdf"])
             if st.form_submit_button("Confirmer ma demande d'activation", type="primary", use_container_width=True):
                 amt = 450.0 if "Annuel" in sel_plan else (390.0 if ("Institutionnel" in sel_plan or "Trimestriel" in sel_plan) else (24.5 if "Étudiant" in sel_plan else 49.0))
-                if "Étudiant" in sel_plan and proof_file is None:
-                    st.error("🎓 Pour bénéficier du Pack Étudiant à moitié prix (-50 %), veuillez obligatoirement joindre une copie lisible de votre carte d'étudiant en cours de validité.")
+                _clean_ref = (ref_in or "").strip()
+                if len(_clean_ref) < 4:
+                    st.error("Veuillez saisir la référence exacte de votre transaction (Flouci, D17 ou virement bancaire).")
                     st.stop()
-                _proof_tag = ""
-                if proof_file is not None:
-                    os.makedirs("data/payment_proofs", exist_ok=True)
-                    _ext = os.path.splitext(proof_file.name).lower() or ".png"
-                    _fname = f"proof_{current_user['username']}_{datetime.now().strftime('%Y%m%d_%H%M%S')}{_ext}"
-                    with open(os.path.join("data/payment_proofs", _fname), "wb") as _fp:
-                        _fp.write(proof_file.getbuffer())
-                    _proof_tag = f" [Reçu: {_fname}]"
-                ok_p, msg_p = auth_manager.submit_payment_request(current_user["id"], current_user["username"], sel_plan, amt, sel_method, (ref_in or "").strip() + _proof_tag)
+                if proof_file is None:
+                    st.error("Justificatif obligatoire : veuillez joindre une photo ou un PDF lisible de votre reçu de paiement (et carte étudiant pour le Pack Étudiant).")
+                    st.stop()
+                _df_exist = auth_manager.list_payments(username=current_user["username"])
+                if not _df_exist.empty and "Statut" in _df_exist.columns and (_df_exist["Statut"].astype(str).str.contains("attente|pending", case=False)).any():
+                    st.warning("Vous avez déjà une demande de paiement en attente de validation par l'administration.")
+                    st.stop()
+                os.makedirs("data/payment_proofs", exist_ok=True)
+                _ext = os.path.splitext(proof_file.name)[1].lower() or ".png"
+                _fname = f"proof_{current_user['username']}_{datetime.now().strftime('%Y%m%d_%H%M%S')}{_ext}"
+                _raw_bytes = bytes(proof_file.getbuffer())
+                with open(os.path.join("data/payment_proofs", _fname), "wb") as _fp:
+                    _fp.write(_raw_bytes)
+                try:
+                    import sqlite3 as _sq
+                    _c_blob = _sq.connect("data/bvmt.db")
+                    _c_blob.execute("CREATE TABLE IF NOT EXISTS payment_proof_blobs (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT, filename TEXT, mime TEXT, data BLOB, created_at TEXT)")
+                    _c_blob.execute("INSERT INTO payment_proof_blobs (username, filename, mime, data, created_at) VALUES (?, ?, ?, ?, ?)", (current_user["username"], _fname, getattr(proof_file, "type", ""), _raw_bytes, datetime.now().strftime("%Y-%m-%d %H:%M")))
+                    _c_blob.commit()
+                    _c_blob.close()
+                except Exception:
+                    pass
+                _proof_tag = f" [Reçu: {_fname}]"
+                ok_p, msg_p = auth_manager.submit_payment_request(current_user["id"], current_user["username"], sel_plan, amt, sel_method, _clean_ref + _proof_tag)
                 if ok_p:
+                    try:
+                        import cloud_sync
+                        cloud_sync.push_db_to_github(f"Paiement {current_user['username']}")
+                    except Exception:
+                        pass
                     st.success(msg_p)
                 else:
                     st.error(msg_p)

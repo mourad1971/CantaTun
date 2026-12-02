@@ -161,9 +161,20 @@ def render_messaging_page(user_id: int, user_name: str, user_role: str):
                     if subj.strip() and body.strip():
                         now = datetime.now().strftime("%Y-%m-%d %H:%M")
                         conn = sqlite3.connect(DB_PATH)
+                        dup = conn.execute("SELECT id FROM support_threads WHERE user_id = ? AND LOWER(TRIM(subject)) = LOWER(TRIM(?)) AND status != 'Fermé'", (int(user_id), subj.strip())).fetchone()
+                        if dup:
+                            conn.close()
+                            st.warning("Un ticket avec ce même objet est déjà ouvert. Répondez directement à l'intérieur de celui-ci ci-dessous.")
+                            st.stop()
                         cur = conn.execute("INSERT INTO support_threads (user_id, user_name, category, priority, subject, status, unread_user, unread_admin, updated_at) VALUES (?, ?, ?, ?, ?, 'Nouveau', 0, 1, ?)", (int(user_id), user_name, cat, prio, subj.strip(), now))
                         conn.execute("INSERT INTO support_messages (thread_id, sender_role, sender_name, body, created_at) VALUES (?, ?, ?, ?, ?)", (cur.lastrowid, user_role, user_name, body.strip(), now))
-                        conn.commit(); conn.close(); st.rerun()
+                        conn.commit(); conn.close()
+                        try:
+                            import cloud_sync
+                            cloud_sync.push_db_to_github(f"Ticket support {user_name}")
+                        except Exception:
+                            pass
+                        st.rerun()
             conn = sqlite3.connect(DB_PATH)
             my_t = pd.read_sql_query("SELECT * FROM support_threads WHERE user_id = ? ORDER BY unread_user DESC, id DESC", conn, params=(int(user_id),))
             conn.close()
