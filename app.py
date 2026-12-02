@@ -1173,8 +1173,8 @@ def _render_sidebar_idx(label, val, var_str, icon):
     st.sidebar.markdown(
         f"""
         <div style="background-color:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px 14px;margin-bottom:8px;">
-            <div style="font-size:0.95rem;color:#0f172a;">{icon} <b>{label} :</b> {val}</div>
-            <div style="font-size:0.9rem;font-weight:700;color:{color};margin-top:2px;">({v_clean}%)</div>
+            <span style="display:block;font-size:0.95rem;color:#0f172a !important;">{icon} <b>{label} :</b> {val}</span>
+            <span style="display:block;font-size:0.9rem;font-weight:700;color:{color} !important;-webkit-text-fill-color:{color} !important;margin-top:2px;">({v_clean}%)</span>
         </div>
         """,
         unsafe_allow_html=True,
