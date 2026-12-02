@@ -1189,7 +1189,15 @@ html body section[data-testid="stSidebar"] code.idx-pos {
 </style>
 """, unsafe_allow_html=True)
 
+def _fmt_idx_3d(v):
+    try:
+        num = float(str(v).replace(" ", "").replace(" ", "").replace(",", ".").strip())
+        return f"{num:,.3f}".replace(",", " ").replace(".", ",")
+    except Exception:
+        return str(v)
+
 def _render_sidebar_idx(label, val, var_str, icon):
+    val = _fmt_idx_3d(val)
     v_clean = str(var_str).strip()
     is_neg = v_clean.startswith("-") and v_clean not in ["-0,00", "-0.00", "-0"]
     cls = "idx-neg" if is_neg else "idx-pos"
