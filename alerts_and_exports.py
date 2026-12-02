@@ -156,13 +156,19 @@ def render_alerts_and_exports_page(db_path: str = "data/bvmt.db", username: str 
         pass
     st.markdown("""<style>
     div[data-testid="stDownloadButton"] button {
+        background: #1e3a8a !important;
         background-color: #1e3a8a !important;
         color: #ffffff !important;
-        -webkit-text-fill-color: #ffffff !important;
         border: none !important;
         border-radius: 8px !important;
         font-weight: 600 !important;
         padding: 0.5rem 1.1rem !important;
+    }
+    div[data-testid="stDownloadButton"] button * {
+        background: transparent !important;
+        background-color: transparent !important;
+        color: #ffffff !important;
+        -webkit-text-fill-color: #ffffff !important;
     }
     div[data-testid="stDownloadButton"] button:hover {
         background-color: #172554 !important;
