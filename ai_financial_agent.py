@@ -1,4 +1,4 @@
-﻿import re
+import re
 import sqlite3
 import numpy as np
 import pandas as pd
@@ -54,6 +54,44 @@ def _load_ai_knowledge_base(db_path: str = "data/bvmt.db"):
 
     return pd.DataFrame(records), macros
 
+
+import urllib.request, json as _json
+
+def _ask_local_ollama(user_prompt: str, quant_context: str, df_kb: pd.DataFrame, macros: dict) -> str:
+    try:
+        if urllib.request.urlopen("http://localhost:11434/api/tags", timeout=0.4).status != 200:
+            return ""
+        cols = [c for c in ["ticker", "name", "sector", "close", "var_1d", "perf_1m", "volatility"] if c in df_kb.columns]
+        top_movers = df_kb[cols].head(6).to_string(index=False) if (not df_kb.empty and cols) else ""
+        full_prompt = (
+            "Tu es l'Analyste Financier IA officiel de CantaTun (Bourse de Tunis - BVMT). "
+            "Réponds de manière claire et pédagogique en utilisant UNIQUEMENT les chiffres officiels ci-dessous.\n\n"
+            f"[MACRO BCT]\n{macros}\n\n[COTATIONS BVMT]\n{top_movers}\n\n"
+            f"[ANALYSE QUANTITATIVE]\n{quant_context[:650]}\n\n[QUESTION]\n{user_prompt}"
+        )
+        payload = _json.dumps({"model": "qwen2.5:1.5b", "prompt": full_prompt, "stream": False, "options": {"temperature": 0.3, "num_predict": 220}}).encode("utf-8")
+        req = urllib.request.Request("http://localhost:11434/api/generate", data=payload, headers={"Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=25) as resp:
+            txt = str(_json.loads(resp.read().decode("utf-8")).get("response") or "").strip()
+            if txt:
+                return f"🤖 **Synthèse IA Locale (Ollama • Qwen 2.5)**\n\n{txt}"
+    except Exception:
+        pass
+    try:
+        api_key = ""
+        try: api_key = str(st.secrets.get("LLM_API_KEY") or os.environ.get("LLM_API_KEY") or "").strip()
+        except Exception: api_key = str(os.environ.get("LLM_API_KEY") or "").strip()
+        if api_key:
+            url = "https://groq.com" if api_key.startswith("gsk_") else "https://huggingface.co"
+            mid = "qwen-2.5-32b" if api_key.startswith("gsk_") else "Qwen/Qwen2.5-7B-Instruct"
+            body = _json.dumps({"model": mid, "messages": [{"role": "user", "content": full_prompt}], "temperature": 0.25, "max_tokens": 450}).encode("utf-8")
+            req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json", "Authorization": f"Bearer {api_key}"})
+            with urllib.request.urlopen(req, timeout=20) as resp:
+                txt = str(_json.loads(resp.read().decode("utf-8"))["choices"][0]["message"]["content"] or "").strip()
+                if txt: return f"🌐 **Synthèse IA Cloud 24h/24 (Qwen 2.5)**\n\n{txt}"
+    except Exception:
+        pass
+    return ""
 
 def _generate_ai_answer(prompt: str, df_kb: pd.DataFrame, macros: dict) -> str:
     if df_kb.empty:
@@ -155,15 +193,15 @@ def render_ai_agent_page(db_path: str = "data/bvmt.db"):
     st.markdown("<div style='font-size:13px; font-weight:600; color:#64748b; margin-bottom:6px;'>💡 Questions rapides :</div>", unsafe_allow_html=True)
     b1, b2, b3, b4 = st.columns(4)
     quick_q = None
-    if b1.button("🎯 Analyse BIAT", use_container_width=True):
+    if b1.button("🎯 Analyse BIAT", width='stretch'):
         quick_q = "Analyse complète de la BIAT"
-    if b2.button("⚖️ Compare SFBT et DELICE", use_container_width=True):
+    if b2.button("⚖️ Compare SFBT et DELICE", width='stretch'):
         quick_q = "Compare SFBT et DELICE"
-    if b3.button("🏛️ Quel secteur privilégier ?", use_container_width=True):
+    if b3.button("🏛️ Quel secteur privilégier ?", width='stretch'):
         quick_q = "Quel secteur privilégier avec le taux BCT actuel ?"
-    if b4.button("🛡️ Valeurs les plus stables", use_container_width=True):
+    if b4.button("🛡️ Valeurs les plus stables", width='stretch'):
         quick_q = "Quelles sont les valeurs à faible risque les plus stables ?"
-    if st.button("🩺 Auditer mon Compte Virtuel (CTO / CEA) en temps réel", type="primary", use_container_width=True):
+    if st.button("🩺 Auditer mon Compte Virtuel (CTO / CEA) en temps réel", type="primary", width='stretch'):
         quick_q = "Audite mon compte virtuel"
 
     if "ai_chat_history" not in st.session_state:
@@ -182,6 +220,9 @@ def render_ai_agent_page(db_path: str = "data/bvmt.db"):
                 ans = _audit_user_virtual_portfolio(db_path, df_kb, macros)
             else:
                 ans = _generate_ai_answer(final_q, df_kb, macros)
+            ollama_ans = _ask_local_ollama(final_q, ans, df_kb, macros)
+            if ollama_ans:
+                ans = ollama_ans
         except Exception as _e:
             ans = f"⚠️ Détail technique : {_e}"
 
@@ -202,7 +243,7 @@ def render_ai_agent_page(db_path: str = "data/bvmt.db"):
             file_name=f"Audit_Portefeuille_QantaTun_{pd.Timestamp.now().strftime('%Y%m%d_%H%M')}.pdf",
             mime="application/pdf",
             type="secondary",
-            use_container_width=True,
+            width='stretch',
             key="dl_audit_pdf_btn"
         )
 
@@ -237,7 +278,7 @@ def render_ai_agent_page(db_path: str = "data/bvmt.db"):
             net_lbl = f"Coût net : **{f_prev['net_buy']:,.3f} DT**" if "Achat" in sel_mode else f"Produit net : **{f_prev['net_sell']:,.3f} DT**"
             st.caption(f"💹 Cours marché **{sel_tk}** : **{live_px:.3f} DT** | Brut : **{f_prev['gross']:,.3f} DT** | {net_lbl} *(frais & TVA inclus)* | Liquidités : **{live_cash:,.3f} DT**")
 
-        if c_go.button("🚀 Exécuter", type="primary", use_container_width=True, key="ia_bridge_go"):
+        if c_go.button("🚀 Exécuter", type="primary", width='stretch', key="ia_bridge_go"):
             import order_engine as oe
             conn_b = sqlite3.connect(db_path, timeout=20.0)
             uid_b = int(u_r[0]) if u_r else 1
