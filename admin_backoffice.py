@@ -40,7 +40,7 @@ def _bo_clear_session():
     conn.close()
 
 
-st.set_page_config(page_title="BVMT Analytics Pro — Back-Office Admin", page_icon="🛡️", layout="wide", initial_sidebar_state="expanded")
+st.set_page_config(page_title="βTAQ.AI — Bourse, Technologie & Analyse Quantitative — Back-Office Admin", page_icon="🛡️", layout="wide", initial_sidebar_state="expanded")
 st.markdown("""
 <style>
 section[data-testid="stSidebar"] {
@@ -125,9 +125,9 @@ st.sidebar.markdown(f"""
 """, unsafe_allow_html=True)
 
 _bo_menus = (
-    ["👥 Gestion Équipe & Clients (10 000)", "💳 Abonnements & Messagerie", "⚙️ Administration & Importation des Données", "💾 Sauvegardes (PC / Cloud / USB)", "🛡️ Sécurité & Anti-Brute Force"]
+    ["👥 Gestion Équipe & Clients (10 000)", "💳 Abonnements & Messagerie", "📊 Suivi des Internautes", "⚙️ Administration & Importation des Données", "💾 Sauvegardes (PC / Cloud / USB)", "🛡️ Sécurité & Anti-Brute Force"]
     if user_role == "admin" else
-    ["👥 Gestion Équipe & Clients (10 000)", "💳 Abonnements & Messagerie", "⚙️ Administration & Importation des Données"]
+    ["👥 Gestion Équipe & Clients (10 000)", "💳 Abonnements & Messagerie", "📊 Suivi des Internautes", "⚙️ Administration & Importation des Données"]
 )
 bo_tab = st.sidebar.radio(
     "Console d'Administration :",
@@ -152,7 +152,7 @@ finally:
 
 st.markdown("""
 <div style="background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 100%);color:#ffffff;padding:14px 22px;border-radius:10px;margin-bottom:16px;box-shadow:0 3px 10px rgba(15,23,42,0.08);">
-  <div style="font-size:18px;font-weight:800;letter-spacing:-0.01em;">🛡️ BVMT Analytics Pro — Console d'Administration & Opérations</div>
+  <div style="font-size:18px;font-weight:800;letter-spacing:-0.01em;">🛡️ βTAQ.AI — Bourse, Technologie & Analyse Quantitative — Console d'Administration & Opérations</div>
   <div style="font-size:12.5px;opacity:0.88;margin-top:2px;">Environnement cloisonné • Gestion abonnés, validation paiements, support et données marché</div>
 </div>
 """, unsafe_allow_html=True)
@@ -283,26 +283,32 @@ elif bo_tab == "💳 Abonnements & Messagerie":
     _tab_pay, _tab_msg = st.tabs(["💳 Validation Paiements D17 / Virement", "📩 Messagerie & Support Abonnés"])
     with _tab_pay:
         st.markdown("#### 🛡️ Espace Équipe : Validation des Paiements Clients")
-        st.caption("Vérifiez la référence D17 ou le virement reçu puis validez en un clic pour activer automatiquement l'accès Pro du client.")
-        with st.expander("⚙️ Configurer les coordonnées de paiement (D17, RIB, Carte Devise & Carte Bancaire)", expanded=False):
+        st.caption("Vérifiez la référence D17, Flouci, carte ou virement reçu puis validez en un clic pour activer automatiquement l'accès Pro du client.")
+        with st.expander("⚙️ Paramétrer les 5 Moyens de Paiement (D17, Flouci, RIB, Carte Bancaire & Carte Devise)", expanded=False):
             _p_cur = auth_manager.get_payment_details()
-            with st.form("edit_pay_coords_form"):
+            with st.form("edit_5_pay_form"):
                 _c1, _c2 = st.columns(2)
-                _in_ben = _c1.text_input("Bénéficiaire / Titulaire", value=_p_cur.get("beneficiary", "CantaTun"))
-                _in_d17 = _c2.text_input("Numéro D17 / Flouci", value=_p_cur.get("d17_number", ""))
-                _in_bnk = _c1.text_input("Banque (RIB)", value=_p_cur.get("bank_name", ""))
-                _in_rib = _c2.text_input("Numéro RIB", value=_p_cur.get("rib_number", ""))
-                _in_fxn = _c1.text_input("Réseau / Devise (Carte Devise)", value=_p_cur.get("fx_card_network", "Carte Internationale EUR / USD"))
-                _in_fxc = _c2.text_input("N° Carte en Devise / IBAN SWIFT", value=_p_cur.get("fx_card_number", ""))
-                _in_cpv = _c1.text_input("Cartes acceptées (Paiement par carte)", value=_p_cur.get("card_pay_provider", "CIB / e-Dinar / Visa / Mastercard"))
-                _in_cpl = _c2.text_input("Lien ou instruction Paiement par Carte", value=_p_cur.get("card_pay_link", ""))
-                if st.form_submit_button("💾 Enregistrer les coordonnées", use_container_width=True):
+                _in_ben = _c1.text_input("Bénéficiaire / Titulaire", value=_p_cur.get("beneficiary", "βTAQ.AI"))
+                _in_bnk = _c2.text_input("Banque (RIB)", value=_p_cur.get("bank_name", ""))
+                _in_rib = _c1.text_input("Numéro RIB Bancaire", value=_p_cur.get("rib_number", ""))
+                _in_d17 = _c2.text_input("📱 Numéro D17 (La Poste Tunisienne)", value=_p_cur.get("d17_number", ""))
+                _in_flc = _c1.text_input("⚡ Numéro Wallet Flouci (TND)", value=_p_cur.get("flouci_number", _p_cur.get("d17_number", "")))
+                _in_cpv = _c2.text_input("💳 Cartes acceptées (Paiement par carte)", value=_p_cur.get("card_pay_provider", "CIB / e-Dinar / Visa / Mastercard"))
+                _in_cpl = _c1.text_input("🔗 Lien / Passerelle Paiement par Carte", value=_p_cur.get("card_pay_link", ""))
+                _in_fxn = _c2.text_input("🌍 Réseau / Devise (Carte Devise)", value=_p_cur.get("fx_card_network", "Carte Internationale EUR / USD"))
+                _in_fxc = st.text_input("🌍 N° Carte en Devise / IBAN SWIFT", value=_p_cur.get("fx_card_number", ""))
+                if st.form_submit_button("💾 Enregistrer les 5 moyens de paiement", use_container_width=True):
                     import sqlite3 as _sq_p
                     with _sq_p.connect("data/bvmt.db") as _cp_cfg:
-                        for _k_p, _v_p in [("beneficiary", _in_ben), ("d17_number", _in_d17), ("bank_name", _in_bnk), ("rib_number", _in_rib), ("fx_card_network", _in_fxn), ("fx_card_number", _in_fxc), ("card_pay_provider", _in_cpv), ("card_pay_link", _in_cpl)]:
+                        for _k_p, _v_p in [
+                            ("beneficiary", _in_ben), ("bank_name", _in_bnk), ("rib_number", _in_rib),
+                            ("d17_number", _in_d17), ("flouci_number", _in_flc),
+                            ("card_pay_provider", _in_cpv), ("card_pay_link", _in_cpl),
+                            ("fx_card_network", _in_fxn), ("fx_card_number", _in_fxc)
+                        ]:
                             _cp_cfg.execute("INSERT OR REPLACE INTO app_settings (key, value) VALUES (?, ?)", (_k_p, _v_p.strip()))
                         _cp_cfg.commit()
-                    st.success("Coordonnées de paiement mises à jour !")
+                    st.success("✅ Coordonnées des 5 moyens de paiement mises à jour !")
                     st.rerun()
         _df_all_pay = auth_manager.list_payments()
         if _df_all_pay is None or _df_all_pay.empty:
@@ -368,6 +374,11 @@ elif bo_tab == "💳 Abonnements & Messagerie":
             )
         except Exception as _e_msg:
             st.error("Erreur chargement messagerie : " + str(_e_msg))
+
+elif bo_tab == "📊 Suivi des Internautes":
+    import importlib as _imp_va, visitor_analytics as _va_mod
+    _imp_va.reload(_va_mod)
+    _va_mod.render_audience_dashboard()
 
 elif bo_tab == "⚙️ Administration & Importation des Données":
     if user_role == "admin":
@@ -538,6 +549,7 @@ elif bo_tab == "🛡️ Sécurité & Anti-Brute Force" and user_role == "admin":
         _logs = pd.read_sql("SELECT * FROM security_audit_log ORDER BY rowid DESC LIMIT 100", _c_sec)
         st.dataframe(_logs, width='stretch', hide_index=True)
     _c_sec.close()
+
 
 
 
