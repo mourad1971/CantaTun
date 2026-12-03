@@ -79,7 +79,7 @@ def _load_ai_knowledge_base(db_path: str = "data/bvmt.db"):
 import urllib.request, json as _json
 
 def _fmt_pct(v): return f'{v:+.2f}%' if isinstance(v, (int, float)) else 'N/A'
-def _ask_local_ollama(user_prompt: str, quant_context: str, df_kb: pd.DataFrame, macros: dict) -> str:
+def _ask_local_ollama(prompt: str, quant_context: str, df_kb: pd.DataFrame, macros: dict) -> str:
     try:
         cols = [c for c in ["ticker", "name", "sector", "n_obs", "close", "var_1d", "perf_1m", "perf_3m", "down_vol", "active_pct", "avg_vol_22d", "div_tnd", "div_yield_pct", "roe_pct", "per", "radar_carnet", "liq_tnd_22d", "ratio_ligne10k_liq_pct", "jours_absorption_10k"] if c in df_kb.columns]
         top_local = df_kb[cols].head(6).to_string(index=False) if (not df_kb.empty and cols) else ""
@@ -92,7 +92,7 @@ def _ask_local_ollama(user_prompt: str, quant_context: str, df_kb: pd.DataFrame,
         )
         try:
             if urllib.request.urlopen("http://localhost:11434/api/tags", timeout=0.4).status == 200:
-                p_loc = f"{base_instr}[COTATIONS BVMT]\n{top_local}\n\n[ANALYSE]\n{quant_context[:650]}\n\n[QUESTION]\n{user_prompt}"
+                p_loc = f"{base_instr}[COTATIONS BVMT]\n{top_local}\n\n[ANALYSE]\n{quant_context[:650]}\n\n[QUESTION]\n{prompt}"
                 payload = _json.dumps({"model": "qwen2.5:1.5b", "prompt": p_loc, "stream": False, "options": {"temperature": 0.25, "num_predict": 220}}).encode("utf-8")
                 req = urllib.request.Request("http://localhost:11434/api/generate", data=payload, headers={"Content-Type": "application/json"})
                 with urllib.request.urlopen(req, timeout=45) as resp:
@@ -100,7 +100,7 @@ def _ask_local_ollama(user_prompt: str, quant_context: str, df_kb: pd.DataFrame,
             if txt:
                 _cert = ""
                 for _tk in df_kb["ticker"]:
-                    if f" {_tk} " in f" {user_prompt.upper()} ":
+                    if f" {_tk} " in f" {prompt.upper()} ":
                         _r = df_kb[df_kb["ticker"] == _tk].iloc[0]
                         _cert += (
                             f"> 📌 **Fiche Certifiée Python (`{_tk}`) :** Cours `{_r['close']:.3f} TND` (`{_r['var_1d']:+.2f}%`) | "
