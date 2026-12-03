@@ -44,13 +44,13 @@ def _load_ai_knowledge_base(db_path: str = "data/bvmt.db"):
         perf_3m = ((c_last / c_3m) - 1.0) * 100.0
         rets = sub["close"].tail(65).pct_change().dropna()
         rets = rets[rets.abs() <= 0.15]; neg_rets = rets[rets < 0]; down_vol = float(np.sqrt((neg_rets ** 2).mean()) * np.sqrt(252) * 100.0) if len(neg_rets) >= 2 else 0.0; active_pct = float((sub["volume"].tail(65) > 0).mean() * 100.0)
-        avg_cap = float(sub["volume"].tail(22).mean())
+        avg_vol_22d = float(sub["volume"].tail(22).mean())
 
         records.append({
             "ticker": tk, "name": row["name"], "sector": row["sector"],
             "n_obs": int(len(sub)), "close": round(c_last, 3), "var_1d": round(var_1d, 2),
             "perf_1m": round(perf_1m, 2) if len(sub) >= 22 else "N/A", "perf_3m": round(perf_3m, 2) if len(sub) >= 65 else "N/A",
-            "down_vol": round(down_vol, 2), "active_pct": round(active_pct, 1), "avg_vol_22d": round(avg_cap, 0)
+            "down_vol": round(down_vol, 2), "active_pct": round(active_pct, 1), "avg_vol_22d": round(avg_vol_22d, 0)
         })
 
     return pd.DataFrame(records), macros
@@ -158,7 +158,7 @@ def _generate_ai_answer(prompt: str, df_kb: pd.DataFrame, macros: dict) -> str:
             f"| **Performance 1 Mois** | `{r1['perf_1m']:+.2f} %` | `{r2['perf_1m']:+.2f} %` |\n"
             f"| **Performance 3 Mois** | `{r1['perf_3m']:+.2f} %` | `{r2['perf_3m']:+.2f} %` |\n"
             f"| **Volatilité Annualisée** | `{r1['down_vol']:.1f} %` | `{r2['down_vol']:.1f} %` |\n"
-            f"| **Liquidité Moy. (TND/j)** | `{r1['avg_cap']:,.0f}` | `{r2['avg_cap']:,.0f}` |\n\n"
+            f"| **Liquidité Moy. (TND/j)** | `{r1['avg_vol_22d']:,.0f}` | `{r2['avg_vol_22d']:,.0f}` |\n\n"
             f"**Synthèse IA :** Sur les 3 derniers mois, **{t1 if (r1['perf_3m'] if isinstance(r1['perf_3m'], (int, float)) else -999) >= (r2['perf_3m'] if isinstance(r2['perf_3m'], (int, float)) else -999) else t2}** affiche le meilleur momentum (`{max((r1['perf_3m'] if isinstance(r1['perf_3m'], (int, float)) else 0.0), (r2['perf_3m'] if isinstance(r2['perf_3m'], (int, float)) else 0.0)):+.2f}%`), tandis que **{t1 if r1['down_vol'] <= r2['down_vol'] else t2}** présente le profil le moins volatil (`{min(r1['down_vol'], r2['down_vol']):.1f}%`)."
         )
 
@@ -178,7 +178,7 @@ def _generate_ai_answer(prompt: str, df_kb: pd.DataFrame, macros: dict) -> str:
             f"- **Secteur :** {r['sector']} | **Dernier cours :** `{r['close']:.3f} TND` (`{r['var_1d']:+.2f}%` sur la séance)\n"
             f"- **Dynamique de prix :** Tendance **{tendance}** (`{_fmt_pct(r['perf_1m'])}` sur 1 mois | `{_fmt_pct(r['perf_3m'])}` sur 3 mois)\n"
             f"- **Force Relative Sectorielle :** `{rel_sec:+.2f}%` par rapport à la moyenne de son secteur (`{sec_perf_3m:+.2f}%`)\n"
-            f"- **Profil de Risque :** **{profil_risque}** (Volatilité annualisée : `{r['down_vol']:.1f}%` | Liquidité moyenne : `{r['avg_cap']:,.0f} TND/jour`)\n"
+            f"- **Profil de Risque :** **{profil_risque}** (Volatilité annualisée : `{r['down_vol']:.1f}%` | Liquidité moyenne : `{r['avg_vol_22d']:,.0f} TND/jour`)\n"
             f"- **Contexte Macro 2026 :** Avec un taux directeur BCT à **{bct_val}** et une inflation à **{inf_val}**, privilégiez une entrée fractionnée en intégrant les frais d'intermédiation (`0,6 %`) et le plafond réglementaire UCITS (`10 %` max par ligne)."
         )
 
