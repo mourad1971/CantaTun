@@ -182,7 +182,7 @@ def _generate_ai_answer(prompt: str, df_kb: pd.DataFrame, macros: dict) -> str:
             f"- **Secteur :** {r['sector']} | **Dernier cours :** `{r['close']:.3f} TND` (`{r['var_1d']:+.2f}%` sur la séance)\n"
             f"- **Dynamique de prix :** Tendance **{tendance}** (`{_fmt_pct(r['perf_1m'])}` sur 1 mois | `{_fmt_pct(r['perf_3m'])}` sur 3 mois)\n"
             f"- **Force Relative Sectorielle :** `{rel_sec:+.2f}%` par rapport à la moyenne de son secteur (`{sec_perf_3m:+.2f}%`)\n"
-            f"- **Profil de Risque :** **{profil_risque}** (Volatilité annualisée : `{r['down_vol']:.1f}%` | Liquidité moyenne : `{r['avg_vol_22d']:,.0f} TND/jour`)\n"
+            f"- **Profil de Risque :** **{profil_risque}** (Volatilité annualisée : `{r['down_vol']:.1f}%` | Liquidité moyenne : `{r['avg_vol_22d']:,.0f} titres/séance`)\n"
             f"- **Contexte Macro 2026 :** Avec un taux directeur BCT à **{bct_val}** et une inflation à **{inf_val}**, privilégiez une entrée fractionnée en intégrant les frais d'intermédiation (`0,6 %`) et le plafond réglementaire UCITS (`10 %` max par ligne)."
         )
 
