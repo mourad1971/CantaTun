@@ -198,10 +198,12 @@ def _generate_ai_answer(prompt: str, df_kb: pd.DataFrame, macros: dict) -> str:
         tit_list = "🛡️ Top 5 des valeurs les moins volatiles (Profil Prudent)"
     elif any(k in q.lower() for k in ["portefeuille", "allocation", "investir", "placer", "repartir", "répartir"]):
         import re as _re
+        from datetime import datetime as _dt
         _m = _re.search(r"(\d[\d\s\.,]{2,})\s*(?:tnd|dt|dinars?)?", q.lower())
         _cap = float(_re.sub(r"[^\d]", "", _m.group(1))) if _m else 100000.0
         if _cap < 1000:
             _cap = 100000.0
+
         _pool = stocks_only[
             (stocks_only["n_obs"] >= 22)
             & (stocks_only["liq_tnd_22d"] >= 10000)
@@ -209,41 +211,81 @@ def _generate_ai_answer(prompt: str, df_kb: pd.DataFrame, macros: dict) -> str:
         ].copy()
         if len(_pool) < 10:
             _pool = stocks_only[stocks_only["liq_tnd_22d"] > 0].copy()
+
+        _pool["_p1"] = pd.to_numeric(_pool["perf_1m"], errors="coerce").fillna(0.0)
         _pool["_p3"] = pd.to_numeric(_pool["perf_3m"], errors="coerce").fillna(0.0)
-        _pool["_score"] = _pool["_p3"] - 0.35 * _pool["down_vol"]
-        _pool = _pool.sort_values("_score", ascending=False)
-        _picked, _sec_cnt = [], {}
-        for _, _row in _pool.iterrows():
-            _s = str(_row["sector"])
-            if _sec_cnt.get(_s, 0) < 2:
-                _picked.append(_row)
-                _sec_cnt[_s] = _sec_cnt.get(_s, 0) + 1
-            if len(_picked) == 10:
-                break
-        _n_lines = max(len(_picked), 1)
-        _w_pct = round(100.0 / _n_lines, 1)
-        _line_tnd = _cap / _n_lines
-        _rows_ptf = []
-        _tot_investi, _tot_frais = 0.0, 0.0
-        for _r in _picked:
-            _qty = int(_line_tnd // _r["close"]) if _r["close"] > 0 else 0
-            _montant = _qty * _r["close"]
-            _frais = _montant * 0.006
-            _tot_investi += _montant
-            _tot_frais += _frais
-            _rows_ptf.append(
-                f"| **{_r['ticker']}** | {_r['sector']} | {_w_pct:.1f}% | {_qty} | {_r['close']:.3f} TND | {_montant:,.2f} TND | {_r['down_vol']:.1f}% | {_r['liq_tnd_22d']:,.0f} TND/j |"
+        _pool["_roe"] = pd.to_numeric(_pool["roe_pct"], errors="coerce").fillna(10.0)
+        _pool["_dy"] = pd.to_numeric(_pool["div_yield_pct"], errors="coerce").fillna(0.0)
+
+        _month = _dt.now().month
+        if _month in (1, 2, 3, 4, 5, 6):
+            _saison_lbl = "T1–T2 (Saison AG & Détachement Dividendes BVMT)"
+            _saison_bonus = _pool["_dy"] * 1.5
+        elif _month in (7, 8, 9):
+            _saison_lbl = "T3 (Saison Estivale — Consommation, Agro & Tourisme)"
+            _saison_bonus = _pool["sector"].str.contains("Agro|Conso|Distribution|Tourisme", case=False, na=False).astype(float) * 6.0
+        else:
+            _saison_lbl = "T4 (Publications 9M & Habillage de Bilan Fin d'Année)"
+            _saison_bonus = (_pool["_p1"] > 0).astype(float) * 4.0 + (_pool["_roe"] > 15).astype(float) * 3.0
+
+        _pool["_score_cons"] = (_pool["_dy"] * 2.0) + (_pool["_roe"] * 0.5) - (_pool["down_vol"] * 0.8) + (_pool["active_pct"] * 0.05)
+        _pool["_score_mod"] = (_pool["_p3"] * 0.5) + (_pool["_roe"] * 0.4) + (_pool["_dy"] * 0.8) - (_pool["down_vol"] * 0.4)
+        _pool["_score_dyn"] = (_pool["_p3"] * 0.8) + (_pool["_p1"] * 0.6) + _saison_bonus - (_pool["down_vol"] * 0.15)
+
+        def _build_ptf(df_src, score_col, max_per_sec, title, desc):
+            _df_s = df_src.sort_values(score_col, ascending=False)
+            _picked, _sec_cnt = [], {}
+            for _, _row in _df_s.iterrows():
+                _s = str(_row["sector"])
+                if _sec_cnt.get(_s, 0) < max_per_sec:
+                    _picked.append(_row)
+                    _sec_cnt[_s] = _sec_cnt.get(_s, 0) + 1
+                if len(_picked) == 10:
+                    break
+            _n = max(len(_picked), 1)
+            _w = round(100.0 / _n, 1)
+            _line_tnd = _cap / _n
+            _rows, _inv, _frais_tot = [], 0.0, 0.0
+            for _r in _picked:
+                _qty = int(_line_tnd // _r["close"]) if _r["close"] > 0 else 0
+                _mnt = _qty * _r["close"]
+                _fr = _mnt * 0.006
+                _inv += _mnt
+                _frais_tot += _fr
+                _rows.append(
+                    f"| **{_r['ticker']}** | {_r['sector']} | {_w:.1f}% | {_qty} | {_r['close']:.3f} | {_mnt:,.2f} TND | {_fmt_pct(_r['perf_3m'])} | {_r['down_vol']:.1f}% | {_r['div_yield_pct']}% |"
+                )
+            _cash = _cap - _inv - _frais_tot
+            return (
+                f"#### {title}\n"
+                f"*{desc}*\n\n"
+                f"| Ticker | Secteur | Poids | Qté | Cours | Montant | Perf 3M | Vol. Baissière | Rend. Div. |\n"
+                f"| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |\n"
+                + "\n".join(_rows)
+                + f"\n\n> **Bilan :** Investi `{_inv:,.2f} TND` | Frais BVMT (0,6 %) `{_frais_tot:,.2f} TND` | Liquidités restantes `{_cash:,.2f} TND`\n"
             )
-        _cash = _cap - _tot_investi - _tot_frais
-        _tbl = "\n".join(_rows_ptf)
+
+        _p1_md = _build_ptf(
+            _pool, "_score_cons", 2,
+            "🛡️ 1. Portefeuille Conservateur — Long Terme (> 2 ans)",
+            "Priorité à la préservation du capital, faible volatilité baissière, forte liquidité et dividendes récurrents (max 2 titres/secteur, ≤ 10 %/ligne)."
+        )
+        _p2_md = _build_ptf(
+            _pool, "_score_mod", 2,
+            "⚖️ 2. Portefeuille Modéré — Moyen Terme (6 à 18 mois)",
+            "Équilibre entre croissance bénéficiaire (ROE), rendement et maîtrise de la volatilité baissière (max 2 titres/secteur, ≤ 10 %/ligne)."
+        )
+        _p3_md = _build_ptf(
+            _pool, "_score_dyn", 3,
+            f"🚀 3. Portefeuille Dynamique — Rotation Saisonnière ({_saison_lbl})",
+            "Capture du momentum 1M/3M et des catalyseurs saisonniers BVMT avec rééquilibrage trimestriel (max 3 titres/secteur, ≤ 10 %/ligne)."
+        )
+
         return (
-            f"### 💼 Proposition de Portefeuille Diversifié UCITS BVMT (`{_cap:,.0f} TND`)\n"
-            f"- **Règles appliquées :** Plafond strict **≤ 10 % par ligne**, maximum **2 titres par secteur**, valeurs liquides (`≥ 10 000 TND/j`) sans anomalie carnet.\n\n"
-            f"| Ticker | Secteur | Poids | Qté | Cours | Montant | Vol. Baissière | Liquidité |\n"
-            f"| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |\n"
-            f"{_tbl}\n\n"
-            f"- **Capital alloué :** `{_tot_investi:,.2f} TND` | **Frais BVMT estimés (0,6 %) :** `{_tot_frais:,.2f} TND` | **Reliquat liquidités (non-rompus) :** `{_cash:,.2f} TND`\n"
-            f"- **Fiscalité Tunisie :** Dividendes soumis à retenue à la source libératoire de **10 %** ; plus-values exonérées après l'expiration de l'année civile suivant l'acquisition."
+            f"### 💼 3 Propositions de Portefeuille Diversifié UCITS BVMT (`{_cap:,.0f} TND`)\n"
+            f"- **Cadre réglementaire & exécution :** Plafond strict **≤ 10 % par ligne**, filtres carnet d'ordres actifs (`Radar : Normal`, liquidité `≥ 10 000 TND/j`), frais d'intermédiation BVMT (`0,6 %`) intégrés.\n"
+            f"- **Rappel fiscal Tunisie :** Dividendes soumis à retenue à la source libératoire de **10 %** ; plus-values exonérées après l'expiration de l'année civile suivant l'acquisition.\n\n"
+            f"{_p1_md}\n---\n{_p2_md}\n---\n{_p3_md}"
         )
     else:
         sub = stocks_only.assign(_p3=pd.to_numeric(stocks_only["perf_3m"], errors="coerce")).dropna(subset=["_p3"]).sort_values("_p3", ascending=False).head(5)
