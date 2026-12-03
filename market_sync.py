@@ -190,8 +190,8 @@ def sync_all_sources(known_tickers: list, db_path: str = "data/bvmt.db") -> dict
         cur = conn.cursor()
         for row in res_eq["rows"]:
             tk, dt, op, hi, lo, cl, vol = row
-        if not _is_valid_bvmt_quote(cur, tk, dt, cl, vol):
-            continue
+            if not _is_valid_bvmt_quote(cur, tk, dt, cl, vol):
+                continue
             cur.execute("DELETE FROM prices WHERE UPPER(ticker) = ? AND date = ?", (tk.upper(), dt))
             cur.execute(
                 "INSERT INTO prices (ticker, date, open, high, low, close, volume) VALUES (?, ?, ?, ?, ?, ?, ?)",
