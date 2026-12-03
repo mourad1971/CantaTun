@@ -2005,9 +2005,9 @@ elif page == "Abonnement":
         st.success(f"⭐ **Statut actif : Abonné Investisseur Pro** — Valide jusqu'au **{exp_date or 'Illimité'}**")
     elif real_role == "free":
         st.info("👤 **Statut actuel : Compte Découverte (Gratuit)** — Passez à l'offre Pro pour débloquer l'IA Prévisionnelle, le Palmarès Top 10 et l'Optimiseur UCITS.")
-
-    if real_role in ("free", "pro"):
-        c_p1, c_p2 = st.columns(2)
+    else:
+        st.info(f"🛡️ **Compte Équipe ({real_role.upper()})** — Aperçu complet des offres et des 4 moyens de paiement disponibles pour vos clients.")
+    if real_role in ("free", "pro", "admin", "moderator", "moderateur"):
         with c_p1:
             st.markdown("### 📅 Formule Mensuelle — `49 TND / mois`")
             st.markdown("""- Accès complet aux 75 valeurs BVMT
