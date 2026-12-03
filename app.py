@@ -2133,3 +2133,15 @@ elif page in ("Gestion Utilisateurs", "Import des données"):
 
 
 
+
+st.markdown("---")
+st.markdown(
+    """
+    <div id="cantatun-footer" style="text-align:center; padding:14px 10px 6px 10px; color:#5a6a7e; font-size:0.84rem; line-height:1.5;">
+        <strong>🏛️ CantaTun · Plateforme d'Analyse Financière &amp; Bourse des Valeurs Mobilières de Tunis (BVMT)</strong><br/>
+        <span>Données de marché &amp; indices officiels (TUNINDEX / TUNINDEX20) · Outil d'aide à la décision, gestion de portefeuille &amp; recherche quantitative</span><br/>
+        <span style="font-size:0.78rem; color:#7b8a9b;">© 2026 CantaTun — Tous droits réservés · Les analyses et simulations ne constituent pas un conseil en investissement personnalisé.</span>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
