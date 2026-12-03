@@ -60,9 +60,9 @@ import urllib.request, json as _json
 
 def _ask_local_ollama(user_prompt: str, quant_context: str, df_kb: pd.DataFrame, macros: dict) -> str:
     try:
-        cols = [c for c in ["ticker", "name", "sector", "close", "var_1d", "perf_1m", "perf_3m", "volatility", "avg_cap"] if c in df_kb.columns]
+        cols = [c for c in ["ticker", "name", "sector", "close", "var_1d", "perf_1m", "perf_3m", "down_vol", "active_pct", "avg_cap"] if c in df_kb.columns]
         top_local = df_kb[cols].head(6).to_string(index=False) if (not df_kb.empty and cols) else ""
-        top_cloud = df_kb[cols].sort_values("avg_cap", ascending=False).to_string(index=False) if (not df_kb.empty and cols) else ""
+        top_cloud = df_kb[df_kb["sector"] != "Indice"][cols].sort_values("avg_cap", ascending=False).to_string(index=False) if (not df_kb.empty and cols) else ""
         base_instr = (
             "Tu es l'Analyste Financier IA officiel de CantaTun (Bourse de Tunis - BVMT). "
             "Reponds directement et precisement a la question dans la MEME langue que l'utilisateur (francais ou arabe), "
