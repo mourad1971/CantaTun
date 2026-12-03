@@ -126,5 +126,5 @@ def render_audience_dashboard():
     c4.plotly_chart(px.bar(by_page, x="Page", y="Vues", title="Pages les Plus Consultées"), width="stretch")
 
     st.markdown("### 📋 Détail Géographique & Export")
-    st.download_button("⬇️ Exporter les statistiques (CSV)", by_reg.to_csv(index=False).encode("utf-8-sig"), "cantatun_audience_regions.csv", "text/csv", key="dl_aud_csv")
+    st.download_button("⬇️ Exporter les statistiques (CSV)", by_reg.to_csv(index=False).encode("utf-8-sig"), "btaq_ai_audience_regions.csv", "text/csv", key="dl_aud_csv")
     st.dataframe(by_reg, width="stretch", hide_index=True)
