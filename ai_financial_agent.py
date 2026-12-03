@@ -54,7 +54,7 @@ def _load_ai_knowledge_base(db_path: str = "data/bvmt.db"):
             "ticker": tk, "name": row["name"], "sector": row["sector"],
             "n_obs": int(len(sub)), "close": round(c_last, 3), "var_1d": round(var_1d, 2),
             "perf_1m": round(perf_1m, 2) if len(sub) >= 22 else "N/A", "perf_3m": round(perf_3m, 2) if len(sub) >= 65 else "N/A",
-            "down_vol": round(down_vol, 2), "active_pct": round(active_pct, 1), "avg_vol_22d": round(avg_vol_22d, 0)
+            "down_vol": round(down_vol, 2), "active_pct": round(active_pct, 1), "avg_vol_22d": round(avg_vol_22d, 0), "div_tnd": (round(fund_map[tk]["div"], 3) if tk in fund_map and fund_map[tk]["div"] is not None else "N/A"), "div_yield_pct": (round((fund_map[tk]["div"] / c_last) * 100.0, 2) if tk in fund_map and fund_map[tk]["div"] is not None and c_last > 0 else "N/A"), "roe_pct": (round(fund_map[tk]["roe"], 1) if tk in fund_map and fund_map[tk]["roe"] is not None else "N/A"), "per": (round(fund_map[tk]["per"], 1) if tk in fund_map and fund_map[tk]["per"] is not None else "N/A")
         })
 
     return pd.DataFrame(records), macros
