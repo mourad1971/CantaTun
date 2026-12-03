@@ -104,7 +104,7 @@ def _ask_local_ollama(user_prompt: str, quant_context: str, df_kb: pd.DataFrame,
                 if r.status_code == 200:
                     if not r.text.strip(): raise ValueError(f"Réponse vide (HTTP {r.status_code}) de {url}")
                     try:
-                        txt = str(r.json()["choices"][0]["message"]["content"] or "").strip()
+                        txt = str((r.json()["choices"][0]["message"].get("content") or r.json()["choices"][0]["message"].get("reasoning")) or "").strip()
                     except Exception as je:
                         raise ValueError(f"Format non-JSON ({je}) : {r.text[:200]}")
                     if txt:
