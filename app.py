@@ -2145,3 +2145,27 @@ st.markdown(
     """,
     unsafe_allow_html=True,
 )
+
+st.markdown(
+    """
+    <style id="cantatun-sidebar-toggle-fix">
+        header[data-testid="stHeader"] {
+            background: transparent !important;
+            visibility: visible !important;
+        }
+        [data-testid="collapsedControl"],
+        [data-testid="stSidebarCollapsedControl"],
+        button[data-testid="stBaseButton-headerNoPadding"] {
+            display: flex !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+            z-index: 999999 !important;
+            background-color: #ffffff !important;
+            border: 1px solid #d0d7de !important;
+            border-radius: 8px !important;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.12) !important;
+        }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
