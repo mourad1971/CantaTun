@@ -506,6 +506,10 @@ div[data-testid="stDataFrame"] {
 </style>
 """, unsafe_allow_html=True)
 
+_sb_btn_label = "☰ Ouvrir le menu latéral" if st.session_state.get("_sb_state") == "collapsed" else "✕ Fermer le menu latéral"
+if st.button(_sb_btn_label, key="cantatun_sb_toggle_main"):
+    st.session_state["_sb_state"] = "collapsed" if st.session_state.get("_sb_state") != "collapsed" else "expanded"
+    st.rerun()
 st.markdown("""
 <div class="main-header">
     <h1>📊 Plateforme d'Analyse Financière – BVMT</h1>
@@ -2129,3 +2133,4 @@ st.markdown(
     """,
     unsafe_allow_html=True,
 )
+
