@@ -1345,7 +1345,7 @@ elif page == "Marché & risque":
     _conn = _get_conn()
     _all_prices = pd.read_sql("SELECT * FROM prices", _conn)
     _all_comp = pd.read_sql("SELECT * FROM companies", _conn)
-    _opcvm_df = pd.read_sql("SELECT name AS Fonds, manager AS Gestionnaire, CASE WHEN risk IS NULL OR TRIM(CAST(risk AS TEXT)) IN ('', 'nan', 'NaN', 'None') THEN '\u2014' ELSE TRIM(CAST(risk AS TEXT)) END AS Risque, perf_1y AS 'Perf 1 an %', perf_3y AS 'Perf 3 ans %', MAX(date) AS Date FROM opcvm GROUP BY name ORDER BY perf_1y DESC", _conn)
+    _opcvm_df = pd.read_sql("SELECT name AS Fonds, manager AS Gestionnaire, CASE WHEN risk IS NULL OR TRIM(CAST(risk AS TEXT)) IN ('', 'nan', 'NaN', 'None') THEN '\u2014' ELSE TRIM(CAST(risk AS TEXT)) END AS Risque, perf_1y AS 'Perf 1 an %', perf_3y AS 'Perf 3 ans %', date AS Date FROM opcvm WHERE date = (SELECT MAX(date) FROM opcvm) ORDER BY perf_1y DESC", _conn)
     _conn.close()
 
     fg = an.bvmt_fear_greed_index(_all_prices)
@@ -1392,7 +1392,12 @@ elif page == "Marché & risque":
     st.divider()
     st.subheader("Palmares des OPCVM Tunisiens (SICAV / FCP)")
     if not _opcvm_df.empty:
-        st.dataframe(_opcvm_df, width='stretch', hide_index=True)
+        _opcvm_disp = _opcvm_df.copy()
+        _opcvm_disp["Perf 1 an %"] = _opcvm_disp["Perf 1 an %"].apply(lambda x: f"{x:+.3f} %" if pd.notnull(x) else "\u2014")
+        _opcvm_disp["Perf 3 ans %"] = _opcvm_disp["Perf 3 ans %"].apply(lambda x: f"{x:+.3f} %" if (pd.notnull(x) and abs(x) > 1e-6) else "\u2014")
+        st.dataframe(_opcvm_disp, width="stretch", hide_index=True)
+        _chart_df = _opcvm_df[["Fonds", "Perf 1 an %", "Perf 3 ans %"]].set_index("Fonds")
+        st.bar_chart(_chart_df)
     else:
         st.info("Aucune donnee OPCVM disponible.")
 
