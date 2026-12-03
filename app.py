@@ -508,8 +508,6 @@ div[data-testid="stDataFrame"] {
 
 st.markdown("""
 <div class="main-header">
-    if st.button("☰ Afficher / Masquer le menu latéral", key="btn_force_open_sidebar"):
-        st.components.v1.html("<script>const b = window.parent.document.querySelector(\"[data-testid=stExpandSidebarButton],[data-testid=collapsedControl] button,[data-testid=stSidebarCollapsedControl] button,header button\"); if(b){b.click();}</script>", height=0)
     <h1>📊 Plateforme d'Analyse Financière – BVMT</h1>
     <p>Outil d'aide à la décision, gestion de portefeuille et analyse des valeurs cotées à la Bourse de Tunis</p>
 </div>
@@ -2116,49 +2114,18 @@ st.markdown(
         <span>Données de marché &amp; indices officiels (TUNINDEX / TUNINDEX20) · Outil d'aide à la décision, gestion de portefeuille &amp; recherche quantitative</span><br/>
         <span style="font-size:0.78rem; color:#7b8a9b;">© 2026 CantaTun — Tous droits réservés · Les analyses et simulations ne constituent pas un conseil en investissement personnalisé.</span>
     </div>
-    <style id="cantatun-sidebar-toggle-fix">
-        header[data-testid="stHeader"] {
-            display: flex !important;
-            visibility: visible !important;
-            background: transparent !important;
-            z-index: 999990 !important;
-        }
-        [data-testid="collapsedControl"],
-        [data-testid="stSidebarCollapsedControl"],
-        [data-testid="stExpandSidebarButton"],
-        [data-testid="stSidebarCollapseButton"] button,
-        button[data-testid="stBaseButton-headerNoPadding"] {
-            display: inline-flex !important;
-            align-items: center !important;
-            justify-content: center !important;
+    <style>
+        header[data-testid="stHeader"] { background: transparent !important; visibility: visible !important; }
+        [data-testid="stExpandSidebarButton"], [data-testid="collapsedControl"] {
             visibility: visible !important;
             opacity: 1 !important;
-            position: fixed !important;
-            top: 10px !important;
-            left: 12px !important;
-            width: 38px !important;
-            height: 38px !important;
-            background-color: #0f294a !important;
-            color: #ffffff !important;
-            border: 2px solid #ffffff !important;
-            border-radius: 8px !important;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.25) !important;
-            z-index: 999999 !important;
-            cursor: pointer !important;
+            color: #0f294a !important;
         }
-        [data-testid="collapsedControl"] svg,
-        [data-testid="stSidebarCollapsedControl"] svg,
-        [data-testid="stExpandSidebarButton"] svg,
-        [data-testid="stSidebarCollapseButton"] svg,
-        button[data-testid="stBaseButton-headerNoPadding"] svg {
-            fill: #ffffff !important;
-            color: #ffffff !important;
-            stroke: #ffffff !important;
-            width: 20px !important;
-            height: 20px !important;
+        [data-testid="stExpandSidebarButton"] svg, [data-testid="collapsedControl"] svg {
+            fill: #0f294a !important;
+            color: #0f294a !important;
         }
     </style>
     """,
     unsafe_allow_html=True,
 )
-
