@@ -152,7 +152,7 @@ def render_accounts_and_subscriptions_admin(validator_name: str = "admin"):
                     else:
                         _ok_c, _msg_c = auth_manager.register_user(
                             _new_u.strip(),
-                            _new_em.strip() or f"{_new_u.strip()}@cantatun.tn",
+                            _new_em.strip() or f"{_new_u.strip()}@btaq.tn",
                             _new_pw.strip(),
                             _new_fn.strip() or _new_u.strip()
                         )
@@ -213,7 +213,7 @@ def render_accounts_and_subscriptions_admin(validator_name: str = "admin"):
         with st.container(border=True):
             st.markdown("##### ⚙️ Paramétrage des 5 Moyens de Paiement (Affichés aux clients)")
             c_m1, c_m2 = st.columns(2)
-            ben = c_m1.text_input("Bénéficiaire / Titulaire", value=str(det.get("beneficiary", "CantaTun")), key="cfg_ben")
+            ben = c_m1.text_input("Bénéficiaire / Titulaire", value=str(det.get("beneficiary", "βTAQ.AI")), key="cfg_ben")
             bank = c_m2.text_input("Banque (RIB)", value=str(det.get("bank_name", "")), key="cfg_bank")
             rib = c_m1.text_input("Numéro RIB Bancaire", value=str(det.get("rib_number", "")), key="cfg_rib")
             d17 = c_m2.text_input("📱 Numéro D17 (La Poste Tunisienne)", value=str(det.get("d17_number", "")), key="cfg_d17")
