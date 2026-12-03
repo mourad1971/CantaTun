@@ -70,6 +70,49 @@ def _generate_ai_answer(prompt: str, df_kb: pd.DataFrame, macros: dict) -> str:
     q = prompt.strip()
     q_up = q.upper()
     q_low = q.lower()
+    # Priorite 1 : Analyse comparative & arbitrage OPCVM / FCP / CEA
+    if any(k in q_low for k in ["fcp", "opcvm", "sicav", "cea", "fonds"]):
+        try:
+            import sqlite3 as _sq
+            _c = _sq.connect("data/bvmt.db")
+            _rows = _c.execute("SELECT name, manager, perf_1y, perf_3y, date FROM opcvm WHERE date = (SELECT MAX(date) FROM opcvm) ORDER BY perf_1y DESC").fetchall()
+            _c.close()
+            if _rows:
+                _cea_rows = [r for r in _rows if "cea" in str(r[0]).lower()]
+                _target = _cea_rows if ("cea" in q_low and _cea_rows) else _rows
+                _top = _target[0]
+                _p1 = _safe_num(_top[2])
+                _p3 = _safe_num(_top[3])
+                _bct = _safe_num(macros.get("bct", 7.0), 7.0)
+                _inf = _safe_num(macros.get("inflation", 5.6), 5.6)
+                _spread_bct = _p1 - _bct
+                _spread_inf = _p1 - _inf
+                _second = _target[1] if len(_target) > 1 else _top
+                _p1_sec = _safe_num(_second[2])
+
+                _table_rows = "\n".join([
+                    f"| **{r[0]}** | {r[1]} | **{_safe_num(r[2]):+.3f} %** | "
+                    + (f"{_safe_num(r[3]):+.3f} %" if abs(_safe_num(r[3])) > 1e-6 else "?")
+                    + f" | {_safe_num(r[2]) - _bct:+.2f} pts |"
+                    for r in _target[:6]
+                ])
+                _lbl = "FCP CEA" if ("cea" in q_low and _cea_rows) else "OPCVM / FCP Tunisiens"
+                return (
+                    f"### ?? Analyse Comparative & Arbitrage {_lbl} ? ?TAQ.AI (S?ance du {_top[4]})\n\n"
+                    f"| Fonds | Gestionnaire | Perf. 1 an | Perf. 3 ans | ?cart vs BCT ({_bct:.2f}%) |\n"
+                    f"| :--- | :--- | :---: | :---: | :---: |\n"
+                    f"{_table_rows}\n\n"
+                    f"#### ?? Diagnostic Quantitatif & Macro?conomique\n"
+                    f"- **Leader du segment :** **{_top[0]}** (*{_top[1]}*) domine avec **{_p1:+.3f} %** sur 1 an"
+                    + (f" et **{_p3:+.3f} %** cumul?s sur 3 ans" if abs(_p3) > 1e-6 else "") + ".\n"
+                    f"- **Surperformance r?elle :** Par rapport au taux directeur BCT (**{_bct:.2f} %**) et ? l'inflation (**{_inf:.2f} %**), ce fonds d?gage un exc?dent brut de **{_spread_bct:+.2f} points** sur le taux mon?taire et **{_spread_inf:+.2f} points** de rendement r?el positif.\n\n"
+                    f"#### ?? Strat?gie d'Arbitrage & Optimisation Fiscale CEA\n"
+                    f"- **Arbitrage C?ur / Satellite :** Combinez une allocation principale sur le leader dynamique (**{_top[0]}** ? **{_p1:+.3f} %**) avec un fonds bancaire de r?f?rence comme **{_second[0]}** (**{_p1_sec:+.3f} %**) afin de lisser le risque de gestion tout en captant la hausse du TUNINDEX.\n"
+                    f"- **Levier Fiscal CEA :** L'investissement via un **Compte ?pargne en Actions (CEA)** permet de d?duire les sommes investies de l'assiette imposable (IRPP) sous r?serve du blocage r?glementaire de 5 ans, amplifiant significativement le rendement net apr?s imp?t."
+                )
+        except Exception:
+            pass
+
 
     # Detecter les tickers mentionnes dans la question
     all_tickers = df_kb["ticker"].tolist()
@@ -128,35 +171,6 @@ def _generate_ai_answer(prompt: str, df_kb: pd.DataFrame, macros: dict) -> str:
             f"- **Profil de Risque :** **{profil_risque}** (Volatilité annualisée : `{r['volatility']:.1f}%` | Liquidité moyenne : `{r['avg_cap']:,.0f} TND/jour`)\n"
             f"- **Contexte Macro 2026 :** Avec un taux directeur BCT à **{bct_val}** et une inflation à **{inf_val}**, privilégiez une entrée fractionnée en intégrant les frais d'intermédiation (`0,6 %`) et le plafond réglementaire UCITS (`10 %` max par ligne)."
         )
-
-    # Cas OPCVM / FCP / CEA
-    if any(k in q_low for k in ["fcp", "opcvm", "sicav", "cea", "fonds"]):
-        try:
-            import sqlite3 as _sq
-            _c = _sq.connect("data/bvmt.db")
-            _rows = _c.execute("SELECT name, manager, perf_1y, perf_3y, date FROM opcvm WHERE date = (SELECT MAX(date) FROM opcvm) ORDER BY perf_1y DESC").fetchall()
-            _c.close()
-            if _rows:
-                _cea_rows = [r for r in _rows if "cea" in str(r[0]).lower()]
-                _target = _cea_rows if ("cea" in q_low and _cea_rows) else _rows
-                _top = _target[0]
-                _p1 = _safe_num(_top[2])
-                _p3 = _safe_num(_top[3])
-                _p3_txt = f" | Perf 3 ans : **{_p3:+.3f} %**" if abs(_p3) > 1e-6 else ""
-                _list_md = "\n".join([
-                    f"- **{r[0]}** ({r[1]}) : **{_safe_num(r[2]):+.3f} %** sur 1 an"
-                    + (f" ({_safe_num(r[3]):+.3f} % sur 3 ans)" if abs(_safe_num(r[3])) > 1e-6 else "")
-                    for r in _target[:5]
-                ])
-                _lbl = "FCP CEA" if ("cea" in q_low and _cea_rows) else "OPCVM / FCP Tunisiens"
-                return (
-                    f"### ?? Palmar?s {_lbl} ? Donn?es ?TAQ.AI au {_top[4]}\n"
-                    f"Le fonds en t?te du classement est **{_top[0]}** (g?r? par *{_top[1]}*) avec une performance de **{_p1:+.3f} %** sur 1 an{_p3_txt}.\n\n"
-                    f"**Top 5 du classement actualis? :**\n{_list_md}\n\n"
-                    f"*?? Avantage fiscal CEA : Les versements sur un Compte ?pargne en Actions ouvrent droit ? une d?duction fiscale selon la l?gislation tunisienne en vigueur.*"
-                )
-        except Exception:
-            pass
 
     # Cas 3 : Recommandation sectorielle / macro
     if any(k in q_low for k in ["secteur", "macro", "bct", "taux", "investir", "allocation"]):
