@@ -137,6 +137,26 @@ def render_accounts_and_subscriptions_admin(validator_name: str = "admin"):
                 st.rerun()
 
         st.divider()
+        with st.expander("🔑 Modifier / Réinitialiser le mot de passe d'un compte", expanded=True):
+            with sqlite3.connect(DB_PATH, timeout=5) as _c_pw:
+                _pw_rows = _c_pw.execute("SELECT id, username, full_name, role FROM users ORDER BY id ASC").fetchall()
+            _pw_choices = [f"#{r[0]} — {r[1]} ({r[2] or ''}) [{r[3]}]" for r in _pw_rows]
+            if _pw_choices:
+                _pc1, _pc2 = st.columns(2)
+                _sel_pw_u = _pc1.selectbox("Compte utilisateur à modifier", _pw_choices, key="asa_pwd_user_sel")
+                _new_pw_val = _pc2.text_input("Nouveau mot de passe *", type="password", key="asa_pwd_new_val")
+                if st.button("🔑 Enregistrer le nouveau mot de passe", type="primary", key="asa_pwd_save_btn"):
+                    if len(_new_pw_val.strip()) < 4:
+                        st.warning("Veuillez saisir un mot de passe d'au moins 4 caractères.")
+                    else:
+                        _pw_uid = int(_sel_pw_u.split("—")[0].replace("#", "").strip())
+                        import hashlib as _hl_pw
+                        _hashed = auth_manager._hash_password(_new_pw_val.strip()) if hasattr(auth_manager, "_hash_password") else _hl_pw.sha256(_new_pw_val.strip().encode()).hexdigest()
+                        with sqlite3.connect(DB_PATH, timeout=5) as _c_pw2:
+                            _c_pw2.execute("UPDATE users SET password_hash = ? WHERE id = ?", (_hashed, _pw_uid))
+                            _c_pw2.commit()
+                        st.success("Mot de passe mis à jour avec succès !")
+
         with st.expander("🗑️ Suppression définitive d'un compte utilisateur", expanded=False):
             with sqlite3.connect(DB_PATH, timeout=5) as _c_du:
                 _all_u_rows = _c_du.execute("SELECT id, username, full_name, role FROM users ORDER BY id ASC").fetchall()
@@ -183,5 +203,6 @@ def render_accounts_and_subscriptions_admin(validator_name: str = "admin"):
                     _c_cfg.commit()
                 st.success("✅ Coordonnées des 5 moyens de paiement mises à jour !")
                 st.rerun()
+
 
 
