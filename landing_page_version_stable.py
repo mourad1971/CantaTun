@@ -11,7 +11,6 @@ def render_public_vitrine():
         '<div style="display:inline-block; background:#1d4ed8; color:#ffffff; font-size:11px; '
         'font-weight:700; letter-spacing:0.6px; padding:4px 12px; border-radius:20px; margin-bottom:10px;">'
         '🏛️ PLACE FINANCIÈRE DE TUNIS (BVMT) • ANALYSE QUANTITATIVE &amp; IA</div>'
-        ''
         '<p style="color:#e2e8f0 !important; -webkit-text-fill-color:#e2e8f0 !important; font-size:14px; '
         'margin:0 0 16px 0; line-height:1.55;">'
         'Terminal complet d\'aide à la décision dédié aux investisseurs tunisiens : '
@@ -178,11 +177,11 @@ def render_public_vitrine():
     st.markdown(
         '<div style="margin-top:28px; padding:22px 24px; background:#f8fafc; border-top:2px solid #1e3a8a; border-radius:10px; color:#475569; font-size:12.5px; line-height:1.6;">'
         '<div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:20px; padding-bottom:14px; border-bottom:1px solid #e2e8f0;">'
-        '<div><div style="font-size:13.5px; font-weight:700; color:#0f172a; margin-bottom:4px;">🏛️ CantaTun</div><div>Terminal d\'analyse quantitative, sectorielle et prévisionnelle dédié à la Bourse des Valeurs Mobilières de Tunis (BVMT) et aux OPCVM.</div></div>'
+        '<div><div style="font-size:13.5px; font-weight:700; color:#0f172a; margin-bottom:4px;">🏛️ BVMT Analytics Pro</div><div>Terminal d\'analyse quantitative, sectorielle et prévisionnelle dédié à la Bourse des Valeurs Mobilières de Tunis (BVMT) et aux OPCVM.</div></div>'
         '<div><div style="font-size:13.5px; font-weight:700; color:#0f172a; margin-bottom:4px;">📐 Standards &amp; Méthodologie</div><div>Modélisation hybride calibrée BVMT (1 500 trajectoires, seuils ±6,09 %, backtest historique) • Allocation UCITS (5/10/40) • Fiscalité tunisienne (CTO/CEA, frais 0,60 %).</div></div>'
         '<div><div style="font-size:13.5px; font-weight:700; color:#0f172a; margin-bottom:4px;">🛡️ Sécurité &amp; Gouvernance</div><div>Architecture à isolation de comptes (CTO / CEA), sauvegarde chiffrée des portefeuilles et synchronisation automatisée des données de marché.</div></div>'
         '</div>'
-        '<div style="padding-top:12px; font-size:11.5px; color:#64748b;">ℹ️ <b>Avertissement réglementaire :</b> CantaTun est un outil d\'aide à l\'analyse quantitative et financière. Les indicateurs, simulations et projections fournis sont présentés à titre purement informatif et ne constituent pas un conseil en investissement personnalisé.</div>'
+        '<div style="padding-top:12px; font-size:11.5px; color:#64748b;">ℹ️ <b>Avertissement réglementaire :</b> BVMT Analytics Pro est un outil d\'aide à l\'analyse quantitative et financière. Les indicateurs, simulations et projections fournis sont présentés à titre purement informatif et ne constituent pas un conseil en investissement personnalisé.</div>'
         '</div>',
         unsafe_allow_html=True
     )
@@ -195,4 +194,3 @@ def render_public_vitrine():
     except Exception:
         pass
     st.markdown("<div style='height:95px;'></div>", unsafe_allow_html=True)
-
