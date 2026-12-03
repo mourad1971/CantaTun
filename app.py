@@ -2106,34 +2106,6 @@ elif page == "Abonnement":
 elif page in ("Gestion Utilisateurs", "Import des données"):
     st.warning("🛡️ Module réservé au Back-Office Administrateur isolé (port 8502).")
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 st.markdown("---")
 st.markdown(
     """
@@ -2142,11 +2114,6 @@ st.markdown(
         <span>Données de marché &amp; indices officiels (TUNINDEX / TUNINDEX20) · Outil d'aide à la décision, gestion de portefeuille &amp; recherche quantitative</span><br/>
         <span style="font-size:0.78rem; color:#7b8a9b;">© 2026 CantaTun — Tous droits réservés · Les analyses et simulations ne constituent pas un conseil en investissement personnalisé.</span>
     </div>
-    """,
-    unsafe_allow_html=True,
-
-st.markdown(
-    """
     <style id="cantatun-sidebar-toggle-fix">
         header[data-testid="stHeader"] {
             display: flex !important;
