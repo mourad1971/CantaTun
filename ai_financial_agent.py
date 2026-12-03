@@ -89,14 +89,14 @@ def _ask_local_ollama(user_prompt: str, quant_context: str, df_kb: pd.DataFrame,
             p_cld = f"{base_instr}[COTATIONS BVMT (40 VALEURS)]\n{top_cloud}\n\n[ANALYSE]\n{quant_context[:1400]}\n\n[QUESTION]\n{user_prompt}"
             import requests as _req
             if api_key.startswith("gsk_"):
-                targets = [("https://groq.com", "qwen-2.5-32b"), ("https://groq.com", "llama-3.3-70b-versatile")]
+                targets = [("https://://groq.com", "qwen-2.5-32b"), ("https://://groq.com", "llama-3.3-70b-versatile")]
             elif api_key.startswith("sk-or-"):
-                targets = [("https://openrouter.ai", "openrouter/free"), ("https://openrouter.ai", "qwen/qwen-2.5-7b-instruct:free")]
+                targets = [("https://openrouter.ai/api/v1/chat/completions", "openrouter/free"), ("https://openrouter.ai/api/v1/chat/completions", "qwen/qwen-2.5-7b-instruct:free")]
             else:
                 targets = [
-                    ("https://openrouter.ai", "openrouter/free"),
-                    ("https://openrouter.ai", "openrouter/free"),
-                    ("https://openrouter.ai", "meta-llama/llama-3.3-70b-instruct:free"),
+                    ("https://openrouter.ai/api/v1/chat/completions", "openrouter/free"),
+                    ("https://openrouter.ai/api/v1/chat/completions", "openrouter/free"),
+                    ("https://openrouter.ai/api/v1/chat/completions", "meta-llama/llama-3.3-70b-instruct:free"),
                 ]
             last_err = ""
             for url, mid in targets:
@@ -499,5 +499,8 @@ def _build_audit_pdf_bytes(markdown_text: str) -> bytes:
         out.extend(f"{off:010d} 00000 n \n".encode("ascii"))
     out.extend(f"trailer << /Size {len(objs)+1} /Root 1 0 R >>\nstartxref\n{xref_pos}\n%%EOF".encode("ascii"))
     return bytes(out)
+
+
+
 
 
