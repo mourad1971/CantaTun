@@ -966,7 +966,7 @@ with st.sidebar:
     _msg_label: "Messagerie",
         "🤖 IA Analytique & Prévisionnelle": "IA Prévisionnelle",
         "💳 Abonnement & Paiement": "Abonnement",
-    **({"👥 Gestion Comptes & Clients (10k)": "Admin_Clients", "⚙️ Paiements & 5 Moyens": "Admin_Paiements", "📊 Suivi des Internautes": "Admin_Visiteurs"} if real_role == "admin" else {})
+    **({"👥 Gestion Comptes & Clients (10k)": "Admin_Clients", "⚙️ Paiements & 5 Moyens": "Admin_Paiements", "📊 Suivi des Internautes": "Admin_Visiteurs"} if str((current_user or {}).get("role", "")).lower() == "admin" else {})
     }
     _ROLE_ALLOWED = {
         'admin': None,
@@ -2105,6 +2105,7 @@ elif page == "Abonnement":
 
 elif page in ("Gestion Utilisateurs", "Import des données"):
     st.warning("🛡️ Module réservé au Back-Office Administrateur isolé (port 8502).")
+
 
 
 
