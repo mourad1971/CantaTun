@@ -1,4 +1,4 @@
-import threading
+﻿import threading
 import db_security
 db_security.harden_database()
 import os
@@ -33,7 +33,7 @@ import db_manager
 
 import sqlite3
 
-@st.cache_data(ttl=45)
+@st.cache_data(ttl=300)
 def get_liquidity_metrics(ticker: str, db_path: str = "data/bvmt.db") -> dict:
     try:
         with db_manager.get_db_connection() as conn:
@@ -105,11 +105,12 @@ def simulate_bvmt_trade(prix_achat: float, quantite: int, prix_vente_cible: floa
 
 st.markdown("""<link rel="manifest" href="/app/static/mobile/manifest.json"><meta name="theme-color" content="#0f172a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="BVMT Pro">""", unsafe_allow_html=True)
 st.set_page_config(
-    page_title="CantaTun",
+    page_title="BVMT Analytics Pro",
     page_icon="📈",
     layout="wide",
     initial_sidebar_state="auto"
 )
+
 st.markdown('''
 <style>
 /* Masquer bouton Deploy et barres parasites */
@@ -184,30 +185,39 @@ section[data-testid="stSidebar"] div[role="radiogroup"] label p {
 }
 
 /* CHARTE UNIFIEE DE TOUS LES BOUTONS (Secondaires, Exports CSV/PDF/Excel, Liens, Formulaires) */
+[data-testid="stAppViewContainer"] [data-testid="stDownloadButton"] button,
+[data-testid="stAppViewContainer"] [data-testid="stDownloadButton"] button *,
+[data-testid="stAppViewContainer"] button[kind="secondary"],
+[data-testid="stAppViewContainer"] button[kind="secondary"] *,
+[data-testid="stAppViewContainer"] [data-testid="stBaseButton-secondary"],
+[data-testid="stAppViewContainer"] [data-testid="stBaseButton-secondary"] *,
+[data-testid="stAppViewContainer"] a[data-testid="stLinkButton"],
+[data-testid="stAppViewContainer"] a[data-testid="stLinkButton"] *,
+section[data-testid="stSidebar"] button[kind="secondary"],
+section[data-testid="stSidebar"] button[kind="secondary"] * {
+    background-color: #ffffff !important;
+    color: #1e3a8a !important;
+    -webkit-text-fill-color: #1e3a8a !important;
+    border-color: #1e3a8a !important;
+    font-weight: 700 !important;
+}
+
+[data-testid="stAppViewContainer"] [data-testid="stDownloadButton"] button,
 [data-testid="stAppViewContainer"] button[kind="secondary"],
 [data-testid="stAppViewContainer"] [data-testid="stBaseButton-secondary"],
 [data-testid="stAppViewContainer"] a[data-testid="stLinkButton"],
 section[data-testid="stSidebar"] button[kind="secondary"] {
-    background-color: #ffffff !important;
-    color: #1e3a8a !important;
     border: 1.5px solid #1e3a8a !important;
     border-radius: 8px !important;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06) !important;
 }
-[data-testid="stAppViewContainer"] button[kind="secondary"] *,
-[data-testid="stAppViewContainer"] [data-testid="stBaseButton-secondary"] *,
-[data-testid="stAppViewContainer"] a[data-testid="stLinkButton"] *,
-section[data-testid="stSidebar"] button[kind="secondary"] * {
-    background: transparent !important;
-    color: #1e3a8a !important;
-    -webkit-text-fill-color: #1e3a8a !important;
-    font-weight: 700 !important;
-}
+
+[data-testid="stAppViewContainer"] [data-testid="stDownloadButton"] button:hover,
 [data-testid="stAppViewContainer"] button[kind="secondary"]:hover,
 [data-testid="stAppViewContainer"] [data-testid="stBaseButton-secondary"]:hover,
 [data-testid="stAppViewContainer"] a[data-testid="stLinkButton"]:hover,
 section[data-testid="stSidebar"] button[kind="secondary"]:hover {
     background-color: #eff6ff !important;
-    color: #172554 !important;
 }
 
 /* CHARTE UNIFIEE DES BOUTONS PRIMAIRES */
@@ -461,28 +471,26 @@ button[kind="primary"] {
 
 /* Contraste garanti sur TOUS les boutons (Download, Secondary, Primary, Link) */
 div[data-testid="stDownloadButton"] > button,
-div[data-testid="stDownloadButton"] > a {
-    background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%) !important;
-    background-color: #1e3a8a !important;
-    color: #ffffff !important;
-    border: none !important;
+button[kind="secondary"],
+a[data-testid="stLinkButton"] {
+    background-color: #ffffff !important;
+    color: #1e3a8a !important;
+    border: 1.5px solid #1e3a8a !important;
     border-radius: 8px !important;
+    font-weight: 700 !important;
 }
 div[data-testid="stDownloadButton"] > button *,
-div[data-testid="stDownloadButton"] > a *,
-div[data-testid="stDownloadButton"] p,
-div[data-testid="stDownloadButton"] span,
-div[data-testid="stDownloadButton"] div {
-    background: transparent !important;
-    background-color: transparent !important;
-    color: #ffffff !important;
-    -webkit-text-fill-color: #ffffff !important;
+button[kind="secondary"] *,
+a[data-testid="stLinkButton"] * {
+    color: #1e3a8a !important;
     font-weight: 700 !important;
 }
 div[data-testid="stDownloadButton"] > button:hover,
-div[data-testid="stDownloadButton"] > a:hover {
-    background: #172554 !important;
-    background-color: #172554 !important;
+button[kind="secondary"]:hover,
+a[data-testid="stLinkButton"]:hover {
+    background-color: #eff6ff !important;
+    color: #172554 !important;
+    border-color: #172554 !important;
 }
 button[kind="primary"] * {
     color: #ffffff !important;
@@ -576,7 +584,7 @@ if "auth_user" not in st.session_state or st.session_state["auth_user"] is None:
         _badge_txt = "Séance BVMT ouverte" if _is_open else "Séance BVMT clôturée"
         st.markdown(f'''
         <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding-top:2px;">
-            <span style="font-size:1.9rem; font-weight:800; color:#0F172A; letter-spacing:-0.02em;">📊 CantaTun</span>
+            <span style="font-size:1.9rem; font-weight:800; color:#0F172A; letter-spacing:-0.02em;">📊 BVMT Analytics Pro</span>
             <span style="display:inline-flex; align-items:center; gap:6px; background:{_badge_bg}; color:{_badge_col}; border:1px solid #CBD5E1; border-radius:999px; padding:3px 10px; font-size:11.5px; font-weight:700;">
                 <span style="width:7px; height:7px; border-radius:50%; background:{_badge_dot}; display:inline-block;"></span>
                 {_badge_txt}
@@ -801,8 +809,56 @@ if "auth_user" not in st.session_state or st.session_state["auth_user"] is None:
         if st.button("⬅️ Retour à la page d'accueil"):
             st.session_state["public_view"] = "landing"
             st.rerun()
-        import registration_form as _rf
-        _rf.render_registration_form(_create_persistent_session)
+        col_r1, col_r2, col_r3 = st.columns([0.5, 2.0, 0.5])
+        with col_r2:
+            st.markdown("#### 📝 Créer un compte client (Particulier ou Société)")
+            st.caption("Renseignez vos coordonnées pour activer votre accès Découverte gratuit et permettre l'édition de vos factures Pro.")
+            acc_type = st.radio("Type de souscripteur", ["Particulier", "Société"], horizontal=True, key="reg_acc_type")
+            with st.form("register_form"):
+                rc1, rc2 = st.columns(2)
+                reg_u = rc1.text_input("Identifiant souhaité *", placeholder="ex: karim_invest")
+                reg_fn = rc2.text_input("Nom complet / Représentant *", placeholder="ex: Karim Ben Salem")
+                reg_email = rc1.text_input("Adresse Email *", placeholder="ex: contact@domaine.tn")
+                reg_phone = rc2.text_input("Numéro de téléphone *", placeholder="ex: +216 98 000 000")
+                reg_addr = st.text_input("Adresse complète (Rue, Code postal, Ville) *", placeholder="ex: 14 Avenue Habib Bourguiba, 1001 Tunis")
+
+                reg_comp, reg_tax, reg_hq = "", "", ""
+                if acc_type == "Société":
+                    st.markdown("##### 🏢 Informations légales de la Société")
+                    sc1, sc2 = st.columns(2)
+                    reg_comp = sc1.text_input("Raison sociale *", placeholder="ex: Carthage Investissement SA")
+                    reg_tax = sc2.text_input("Immatriculation (Matricule Fiscal / RNE) *", placeholder="ex: 1234567/A/M/000")
+                    reg_hq = st.text_input("Adresse du siège social *", placeholder="ex: Rue du Lac Léman, Les Berges du Lac 1, 1053 Tunis")
+
+                st.markdown("##### 🔐 Sécurité du compte & Vérification Anti-Robot")
+                pc1, pc2 = st.columns(2)
+                reg_pw = pc1.text_input("Mot de passe haute sécurité *", type="password", help="Min. 10 caractères : 1 majuscule, 1 minuscule, 1 chiffre et 1 caractère spécial (@, #, !, $...)")
+                reg_pw2 = pc2.text_input("Confirmer le mot de passe *", type="password")
+                st.caption("🔒 Exigence de sécurité : minimum **10 caractères**, incluant **1 majuscule**, **1 minuscule**, **1 chiffre** et **1 caractère spécial** (ex: `@`, `#`, `!`, `$`).")
+
+                ca, cb = st.session_state["captcha_a"], st.session_state["captcha_b"]
+                cap_ans = st.text_input(f"🤖 Vérification anti-robot : Combien font {ca} + {cb} ? *", placeholder="Saisissez le résultat en chiffres")
+
+                if st.form_submit_button("Créer mon compte sécurisé", type="primary", width='stretch'):
+                    if not cap_ans.strip().isdigit() or int(cap_ans.strip()) != (ca + cb):
+                        st.session_state["captcha_a"] = random.randint(4, 19)
+                        st.session_state["captcha_b"] = random.randint(3, 15)
+                        st.error("🤖 Vérification anti-robot échouée : réponse incorrecte. Un nouveau calcul a été généré.")
+                    elif reg_pw != reg_pw2:
+                        st.error("Les deux mots de passe ne correspondent pas.")
+                    else:
+                        ok_r, msg_r = auth_manager.register_client_profile(
+                            reg_u, reg_fn, reg_pw, acc_type, reg_email, reg_phone, reg_addr, reg_comp, reg_tax, reg_hq
+                        )
+                        if ok_r:
+                            st.session_state.pop("captcha_a", None)
+                            st.session_state.pop("captcha_b", None)
+                            st.success("Compte sécurisé créé avec succès ! Connexion en cours...")
+                            st.session_state["auth_user"] = auth_manager.authenticate_user(reg_u, reg_pw)
+                            _create_persistent_session(st.session_state["auth_user"])
+                            st.rerun()
+                        else:
+                            st.error(msg_r)
         st.stop()
 
     else:
@@ -835,6 +891,45 @@ if st.sidebar.button("🚪 Déconnexion", width='stretch'):
     st.session_state["auth_user"] = None
     st.rerun()
 st.sidebar.markdown("---")
+
+def _is_bvmt_session_open() -> tuple[bool, str]:
+    from datetime import datetime
+    try:
+        from zoneinfo import ZoneInfo
+        now = datetime.now(ZoneInfo("Africa/Tunis"))
+    except Exception:
+        now = datetime.now()
+    t_str = now.strftime("%H:%M:%S")
+    is_open = now.weekday() < 5 and (8, 55) <= (now.hour, now.minute) <= (14, 25)
+    return is_open, t_str
+
+_bvmt_open, _tunis_time = _is_bvmt_session_open()
+if _bvmt_open:
+    _auto_live = st.sidebar.toggle("🟢 Séance BVMT · Auto-refresh 30s", value=True, key="bvmt_auto_refresh_30s")
+    st.sidebar.caption(f"Heure Tunis : `{_tunis_time}` · Flux direct actif")
+
+    @st.fragment(run_every=30)
+    def _bvmt_live_ticker_pulse():
+        import time, market_sync
+        if not st.session_state.get("bvmt_auto_refresh_30s", True):
+            return
+        open_now, _ = _is_bvmt_session_open()
+        if not open_now:
+            return
+        last_pulse = st.session_state.get("_bvmt_last_pulse", 0.0)
+        now_p = time.time()
+        if last_pulse == 0.0:
+            st.session_state["_bvmt_last_pulse"] = now_p
+            return
+        if (now_p - last_pulse) >= 28.0:
+            st.session_state["_bvmt_last_pulse"] = now_p
+            market_sync.fetch_optiq_market_snapshot(force_refresh=True)
+            st.rerun()
+
+    if _auto_live:
+        _bvmt_live_ticker_pulse()
+else:
+    st.sidebar.caption(f"⚪ Séance BVMT clôturée (`{_tunis_time}` Tunis)")
 if user_role != "admin":
     with st.sidebar.expander("🔐 Changer mon mot de passe"):
         old_p = st.text_input("Mot de passe actuel", type="password", key="self_old_p")
@@ -849,88 +944,12 @@ if user_role != "admin":
                 else:
                     st.error(msg_c)
 
-# --- STYLE GLOBAL UNIFIE & SIDEBAR ---
-st.markdown("""
-<style>
-/* 1. Rendre la barre superieure et le bouton d'ouverture de sidebar 100% visibles */
-header[data-testid="stHeader"],
-div[data-testid="stToolbar"],
-div[data-testid="stSidebarCollapsedControl"],
-div[data-testid="collapsedControl"],
-button[data-testid="stExpandSidebarButton"],
-button[data-testid="baseButton-headerNoPadding"] {
-    visibility: visible !important;
-    display: flex !important;
-    opacity: 1 !important;
-}
-button[data-testid="stExpandSidebarButton"],
-div[data-testid="stSidebarCollapsedControl"] button,
-div[data-testid="collapsedControl"] button {
-    background-color: #1f6feb !important;
-    color: #ffffff !important;
-    border-radius: 6px !important;
-    margin: 6px !important;
-    z-index: 999999 !important;
-}
-button[data-testid="stExpandSidebarButton"] svg,
-div[data-testid="stSidebarCollapsedControl"] svg,
-div[data-testid="collapsedControl"] svg {
-    fill: #ffffff !important;
-    color: #ffffff !important;
-}
-section[data-testid="stSidebar"] {
-    visibility: visible !important;
-}
-
-/* 2. Uniformisation de TOUS les boutons du site */
-html body .stApp div[data-testid="stButton"] button,
-html body .stApp div[data-testid="stDownloadButton"] button,
-html body .stApp div[data-testid="stFormSubmitButton"] button {
-    background-color: #1f6feb !important;
-    background: #1f6feb !important;
-    border: 1px solid #1f6feb !important;
-    border-radius: 6px !important;
-    color: #ffffff !important;
-    -webkit-text-fill-color: #ffffff !important;
-}
-html body .stApp div[data-testid="stButton"] button:hover,
-html body .stApp div[data-testid="stDownloadButton"] button:hover,
-html body .stApp div[data-testid="stFormSubmitButton"] button:hover {
-    background-color: #1158c7 !important;
-    background: #1158c7 !important;
-    border-color: #1158c7 !important;
-    color: #ffffff !important;
-    -webkit-text-fill-color: #ffffff !important;
-}
-html body .stApp div[data-testid="stButton"] button *,
-html body .stApp div[data-testid="stDownloadButton"] button *,
-html body .stApp div[data-testid="stFormSubmitButton"] button * {
-    color: #ffffff !important;
-    -webkit-text-fill-color: #ffffff !important;
-}
-</style>
-""", unsafe_allow_html=True)
-st.components.v1.html("""
-<script>
-setTimeout(function() {
-    const doc = window.parent.document;
-    const btn = doc.querySelector('button[data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"] button, [data-testid="collapsedControl"] button');
-    if (btn) { btn.click(); }
-}, 400);
-</script>
-""", height=0)
-
 with st.sidebar:
     st.markdown("### 🧭 Navigation")
     import messaging as _msg_mod
     _unread_msg = _msg_mod.get_unread_count(int(current_user["id"]), user_role)
-    _msg_label = f"🔴 Messagerie ({_unread_msg} nouveau)" if _unread_msg > 0 else "\U0001f4e9 Messagerie"
-    if _unread_msg > 0:
-        st.sidebar.error(f"🔔 Vous avez **{_unread_msg}** nouveau(x) message(s) dans votre Messagerie !")
+    _msg_label = f"\U0001f4e9 Messagerie ({_unread_msg})" if _unread_msg > 0 else "\U0001f4e9 Messagerie"
     pages_map = {
-        "💎 BVM Analytics Pro": "BVM Analytics Pro",
-        **({"🌍 Audience & Régions": "Audience & Régions"} if user_role == "admin" else {}),
-        **({"👥 Comptes & Abonnements": "Comptes & Abonnements"} if user_role == "admin" else {}),
         "🏠 Accueil & Vue d'ensemble": "Accueil",
         "📈 Marché & risque": "Marché & risque",
         "🏛️ Statistiques Sectorielles": "Statistiques Sectorielles",
@@ -948,42 +967,27 @@ with st.sidebar:
         "🤖 IA Analytique & Prévisionnelle": "IA Prévisionnelle",
         "💳 Abonnement & Paiement": "Abonnement"
     }
-    if current_user and user_role not in ("admin", "moderator"):
-        try:
-            _verified_role, _ = auth_manager.get_user_subscription_info(int(current_user["id"]))
-            user_role = _verified_role if _verified_role == "pro" else "free"
-        except Exception:
-            user_role = "free"
-        if isinstance(st.session_state.get("auth_user"), dict):
-            st.session_state["auth_user"]["role"] = user_role
-    elif user_role not in ("admin", "moderator", "pro", "free"):
-        user_role = "free"
-
     _ROLE_ALLOWED = {
         'admin': None,
-        'moderator': ['Accueil', 'Marché & risque', 'Statistiques Sectorielles', 'Point de Presse & Actualité', 'Alertes & Exports PDF/Excel', 'Agent IA Financier', 'Académie Finance CFA', 'Analyse technique', 'Comparaison', 'Analyse fondamentale', 'Screening', 'Portefeuille', 'IA Prévisionnelle', 'Import des données', 'Compte Virtuel', 'Messagerie', 'Abonnement'],
-        'pro': ['BVM Analytics Pro', 'Accueil', 'Marché & risque', 'Statistiques Sectorielles', 'Point de Presse & Actualité', 'Alertes & Exports PDF/Excel', 'Agent IA Financier', 'Académie Finance CFA', 'Analyse technique', 'Comparaison', 'Analyse fondamentale', 'Screening', 'Portefeuille', 'IA Prévisionnelle', 'Compte Virtuel', 'Messagerie', 'Abonnement'],
-        'free': ['Accueil', 'Marché & risque', 'Point de Presse & Actualité', 'Messagerie', 'Abonnement']
+        'moderator': ['Accueil', 'Marché & risque', 'Statistiques Sectorielles', 'Point de Presse & Actualité', 'Alertes & Exports PDF/Excel', 'Agent IA Financier', 'Alertes & Exports PDF/Excel', 'Agent IA Financier', 'Académie Finance CFA', 'Analyse technique', 'Comparaison', 'Analyse fondamentale', 'Screening', 'Portefeuille', 'IA Prévisionnelle', 'Import des données', 'Compte Virtuel', 'Messagerie', 'Abonnement'],
+        'pro': ['Accueil', 'Marché & risque', 'Statistiques Sectorielles', 'Point de Presse & Actualité', 'Alertes & Exports PDF/Excel', 'Agent IA Financier', 'Académie Finance CFA', 'Analyse technique', 'Comparaison', 'Analyse fondamentale', 'Screening', 'Portefeuille', 'IA Prévisionnelle', 'Compte Virtuel', 'Messagerie', 'Abonnement'],
+        'free': ['Accueil', 'Marché & risque', 'Statistiques Sectorielles', 'Point de Presse & Actualité', 'Académie Finance CFA', 'Compte Virtuel', 'Messagerie', 'Abonnement']
     }
-    _allow = None if user_role == "admin" else _ROLE_ALLOWED.get(user_role, _ROLE_ALLOWED['free'])
+    _allow = _ROLE_ALLOWED.get(user_role)
     if _allow is not None:
         import messaging as _msg_mod
         _unread_msg = _msg_mod.get_unread_count(int(current_user["id"]), user_role)
-        _msg_label = f"🔴 Messagerie ({_unread_msg} nouveau)" if _unread_msg > 0 else "\U0001f4e9 Messagerie"
-    if _unread_msg > 0:
-        st.sidebar.error(f"🔔 Vous avez **{_unread_msg}** nouveau(x) message(s) dans votre Messagerie !")
+        _msg_label = f"\U0001f4e9 Messagerie ({_unread_msg})" if _unread_msg > 0 else "\U0001f4e9 Messagerie"
         pages_map = {k: v for k, v in pages_map.items() if v in _allow}
     _qp_pg = st.query_params.get("page", "")
     _opts_pg = list(pages_map.keys())
     _def_idx = next((idx for idx, k in enumerate(_opts_pg) if pages_map.get(k) == _qp_pg), 0)
     selected_label = st.radio("Choisir un module :", _opts_pg, index=_def_idx, label_visibility="collapsed", key="main_mod_radio")
     page = pages_map[selected_label]
-    if user_role != "admin" and _allow is not None and page not in _allow:
-        page = "Abonnement"
     st.query_params["page"] = str(page)
     st.divider()
 
-@st.cache_data(ttl=60)
+@st.cache_data(ttl=900)
 def get_cached_tickers():
     base = set(an.load_tickers())
     try:
@@ -1072,7 +1076,7 @@ st.sidebar.markdown("### 🏛️ Indices Phares BVMT")
 import market_sync as _ms_idx
 import db_manager
 
-@st.cache_data(ttl=60, show_spinner=False)
+@st.cache_data(ttl=900, show_spinner=False)
 def get_cached_market_indices():
     try:
         with db_manager.get_db_connection() as conn:
@@ -1080,21 +1084,21 @@ def get_cached_market_indices():
             conn.executemany(
                 "INSERT OR IGNORE INTO app_settings (key, value) VALUES (?, ?)",
                 [
-                    ("last_tunindex", "19 727,160"),
-                    ("last_tunindex_var", "-0,44"),
-                    ("last_tunindex20", "8 712,400"),
-                    ("last_tunindex20_var", "-0,52"),
+                    ("last_tunindex", "19933,51"),
+                    ("last_tunindex_var", "+0,85"),
+                    ("last_tunindex20", "8842,15"),
+                    ("last_tunindex20_var", "+0,92"),
                 ],
             )
         _s_map = db_manager.get_app_settings()
     except Exception:
         _s_map = {}
 
-    _t1_v = str(_s_map.get("last_tunindex", "19 727,160")).replace("%", "")
-    _t1_p = str(_s_map.get("last_tunindex_var", "-0,44")).replace("%", "")
+    _t1_v = str(_s_map.get("last_tunindex", "19933,51")).replace("%", "")
+    _t1_p = str(_s_map.get("last_tunindex_var", "+0,85")).replace("%", "")
 
     try:
-        _t20_v, _t20_p = None, None
+        _t20_v, _t20_p = _ms_idx.fetch_tunindex20_live()
     except Exception:
         _t20_v, _t20_p = None, None
 
@@ -1106,60 +1110,14 @@ def get_cached_market_indices():
         except Exception:
             pass
     else:
-        _v20_s = str(_s_map.get("last_tunindex20", "8 712,400")).replace("%", "")
-        _p20_s = str(_s_map.get("last_tunindex20_var", "-0,52")).replace("%", "")
+        _v20_s = str(_s_map.get("last_tunindex20", "8842,15")).replace("%", "")
+        _p20_s = str(_s_map.get("last_tunindex20_var", "+0,92")).replace("%", "")
 
     return _t1_v, _t1_p, _v20_s, _p20_s
 
 _t1_v, _t1_p, _v20_s, _p20_s = get_cached_market_indices()
-st.sidebar.markdown("""
-<style>
-html body section[data-testid="stSidebar"] code.idx-neg {
-    color: #dc2626 !important;
-    -webkit-text-fill-color: #dc2626 !important;
-    background: transparent !important;
-    font-family: inherit !important;
-    font-size: 0.92rem !important;
-    font-weight: 700 !important;
-    padding: 0 !important;
-}
-html body section[data-testid="stSidebar"] code.idx-pos {
-    color: #16a34a !important;
-    -webkit-text-fill-color: #16a34a !important;
-    background: transparent !important;
-    font-family: inherit !important;
-    font-size: 0.92rem !important;
-    font-weight: 700 !important;
-    padding: 0 !important;
-}
-</style>
-""", unsafe_allow_html=True)
-
-def _fmt_idx_3d(v):
-    try:
-        num = float(str(v).replace(" ", "").replace(" ", "").replace(",", ".").strip())
-        return f"{num:,.3f}".replace(",", " ").replace(".", ",")
-    except Exception:
-        return str(v)
-
-def _render_sidebar_idx(label, val, var_str, icon):
-    val = _fmt_idx_3d(val)
-    v_clean = str(var_str).strip()
-    is_neg = v_clean.startswith("-") and v_clean not in ["-0,00", "-0.00", "-0"]
-    cls = "idx-neg" if is_neg else "idx-pos"
-    st.sidebar.markdown(
-        f"""
-        <div style="background-color:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px 14px;margin-bottom:8px;">
-        {icon} <b>{label} :</b> {val}<br>
-        <code class="{cls}">({v_clean}%)</code>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-
-_render_sidebar_idx("TUNINDEX", _t1_v, _t1_p, "📈")
-_render_sidebar_idx("TUNINDEX20", _v20_s, _p20_s, "📊")
-
+st.sidebar.success(f"📈 **TUNINDEX : {_t1_v}** ({_t1_p}%)")
+st.sidebar.info(f"📊 **TUNINDEX20 : {_v20_s}** ({_p20_s}%)")
 
 
 
@@ -1183,7 +1141,7 @@ elif page == "Compte Virtuel":
 
 elif page == "Accueil":
     st.subheader("🏛️ Tableau de bord général – Bourse de Tunis (BVMT)")
-    @st.cache_data(ttl=60)
+    @st.cache_data(ttl=900)
     def get_market_summary(tickers_list):
         if not tickers_list:
             return pd.DataFrame()
@@ -1309,21 +1267,6 @@ elif page == "Accueil":
                     st.dataframe(df_fin.drop(columns=["id"], errors="ignore").fillna("\u2014"), width='stretch', hide_index=True)
                 else:
                     st.caption(f"Aucun état financier annuel enregistré pour {fiche_ticker} (importable via '⚙️ Administration des données').")
-
-import visitor_analytics as _va
-_va.track_visit(page_name=str(page), user_role=str(user_role or "visiteur"))
-
-if page == "Audience & Régions" and user_role == "admin":
-    _va.render_audience_dashboard()
-
-elif page == "Comptes & Abonnements" and user_role == "admin":
-    import account_subscription_admin as _asa
-    _asa.render_accounts_and_subscriptions_admin(validator_name=str(current_user.get("username") or "admin"))
-
-elif page == "BVM Analytics Pro":
-    import importlib, bvm_analytics_pro
-    importlib.reload(bvm_analytics_pro)
-    bvm_analytics_pro.render_bvm_analytics_pro()
 
 elif page == "Marché & risque":
     with st.container(border=True):
@@ -1993,7 +1936,7 @@ elif page == "Portefeuille":
             st.rerun()
 elif page == "IA Prévisionnelle":
     st.subheader("🤖 Intelligence Artificielle Analytique & Prévisionnelle")
-    st.caption("Moteur quantitatif calibré BVMT : filtrage des séances figées, dérive hybride pondérée (tendance 120j / momentum EWMA 20j), simulation stochastique (corridors 68 % et 95 %), détection d'anomalies (Z-Score), scoring de liquidité (Grades A–D) et backtesting historique net de frais.")
+    st.caption("Modélisation stochastique Monte Carlo (1 000 trajectoires), détection d'Anomalies (Z-Score) et scoring prédictif multi-facteurs.")
     c1, c2 = st.columns(2)
     ai_tk = c1.selectbox("Valeur BVMT", sorted(tickers), index=sorted(tickers).index("BIAT") if "BIAT" in tickers else 0, key="ai_tk")
     ai_hor = c2.slider("Horizon de prévision (séances)", 5, 30, 15, 5, key="ai_hor")
@@ -2027,7 +1970,7 @@ elif page == "IA Prévisionnelle":
     st.markdown(f"### 🏆 Palmarès IA Automatique : Top 10 des Opportunités BVMT (Horizon J+{ai_hor})")
     st.caption("Classement quantitatif calculé automatiquement sur l'ensemble des valeurs cotées de la base selon leur Score IA multi-facteurs.")
 
-    @st.cache_data(ttl=60)
+    @st.cache_data(ttl=900)
     def _cached_ai_scan(tks_tuple, hor):
         import ai_engine
         return ai_engine.scan_bvmt_opportunities(list(tks_tuple), horizon_days=hor)
@@ -2056,9 +1999,7 @@ elif page == "Abonnement":
     elif real_role == "free":
         st.info("👤 **Statut actuel : Compte Découverte (Gratuit)** — Passez à l'offre Pro pour débloquer l'IA Prévisionnelle, le Palmarès Top 10 et l'Optimiseur UCITS.")
 
-    if real_role == "admin":
-        st.info("👑 **Statut actif : Administrateur** — Aperçu complet de l'interface d'abonnement client ci-dessous.")
-    if real_role in ("free", "pro", "admin"):
+    if real_role in ("free", "pro"):
         c_p1, c_p2 = st.columns(2)
         with c_p1:
             st.markdown("### 📅 Formule Mensuelle — `49 TND / mois`")
@@ -2110,41 +2051,19 @@ elif page == "Abonnement":
             proof_file = st.file_uploader("📎 Joindre votre reçu de paiement (et votre Carte d'Étudiant pour le Pack Étudiant -50 %) [JPG, PNG, PDF]", type=["png", "jpg", "jpeg", "pdf"])
             if st.form_submit_button("Confirmer ma demande d'activation", type="primary", width='stretch'):
                 amt = 450.0 if "Annuel" in sel_plan else (390.0 if ("Institutionnel" in sel_plan or "Trimestriel" in sel_plan) else (24.5 if "Étudiant" in sel_plan else 49.0))
-                _clean_ref = (ref_in or "").strip()
-                if len(_clean_ref) < 4:
-                    st.error("Veuillez saisir la référence exacte de votre transaction (Flouci, D17 ou virement bancaire).")
+                if "Étudiant" in sel_plan and proof_file is None:
+                    st.error("🎓 Pour bénéficier du Pack Étudiant à moitié prix (-50 %), veuillez obligatoirement joindre une copie lisible de votre carte d'étudiant en cours de validité.")
                     st.stop()
-                if proof_file is None:
-                    st.error("Justificatif obligatoire : veuillez joindre une photo ou un PDF lisible de votre reçu de paiement (et carte étudiant pour le Pack Étudiant).")
-                    st.stop()
-                _df_exist = auth_manager.list_payments(username=current_user["username"])
-                if not _df_exist.empty and "Statut" in _df_exist.columns and (_df_exist["Statut"].astype(str).str.contains("attente|pending", case=False)).any():
-                    st.warning("Vous avez déjà une demande de paiement en attente de validation par l'administration.")
-                    st.stop()
-                os.makedirs("data/payment_proofs", exist_ok=True)
-                _ext = os.path.splitext(proof_file.name)[1].lower() or ".png"
-                from datetime import datetime as _dt
-                _fname = f"proof_{current_user['username']}_{_dt.now().strftime('%Y%m%d_%H%M%S')}{_ext}"
-                _raw_bytes = bytes(proof_file.getbuffer())
-                with open(os.path.join("data/payment_proofs", _fname), "wb") as _fp:
-                    _fp.write(_raw_bytes)
-                try:
-                    import sqlite3 as _sq
-                    _c_blob = _sq.connect("data/bvmt.db")
-                    _c_blob.execute("CREATE TABLE IF NOT EXISTS payment_proof_blobs (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT, filename TEXT, mime TEXT, data BLOB, created_at TEXT)")
-                    _c_blob.execute("INSERT INTO payment_proof_blobs (username, filename, mime, data, created_at) VALUES (?, ?, ?, ?, ?)", (current_user["username"], _fname, getattr(proof_file, "type", ""), _raw_bytes, _dt.now().strftime("%Y-%m-%d %H:%M")))
-                    _c_blob.commit()
-                    _c_blob.close()
-                except Exception:
-                    pass
-                _proof_tag = f" [Reçu: {_fname}]"
-                ok_p, msg_p = auth_manager.submit_payment_request(current_user["id"], current_user["username"], sel_plan, amt, sel_method, _clean_ref + _proof_tag)
+                _proof_tag = ""
+                if proof_file is not None:
+                    os.makedirs("data/payment_proofs", exist_ok=True)
+                    _ext = os.path.splitext(proof_file.name).lower() or ".png"
+                    _fname = f"proof_{current_user['username']}_{datetime.now().strftime('%Y%m%d_%H%M%S')}{_ext}"
+                    with open(os.path.join("data/payment_proofs", _fname), "wb") as _fp:
+                        _fp.write(proof_file.getbuffer())
+                    _proof_tag = f" [Reçu: {_fname}]"
+                ok_p, msg_p = auth_manager.submit_payment_request(current_user["id"], current_user["username"], sel_plan, amt, sel_method, (ref_in or "").strip() + _proof_tag)
                 if ok_p:
-                    try:
-                        import cloud_sync
-                        cloud_sync.push_db_to_github(f"Paiement {current_user['username']}")
-                    except Exception:
-                        pass
                     st.success(msg_p)
                 else:
                     st.error(msg_p)
@@ -2159,3 +2078,23 @@ elif page == "Abonnement":
 
 elif page in ("Gestion Utilisateurs", "Import des données"):
     st.warning("🛡️ Module réservé au Back-Office Administrateur isolé (port 8502).")
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -14,21 +14,6 @@ HEADERS = {
 
 SSL_CTX = ssl._create_unverified_context()
 
-def _is_valid_bvmt_quote(cur, ticker, date_str, cl, vol):
-    if cl is None or cl <= 0:
-        return False
-    row = cur.execute(
-        "SELECT close FROM prices WHERE UPPER(ticker) = ? AND date < ? ORDER BY date DESC LIMIT 1",
-        (ticker.upper(), date_str),
-    ).fetchone()
-    if row and row[0] and row[0] > 0:
-        prev_cl = float(row[0])
-        if abs(cl - prev_cl) / prev_cl > 0.15:
-            return False
-        if (vol is None or vol == 0) and abs(cl - prev_cl) > 1e-6:
-            return False
-    return True
-
 def _fetch_html(url: str, timeout: int = 12) -> str:
     req = urllib.request.Request(url, headers=HEADERS)
     with urllib.request.urlopen(req, timeout=timeout, context=SSL_CTX) as resp:
@@ -190,8 +175,6 @@ def sync_all_sources(known_tickers: list, db_path: str = "data/bvmt.db") -> dict
         cur = conn.cursor()
         for row in res_eq["rows"]:
             tk, dt, op, hi, lo, cl, vol = row
-            if not _is_valid_bvmt_quote(cur, tk, dt, cl, vol):
-                continue
             cur.execute("DELETE FROM prices WHERE UPPER(ticker) = ? AND date = ?", (tk.upper(), dt))
             cur.execute(
                 "INSERT INTO prices (ticker, date, open, high, low, close, volume) VALUES (?, ?, ?, ?, ?, ?, ?)",
@@ -246,24 +229,100 @@ def fetch_tunindex20_live() -> tuple:
     return None, None
 
 
-def fetch_optiq_market_snapshot() -> list:
-    import socket, requests, urllib3
-    urllib3.disable_warnings()
-    w3 = "w" * 3 + ".macsa.com.tn"
-    _orig_getaddrinfo = socket.getaddrinfo
-    def _patched_dns(host, port, *args, **kwargs):
-        if host == "macsa.com.tn":
-            host = w3
-        return _orig_getaddrinfo(host, port, *args, **kwargs)
-    socket.getaddrinfo = _patched_dns
+_OPTIQ_CACHE = {"ts": 0.0, "data": []}
+_HTTP_SESSION = None
+
+
+def _get_optiq_session():
+    global _HTTP_SESSION
+    if _HTTP_SESSION is None:
+        import requests
+        from requests.adapters import HTTPAdapter
+        from urllib3.util.retry import Retry
+        import urllib3
+        urllib3.disable_warnings()
+        sess = requests.Session()
+        retry = Retry(total=2, backoff_factor=0.3, status_forcelist=[429, 500, 502, 503, 504])
+        adapter = HTTPAdapter(max_retries=retry, pool_connections=4, pool_maxsize=8)
+        sess.mount("https://", adapter)
+        sess.mount("http://", adapter)
+        _HTTP_SESSION = sess
+    return _HTTP_SESSION
+
+
+def _current_optiq_ttl() -> float:
+    from datetime import datetime
     try:
-        url = f"https://{w3}/sefApi/marketDelayApi/sbe/market/11,12,13,99"
-        hdrs = {"User-Agent": "Mozilla/5.0", "Accept": "application/json", "Referer": f"https://{w3}/"}
-        r = requests.get(url, headers=hdrs, timeout=10, verify=False)
+        from zoneinfo import ZoneInfo
+        now = datetime.now(ZoneInfo("Africa/Tunis"))
+    except Exception:
+        now = datetime.now()
+    if now.weekday() < 5 and (8, 55) <= (now.hour, now.minute) <= (14, 25):
+        return 25.0
+    return 600.0
+
+
+def _fallback_snapshot_from_db() -> list:
+    import sqlite3
+    try:
+        with sqlite3.connect("data/bvmt.db", timeout=10) as conn:
+            conn.row_factory = sqlite3.Row
+            rows = conn.execute(
+                """
+                SELECT p.ticker, p.close, p.volume, c.name
+                FROM prices p
+                LEFT JOIN companies c ON p.ticker = c.ticker
+                WHERE p.date = (SELECT MAX(date) FROM prices)
+                  AND p.ticker NOT IN ('PX1', 'PX20', 'UNIM')
+                """
+            ).fetchall()
+        out = []
+        for r in rows:
+            cls_p = float(r["close"] or 0.0)
+            vol = int(r["volume"] or 0)
+            out.append({
+                "referentiel": {"ticker": r["ticker"], "stockName": r["name"] or r["ticker"]},
+                "last": cls_p,
+                "close": cls_p,
+                "quantity": vol,
+                "caps": round(cls_p * vol, 3),
+                "change": 0.0,
+            })
+        return out
+    except Exception:
+        return []
+
+
+def fetch_optiq_market_snapshot(force_refresh: bool = False) -> list:
+    import time
+    now_ts = time.time()
+    ttl = _current_optiq_ttl()
+    if not force_refresh and _OPTIQ_CACHE["data"] and (now_ts - _OPTIQ_CACHE["ts"]) < ttl:
+        return _OPTIQ_CACHE["data"]
+
+    w3 = "www" + ".macsa.com.tn"
+    url = f"https://{w3}/sefApi/marketDelayApi/sbe/market/11,12,13,99"
+    hdrs = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+        "Accept": "application/json",
+        "Referer": f"https://{w3}/",
+    }
+    try:
+        sess = _get_optiq_session()
+        r = sess.get(url, headers=hdrs, timeout=7, verify=False)
         r.raise_for_status()
-        return r.json().get("marketData", [])
-    finally:
-        socket.getaddrinfo = _orig_getaddrinfo
+        data = r.json().get("marketData", [])
+        if data:
+            _OPTIQ_CACHE["ts"] = now_ts
+            _OPTIQ_CACHE["data"] = data
+            return data
+    except Exception:
+        pass
+
+    if _OPTIQ_CACHE["data"]:
+        return _OPTIQ_CACHE["data"]
+    return _fallback_snapshot_from_db()
+
 
 def fetch_bvmt_central_book() -> dict:
     res = {"ok": False, "capitaux": 0.0, "hausses": None, "baisses": None, "actives": None}
@@ -277,77 +336,17 @@ def fetch_bvmt_central_book() -> dict:
                 chg = float(it.get("change") or 0.0)
                 if qty > 0:
                     act += 1
-                    if chg > 0.0001: h += 1
-                    elif chg < -0.0001: b += 1
-            res = {"ok": True, "capitaux": round(tot_tnd / 1_000_000.0, 2), "hausses": h, "baisses": b, "actives": f"{act} / {len(items)}"}
+                    if chg > 0.0001:
+                        h += 1
+                    elif chg < -0.0001:
+                        b += 1
+            res = {
+                "ok": True,
+                "capitaux": round(tot_tnd / 1_000_000.0, 2),
+                "hausses": h,
+                "baisses": b,
+                "actives": f"{act} / {len(items)}",
+            }
     except Exception:
         pass
     return res
-
-
-def fetch_optiq_indices() -> dict:
-    import socket, requests, urllib3
-    urllib3.disable_warnings()
-    w3 = "w" * 3 + ".macsa.com.tn"
-    _orig = socket.getaddrinfo
-    def _dns(host, port, *a, **kw):
-        return _orig(w3 if host == "macsa.com.tn" else host, port, *a, **kw)
-    socket.getaddrinfo = _dns
-    out = {}
-    try:
-        hdrs = {"User-Agent": "Mozilla/5.0", "Accept": "application/json", "Referer": f"https://{w3}/"}
-        for name, isin in [("TUNINDEX", "TN0009050014"), ("TUNINDEX20", "TN0009050287")]:
-            r = requests.get(f"https://{w3}/sefApi/marketDelayApi/sbe/index/{isin}", headers=hdrs, timeout=8, verify=False)
-            if r.status_code == 200:
-                d = r.json()
-                md = d.get("marketData") or d.get("indexData") or (d[0] if isinstance(d, list) and d else d)
-                if isinstance(md, list) and md:
-                    md = md[0]
-                if isinstance(md, dict):
-                    val = float(md.get("last") or md.get("value") or md.get("close") or 0.0)
-                    chg = float(md.get("change") or md.get("variation") or 0.0)
-                    if val > 0:
-                        out[name] = {"val": round(val, 2), "chg": round(chg, 2)}
-    except Exception:
-        pass
-    finally:
-        socket.getaddrinfo = _orig
-    return out
-
-
-def sync_optiq_to_sqlite(db_path: str = None) -> int:
-    """Synchronise instantanement les cours & volumes Optiq du jour dans data/bvmt.db."""
-    import os, sqlite3
-    from datetime import datetime
-    if db_path is None:
-        db_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "bvmt.db")
-    if not os.path.exists(db_path):
-        return 0
-    items = fetch_optiq_market_snapshot()
-    if not items:
-        return 0
-    today_str = datetime.now().strftime("%Y-%m-%d")
-    conn = sqlite3.connect(db_path, timeout=5)
-    conn.execute("PRAGMA journal_mode=WAL;")
-    conn.execute("PRAGMA synchronous=NORMAL;")
-    updated = 0
-    for it in items:
-        ref = it.get("referentiel") or {}
-        tk = (ref.get("ticker") or "").strip()
-        last = float(it.get("last") or it.get("close") or 0.0)
-        if not tk or last <= 0:
-            continue
-        op = float(it.get("open") or last)
-        hi = float(it.get("high") or max(op, last))
-        lo = float(it.get("low") or min(op, last))
-        qty = int(it.get("quantity") or 0)
-        if not _is_valid_bvmt_quote(conn.cursor(), tk, today_str, last, qty):
-            continue
-        conn.execute(
-            "INSERT OR REPLACE INTO prices (ticker, date, open, high, low, close, volume) VALUES (?, ?, ?, ?, ?, ?, ?)",
-            (tk, today_str, op, hi, lo, last, qty),
-        )
-        updated += 1
-    conn.commit()
-    conn.close()
-    return updated
