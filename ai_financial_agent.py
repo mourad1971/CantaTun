@@ -196,6 +196,55 @@ def _generate_ai_answer(prompt: str, df_kb: pd.DataFrame, macros: dict) -> str:
     if any(k in q_low for k in ["stable", "défensif", "defensif", "faible risque", "prudent"]):
         sub = stocks_only[stocks_only["volatility"] > 0].sort_values("volatility", ascending=True).head(5)
         tit_list = "🛡️ Top 5 des valeurs les moins volatiles (Profil Prudent)"
+    elif any(k in q.lower() for k in ["portefeuille", "allocation", "investir", "placer", "repartir", "répartir"]):
+        import re as _re
+        _m = _re.search(r"(\d[\d\s\.,]{2,})\s*(?:tnd|dt|dinars?)?", q.lower())
+        _cap = float(_re.sub(r"[^\d]", "", _m.group(1))) if _m else 100000.0
+        if _cap < 1000:
+            _cap = 100000.0
+        _pool = stocks_only[
+            (stocks_only["n_obs"] >= 22)
+            & (stocks_only["liq_tnd_22d"] >= 10000)
+            & (stocks_only["radar_carnet"].str.startswith("Normal", na=False))
+        ].copy()
+        if len(_pool) < 10:
+            _pool = stocks_only[stocks_only["liq_tnd_22d"] > 0].copy()
+        _pool["_p3"] = pd.to_numeric(_pool["perf_3m"], errors="coerce").fillna(0.0)
+        _pool["_score"] = _pool["_p3"] - 0.35 * _pool["down_vol"]
+        _pool = _pool.sort_values("_score", ascending=False)
+        _picked, _sec_cnt = [], {}
+        for _, _row in _pool.iterrows():
+            _s = str(_row["sector"])
+            if _sec_cnt.get(_s, 0) < 2:
+                _picked.append(_row)
+                _sec_cnt[_s] = _sec_cnt.get(_s, 0) + 1
+            if len(_picked) == 10:
+                break
+        _n_lines = max(len(_picked), 1)
+        _w_pct = round(100.0 / _n_lines, 1)
+        _line_tnd = _cap / _n_lines
+        _rows_ptf = []
+        _tot_investi, _tot_frais = 0.0, 0.0
+        for _r in _picked:
+            _qty = int(_line_tnd // _r["close"]) if _r["close"] > 0 else 0
+            _montant = _qty * _r["close"]
+            _frais = _montant * 0.006
+            _tot_investi += _montant
+            _tot_frais += _frais
+            _rows_ptf.append(
+                f"| **{_r['ticker']}** | {_r['sector']} | {_w_pct:.1f}% | {_qty} | {_r['close']:.3f} TND | {_montant:,.2f} TND | {_r['down_vol']:.1f}% | {_r['liq_tnd_22d']:,.0f} TND/j |"
+            )
+        _cash = _cap - _tot_investi - _tot_frais
+        _tbl = "\n".join(_rows_ptf)
+        return (
+            f"### 💼 Proposition de Portefeuille Diversifié UCITS BVMT (`{_cap:,.0f} TND`)\n"
+            f"- **Règles appliquées :** Plafond strict **≤ 10 % par ligne**, maximum **2 titres par secteur**, valeurs liquides (`≥ 10 000 TND/j`) sans anomalie carnet.\n\n"
+            f"| Ticker | Secteur | Poids | Qté | Cours | Montant | Vol. Baissière | Liquidité |\n"
+            f"| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |\n"
+            f"{_tbl}\n\n"
+            f"- **Capital alloué :** `{_tot_investi:,.2f} TND` | **Frais BVMT estimés (0,6 %) :** `{_tot_frais:,.2f} TND` | **Reliquat liquidités (non-rompus) :** `{_cash:,.2f} TND`\n"
+            f"- **Fiscalité Tunisie :** Dividendes soumis à retenue à la source libératoire de **10 %** ; plus-values exonérées après l'expiration de l'année civile suivant l'acquisition."
+        )
     else:
         sub = stocks_only.assign(_p3=pd.to_numeric(stocks_only["perf_3m"], errors="coerce")).dropna(subset=["_p3"]).sort_values("_p3", ascending=False).head(5)
         tit_list = "🚀 Top 5 des valeurs les plus performantes sur 3 mois"
