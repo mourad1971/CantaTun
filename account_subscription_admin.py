@@ -1,4 +1,4 @@
-import os, sqlite3
+﻿import os, sqlite3
 import pandas as pd
 import streamlit as st
 import auth_manager
@@ -137,12 +137,29 @@ def render_accounts_and_subscriptions_admin(validator_name: str = "admin"):
                 st.rerun()
 
     with tab_rib:
-        det = auth_manager.get_payment_details(DB_PATH)
+        det = auth_manager.get_payment_details()
         with st.container(border=True):
-            rib = st.text_input("RIB Bancaire", value=str(det.get("rib", "")), key="cfg_rib")
-            bank = st.text_input("Banque & Titulaire", value=str(det.get("bank_name", "")), key="cfg_bank")
-            d17 = st.text_input("Numéro D17 / Flouci", value=str(det.get("d17_phone", "")), key="cfg_d17")
-            if st.button("💾 Mettre à jour les coordonnées", type="primary", key="btn_save_rib"):
-                det.update({"rib": rib, "bank_name": bank, "d17_phone": d17})
-                auth_manager.update_payment_details(det, DB_PATH)
-                st.success("Coordonnées de paiement mises à jour.")
+            st.markdown("##### ⚙️ Paramétrage des 5 Moyens de Paiement (Affichés aux clients)")
+            c_m1, c_m2 = st.columns(2)
+            ben = c_m1.text_input("Bénéficiaire / Titulaire", value=str(det.get("beneficiary", "CantaTun")), key="cfg_ben")
+            bank = c_m2.text_input("Banque (RIB)", value=str(det.get("bank_name", "")), key="cfg_bank")
+            rib = c_m1.text_input("Numéro RIB Bancaire", value=str(det.get("rib_number", "")), key="cfg_rib")
+            d17 = c_m2.text_input("📱 Numéro D17 (La Poste Tunisienne)", value=str(det.get("d17_number", "")), key="cfg_d17")
+            flouci = c_m1.text_input("⚡ Numéro Wallet Flouci (TND)", value=str(det.get("flouci_number", det.get("d17_number", ""))), key="cfg_flouci")
+            cpv = c_m2.text_input("💳 Cartes acceptées (Paiement par carte)", value=str(det.get("card_pay_provider", "CIB / e-Dinar / Visa / Mastercard")), key="cfg_cpv")
+            cpl = c_m1.text_input("🔗 Lien / Passerelle Paiement par Carte", value=str(det.get("card_pay_link", "")), key="cfg_cpl")
+            fxn = c_m2.text_input("🌍 Réseau / Devise (Carte Devise)", value=str(det.get("fx_card_network", "Carte Internationale EUR / USD")), key="cfg_fxn")
+            fxc = st.text_input("🌍 N° Carte en Devise / IBAN SWIFT", value=str(det.get("fx_card_number", "")), key="cfg_fxc")
+            if st.button("💾 Enregistrer tous les moyens de paiement", type="primary", width="stretch", key="btn_save_rib"):
+                with sqlite3.connect(DB_PATH, timeout=5) as _c_cfg:
+                    for _k, _v in [
+                        ("beneficiary", ben), ("bank_name", bank), ("rib_number", rib),
+                        ("d17_number", d17), ("flouci_number", flouci),
+                        ("card_pay_provider", cpv), ("card_pay_link", cpl),
+                        ("fx_card_network", fxn), ("fx_card_number", fxc)
+                    ]:
+                        _c_cfg.execute("INSERT OR REPLACE INTO app_settings (key, value) VALUES (?, ?)", (_k, _v.strip()))
+                    _c_cfg.commit()
+                st.success("✅ Coordonnées des 5 moyens de paiement mises à jour !")
+                st.rerun()
+
