@@ -105,7 +105,7 @@ def simulate_bvmt_trade(prix_achat: float, quantite: int, prix_vente_cible: floa
 
 st.markdown("""<link rel="manifest" href="/app/static/mobile/manifest.json"><meta name="theme-color" content="#0f172a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="BVMT Pro">""", unsafe_allow_html=True)
 st.set_page_config(
-    page_title="BVMT Analytics Pro",
+    page_title="βTAQ.AI | Bourse, Technologie & Analyse Quantitative",
     page_icon="📈",
     layout="wide",
     initial_sidebar_state="auto"
@@ -538,9 +538,9 @@ if st.button("☰ Ouvrir / Fermer le menu latéral", key="cantatun_sb_toggle_mai
         height=0,
     )
 st.markdown("""
-<div class="main-header">
-    <h1>📊 Plateforme d'Analyse Financière – BVMT</h1>
-    <p>Outil d'aide à la décision, gestion de portefeuille et analyse des valeurs cotées à la Bourse de Tunis</p>
+<div class="main-header" style="background:linear-gradient(135deg, #0B192C 0%, #162E4D 100%); border-left:5px solid #D4AF37; padding:18px 24px; border-radius:12px;">
+    <div style="display:flex; align-items:center; gap:14px; margin-bottom:6px;"><svg width="46" height="46" viewBox="0 0 64 64" xmlns="http://w3.org"><rect width="64" height="64" rx="14" fill="#0B192C" stroke="#D4AF37" stroke-width="2.5"/><text x="11" y="47" font-family="Georgia, serif" font-size="44" font-weight="bold" fill="#D4AF37">&#946;</text><line x1="39" y1="15" x2="39" y2="31" stroke="#10B981" stroke-width="2"/><rect x="36.5" y="19" width="5" height="8" fill="#10B981" rx="1"/><line x1="47" y1="21" x2="47" y2="43" stroke="#D4AF37" stroke-width="2"/><rect x="44.5" y="26" width="5" height="11" fill="#D4AF37" rx="1"/></svg><div><div style="font-size:28px; font-weight:900; letter-spacing:0.8px; line-height:1.1;"><span style="color:#D4AF37;">&#946;</span><span style="color:#FFFFFF;">TAQ</span><span style="color:#10B981;">.AI</span></div><div style="font-size:12.5px; font-weight:600; color:#CBD5E1; letter-spacing:0.4px;">Bourse, Technologie &amp; Analyse Quantitative &bull; Tunisie &bull; MENA &bull; Afrique</div></div></div>
+    <p style="margin:6px 0 0 0; color:#E2E8F0; font-size:13.5px;">Plateforme d'aide &agrave; la d&eacute;cision, gestion de portefeuille Markowitz et analyse quantitative des march&eacute;s (BVMT, OPCVM, MENA &amp; Afrique)</p>
 </div>
 """, unsafe_allow_html=True)
 
@@ -2145,8 +2145,8 @@ elif page in ("Gestion Utilisateurs", "Import des données"):
 st.markdown("---")
 st.markdown(
     """
-    <div id="cantatun-footer" style="text-align:center; padding:14px 10px 6px 10px; color:#5a6a7e; font-size:0.84rem; line-height:1.5;">
-        <strong>🏛️ CantaTun · Plateforme d'Analyse Financière &amp; Bourse des Valeurs Mobilières de Tunis (BVMT)</strong><br/>
+    <div id="btaq-footer" style="text-align:center; padding:16px 10px 8px 10px; color:#475569; font-size:0.84rem; border-top:1px solid #E2E8F0; margin-top:24px;">
+        <strong><span style="color:#D4AF37;">&#946;</span>TAQ<span style="color:#10B981;">.AI</span> &bull; Bourse, Technologie &amp; Analyse Quantitative</strong><br>
         <span>Données de marché &amp; indices officiels (TUNINDEX / TUNINDEX20) · Outil d'aide à la décision, gestion de portefeuille &amp; recherche quantitative</span><br/>
         <span style="font-size:0.78rem; color:#7b8a9b;">© 2026 CantaTun — Tous droits réservés · Les analyses et simulations ne constituent pas un conseil en investissement personnalisé.</span>
     </div>
