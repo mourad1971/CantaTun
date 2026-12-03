@@ -2009,7 +2009,7 @@ elif page == "Abonnement":
         st.info(f"🛡️ **Compte Équipe ({real_role.upper()})** — Aperçu complet des offres et des 4 moyens de paiement disponibles pour vos clients.")
     if real_role in ("free", "pro", "admin", "moderator", "moderateur"):
         c_p1, c_p2 = st.columns(2)
-            st.markdown("### 📅 Formule Mensuelle — `49 TND / mois`")
+        with c_p1:
             st.markdown("""- Accès complet aux 75 valeurs BVMT
 - IA Prévisionnelle & Palmarès Top 10
 - Solveur de Portefeuille UCITS
