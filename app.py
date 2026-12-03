@@ -104,13 +104,13 @@ def simulate_bvmt_trade(prix_achat: float, quantite: int, prix_vente_cible: floa
     }
 
 st.markdown("""<link rel="manifest" href="/app/static/mobile/manifest.json"><meta name="theme-color" content="#0f172a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="BVMT Pro">""", unsafe_allow_html=True)
-<style>header[data-testid="stHeader"] { background: transparent !important; height: 0.5rem !important; }.block-container { padding-top: 0.6rem !important; max-width: 100% !important; }div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] div[data-testid="stVerticalBlockBorderWrapper"] { min-height: 315px !important; display: flex !important; flex-direction: column !important; justify-content: space-between !important; }</style>
 st.set_page_config(
     page_title="βTAQ.AI | Bourse, Technologie & Analyse Quantitative",
     page_icon="📈",
     layout="wide",
     initial_sidebar_state="auto"
 )
+st.markdown('<style>header[data-testid="stHeader"] { background: transparent !important; height: 0.5rem !important; }.block-container { padding-top: 0.6rem !important; max-width: 100% !important; }div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] div[data-testid="stVerticalBlockBorderWrapper"] { min-height: 315px !important; display: flex !important; flex-direction: column !important; justify-content: space-between !important; }</style>', unsafe_allow_html=True)
 
 st.markdown('''
 <style>
