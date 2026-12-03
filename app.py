@@ -965,7 +965,8 @@ with st.sidebar:
     "\U0001f3ae Compte Virtuel (CTO / CEA)": "Compte Virtuel",
     _msg_label: "Messagerie",
         "🤖 IA Analytique & Prévisionnelle": "IA Prévisionnelle",
-        "💳 Abonnement & Paiement": "Abonnement"
+        "💳 Abonnement & Paiement": "Abonnement",
+    **({"👥 Gestion Comptes & Clients (10k)": "Admin_Clients", "⚙️ Paiements & 5 Moyens": "Admin_Paiements", "📊 Suivi des Internautes": "Admin_Visiteurs"} if real_role == "admin" else {})
     }
     _ROLE_ALLOWED = {
         'admin': None,
@@ -1995,6 +1996,23 @@ elif page == "IA Prévisionnelle":
 
 
 
+elif page == "Admin_Clients" and real_role == "admin":
+    import importlib as _imp_asa, account_subscription_admin as _asa_mod
+    _imp_asa.reload(_asa_mod)
+    st.subheader("👥 Gestion Équipe & Clients (10 000 abonnés)")
+    _asa_mod.render_accounts_and_subscriptions_admin(current_user.get("full_name") or current_user.get("username") or "admin")
+
+elif page == "Admin_Paiements" and real_role == "admin":
+    import importlib as _imp_asa2, account_subscription_admin as _asa_mod2
+    _imp_asa2.reload(_asa_mod2)
+    st.subheader("⚙️ Validation Paiements & Paramétrage des 5 Moyens de Règlement")
+    _asa_mod2.render_accounts_and_subscriptions_admin(current_user.get("full_name") or current_user.get("username") or "admin")
+
+elif page == "Admin_Visiteurs" and real_role == "admin":
+    import importlib as _imp_va, visitor_analytics as _va_mod
+    _imp_va.reload(_va_mod)
+    _va_mod.render_audience_dashboard()
+
 elif page == "Abonnement":
     auth_manager.init_billing_db()
     st.subheader("💳 Abonnement Investisseur Pro & Facturation (TND)")
@@ -2087,6 +2105,7 @@ elif page == "Abonnement":
 
 elif page in ("Gestion Utilisateurs", "Import des données"):
     st.warning("🛡️ Module réservé au Back-Office Administrateur isolé (port 8502).")
+
 
 
 
