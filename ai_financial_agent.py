@@ -100,11 +100,11 @@ def _ask_local_ollama(user_prompt: str, quant_context: str, df_kb: pd.DataFrame,
                 ]
             last_err = ""
             for url, mid in targets:
-                r = _req.post(url, json={"model": mid, "messages": [{"role": "user", "content": p_cld}], "temperature": 0.25, "max_tokens": 700}, headers={"Authorization": f"Bearer {api_key}", "HTTP-Referer": "https://streamlit.app", "X-Title": "CantaTun"}, timeout=25)
+                r = _req.post(url, json={"model": mid, "messages": [{"role": "user", "content": p_cld}], "temperature": 0.25, "max_tokens": 1500, "reasoning": {"effort": "none"}}, headers={"Authorization": f"Bearer {api_key}", "HTTP-Referer": "https://streamlit.app", "X-Title": "CantaTun"}, timeout=25)
                 if r.status_code == 200:
                     if not r.text.strip(): raise ValueError(f"Réponse vide (HTTP {r.status_code}) de {url}")
                     try:
-                        txt = str((r.json()["choices"][0]["message"].get("content") or r.json()["choices"][0]["message"].get("reasoning")) or "").strip()
+                        txt = str((r.json()["choices"][0]["message"].get("content") or r.json()["choices"][0]["message"].get("reasoning") or r.json()["choices"][0]["message"].get("reasoning_content")) or "").strip()
                     except Exception as je:
                         raise ValueError(f"Format non-JSON ({je}) : {r.text[:200]}")
                     if txt:
