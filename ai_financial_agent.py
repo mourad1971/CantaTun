@@ -282,9 +282,9 @@ def _generate_ai_answer(prompt: str, df_kb: pd.DataFrame, macros: dict) -> str:
         )
 
         return (
-            f"### 💼 3 Propositions de Portefeuille Diversifié UCITS BVMT (`{_cap:,.0f} TND`)\n"
+            f"### 💼 3 Propositions de Portefeuille Diversifié UCITS BVMT — `{_acct_label}` (`{_cap:,.0f} TND`)\n"
             f"- **Cadre réglementaire & exécution :** Plafond strict **≤ 10 % par ligne**, filtres carnet d'ordres actifs (`Radar : Normal`, liquidité `≥ 10 000 TND/j`), frais d'intermédiation BVMT (`0,6 %`) intégrés sans dépassement de budget.\n"
-            f"- **Rappel fiscal Tunisie :** Dividendes soumis à retenue à la source libératoire de **10 %** ; plus-values exonérées après l'expiration de l'année civile suivant l'acquisition.\n\n"
+            f"- {_legal_txt}\n\n"
             f"{_p1_md}\n---\n{_p2_md}\n---\n{_p3_md}"
         )
     else:
