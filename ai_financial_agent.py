@@ -43,14 +43,14 @@ def _load_ai_knowledge_base(db_path: str = "data/bvmt.db"):
         perf_1m = ((c_last / c_1m) - 1.0) * 100.0
         perf_3m = ((c_last / c_3m) - 1.0) * 100.0
         rets = sub["close"].tail(65).pct_change().dropna()
-        vol_ann = float(rets.std() * np.sqrt(252) * 100.0) if len(rets) >= 2 else 0.0
+        rets = rets[rets.abs() <= 0.15]; neg_rets = rets[rets < 0]; down_vol = float(np.sqrt((neg_rets ** 2).mean()) * np.sqrt(252) * 100.0) if len(neg_rets) >= 2 else 0.0; active_pct = float((sub["volume"].tail(65) > 0).mean() * 100.0)
         avg_cap = float(sub["volume"].tail(22).mean())
 
         records.append({
             "ticker": tk, "name": row["name"], "sector": row["sector"],
             "n_obs": int(len(sub)), "close": round(c_last, 3), "var_1d": round(var_1d, 2),
-            "perf_1m": round(perf_1m, 2), "perf_3m": round(perf_3m, 2),
-            "volatility": round(vol_ann, 2), "avg_cap": round(avg_cap, 0)
+            "perf_1m": round(perf_1m, 2) if len(sub) >= 22 else "N/A", "perf_3m": round(perf_3m, 2) if len(sub) >= 65 else "N/A",
+            "down_vol": round(down_vol, 2), "active_pct": round(active_pct, 1), "avg_vol_22d": round(avg_cap, 0)
         })
 
     return pd.DataFrame(records), macros
@@ -60,9 +60,9 @@ import urllib.request, json as _json
 
 def _ask_local_ollama(user_prompt: str, quant_context: str, df_kb: pd.DataFrame, macros: dict) -> str:
     try:
-        cols = [c for c in ["ticker", "name", "sector", "n_obs", "close", "var_1d", "perf_1m", "perf_3m", "down_vol", "active_pct", "avg_cap"] if c in df_kb.columns]
+        cols = [c for c in ["ticker", "name", "sector", "n_obs", "close", "var_1d", "perf_1m", "perf_3m", "down_vol", "active_pct", "avg_vol_22d"] if c in df_kb.columns]
         top_local = df_kb[cols].head(6).to_string(index=False) if (not df_kb.empty and cols) else ""
-        top_cloud = df_kb[df_kb["sector"] != "Indice"][cols].sort_values("avg_cap", ascending=False).to_string(index=False) if (not df_kb.empty and cols) else ""
+        top_cloud = df_kb[df_kb["sector"] != "Indice"][cols].sort_values("avg_vol_22d", ascending=False).to_string(index=False) if (not df_kb.empty and cols) else ""
         base_instr = (
             "Tu es l'Analyste Financier IA officiel de CantaTun (Bourse de Tunis - BVMT). "
             "Reponds directement et precisement a la question dans la MEME langue que l'utilisateur (francais ou arabe), "
