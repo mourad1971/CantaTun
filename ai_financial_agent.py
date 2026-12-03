@@ -14,6 +14,10 @@ def _load_ai_knowledge_base(db_path: str = "data/bvmt.db"):
         comp = pd.read_sql_query("SELECT ticker, name, COALESCE(sector, 'Autres') AS sector FROM companies", conn)
         prices = pd.read_sql_query("SELECT ticker, date, close, volume FROM prices ORDER BY date ASC", conn)
         try:
+            fund_map = {r[0]: {"div": r[1], "roe": r[2], "per": r[3]} for r in conn.execute("SELECT ticker, dividend_tnd, roe_pct, per FROM fundamentals").fetchall()}
+        except Exception:
+            fund_map = {}
+        try:
             macros = dict((r, (r, r)) for r in conn.execute("SELECT code, label, valeur FROM macro_benchmarks").fetchall())
         except Exception as _e:
             macros = {}
@@ -61,7 +65,7 @@ import urllib.request, json as _json
 def _fmt_pct(v): return f'{v:+.2f}%' if isinstance(v, (int, float)) else 'N/A'
 def _ask_local_ollama(user_prompt: str, quant_context: str, df_kb: pd.DataFrame, macros: dict) -> str:
     try:
-        cols = [c for c in ["ticker", "name", "sector", "n_obs", "close", "var_1d", "perf_1m", "perf_3m", "down_vol", "active_pct", "avg_vol_22d"] if c in df_kb.columns]
+        cols = [c for c in ["ticker", "name", "sector", "n_obs", "close", "var_1d", "perf_1m", "perf_3m", "down_vol", "active_pct", "avg_vol_22d", "div_tnd", "div_yield_pct", "roe_pct", "per"] if c in df_kb.columns]
         top_local = df_kb[cols].head(6).to_string(index=False) if (not df_kb.empty and cols) else ""
         top_cloud = df_kb[df_kb["sector"] != "Indice"][cols].sort_values("avg_vol_22d", ascending=False).to_string(index=False) if (not df_kb.empty and cols) else ""
         base_instr = (
