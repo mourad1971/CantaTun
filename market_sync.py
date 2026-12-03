@@ -14,6 +14,21 @@ HEADERS = {
 
 SSL_CTX = ssl._create_unverified_context()
 
+def _is_valid_bvmt_quote(cur, ticker, date_str, cl, vol):
+    if cl is None or cl <= 0:
+        return False
+    row = cur.execute(
+        "SELECT close FROM prices WHERE UPPER(ticker) = ? AND date < ? ORDER BY date DESC LIMIT 1",
+        (ticker.upper(), date_str),
+    ).fetchone()
+    if row and row[0] and row[0] > 0:
+        prev_cl = float(row[0])
+        if abs(cl - prev_cl) / prev_cl > 0.15:
+            return False
+        if (vol is None or vol == 0) and abs(cl - prev_cl) > 1e-6:
+            return False
+    return True
+
 def _fetch_html(url: str, timeout: int = 12) -> str:
     req = urllib.request.Request(url, headers=HEADERS)
     with urllib.request.urlopen(req, timeout=timeout, context=SSL_CTX) as resp:
@@ -175,6 +190,8 @@ def sync_all_sources(known_tickers: list, db_path: str = "data/bvmt.db") -> dict
         cur = conn.cursor()
         for row in res_eq["rows"]:
             tk, dt, op, hi, lo, cl, vol = row
+        if not _is_valid_bvmt_quote(cur, tk, dt, cl, vol):
+            continue
             cur.execute("DELETE FROM prices WHERE UPPER(ticker) = ? AND date = ?", (tk.upper(), dt))
             cur.execute(
                 "INSERT INTO prices (ticker, date, open, high, low, close, volume) VALUES (?, ?, ?, ?, ?, ?, ?)",
@@ -324,6 +341,8 @@ def sync_optiq_to_sqlite(db_path: str = None) -> int:
         hi = float(it.get("high") or max(op, last))
         lo = float(it.get("low") or min(op, last))
         qty = int(it.get("quantity") or 0)
+        if not _is_valid_bvmt_quote(conn.cursor(), tk, today_str, last, qty):
+            continue
         conn.execute(
             "INSERT OR REPLACE INTO prices (ticker, date, open, high, low, close, volume) VALUES (?, ?, ?, ?, ?, ?, ?)",
             (tk, today_str, op, hi, lo, last, qty),
