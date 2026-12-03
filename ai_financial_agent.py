@@ -58,6 +58,7 @@ def _load_ai_knowledge_base(db_path: str = "data/bvmt.db"):
 
 import urllib.request, json as _json
 
+def _fmt_pct(v): return f'{v:+.2f}%' if isinstance(v, (int, float)) else 'N/A'
 def _ask_local_ollama(user_prompt: str, quant_context: str, df_kb: pd.DataFrame, macros: dict) -> str:
     try:
         cols = [c for c in ["ticker", "name", "sector", "n_obs", "close", "var_1d", "perf_1m", "perf_3m", "down_vol", "active_pct", "avg_vol_22d"] if c in df_kb.columns]
@@ -156,9 +157,9 @@ def _generate_ai_answer(prompt: str, df_kb: pd.DataFrame, macros: dict) -> str:
             f"| **Variation Séance** | `{r1['var_1d']:+.2f} %` | `{r2['var_1d']:+.2f} %` |\n"
             f"| **Performance 1 Mois** | `{r1['perf_1m']:+.2f} %` | `{r2['perf_1m']:+.2f} %` |\n"
             f"| **Performance 3 Mois** | `{r1['perf_3m']:+.2f} %` | `{r2['perf_3m']:+.2f} %` |\n"
-            f"| **Volatilité Annualisée** | `{r1['volatility']:.1f} %` | `{r2['volatility']:.1f} %` |\n"
+            f"| **Volatilité Annualisée** | `{r1['down_vol']:.1f} %` | `{r2['down_vol']:.1f} %` |\n"
             f"| **Liquidité Moy. (TND/j)** | `{r1['avg_cap']:,.0f}` | `{r2['avg_cap']:,.0f}` |\n\n"
-            f"**Synthèse IA :** Sur les 3 derniers mois, **{t1 if r1['perf_3m'] >= r2['perf_3m'] else t2}** affiche le meilleur momentum (`{max(r1['perf_3m'], r2['perf_3m']):+.2f}%`), tandis que **{t1 if r1['volatility'] <= r2['volatility'] else t2}** présente le profil le moins volatil (`{min(r1['volatility'], r2['volatility']):.1f}%`)."
+            f"**Synthèse IA :** Sur les 3 derniers mois, **{t1 if (r1['perf_3m'] if isinstance(r1['perf_3m'], (int, float)) else -999) >= (r2['perf_3m'] if isinstance(r2['perf_3m'], (int, float)) else -999) else t2}** affiche le meilleur momentum (`{max((r1['perf_3m'] if isinstance(r1['perf_3m'], (int, float)) else 0.0), (r2['perf_3m'] if isinstance(r2['perf_3m'], (int, float)) else 0.0)):+.2f}%`), tandis que **{t1 if r1['down_vol'] <= r2['down_vol'] else t2}** présente le profil le moins volatil (`{min(r1['down_vol'], r2['down_vol']):.1f}%`)."
         )
 
     # Cas 2 : Diagnostic approfondi d'une valeur
@@ -166,25 +167,25 @@ def _generate_ai_answer(prompt: str, df_kb: pd.DataFrame, macros: dict) -> str:
         tk = found_tickers[0]
         r = df_kb[df_kb["ticker"] == tk].iloc[0]
         sec_df = df_kb[df_kb["sector"] == r["sector"]]
-        sec_perf_3m = float(sec_df["perf_3m"].mean()) if not sec_df.empty else 0.0
-        rel_sec = r["perf_3m"] - sec_perf_3m
+        _p3 = pd.to_numeric(sec_df["perf_3m"], errors="coerce"); sec_perf_3m = float(_p3.mean()) if _p3.notna().any() else 0.0
+        _r_p3 = pd.to_numeric(r["perf_3m"], errors="coerce"); rel_sec = float(_r_p3 - sec_perf_3m) if pd.notna(_r_p3) else 0.0
 
         profil_risque = "Faible (Valeur défensive)" if r["down_vol"] < 18 else ("Modéré" if r["down_vol"] < 30 else "Élevé (Valeur dynamique)")
-        tendance = "Haussière" if r["perf_1m"] > 0 and r["perf_3m"] > 0 else ("Baissière" if r["perf_1m"] < 0 and r["perf_3m"] < 0 else "Consolidation / Neutre")
+        tendance = "Haussière" if isinstance(r["perf_1m"], (int, float)) and isinstance(r["perf_3m"], (int, float)) and isinstance(r["perf_1m"], (int, float)) and isinstance(r["perf_3m"], (int, float)) and r["perf_1m"] > 0 and r["perf_3m"] > 0 else ("Baissière" if isinstance(r["perf_1m"], (int, float)) and isinstance(r["perf_3m"], (int, float)) and isinstance(r["perf_1m"], (int, float)) and isinstance(r["perf_3m"], (int, float)) and r["perf_1m"] < 0 and r["perf_3m"] < 0 else "Consolidation / Neutre")
 
         return (
             f"### 🎯 Diagnostic IA : **{tk} — {r['name']}**\n"
             f"- **Secteur :** {r['sector']} | **Dernier cours :** `{r['close']:.3f} TND` (`{r['var_1d']:+.2f}%` sur la séance)\n"
-            f"- **Dynamique de prix :** Tendance **{tendance}** (`{r['perf_1m']:+.2f}%` sur 1 mois | `{r['perf_3m']:+.2f}%` sur 3 mois)\n"
+            f"- **Dynamique de prix :** Tendance **{tendance}** (`{_fmt_pct(r['perf_1m'])}` sur 1 mois | `{_fmt_pct(r['perf_3m'])}` sur 3 mois)\n"
             f"- **Force Relative Sectorielle :** `{rel_sec:+.2f}%` par rapport à la moyenne de son secteur (`{sec_perf_3m:+.2f}%`)\n"
-            f"- **Profil de Risque :** **{profil_risque}** (Volatilité annualisée : `{r['volatility']:.1f}%` | Liquidité moyenne : `{r['avg_cap']:,.0f} TND/jour`)\n"
+            f"- **Profil de Risque :** **{profil_risque}** (Volatilité annualisée : `{r['down_vol']:.1f}%` | Liquidité moyenne : `{r['avg_cap']:,.0f} TND/jour`)\n"
             f"- **Contexte Macro 2026 :** Avec un taux directeur BCT à **{bct_val}** et une inflation à **{inf_val}**, privilégiez une entrée fractionnée en intégrant les frais d'intermédiation (`0,6 %`) et le plafond réglementaire UCITS (`10 %` max par ligne)."
         )
 
     # Cas 3 : Recommandation sectorielle / macro
     if any(k in q_low for k in ["secteur", "macro", "bct", "taux", "investir", "allocation"]):
         stocks_only = df_kb[~df_kb["sector"].str.lower().isin(["indice", "indices"])]
-        top_sec = stocks_only.groupby("sector")["perf_3m"].mean().sort_values(ascending=False).head(3)
+        top_sec = stocks_only.assign(_p3=pd.to_numeric(stocks_only["perf_3m"], errors="coerce")).groupby("sector")["_p3"].mean().dropna().sort_values(ascending=False).head(3)
         lines_s = "\n".join([f"- **{s}** : `{p:+.2f} %` sur 3 mois" for s, p in top_sec.items()])
         return (
             f"### 🏛️ Stratégie Sectorielle & Contexte Macro (BCT : {bct_val} | Inflation : {inf_val})\n"
@@ -198,10 +199,10 @@ def _generate_ai_answer(prompt: str, df_kb: pd.DataFrame, macros: dict) -> str:
         sub = stocks_only[stocks_only["volatility"] > 0].sort_values("volatility", ascending=True).head(5)
         tit_list = "🛡️ Top 5 des valeurs les moins volatiles (Profil Prudent)"
     else:
-        sub = stocks_only.sort_values("perf_3m", ascending=False).head(5)
+        sub = stocks_only.assign(_p3=pd.to_numeric(stocks_only["perf_3m"], errors="coerce")).dropna(subset=["_p3"]).sort_values("_p3", ascending=False).head(5)
         tit_list = "🚀 Top 5 des valeurs les plus performantes sur 3 mois"
 
-    rows_md = "\n".join([f"- **{r['ticker']}** ({r['name']}) — Cours : `{r['close']:.3f} TND` | 3M : `{r['perf_3m']:+.2f}%` | Volatilité : `{r['volatility']:.1f}%`" for _, r in sub.iterrows()])
+    rows_md = "\n".join([f"- **{r['ticker']}** ({r['name']}) — Cours : `{r['close']:.3f} TND` | 3M : `{_fmt_pct(r['perf_3m'])}` | Volatilité : `{r['down_vol']:.1f}%`" for _, r in sub.iterrows()])
     return f"### {tit_list}\n{rows_md}\n\n*Astuce : Demandez-moi l'analyse détaillée d'une société (ex: « Analyse BIAT ») ou une comparaison (ex: « Compare SFBT et DELICE »).*"
 
 
