@@ -2155,7 +2155,10 @@ st.markdown(
         }
         [data-testid="collapsedControl"],
         [data-testid="stSidebarCollapsedControl"],
-        button[data-testid="stBaseButton-headerNoPadding"] {
+        button[data-testid="stBaseButton-headerNoPadding"],
+        [data-testid="stSidebarCollapseButton"] button,
+        [data-testid="stExpandSidebarButton"],
+        header button {
             display: flex !important;
             visibility: visible !important;
             opacity: 1 !important;
@@ -2169,3 +2172,4 @@ st.markdown(
     """,
     unsafe_allow_html=True,
 )
+
