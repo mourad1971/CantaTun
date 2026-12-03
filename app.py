@@ -1115,7 +1115,14 @@ def get_cached_market_indices():
 
     return _t1_v, _t1_p, _v20_s, _p20_s
 
-_t1_v, _t1_p, _v20_s, _p20_s = get_cached_market_indices()
+_live_sb = _ms_idx.fetch_bvmt_live_indices()
+if _live_sb.get("tunindex") and _live_sb.get("tunindex20"):
+    _t1_v = str(_live_sb["tunindex"])
+    _t1_p = str(_live_sb.get("tunindex_var", "0,00 %")).replace("%", "").strip()
+    _v20_s = str(_live_sb["tunindex20"])
+    _p20_s = str(_live_sb.get("tunindex20_var", "0,00 %")).replace("%", "").strip()
+else:
+    _t1_v, _t1_p, _v20_s, _p20_s = get_cached_market_indices()
 st.sidebar.success(f"📈 **TUNINDEX : {_t1_v}** ({_t1_p}%)")
 st.sidebar.info(f"📊 **TUNINDEX20 : {_v20_s}** ({_p20_s}%)")
 
@@ -2078,6 +2085,7 @@ elif page == "Abonnement":
 
 elif page in ("Gestion Utilisateurs", "Import des données"):
     st.warning("🛡️ Module réservé au Back-Office Administrateur isolé (port 8502).")
+
 
 
 
