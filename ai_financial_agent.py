@@ -1,4 +1,4 @@
-import os
+﻿import os
 import re
 import sqlite3
 import numpy as np
@@ -102,7 +102,11 @@ def _ask_local_ollama(user_prompt: str, quant_context: str, df_kb: pd.DataFrame,
             for url, mid in targets:
                 r = _req.post(url, json={"model": mid, "messages": [{"role": "user", "content": p_cld}], "temperature": 0.25, "max_tokens": 700}, headers={"Authorization": f"Bearer {api_key}", "HTTP-Referer": "https://streamlit.app", "X-Title": "CantaTun"}, timeout=25)
                 if r.status_code == 200:
-                    txt = str(r.json()["choices"][0]["message"]["content"] or "").strip()
+                    if not r.text.strip(): raise ValueError(f"Réponse vide (HTTP {r.status_code}) de {url}")
+                    try:
+                        txt = str(r.json()["choices"][0]["message"]["content"] or "").strip()
+                    except Exception as je:
+                        raise ValueError(f"Format non-JSON ({je}) : {r.text[:200]}")
                     if txt:
                         return f"?? **Synth?se IA Cloud 24h/24 (Qwen 2.5)**\n\n{txt}"
                 last_err = f"HTTP {r.status_code}: {r.text[:140]}"
@@ -495,4 +499,5 @@ def _build_audit_pdf_bytes(markdown_text: str) -> bytes:
         out.extend(f"{off:010d} 00000 n \n".encode("ascii"))
     out.extend(f"trailer << /Size {len(objs)+1} /Root 1 0 R >>\nstartxref\n{xref_pos}\n%%EOF".encode("ascii"))
     return bytes(out)
+
 
