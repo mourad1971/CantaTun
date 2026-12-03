@@ -94,9 +94,9 @@ def _ask_local_ollama(user_prompt: str, quant_context: str, df_kb: pd.DataFrame,
                 targets = [("https://openrouter.ai", "qwen/qwen-2.5-72b-instruct:free"), ("https://openrouter.ai", "qwen/qwen-2.5-7b-instruct:free")]
             else:
                 targets = [
-                    ("https://huggingface.co", "Qwen/Qwen2.5-7B-Instruct:together"),
-                    ("https://huggingface.co", "Qwen/Qwen2.5-72B-Instruct:together"),
-                    ("https://huggingface.co", "Qwen/Qwen2.5-7B-Instruct:hf-inference"),
+                    ("https://openrouter.ai", "qwen/qwen-2.5-72b-instruct:free"),
+                    ("https://openrouter.ai", "openrouter/free"),
+                    ("https://openrouter.ai", "meta-llama/llama-3.3-70b-instruct:free"),
                 ]
             last_err = ""
             for url, mid in targets:
