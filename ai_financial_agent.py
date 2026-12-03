@@ -392,7 +392,7 @@ def render_ai_agent_page(db_path: str = "data/bvmt.db"):
                 if st.button("🚀 Générer les 3 Portefeuilles", type="primary", width='stretch', key="run_sim_ptf"):
                     _code_c = "CEA" if "CEA" in sim_compte else "CTO"
                     quick_q = f"Construis un portefeuille diversifié de {int(sim_budget)} TND en compte {_code_c}"
-                    st.session_state["show_sim_box"] = False
+                    st.cache_data.clear()
 
     if "ai_chat_history" not in st.session_state:
         st.session_state["ai_chat_history"] = [
