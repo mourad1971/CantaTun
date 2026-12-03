@@ -115,8 +115,6 @@ def _ask_local_ollama(prompt: str, quant_context: str, df_kb: pd.DataFrame, macr
         return f"{quant_context}\n\n---\n*📊 Mode quantitatif actif (ajoutez LLM_API_KEY dans Streamlit Secrets pour activer Qwen 2.5 24h/24).*"
 
 def _generate_ai_answer(prompt: str, df_kb: pd.DataFrame, macros: dict) -> str:
-    if any(k in q.lower() for k in ["portefeuille", "allocation", "investir", "placer", "repartir", "répartir"]):
-        return _ask_local_ollama(q, quant_context, df_kb, macros)
     if df_kb.empty:
         return "La base de données de marché est actuellement vide. Veuillez lancer une synchronisation."
 
