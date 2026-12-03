@@ -115,6 +115,8 @@ def _ask_local_ollama(user_prompt: str, quant_context: str, df_kb: pd.DataFrame,
         return f"{quant_context}\n\n---\n*📊 Mode quantitatif actif (ajoutez LLM_API_KEY dans Streamlit Secrets pour activer Qwen 2.5 24h/24).*"
 
 def _generate_ai_answer(prompt: str, df_kb: pd.DataFrame, macros: dict) -> str:
+    if any(k in user_prompt.lower() for k in ["portefeuille", "allocation", "investir", "placer", "repartir", "répartir"]):
+        return _ask_local_ollama(user_prompt, quant_context, df_kb, macros)
     if df_kb.empty:
         return "La base de données de marché est actuellement vide. Veuillez lancer une synchronisation."
 
@@ -269,16 +271,44 @@ def _generate_ai_answer(prompt: str, df_kb: pd.DataFrame, macros: dict) -> str:
                 _inv += _mnt
                 _frais_tot += _fr
                 _rows.append(
-                    f"| **{_r['ticker']}** | {_r['sector']} | {_w:.1f}% | {_qty} | {_r['close']:.3f} | {_mnt:,.2f} TND | {_fmt_pct(_r['perf_3m'])} | {_r['down_vol']:.1f}% | {_r['div_yield_pct']}% |"
+                    f"| **{_r['ticker']}** | {_r['sector']} | {_w:.1f}% | {_qty} | {_r['close']:.3f} | {_mnt:,.2f} TND | {_fmt_pct(_r['perf_3m'])} | {_r['down_vol']:.1f}% | {f"{_r['div_yield_pct']}%" if isinstance(_r['div_yield_pct'], (int, float)) else 'N/A'} |"
                 )
             _cash = _cap - _inv - _frais_tot
+            _div_net_tnd = 0.0
+            _ann_growth_sum = 0.0
+            _down_vol_sum = 0.0
+            for _r in _picked:
+                _qty = int(_line_tnd // _r["close"]) if _r["close"] > 0 else 0
+                _mnt = _qty * _r["close"]
+                _dy_v = float(_r["div_yield_pct"]) / 100.0 if isinstance(_r["div_yield_pct"], (int, float)) else 0.0
+                _div_net_tnd += _mnt * _dy_v * _tax_div_mult
+                _p3_v = float(_r["perf_3m"]) / 100.0 if isinstance(_r["perf_3m"], (int, float)) else 0.02
+                _ann_g = max(min(_p3_v * 2.5, 0.22), -0.10)
+                _ann_growth_sum += _mnt * _ann_g
+                _down_vol_sum += (_mnt / max(_inv, 1.0)) * float(_r["down_vol"])
+
+            _est_profit_tnd = _div_net_tnd + _ann_growth_sum - _frais_tot
+            _est_profit_pct = (_est_profit_tnd / max(_inv, 1.0)) * 100.0
+            _port_risk_pct = round(_down_vol_sum * 0.78, 2)
+            _var_95_1m_tnd = _inv * 1.65 * ((_port_risk_pct / 100.0) / (12.0 ** 0.5))
+
+            _disclaimer_html = (
+                "<p style='color:#dc2626; font-weight:bold; margin-top:6px;'>"
+                "⚠️ AVERTISSEMENT DE NON-RESPONSABILITÉ : Les estimations de bénéfice annuel et de taux de risque ci-dessus "
+                "sont des simulations statistiques basées sur l'historique de la BVMT. Elles ne constituent ni une garantie de performance "
+                "ni un conseil en investissement, et n'engagent en aucun cas la responsabilité de CantaTun sur les résultats réels futurs."
+                "</p>"
+            )
+
             return (
                 f"#### {title}\n"
                 f"*{desc}*\n\n"
                 f"| Ticker | Secteur | Poids | Qté | Cours | Montant | Perf 3M | Vol. Baissière | Rend. Div. |\n"
                 f"| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |\n"
                 + "\n".join(_rows)
-                + f"\n\n> **Bilan :** Investi `{_inv:,.2f} TND` | Frais BVMT (0,6 %) `{_frais_tot:,.2f} TND` | Liquidités restantes `{_cash:,.2f} TND`\n"
+                + f"\n\n> **Bilan Financier :** Investi `{_inv:,.2f} TND` | Frais BVMT (0,6 %) `{_frais_tot:,.2f} TND` | Liquidités restantes `{_cash:,.2f} TND`\n"
+                + f"> **Projection & Risque Estimés :** Bénéfice annuel net estimé : **`{_est_profit_tnd:+,.2f} TND` (`{_est_profit_pct:+.2f}%`/an)** *(dont `{_div_net_tnd:,.2f} TND` de dividendes nets {'exonérés CEA' if _is_cea else 'après RAS 10 % CTO'})* | **Taux de risque potentiel (volatilité baissière diversifiée) : `{_port_risk_pct:.2f}%`** *(VaR 95 % à 1 mois : `-{_var_95_1m_tnd:,.2f} TND`)*\n\n"
+                + f"{_disclaimer_html}\n"
             )
 
         _p1_md = _build_ptf(
@@ -390,7 +420,7 @@ def render_ai_agent_page(db_path: str = "data/bvmt.db"):
 
     for msg in st.session_state["ai_chat_history"]:
         with st.chat_message(msg["role"]):
-            st.markdown(msg["content"])
+            st.markdown(msg["content"], unsafe_allow_html=True)
 
     st.divider()
     # Bouton Export PDF si un rapport d'audit existe dans l'historique
