@@ -92,23 +92,23 @@ def _generate_ai_answer(prompt: str, df_kb: pd.DataFrame, macros: dict) -> str:
 
                 _table_rows = "\n".join([
                     f"| **{r[0]}** | {r[1]} | **{_safe_num(r[2]):+.3f} %** | "
-                    + (f"{_safe_num(r[3]):+.3f} %" if abs(_safe_num(r[3])) > 1e-6 else "?")
+                    + (f"{_safe_num(r[3]):+.3f} %" if abs(_safe_num(r[3])) > 1e-6 else "\u2014")
                     + f" | {_safe_num(r[2]) - _bct:+.2f} pts |"
                     for r in _target[:6]
                 ])
                 _lbl = "FCP CEA" if ("cea" in q_low and _cea_rows) else "OPCVM / FCP Tunisiens"
                 return (
-                    f"### ?? Analyse Comparative & Arbitrage {_lbl} ? ?TAQ.AI (S?ance du {_top[4]})\n\n"
-                    f"| Fonds | Gestionnaire | Perf. 1 an | Perf. 3 ans | ?cart vs BCT ({_bct:.2f}%) |\n"
+                    f"### \U0001f3c6 Analyse Comparative & Arbitrage {_lbl} \u2014 \u03b2TAQ.AI (S\u00e9ance du {_top[4]})\n\n"
+                    f"| Fonds | Gestionnaire | Perf. 1 an | Perf. 3 ans | \u00c9cart vs BCT ({_bct:.2f}%) |\n"
                     f"| :--- | :--- | :---: | :---: | :---: |\n"
                     f"{_table_rows}\n\n"
-                    f"#### ?? Diagnostic Quantitatif & Macro?conomique\n"
+                    f"#### \U0001f4ca Diagnostic Quantitatif & Macro\u00e9conomique\n"
                     f"- **Leader du segment :** **{_top[0]}** (*{_top[1]}*) domine avec **{_p1:+.3f} %** sur 1 an"
-                    + (f" et **{_p3:+.3f} %** cumul?s sur 3 ans" if abs(_p3) > 1e-6 else "") + ".\n"
-                    f"- **Surperformance r?elle :** Par rapport au taux directeur BCT (**{_bct:.2f} %**) et ? l'inflation (**{_inf:.2f} %**), ce fonds d?gage un exc?dent brut de **{_spread_bct:+.2f} points** sur le taux mon?taire et **{_spread_inf:+.2f} points** de rendement r?el positif.\n\n"
-                    f"#### ?? Strat?gie d'Arbitrage & Optimisation Fiscale CEA\n"
-                    f"- **Arbitrage C?ur / Satellite :** Combinez une allocation principale sur le leader dynamique (**{_top[0]}** ? **{_p1:+.3f} %**) avec un fonds bancaire de r?f?rence comme **{_second[0]}** (**{_p1_sec:+.3f} %**) afin de lisser le risque de gestion tout en captant la hausse du TUNINDEX.\n"
-                    f"- **Levier Fiscal CEA :** L'investissement via un **Compte ?pargne en Actions (CEA)** permet de d?duire les sommes investies de l'assiette imposable (IRPP) sous r?serve du blocage r?glementaire de 5 ans, amplifiant significativement le rendement net apr?s imp?t."
+                    + (f" et **{_p3:+.3f} %** cumul\u00e9s sur 3 ans" if abs(_p3) > 1e-6 else "") + ".\n"
+                    f"- **Surperformance r\u00e9elle :** Par rapport au taux directeur BCT (**{_bct:.2f} %**) et \u00e0 l'inflation (**{_inf:.2f} %**), ce fonds d\u00e9gage un exc\u00e9dent brut de **{_spread_bct:+.2f} points** sur le taux mon\u00e9taire et **{_spread_inf:+.2f} points** de rendement r\u00e9el positif.\n\n"
+                    f"#### \u2696\ufe0f Strat\u00e9gie d'Arbitrage & Optimisation Fiscale CEA\n"
+                    f"- **Arbitrage C\u0153ur / Satellite :** Combinez une allocation principale sur le leader dynamique (**{_top[0]}** \u00e0 **{_p1:+.3f} %**) avec un fonds bancaire de r\u00e9f\u00e9rence comme **{_second[0]}** (**{_p1_sec:+.3f} %**) afin de lisser le risque de gestion tout en captant la hausse du TUNINDEX.\n"
+                    f"- **Levier Fiscal CEA :** L'investissement via un **Compte \u00c9pargne en Actions (CEA)** permet de d\u00e9duire les sommes investies de l'assiette imposable (IRPP) sous r\u00e9serve du blocage r\u00e9glementaire de 5 ans, amplifiant significativement le rendement net apr\u00e8s imp\u00f4t."
                 )
         except Exception:
             pass
@@ -197,7 +197,7 @@ def _generate_ai_answer(prompt: str, df_kb: pd.DataFrame, macros: dict) -> str:
 
 
 def render_ai_agent_page(db_path: str = "data/bvmt.db"):
-    st.markdown("<div style='font-size:22px; font-weight:700; color:#0f172a; margin-bottom:2px;'>🤖 Agent IA Financier &amp; Quantitatif ? ?TAQ.AI</div>", unsafe_allow_html=True)
+    st.markdown("<div style='font-size:22px; font-weight:700; color:#0f172a; margin-bottom:2px;'>🤖 Agent IA Financier &amp; Quantitatif \u2014 \u03b2TAQ.AI</div>", unsafe_allow_html=True)
     st.caption("Assistant décisionnel instantané connecté à votre base de données BVMT, aux 17 secteurs et aux repères macro 2026.")
 
     df_kb, macros = _load_ai_knowledge_base(db_path)
@@ -219,7 +219,7 @@ def render_ai_agent_page(db_path: str = "data/bvmt.db"):
 
     if "ai_chat_history" not in st.session_state:
         st.session_state["ai_chat_history"] = [
-            {"role": "assistant", "content": "Bonjour ! Je suis votre **Agent IA Financier ?TAQ.AI**. Posez-moi une question sur une société cotée (ex: *« Analyse BIAT »*), demandez une comparaison (*« Compare SFBT et DELICE »*) ou interrogez-moi sur les secteurs et la macro-économie tunisienne."}
+            {"role": "assistant", "content": "Bonjour ! Je suis votre **Agent IA Financier \u03b2TAQ.AI**. Posez-moi une question sur une société cotée (ex: *« Analyse BIAT »*), demandez une comparaison (*« Compare SFBT et DELICE »*) ou interrogez-moi sur les secteurs et la macro-économie tunisienne."}
         ]
 
     user_q = st.chat_input("Posez votre question financière (ex: Analyse ATTIJARI, Compare BIAT et BNA, Meilleurs secteurs...)...")
