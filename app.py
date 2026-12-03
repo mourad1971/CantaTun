@@ -506,10 +506,36 @@ div[data-testid="stDataFrame"] {
 </style>
 """, unsafe_allow_html=True)
 
-_sb_btn_label = "☰ Ouvrir le menu latéral" if st.session_state.get("_sb_state") == "collapsed" else "✕ Fermer le menu latéral"
-if st.button(_sb_btn_label, key="cantatun_sb_toggle_main"):
-    st.session_state["_sb_state"] = "collapsed" if st.session_state.get("_sb_state") != "collapsed" else "expanded"
-    st.rerun()
+if st.button("☰ Ouvrir / Fermer le menu latéral", key="cantatun_sb_toggle_main"):
+    st.components.v1.html(
+        """
+        <script>
+        (function() {
+            const doc = window.parent.document;
+            const selectors = [
+                '[data-testid="stExpandSidebarButton"]',
+                '[data-testid="stSidebarCollapsedControl"] button',
+                '[data-testid="collapsedControl"] button',
+                '[data-testid="stSidebarCollapseButton"] button',
+                'button[data-testid="stBaseButton-headerNoPadding"]',
+                'header[data-testid="stHeader"] button'
+            ];
+            for (const sel of selectors) {
+                const btn = doc.querySelector(sel);
+                if (btn) { btn.click(); return; }
+            }
+            const sb = doc.querySelector('section[data-testid="stSidebar"]');
+            if (sb) {
+                const isClosed = sb.getAttribute('aria-expanded') === 'false';
+                sb.setAttribute('aria-expanded', isClosed ? 'true' : 'false');
+                sb.style.transform = isClosed ? 'none' : '';
+                sb.style.marginLeft = isClosed ? '0px' : '';
+            }
+        })();
+        </script>
+        """,
+        height=0,
+    )
 st.markdown("""
 <div class="main-header">
     <h1>📊 Plateforme d'Analyse Financière – BVMT</h1>
@@ -2133,4 +2159,5 @@ st.markdown(
     """,
     unsafe_allow_html=True,
 )
+
 
