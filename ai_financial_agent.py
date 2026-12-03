@@ -54,7 +54,7 @@ def _load_ai_knowledge_base(db_path: str = "data/bvmt.db"):
             "ticker": tk, "name": row["name"], "sector": row["sector"],
             "n_obs": int(len(sub)), "close": round(c_last, 3), "var_1d": round(var_1d, 2),
             "perf_1m": round(perf_1m, 2) if len(sub) >= 22 else "N/A", "perf_3m": round(perf_3m, 2) if len(sub) >= 65 else "N/A",
-            "down_vol": round(down_vol, 2), "active_pct": round(active_pct, 1), "avg_vol_22d": round(avg_vol_22d, 0), "div_tnd": (round(fund_map[tk]["div"], 3) if tk in fund_map and fund_map[tk]["div"] is not None else "N/A"), "div_yield_pct": (round((fund_map[tk]["div"] / c_last) * 100.0, 2) if tk in fund_map and fund_map[tk]["div"] is not None and c_last > 0 else "N/A"), "roe_pct": (round(fund_map[tk]["roe"], 1) if tk in fund_map and fund_map[tk]["roe"] is not None else "N/A"), "per": (round(fund_map[tk]["per"], 1) if tk in fund_map and fund_map[tk]["per"] is not None else "N/A")
+            "down_vol": round(down_vol, 2), "active_pct": round(active_pct, 1), "avg_vol_22d": round(avg_vol_22d, 0), "div_tnd": (round(fund_map[tk]["div"], 3) if tk in fund_map and fund_map[tk]["div"] is not None else "N/A"), "div_yield_pct": (round((fund_map[tk]["div"] / c_last) * 100.0, 2) if tk in fund_map and fund_map[tk]["div"] is not None and c_last > 0 else "N/A"), "roe_pct": (round(fund_map[tk]["roe"], 1) if tk in fund_map and fund_map[tk]["roe"] is not None else "N/A"), "per": (round(fund_map[tk]["per"], 1) if tk in fund_map and fund_map[tk]["per"] is not None else "N/A"), "radar_carnet": radar_flag, "liq_tnd_22d": liq_tnd, "ratio_ligne10k_liq_pct": ratio_10k_pct, "jours_absorption_10k": jours_liq_10k
         })
 
     return pd.DataFrame(records), macros
@@ -65,7 +65,7 @@ import urllib.request, json as _json
 def _fmt_pct(v): return f'{v:+.2f}%' if isinstance(v, (int, float)) else 'N/A'
 def _ask_local_ollama(user_prompt: str, quant_context: str, df_kb: pd.DataFrame, macros: dict) -> str:
     try:
-        cols = [c for c in ["ticker", "name", "sector", "n_obs", "close", "var_1d", "perf_1m", "perf_3m", "down_vol", "active_pct", "avg_vol_22d", "div_tnd", "div_yield_pct", "roe_pct", "per"] if c in df_kb.columns]
+        cols = [c for c in ["ticker", "name", "sector", "n_obs", "close", "var_1d", "perf_1m", "perf_3m", "down_vol", "active_pct", "avg_vol_22d", "div_tnd", "div_yield_pct", "roe_pct", "per", "radar_carnet", "liq_tnd_22d", "ratio_ligne10k_liq_pct", "jours_absorption_10k"] if c in df_kb.columns]
         top_local = df_kb[cols].head(6).to_string(index=False) if (not df_kb.empty and cols) else ""
         top_cloud = df_kb[df_kb["sector"] != "Indice"][cols].sort_values("avg_vol_22d", ascending=False).to_string(index=False) if (not df_kb.empty and cols) else ""
         base_instr = (
