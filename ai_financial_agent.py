@@ -1,4 +1,4 @@
-﻿import os
+import os
 import re
 import sqlite3
 import numpy as np
@@ -60,9 +60,9 @@ import urllib.request, json as _json
 
 def _ask_local_ollama(user_prompt: str, quant_context: str, df_kb: pd.DataFrame, macros: dict) -> str:
     try:
-        cols = [c for c in ["ticker", "name", "sector", "close", "var_1d", "perf_1m", "volatility"] if c in df_kb.columns]
+        cols = [c for c in ["ticker", "name", "sector", "close", "var_1d", "perf_1m", "perf_3m", "volatility", "avg_cap"] if c in df_kb.columns]
         top_local = df_kb[cols].head(6).to_string(index=False) if (not df_kb.empty and cols) else ""
-        top_cloud = df_kb[cols].head(40).to_string(index=False) if (not df_kb.empty and cols) else ""
+        top_cloud = df_kb[cols].sort_values("avg_cap", ascending=False).to_string(index=False) if (not df_kb.empty and cols) else ""
         base_instr = (
             "Tu es l'Analyste Financier IA officiel de CantaTun (Bourse de Tunis - BVMT). "
             "Reponds directement et precisement a la question dans la MEME langue que l'utilisateur (francais ou arabe), "
@@ -77,7 +77,7 @@ def _ask_local_ollama(user_prompt: str, quant_context: str, df_kb: pd.DataFrame,
                 with urllib.request.urlopen(req, timeout=45) as resp:
                     txt = str(_json.loads(resp.read().decode("utf-8")).get("response") or "").strip()
                     if txt:
-                        return f"?? **Synth?se IA Locale (Ollama ? Qwen 2.5)**\n\n{txt}"
+                        return f"🤖 **Synthèse IA Locale (Ollama ? Qwen 2.5)**\n\n{txt}"
         except Exception:
             pass
         api_key = ""
@@ -108,12 +108,12 @@ def _ask_local_ollama(user_prompt: str, quant_context: str, df_kb: pd.DataFrame,
                     except Exception as je:
                         raise ValueError(f"Format non-JSON ({je}) : {r.text[:200]}")
                     if txt:
-                        return f"?? **Synth?se IA Cloud 24h/24 (Qwen 2.5)**\n\n{txt}"
+                        return f"🤖 **Synthèse IA Cloud 24h/24 (Qwen 2.5)**\n\n{txt}"
                 last_err = f"HTTP {r.status_code}: {r.text[:140]}"
             raise RuntimeError(last_err)
     except Exception as _cloud_err:
-        return f"{quant_context}\n\n---\n*?? Relais Cloud IA indisponible ({type(_cloud_err).__name__}: {_cloud_err}) ? V?rifiez LLM_API_KEY dans Streamlit Secrets.*"
-    return f"{quant_context}\n\n---\n*?? Mode quantitatif actif (ajoutez LLM_API_KEY dans Streamlit Secrets pour activer Qwen 2.5 24h/24).*"
+        return f"{quant_context}\n\n---\n*⚠️ Relais Cloud IA indisponible ({type(_cloud_err).__name__}: {_cloud_err}) — Vérifiez LLM_API_KEY dans Streamlit Secrets.*"
+    return f"{quant_context}\n\n---\n*📊 Mode quantitatif actif (ajoutez LLM_API_KEY dans Streamlit Secrets pour activer Qwen 2.5 24h/24).*"
 
 def _generate_ai_answer(prompt: str, df_kb: pd.DataFrame, macros: dict) -> str:
     if df_kb.empty:
