@@ -181,56 +181,51 @@ def render_public_vitrine():
     )
 
     
-    # === 7B. R?SEAUX SOCIAUX (CAMPAGNE DE LANCEMENT) & 4 FEN?TRES PARTENAIRES POTENTIELS ===
+    # === 7B. RESEAUX SOCIAUX (CAMPAGNE DE LANCEMENT) & 4 FENETRES PARTENAIRES POTENTIELS ===
     st.markdown(
-        """
-        <div style="margin-top:22px; padding:20px 24px; background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; box-shadow:0 2px 6px rgba(15,23,42,0.04);">
-        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px; padding-bottom:18px; border-bottom:1px solid #e2e8f0;">
-            <div>
-                <div style="font-size:15px; font-weight:700; color:#0f172a;">?? Rejoignez la communaut? CantaTun &amp; Partagez la plateforme</div>
-                <div style="font-size:12.5px; color:#475569;">Suivez nos analyses BVMT en temps r?el et participez ? la campagne de lancement.</div>
-            </div>
-            <div style="display:flex; flex-wrap:wrap; gap:10px;">
-                <a href="https://linkedin.com" target="_blank" style="text-decoration:none; background:#0a66c2; color:#ffffff; padding:8px 14px; border-radius:6px; font-size:12.5px; font-weight:600;">in LinkedIn</a>
-                <a href="https://facebook.com" target="_blank" style="text-decoration:none; background:#1877f2; color:#ffffff; padding:8px 14px; border-radius:6px; font-size:12.5px; font-weight:600;">f Facebook</a>
-                <a href="https://twitter.com" target="_blank" style="text-decoration:none; background:#0f172a; color:#ffffff; padding:8px 14px; border-radius:6px; font-size:12.5px; font-weight:600;">?? X / Twitter</a>
-                <a href="https://whatsapp.com" target="_blank" style="text-decoration:none; background:#16a34a; color:#ffffff; padding:8px 14px; border-radius:6px; font-size:12.5px; font-weight:600;">?? WhatsApp</a>
-                <a href="https://instagram.com" target="_blank" style="text-decoration:none; background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888); color:#ffffff; padding:8px 14px; border-radius:6px; font-size:12.5px; font-weight:600;">?? Instagram</a>
-            </div>
-        </div>
-
-        <div style="margin-top:16px; margin-bottom:10px; display:flex; align-items:center; justify-content:space-between;">
-            <div style="font-size:14px; font-weight:700; color:#0f172a;">?? Espace Partenaires Potentiels &amp; ?cosyst?me Financier</div>
-            <span style="font-size:11.5px; color:#1e3a8a; background:#eff6ff; padding:3px 10px; border-radius:999px; font-weight:600;">4 emplacements disponibles</span>
-        </div>
-
-        <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:14px;">
-            <div style="padding:14px; background:#f8fafc; border:1.5px dashed #94a3b8; border-radius:8px; text-align:center;">
-                <div style="font-size:20px; margin-bottom:4px;">??</div>
-                <div style="font-size:13px; font-weight:700; color:#1e293b;">Partenaire 1</div>
-                <div style="font-size:11.5px; color:#64748b; margin-top:2px;">Interm?diaire en Bourse<br>(Connexion Carnet &amp; Ordres)</div>
-            </div>
-            <div style="padding:14px; background:#f8fafc; border:1.5px dashed #94a3b8; border-radius:8px; text-align:center;">
-                <div style="font-size:20px; margin-bottom:4px;">??</div>
-                <div style="font-size:13px; font-weight:700; color:#1e293b;">Partenaire 2</div>
-                <div style="font-size:11.5px; color:#64748b; margin-top:2px;">Soci?t? de Gestion OPCVM<br>(Analytics &amp; Reporting UCITS)</div>
-            </div>
-            <div style="padding:14px; background:#f8fafc; border:1.5px dashed #94a3b8; border-radius:8px; text-align:center;">
-                <div style="font-size:20px; margin-bottom:4px;">??</div>
-                <div style="font-size:13px; font-weight:700; color:#1e293b;">Partenaire 3</div>
-                <div style="font-size:11.5px; color:#64748b; margin-top:2px;">Banque / Institution Financi?re<br>(Simulateur CEA &amp; CTO)</div>
-            </div>
-            <div style="padding:14px; background:#f8fafc; border:1.5px dashed #94a3b8; border-radius:8px; text-align:center;">
-                <div style="font-size:20px; margin-bottom:4px;">??</div>
-                <div style="font-size:13px; font-weight:700; color:#1e293b;">Partenaire 4</div>
-                <div style="font-size:11.5px; color:#64748b; margin-top:2px;">M?dia ?conomique &amp; Fintech<br>(Sponsoring &amp; Visibilit? BVMT)</div>
-            </div>
-        </div>
-    </div>
-        """,
+        '<div style="margin-top:22px; padding:20px 24px; background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; box-shadow:0 2px 6px rgba(15,23,42,0.04);">'
+        '<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px; padding-bottom:18px; border-bottom:1px solid #e2e8f0;">'
+        '<div>'
+        '<div style="font-size:15px; font-weight:700; color:#0f172a;">Rejoignez la communaut&eacute; CantaTun &amp; Partagez la plateforme</div>'
+        '<div style="font-size:12.5px; color:#475569;">Suivez nos analyses BVMT en temps r&eacute;el et participez &agrave; la campagne de lancement.</div>'
+        '</div>'
+        '<div style="display:flex; flex-wrap:wrap; gap:10px;">'
+        '<a href="https://linkedin.com" target="_blank" style="text-decoration:none; background:#0a66c2; color:#ffffff; padding:8px 14px; border-radius:6px; font-size:12.5px; font-weight:600;">in LinkedIn</a>'
+        '<a href="https://facebook.com" target="_blank" style="text-decoration:none; background:#1877f2; color:#ffffff; padding:8px 14px; border-radius:6px; font-size:12.5px; font-weight:600;">f Facebook</a>'
+        '<a href="https://twitter.com" target="_blank" style="text-decoration:none; background:#0f172a; color:#ffffff; padding:8px 14px; border-radius:6px; font-size:12.5px; font-weight:600;">X / Twitter</a>'
+        '<a href="https://whatsapp.com" target="_blank" style="text-decoration:none; background:#16a34a; color:#ffffff; padding:8px 14px; border-radius:6px; font-size:12.5px; font-weight:600;">WhatsApp</a>'
+        '<a href="https://instagram.com" target="_blank" style="text-decoration:none; background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888); color:#ffffff; padding:8px 14px; border-radius:6px; font-size:12.5px; font-weight:600;">Instagram</a>'
+        '</div>'
+        '</div>'
+        '<div style="margin-top:16px; margin-bottom:12px; display:flex; align-items:center; justify-content:space-between;">'
+        '<div style="font-size:14px; font-weight:700; color:#0f172a;">Espace Partenaires Potentiels &amp; &Eacute;cosyst&egrave;me Financier</div>'
+        '<span style="font-size:11.5px; color:#1e3a8a; background:#eff6ff; padding:3px 10px; border-radius:999px; font-weight:600;">4 emplacements disponibles</span>'
+        '</div>'
+        '<div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:14px;">'
+        '<div style="padding:14px; background:#f8fafc; border:1.5px dashed #94a3b8; border-radius:8px; text-align:center;">'
+        '<div style="font-size:12px; font-weight:700; color:#1e3a8a; margin-bottom:4px;">PARTENAIRE 01</div>'
+        '<div style="font-size:13px; font-weight:700; color:#1e293b;">Interm&eacute;diaire en Bourse</div>'
+        '<div style="font-size:11.5px; color:#64748b; margin-top:4px;">Connexion Carnet &amp; Ordres</div>'
+        '</div>'
+        '<div style="padding:14px; background:#f8fafc; border:1.5px dashed #94a3b8; border-radius:8px; text-align:center;">'
+        '<div style="font-size:12px; font-weight:700; color:#1e3a8a; margin-bottom:4px;">PARTENAIRE 02</div>'
+        '<div style="font-size:13px; font-weight:700; color:#1e293b;">Soci&eacute;t&eacute; de Gestion OPCVM</div>'
+        '<div style="font-size:11.5px; color:#64748b; margin-top:4px;">Analytics &amp; Reporting UCITS</div>'
+        '</div>'
+        '<div style="padding:14px; background:#f8fafc; border:1.5px dashed #94a3b8; border-radius:8px; text-align:center;">'
+        '<div style="font-size:12px; font-weight:700; color:#1e3a8a; margin-bottom:4px;">PARTENAIRE 03</div>'
+        '<div style="font-size:13px; font-weight:700; color:#1e293b;">Banque &amp; Institution</div>'
+        '<div style="font-size:11.5px; color:#64748b; margin-top:4px;">Simulateur CEA &amp; CTO</div>'
+        '</div>'
+        '<div style="padding:14px; background:#f8fafc; border:1.5px dashed #94a3b8; border-radius:8px; text-align:center;">'
+        '<div style="font-size:12px; font-weight:700; color:#1e3a8a; margin-bottom:4px;">PARTENAIRE 04</div>'
+        '<div style="font-size:13px; font-weight:700; color:#1e293b;">M&eacute;dia &Eacute;conomique</div>'
+        '<div style="font-size:11.5px; color:#64748b; margin-top:4px;">Sponsoring &amp; Visibilit&eacute; BVMT</div>'
+        '</div>'
+        '</div>'
+        '</div>',
         unsafe_allow_html=True,
     )
-
 # === 8. ASSISTANT VITRINE & RESPIRATION BAS DE PAGE ===
     try:
         import importlib, vitrine_assistant
