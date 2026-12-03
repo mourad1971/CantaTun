@@ -100,7 +100,7 @@ def _ask_local_ollama(prompt: str, quant_context: str, df_kb: pd.DataFrame, macr
             if txt:
                 _cert = ""
                 for _tk in df_kb["ticker"]:
-                    if f" {_tk} " in f" {prompt.upper()} ":
+                    if f" {_tk} " in f" {user_prompt.upper()} ":
                         _r = df_kb[df_kb["ticker"] == _tk].iloc[0]
                         _cert += (
                             f"> 📌 **Fiche Certifiée Python (`{_tk}`) :** Cours `{_r['close']:.3f} TND` (`{_r['var_1d']:+.2f}%`) | "
