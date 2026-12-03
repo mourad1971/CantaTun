@@ -1,4 +1,4 @@
-﻿import os
+import os
 from datetime import datetime
 from fpdf import FPDF
 import streamlit as st
@@ -98,7 +98,7 @@ def _build_library_polycopie_pdf(level: int) -> bytes:
     pdf.set_font("Helvetica", "B", 13)
     pdf.cell(0, 12, lib["titre"].encode("latin-1", "replace").decode("latin-1"), new_x="LMARGIN", new_y="NEXT")
     pdf.set_font("Helvetica", "", 9.5)
-    pdf.cell(0, 6, f"Support Pedagogique Officiel | CantaTun | Edition {datetime.now().strftime('%Y')}", new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(0, 6, f"Support Pedagogique Officiel | BVMT Analytics Pro | Edition {datetime.now().strftime('%Y')}", new_x="LMARGIN", new_y="NEXT")
     pdf.ln(8)
     for chap_t, chap_txt in lib["fiches"]:
         pdf.set_font("Helvetica", "B", 11)
@@ -128,7 +128,7 @@ def render_cfa_library_tab(unlocked_level: int):
     lib = LIBRARY_BY_LEVEL[sel_lib_lvl]
     col_h1, col_h2 = st.columns([3, 1.4])
     col_h1.markdown(f"##### {lib['titre']}")
-    col_h2.download_button(f"📥 Polycopié PDF Level {sel_lib_lvl}", data=_build_library_polycopie_pdf(sel_lib_lvl), file_name=f"Polycopie_CFA_Level_{sel_lib_lvl}_BVMT.pdf", mime="application/pdf", type="primary", use_container_width=True)
+    col_h2.download_button(f"📥 Polycopié PDF Level {sel_lib_lvl}", data=_build_library_polycopie_pdf(sel_lib_lvl), file_name=f"Polycopie_CFA_Level_{sel_lib_lvl}_BVMT.pdf", mime="application/pdf", type="primary", width='stretch')
     for chap_t, chap_txt in lib["fiches"]:
         with st.expander(chap_t, expanded=True):
             st.write(chap_txt)
@@ -172,7 +172,7 @@ def render_cfa_library_tab(unlocked_level: int):
                 st.markdown(f"**{b_t}**")
                 st.caption(b_d)
     with t_pfe:
-        st.info("💡 **Astuce Ambassadeur :** Utilisez les données réelles et simulateurs de **QantaTun** pour illustrer la partie empirique de votre PFE !")
+        st.info("💡 **Astuce Ambassadeur :** Utilisez les données réelles et simulateurs de **βTAQ.AI** pour illustrer la partie empirique de votre PFE !")
         for p_t, p_d in [
             ("📌 Sujet PFE 1 : Optimisation de Portefeuille sous Contraintes sur le TUNINDEX", "Comparaison entre portefeuille équipondéré, tangence de Markowitz (Sharpe max) et parité des risques sur la BVMT. → *Onglet Portefeuille.*"),
             ("📌 Sujet PFE 2 : Sensibilité des Valeurs Bancaires Tunisiennes aux Variations du TMM", "Impact économétrique des décisions de politique monétaire de la BCT sur les marges et cours bancaires. → *Statistiques Sectorielles.*"),
@@ -243,7 +243,7 @@ def render_library_documents_and_glossary(is_admin: bool = False):
         st.markdown(f"**1️⃣ Bibliothèque Locale ({len(mpdfs)} PDF · {len(mterms)} définitions) :**")
         for fn in mpdfs:
             c1, c2 = st.columns([3.5, 1]); c1.markdown(f"📄 **{fn}**")
-            c2.download_button("⬇️ Télécharger", data=open(os.path.join(doc_dir, fn), "rb").read(), file_name=fn, mime="application/pdf", key=f"udl_{fn}", use_container_width=True)
+            c2.download_button("⬇️ Télécharger", data=open(os.path.join(doc_dir, fn), "rb").read(), file_name=fn, mime="application/pdf", key=f"udl_{fn}", width='stretch')
         for tt, dd in mterms:
             with st.container(border=True): st.markdown(f"📘 **{tt}**"); st.caption(dd)
         if not mpdfs and not mterms: st.warning("Aucun résultat local. Recherche directe sur les sources nationales et mondiales :")
@@ -251,26 +251,26 @@ def render_library_documents_and_glossary(is_admin: bool = False):
         cl, cm = st.columns(2)
         with cl:
             st.markdown("**2️⃣ Portails Officiels Tunisiens :**")
-            st.link_button("🏛️ Rechercher sur BVMT", f"https://google.com+{qe}", use_container_width=True)
-            st.link_button("⚖️ Rechercher sur CMF", f"https://google.com+{qe}", use_container_width=True)
-            st.link_button("🏦 Rechercher sur BCT", f"https://google.com+{qe}", use_container_width=True)
+            st.link_button("🏛️ Rechercher sur BVMT", f"https://google.com+{qe}", width='stretch')
+            st.link_button("⚖️ Rechercher sur CMF", f"https://google.com+{qe}", width='stretch')
+            st.link_button("🏦 Rechercher sur BCT", f"https://google.com+{qe}", width='stretch')
         with cm:
             st.markdown("**3️⃣ Bases Mondiales & Académiques :**")
-            st.link_button("🎓 Rechercher sur CFA Institute", f"https://google.com+{qe}", use_container_width=True)
-            st.link_button("📚 Rechercher sur Google Scholar", f"https://google.com{qe}", use_container_width=True)
-            st.link_button("🌍 Rechercher sur Banque Mondiale", f"https://banquemondiale.org{qe}", use_container_width=True)
+            st.link_button("🎓 Rechercher sur CFA Institute", f"https://google.com+{qe}", width='stretch')
+            st.link_button("📚 Rechercher sur Google Scholar", f"https://google.com{qe}", width='stretch')
+            st.link_button("🌍 Rechercher sur Banque Mondiale", f"https://banquemondiale.org{qe}", width='stretch')
 
     t1, t2, t3 = st.tabs(["📂 Documents Officiels & PDF (BVMT / CMF / BCT)", "📖 Glossaire Boursier & Fiscal", "🔗 Liens Utiles & Références"])
     with t1:
         if is_admin:
             c1, c2 = st.columns([1.8, 2.2])
-            if c1.button("🔄 Synchroniser (BVMT / CMF / BCT)", type="primary", use_container_width=True, key="btn_sync_lib"):
+            if c1.button("🔄 Synchroniser (BVMT / CMF / BCT)", type="primary", width='stretch', key="btn_sync_lib"):
                 with st.spinner("Synchronisation..."): st.info(_sync_official_portals_pdfs(doc_dir))
             up = c2.file_uploader("Importer PDF", type=["pdf"], key="lib_up_pdf", label_visibility="collapsed")
             if up: open(os.path.join(doc_dir, up.name), "wb").write(up.getbuffer()); st.success(f"'{up.name}' ajouté.")
         for fn in sorted([f for f in os.listdir(doc_dir) if f.lower().endswith(".pdf")]):
             c1, c2 = st.columns([3.5, 1]); c1.markdown(f"📄 **{fn}**")
-            c2.download_button("⬇️ Télécharger", data=open(os.path.join(doc_dir, fn), "rb").read(), file_name=fn, mime="application/pdf", key=f"dl_{fn}", use_container_width=True)
+            c2.download_button("⬇️ Télécharger", data=open(os.path.join(doc_dir, fn), "rb").read(), file_name=fn, mime="application/pdf", key=f"dl_{fn}", width='stretch')
     with t2:
         for tt, dd in termes:
             with st.container(border=True): st.markdown(f"**{tt}**"); st.caption(dd)
@@ -286,7 +286,7 @@ def render_library_documents_and_glossary(is_admin: bool = False):
         ]
         for tl, dl, ul in liens:
             with st.container(border=True):
-                cl1, cl2 = st.columns([3.5, 1.2]); cl1.markdown(f"**{tl}**"); cl1.caption(dl); cl2.link_button("↗️ Ouvrir", ul, use_container_width=True)
+                cl1, cl2 = st.columns([3.5, 1.2]); cl1.markdown(f"**{tl}**"); cl1.caption(dl); cl2.link_button("↗️ Ouvrir", ul, width='stretch')
 
 def render_cfa_library_tab(unlocked_level: int):
     st.markdown("###### 📖 Bibliothèque Académique Ciblée par Niveau CFA (Cours Approfondis & Bibliographie)")
@@ -298,7 +298,7 @@ def render_cfa_library_tab(unlocked_level: int):
     lib = LIBRARY_BY_LEVEL[sel_lib_lvl]
     col_h1, col_h2 = st.columns([3, 1.4])
     col_h1.markdown(f"##### {lib['titre']}")
-    col_h2.download_button(f"📥 Polycopié PDF Level {sel_lib_lvl}", data=_build_library_polycopie_pdf(sel_lib_lvl), file_name=f"Polycopie_CFA_Level_{sel_lib_lvl}_BVMT.pdf", mime="application/pdf", type="primary", use_container_width=True)
+    col_h2.download_button(f"📥 Polycopié PDF Level {sel_lib_lvl}", data=_build_library_polycopie_pdf(sel_lib_lvl), file_name=f"Polycopie_CFA_Level_{sel_lib_lvl}_BVMT.pdf", mime="application/pdf", type="primary", width='stretch')
     for chap_t, chap_txt in lib["fiches"]:
         with st.expander(chap_t, expanded=True):
             st.write(chap_txt)
@@ -342,7 +342,7 @@ def render_cfa_library_tab(unlocked_level: int):
                 st.markdown(f"**{b_t}**")
                 st.caption(b_d)
     with t_pfe:
-        st.info("💡 **Astuce Ambassadeur :** Utilisez les données réelles et simulateurs de **QantaTun** pour illustrer la partie empirique de votre PFE !")
+        st.info("💡 **Astuce Ambassadeur :** Utilisez les données réelles et simulateurs de **βTAQ.AI** pour illustrer la partie empirique de votre PFE !")
         for p_t, p_d in [
             ("📌 Sujet PFE 1 : Optimisation de Portefeuille sous Contraintes sur le TUNINDEX", "Comparaison entre portefeuille équipondéré, tangence de Markowitz (Sharpe max) et parité des risques sur la BVMT. → *Onglet Portefeuille.*"),
             ("📌 Sujet PFE 2 : Sensibilité des Valeurs Bancaires Tunisiennes aux Variations du TMM", "Impact économétrique des décisions de politique monétaire de la BCT sur les marges et cours bancaires. → *Statistiques Sectorielles.*"),
@@ -359,5 +359,4 @@ def render_cfa_library_tab(unlocked_level: int):
             st.markdown(f"**{ref_t}**")
             st.caption(ref_d)
     render_library_documents_and_glossary(is_admin=(st.session_state.get("auth_user", {}).get("role") == "admin"))
-
 
