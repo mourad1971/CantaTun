@@ -10,7 +10,7 @@ def render_public_vitrine():
         'box-shadow:0 6px 18px rgba(15,23,42,0.12);">'
         '<div style="display:inline-block; background:#1d4ed8; color:#ffffff; font-size:11px; '
         'font-weight:700; letter-spacing:0.6px; padding:4px 12px; border-radius:20px; margin-bottom:10px;">'
-        '🏛️ PLACE FINANCIÈRE DE TUNIS (BVMT) • ANALYSE QUANTITATIVE &amp; IA</div>'
+        '<div style="display:flex; align-items:center; gap:14px; margin-bottom:6px;"><svg width="46" height="46" viewBox="0 0 64 64" xmlns="http://w3.org"><rect width="64" height="64" rx="14" fill="#0B192C" stroke="#D4AF37" stroke-width="2.5"/><text x="11" y="47" font-family="Georgia, serif" font-size="44" font-weight="bold" fill="#D4AF37">&#946;</text><line x1="39" y1="15" x2="39" y2="31" stroke="#10B981" stroke-width="2"/><rect x="36.5" y="19" width="5" height="8" fill="#10B981" rx="1"/><line x1="47" y1="21" x2="47" y2="43" stroke="#D4AF37" stroke-width="2"/><rect x="44.5" y="26" width="5" height="11" fill="#D4AF37" rx="1"/></svg><div><div style="font-size:28px; font-weight:900; letter-spacing:0.8px; line-height:1.1;"><span style="color:#D4AF37;">&#946;</span><span style="color:#FFFFFF;">TAQ</span><span style="color:#10B981;">.AI</span></div><div style="font-size:12.5px; font-weight:600; color:#CBD5E1; letter-spacing:0.4px;">Bourse, Technologie &amp; Analyse Quantitative &bull; Tunisie &bull; MENA &bull; Afrique</div></div></div><div style="display:inline-block; background:rgba(212,175,55,0.18); border:1px solid #D4AF37; color:#FDE68A; font-size:11px; font-weight:700; letter-spacing:0.6px; padding:4px 12px; border-radius:20px; margin:8px 0 10px 0;">PLACE FINANCI&Egrave;RE DE TUNIS (BVMT) &bull; OPCVM &bull; MENA &amp; AFRIQUE</div>'
         '<p style="color:#e2e8f0 !important; -webkit-text-fill-color:#e2e8f0 !important; font-size:14px; '
         'margin:0 0 16px 0; line-height:1.55;">'
         'Terminal complet d\'aide à la décision dédié aux investisseurs tunisiens : '
@@ -186,3 +186,10 @@ def render_public_vitrine():
     except Exception:
         pass
     st.markdown("<div style='height:95px;'></div>", unsafe_allow_html=True)
+    st.markdown(
+        '<div style="text-align:center; padding:18px 10px 10px 10px; margin-top:28px; border-top:1px solid #E2E8F0; color:#475569; font-size:0.84rem;">'
+        '<strong><span style="color:#D4AF37;">&#946;</span>TAQ<span style="color:#10B981;">.AI</span> &mdash; Bourse, Technologie &amp; Analyse Quantitative</strong><br>'
+        '<span style="font-size:0.78rem; color:#64748B;">&copy; 2026 &beta;TAQ.AI &bull; 01 Rue 13 Ao&ucirc;t 1956, Carthage Byrsa, 2025 Tunis &bull; www.btaq.tn &bull; contact@btaq.tn</span>'
+        '</div>',
+        unsafe_allow_html=True
+    )
