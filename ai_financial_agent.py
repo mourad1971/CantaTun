@@ -213,7 +213,7 @@ def _generate_ai_answer(prompt: str, df_kb: pd.DataFrame, macros: dict) -> str:
         else:
             _legal_txt = "**Cadre Légal & Fiscal CTO (Tunisie 2026) :** Aucun plafond de versement ni blocage des fonds (liquidité immédiate) | **Dividendes :** Retenue à la source libératoire de **10 %** déduite des rendements nets | **Plus-values :** Exonérées après l'expiration de l'année civile suivant l'acquisition (sinon **10 %**)."
         _pool = stocks_only[
-            (stocks_only["n_obs"] >= 22)
+            (stocks_only["n_obs"] >= 65) & (stocks_only["active_pct"] >= 50.0) & (stocks_only["down_vol"] > 0.5)
             & (stocks_only["liq_tnd_22d"] >= 10000)
             & (stocks_only["radar_carnet"].str.startswith("Normal", na=False))
         ].copy()
