@@ -91,16 +91,16 @@ def _ask_local_ollama(user_prompt: str, quant_context: str, df_kb: pd.DataFrame,
             if api_key.startswith("gsk_"):
                 targets = [("https://groq.com", "qwen-2.5-32b"), ("https://groq.com", "llama-3.3-70b-versatile")]
             elif api_key.startswith("sk-or-"):
-                targets = [("https://openrouter.ai", "qwen/qwen-2.5-72b-instruct:free"), ("https://openrouter.ai", "qwen/qwen-2.5-7b-instruct:free")]
+                targets = [("https://openrouter.ai", "openrouter/free"), ("https://openrouter.ai", "qwen/qwen-2.5-7b-instruct:free")]
             else:
                 targets = [
-                    ("https://openrouter.ai", "qwen/qwen-2.5-72b-instruct:free"),
+                    ("https://openrouter.ai", "openrouter/free"),
                     ("https://openrouter.ai", "openrouter/free"),
                     ("https://openrouter.ai", "meta-llama/llama-3.3-70b-instruct:free"),
                 ]
             last_err = ""
             for url, mid in targets:
-                r = _req.post(url, json={"model": mid, "messages": [{"role": "user", "content": p_cld}], "temperature": 0.25, "max_tokens": 700}, headers={"Authorization": f"Bearer {api_key}"}, timeout=25)
+                r = _req.post(url, json={"model": mid, "messages": [{"role": "user", "content": p_cld}], "temperature": 0.25, "max_tokens": 700}, headers={"Authorization": f"Bearer {api_key}", "HTTP-Referer": "https://streamlit.app", "X-Title": "CantaTun"}, timeout=25)
                 if r.status_code == 200:
                     txt = str(r.json()["choices"][0]["message"]["content"] or "").strip()
                     if txt:
