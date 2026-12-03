@@ -2144,32 +2144,51 @@ st.markdown(
     </div>
     """,
     unsafe_allow_html=True,
-)
 
 st.markdown(
     """
     <style id="cantatun-sidebar-toggle-fix">
         header[data-testid="stHeader"] {
-            background: transparent !important;
+            display: flex !important;
             visibility: visible !important;
+            background: transparent !important;
+            z-index: 999990 !important;
         }
         [data-testid="collapsedControl"],
         [data-testid="stSidebarCollapsedControl"],
-        button[data-testid="stBaseButton-headerNoPadding"],
-        [data-testid="stSidebarCollapseButton"] button,
         [data-testid="stExpandSidebarButton"],
-        header button {
-            display: flex !important;
+        [data-testid="stSidebarCollapseButton"] button,
+        button[data-testid="stBaseButton-headerNoPadding"] {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
             visibility: visible !important;
             opacity: 1 !important;
-            z-index: 999999 !important;
-            background-color: #ffffff !important;
-            border: 1px solid #d0d7de !important;
+            position: fixed !important;
+            top: 10px !important;
+            left: 12px !important;
+            width: 38px !important;
+            height: 38px !important;
+            background-color: #0f294a !important;
+            color: #ffffff !important;
+            border: 2px solid #ffffff !important;
             border-radius: 8px !important;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.12) !important;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.25) !important;
+            z-index: 999999 !important;
+            cursor: pointer !important;
+        }
+        [data-testid="collapsedControl"] svg,
+        [data-testid="stSidebarCollapsedControl"] svg,
+        [data-testid="stExpandSidebarButton"] svg,
+        [data-testid="stSidebarCollapseButton"] svg,
+        button[data-testid="stBaseButton-headerNoPadding"] svg {
+            fill: #ffffff !important;
+            color: #ffffff !important;
+            stroke: #ffffff !important;
+            width: 20px !important;
+            height: 20px !important;
         }
     </style>
     """,
     unsafe_allow_html=True,
 )
-
