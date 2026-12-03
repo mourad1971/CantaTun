@@ -136,6 +136,27 @@ def render_accounts_and_subscriptions_admin(validator_name: str = "admin"):
                 st.success(f"Compte {cur_u[u_name_col]} mis à jour (Rôle : {new_r}, Actif : {new_act}).")
                 st.rerun()
 
+        st.divider()
+        with st.expander("🗑️ Suppression définitive d'un compte utilisateur", expanded=False):
+            with sqlite3.connect(DB_PATH, timeout=5) as _c_du:
+                _all_u_rows = _c_du.execute("SELECT id, username, full_name, role FROM users ORDER BY id ASC").fetchall()
+            _del_choices = [f"#{r[0]} — {r[1]} ({r[2] or ''}) [{r[3]}]" for r in _all_u_rows if str(r[1]).lower() not in ("admin", str(validator_name).lower())]
+            if _del_choices:
+                _sel_del = st.selectbox("Sélectionner le compte à supprimer définitivement", _del_choices, key="asa_del_user_sel")
+                _chk_del = st.checkbox("⚠️ Je confirme la suppression définitive de ce compte et de ses accès", key="asa_del_user_chk")
+                if st.button("🗑️ Supprimer définitivement ce compte", type="secondary", key="asa_del_user_btn"):
+                    if not _chk_del:
+                        st.warning("Veuillez cocher la case de confirmation avant de supprimer.")
+                    else:
+                        _del_id = int(_sel_del.split("—")[0].replace("#", "").strip())
+                        with sqlite3.connect(DB_PATH, timeout=5) as _c_du2:
+                            _c_du2.execute("DELETE FROM users WHERE id = ?", (_del_id,))
+                            _c_du2.commit()
+                        st.success("Compte supprimé définitivement.")
+                        st.rerun()
+            else:
+                st.caption("Aucun compte client supprimable disponible.")
+
     with tab_rib:
         det = auth_manager.get_payment_details()
         with st.container(border=True):
@@ -162,4 +183,5 @@ def render_accounts_and_subscriptions_admin(validator_name: str = "admin"):
                     _c_cfg.commit()
                 st.success("✅ Coordonnées des 5 moyens de paiement mises à jour !")
                 st.rerun()
+
 
