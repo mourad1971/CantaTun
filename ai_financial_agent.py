@@ -204,13 +204,29 @@ def _generate_ai_answer(prompt: str, df_kb: pd.DataFrame, macros: dict) -> str:
         if _cap < 1000:
             _cap = 100000.0
 
+        _is_cea = ("cea" in q.lower()) and ("cto" not in q.lower())
+        _acct_label = "CEA — Compte Épargne en Actions" if _is_cea else "CTO — Compte Titres Ordinaire"
+        _tax_div_mult = 1.00 if _is_cea else 0.90
+        if _is_cea:
+            _cea_cap_note = "Plafond annuel déductible IRPP : **100 000 TND/an** respecté" if _cap <= 100000 else f"⚠️ Budget (`{_cap:,.0f} TND`) supérieur au plafond déductible CEA de **100 000 TND/an** (l'excédent n'ouvre pas droit à déduction IRPP)"
+            _legal_txt = f"**Cadre Légal & Fiscal CEA (Tunisie 2026) :** {_cea_cap_note} | Allocation réglementaire **≥ 80 % en actions BVMT** (jusqu'à 20 % en BTA/OPCVM obligataires) | **Indisponibilité : 5 ans** à compter du 1er janvier suivant le versement | **Exonération totale d'impôt** sur les dividendes et plus-values pendant la période de blocage."
+        else:
+            _legal_txt = "**Cadre Légal & Fiscal CTO (Tunisie 2026) :** Aucun plafond de versement ni blocage des fonds (liquidité immédiate) | **Dividendes :** Retenue à la source libératoire de **10 %** déduite des rendements nets | **Plus-values :** Exonérées après l'expiration de l'année civile suivant l'acquisition (sinon **10 %**)."
         _pool = stocks_only[
             (stocks_only["n_obs"] >= 22)
             & (stocks_only["liq_tnd_22d"] >= 10000)
             & (stocks_only["radar_carnet"].str.startswith("Normal", na=False))
         ].copy()
         if len(_pool) < 10:
-            _pool = stocks_only[stocks_only["liq_tnd_22d"] > 0].copy()
+            _is_cea = ("cea" in q.lower()) and ("cto" not in q.lower())
+        _acct_label = "CEA — Compte Épargne en Actions" if _is_cea else "CTO — Compte Titres Ordinaire"
+        _tax_div_mult = 1.00 if _is_cea else 0.90
+        if _is_cea:
+            _cea_cap_note = "Plafond annuel déductible IRPP : **100 000 TND/an** respecté" if _cap <= 100000 else f"⚠️ Budget (`{_cap:,.0f} TND`) supérieur au plafond déductible CEA de **100 000 TND/an** (l'excédent n'ouvre pas droit à déduction IRPP)"
+            _legal_txt = f"**Cadre Légal & Fiscal CEA (Tunisie 2026) :** {_cea_cap_note} | Allocation réglementaire **≥ 80 % en actions BVMT** (jusqu'à 20 % en BTA/OPCVM obligataires) | **Indisponibilité : 5 ans** à compter du 1er janvier suivant le versement | **Exonération totale d'impôt** sur les dividendes et plus-values pendant la période de blocage."
+        else:
+            _legal_txt = "**Cadre Légal & Fiscal CTO (Tunisie 2026) :** Aucun plafond de versement ni blocage des fonds (liquidité immédiate) | **Dividendes :** Retenue à la source libératoire de **10 %** déduite des rendements nets | **Plus-values :** Exonérées après l'expiration de l'année civile suivant l'acquisition (sinon **10 %**)."
+        _pool = stocks_only[stocks_only["liq_tnd_22d"] > 0].copy()
 
         _pool["_p1"] = pd.to_numeric(_pool["perf_1m"], errors="coerce").fillna(0.0)
         _pool["_p3"] = pd.to_numeric(_pool["perf_3m"], errors="coerce").fillna(0.0)
