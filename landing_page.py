@@ -181,10 +181,10 @@ def render_public_vitrine():
     )
 
     
-# === 7B. R?SEAUX SOCIAUX (CAMPAGNE DE LANCEMENT) & 4 FEN?TRES PARTENAIRES POTENTIELS ===
-st.markdown(
-    """
-    <div style="margin-top:22px; padding:20px 24px; background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; box-shadow:0 2px 6px rgba(15,23,42,0.04);">
+    # === 7B. R?SEAUX SOCIAUX (CAMPAGNE DE LANCEMENT) & 4 FEN?TRES PARTENAIRES POTENTIELS ===
+    st.markdown(
+        """
+        <div style="margin-top:22px; padding:20px 24px; background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; box-shadow:0 2px 6px rgba(15,23,42,0.04);">
         <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px; padding-bottom:18px; border-bottom:1px solid #e2e8f0;">
             <div>
                 <div style="font-size:15px; font-weight:700; color:#0f172a;">?? Rejoignez la communaut? CantaTun &amp; Partagez la plateforme</div>
@@ -227,9 +227,9 @@ st.markdown(
             </div>
         </div>
     </div>
-    """,
-    unsafe_allow_html=True,
-)
+        """,
+        unsafe_allow_html=True,
+    )
 
 # === 8. ASSISTANT VITRINE & RESPIRATION BAS DE PAGE ===
     try:
