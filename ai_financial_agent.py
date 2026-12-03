@@ -169,7 +169,7 @@ def _generate_ai_answer(prompt: str, df_kb: pd.DataFrame, macros: dict) -> str:
         sec_perf_3m = float(sec_df["perf_3m"].mean()) if not sec_df.empty else 0.0
         rel_sec = r["perf_3m"] - sec_perf_3m
 
-        profil_risque = "Faible (Valeur défensive)" if r["volatility"] < 18 else ("Modéré" if r["volatility"] < 30 else "Élevé (Valeur dynamique)")
+        profil_risque = "Faible (Valeur défensive)" if r["down_vol"] < 18 else ("Modéré" if r["down_vol"] < 30 else "Élevé (Valeur dynamique)")
         tendance = "Haussière" if r["perf_1m"] > 0 and r["perf_3m"] > 0 else ("Baissière" if r["perf_1m"] < 0 and r["perf_3m"] < 0 else "Consolidation / Neutre")
 
         return (
