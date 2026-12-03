@@ -299,7 +299,7 @@ def render_messaging_page(user_id: int, user_name: str, user_role: str) -> None:
             for m in msgs:
                 is_msg_staff = m["sender_role"] in ("admin", "moderator", "moderateur")
                 with st.chat_message("assistant" if is_msg_staff else "user"):
-                    st.markdown(f"**{'🛡️ Staff CantaTun' if is_msg_staff else '👤 Client'} ({m['sender_name']})** · _{m['created_at']}_")
+                    st.markdown(f"**{'🛡️ Staff βTAQ.AI' if is_msg_staff else '👤 Client'} ({m['sender_name']})** · _{m['created_at']}_")
                     st.write(m["body"])
                     if m["attachment_path"] and os.path.exists(m["attachment_path"]):
                         fname = os.path.basename(m["attachment_path"])
@@ -389,7 +389,7 @@ def render_messaging_page(user_id: int, user_name: str, user_role: str) -> None:
 
             with st.container(height=360, border=True):
                 if not dm_rows:
-                    st.caption("Démarrez une conversation instantanée avec le desk CantaTun.")
+                    st.caption("Démarrez une conversation instantanée avec le desk βTAQ.AI (contact@btaq.tn).")
                 else:
                     for dm in dm_rows:
                         is_from_staff = dm["sender_role"] in ("admin", "moderator", "moderateur")
@@ -397,7 +397,7 @@ def render_messaging_page(user_id: int, user_name: str, user_role: str) -> None:
                             st.markdown(f"**{dm['sender_name']}** · _{dm['created_at']}_")
                             st.write(dm["body"])
 
-            prompt = st.chat_input(f"Écrire à {target_uname if is_staff else 'CantaTun Support'}...")
+            prompt = st.chat_input(f"Écrire à {target_uname if is_staff else 'Support βTAQ.AI'}...")
             if prompt and prompt.strip():
                 with _get_conn() as conn:
                     conn.execute(
