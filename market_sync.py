@@ -230,6 +230,7 @@ def fetch_tunindex20_live() -> tuple:
 
 
 _OPTIQ_CACHE = {"ts": 0.0, "data": []}
+_INDEX_CACHE = {"ts": 0.0, "data": {}}
 _HTTP_SESSION = None
 
 
@@ -262,6 +263,46 @@ def _current_optiq_ttl() -> float:
     return 600.0
 
 
+def fetch_bvmt_live_indices(force_refresh: bool = False) -> dict:
+    import time
+    now_ts = time.time()
+    ttl = _current_optiq_ttl()
+    if not force_refresh and _INDEX_CACHE["data"] and (now_ts - _INDEX_CACHE["ts"]) < ttl:
+        return _INDEX_CACHE["data"]
+
+    w3 = "www" + ".macsa.com.tn"
+    hdrs = {"User-Agent": "Mozilla/5.0", "Accept": "application/json", "Referer": f"https://{w3}/"}
+    sess = _get_optiq_session()
+    out = {}
+
+    for key, isin in [("tunindex", "TN0009050014"), ("tunindex20", "TN0009050287")]:
+        try:
+            r = sess.get(f"https://{w3}/sefApi/marketDelayApi/sbe/market/equity/{isin}", headers=hdrs, timeout=5, verify=False)
+            r.raise_for_status()
+            md = r.json().get("marketData", [])
+            if md:
+                row = md[0]
+                last_v = float(row.get("last") or row.get("close") or 0.0)
+                close_v = float(row.get("close") or 0.0)
+                if close_v > 0 and last_v > 0:
+                    var_pct = ((last_v - close_v) / close_v) * 100.0
+                else:
+                    var_pct = float(row.get("change") or 0.0) / 10.0
+                if last_v > 0:
+                    val_fmt = f"{last_v:,.2f}".replace(",", " ").replace(".", ",")
+                    var_fmt = f"{var_pct:+.2f} %".replace(".", ",")
+                    out[key] = val_fmt
+                    out[f"{key}_var"] = var_fmt
+        except Exception:
+            pass
+
+    if out:
+        _INDEX_CACHE["ts"] = now_ts
+        _INDEX_CACHE["data"] = out
+        return out
+    return _INDEX_CACHE["data"]
+
+
 def _fallback_snapshot_from_db() -> list:
     import sqlite3
     try:
@@ -276,19 +317,17 @@ def _fallback_snapshot_from_db() -> list:
                   AND p.ticker NOT IN ('PX1', 'PX20', 'UNIM')
                 """
             ).fetchall()
-        out = []
-        for r in rows:
-            cls_p = float(r["close"] or 0.0)
-            vol = int(r["volume"] or 0)
-            out.append({
+        return [
+            {
                 "referentiel": {"ticker": r["ticker"], "stockName": r["name"] or r["ticker"]},
-                "last": cls_p,
-                "close": cls_p,
-                "quantity": vol,
-                "caps": round(cls_p * vol, 3),
+                "last": float(r["close"] or 0.0),
+                "close": float(r["close"] or 0.0),
+                "quantity": int(r["volume"] or 0),
+                "caps": round(float(r["close"] or 0.0) * int(r["volume"] or 0), 3),
                 "change": 0.0,
-            })
-        return out
+            }
+            for r in rows
+        ]
     except Exception:
         return []
 
@@ -302,11 +341,7 @@ def fetch_optiq_market_snapshot(force_refresh: bool = False) -> list:
 
     w3 = "www" + ".macsa.com.tn"
     url = f"https://{w3}/sefApi/marketDelayApi/sbe/market/11,12,13,99"
-    hdrs = {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
-        "Accept": "application/json",
-        "Referer": f"https://{w3}/",
-    }
+    hdrs = {"User-Agent": "Mozilla/5.0", "Accept": "application/json", "Referer": f"https://{w3}/"}
     try:
         sess = _get_optiq_session()
         r = sess.get(url, headers=hdrs, timeout=7, verify=False)
@@ -328,6 +363,7 @@ def fetch_bvmt_central_book() -> dict:
     res = {"ok": False, "capitaux": 0.0, "hausses": None, "baisses": None, "actives": None}
     try:
         items = fetch_optiq_market_snapshot()
+        idx_data = fetch_bvmt_live_indices()
         if items:
             tot_tnd, act, h, b = 0.0, 0, 0, 0
             for it in items:
@@ -347,6 +383,7 @@ def fetch_bvmt_central_book() -> dict:
                 "baisses": b,
                 "actives": f"{act} / {len(items)}",
             }
+            res.update(idx_data)
     except Exception:
         pass
     return res
