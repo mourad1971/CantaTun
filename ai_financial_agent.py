@@ -1,4 +1,3 @@
-import os
 import re
 import sqlite3
 import numpy as np
@@ -13,10 +12,6 @@ def _load_ai_knowledge_base(db_path: str = "data/bvmt.db"):
     try:
         comp = pd.read_sql_query("SELECT ticker, name, COALESCE(sector, 'Autres') AS sector FROM companies", conn)
         prices = pd.read_sql_query("SELECT ticker, date, close, volume FROM prices ORDER BY date ASC", conn)
-        try:
-            fund_map = {r[0]: {"div": r[1], "roe": r[2], "per": r[3]} for r in conn.execute("SELECT ticker, dividend_tnd, roe_pct, per FROM fundamentals").fetchall()}
-        except Exception:
-            fund_map = {}
         try:
             macros = dict((r, (r, r)) for r in conn.execute("SELECT code, label, valeur FROM macro_benchmarks").fetchall())
         except Exception as _e:
@@ -47,72 +42,26 @@ def _load_ai_knowledge_base(db_path: str = "data/bvmt.db"):
         perf_1m = ((c_last / c_1m) - 1.0) * 100.0
         perf_3m = ((c_last / c_3m) - 1.0) * 100.0
         rets = sub["close"].tail(65).pct_change().dropna()
-        rets = rets[rets.abs() <= 0.15]; neg_rets = rets[rets < 0]; down_vol = float(np.sqrt((neg_rets ** 2).mean()) * np.sqrt(252) * 100.0) if len(neg_rets) >= 2 else 0.0; active_pct = float((sub["volume"].tail(65) > 0).mean() * 100.0)
-        avg_vol_22d = float(sub["volume"].tail(22).mean())
-        v1_last = float(sub["volume"].iloc[-1]) if pd.notna(sub["volume"].iloc[-1]) else 0.0
-        v_avg20 = float(sub["volume"].tail(21).iloc[:-1].mean()) if len(sub) > 2 else avg_vol_22d
-        v_rat = (v1_last / v_avg20) if v_avg20 > 0 else 1.0
-        reasons = []
-        if abs(var_1d) >= 5.0:
-            reasons.append(f"Variation extreme ({var_1d:+.2f}%)")
-        if v_rat >= 3.0 and v1_last > 500:
-            reasons.append(f"Pic volume ({v_rat:.1f}x moy.20j)")
-        if abs(var_1d) >= 3.5 and 0 < v1_last < 200:
-            reasons.append(f"Decalage micro-volume carnet ({int(v1_last)} titres)")
-        if v1_last == 0 and abs(var_1d) > 0:
-            reasons.append("Variation sans volume (anomalie fixing)")
-        radar_flag = " | ".join(reasons) if reasons else "Normal (Aucune manipulation detectee)"
-        liq_tnd = round(c_last * avg_vol_22d, 0)
-        ratio_10k_pct = round((10000.0 / liq_tnd) * 100.0, 1) if liq_tnd > 0 else 999.0
-        jours_liq_10k = round(10000.0 / (liq_tnd * 0.20), 1) if liq_tnd > 0 else 999.0
+        vol_ann = float(rets.std() * np.sqrt(252) * 100.0) if len(rets) >= 2 else 0.0
+        avg_cap = float(sub["volume"].tail(22).mean())
 
         records.append({
             "ticker": tk, "name": row["name"], "sector": row["sector"],
-            "n_obs": int(len(sub)), "close": round(c_last, 3), "var_1d": round(var_1d, 2),
-            "perf_1m": round(perf_1m, 2) if len(sub) >= 22 else "N/A", "perf_3m": round(perf_3m, 2) if len(sub) >= 65 else "N/A",
-            "down_vol": round(down_vol, 2), "active_pct": round(active_pct, 1), "avg_vol_22d": round(avg_vol_22d, 0), "div_tnd": (round(fund_map[tk]["div"], 3) if tk in fund_map and fund_map[tk]["div"] is not None else "N/A"), "div_yield_pct": (round((fund_map[tk]["div"] / c_last) * 100.0, 2) if tk in fund_map and fund_map[tk]["div"] is not None and c_last > 0 else "N/A"), "roe_pct": (round(fund_map[tk]["roe"], 1) if tk in fund_map and fund_map[tk]["roe"] is not None else "N/A"), "per": (round(fund_map[tk]["per"], 1) if tk in fund_map and fund_map[tk]["per"] is not None else "N/A"), "radar_carnet": radar_flag, "liq_tnd_22d": liq_tnd, "ratio_ligne10k_liq_pct": ratio_10k_pct, "jours_absorption_10k": jours_liq_10k
+            "close": round(c_last, 3), "var_1d": round(var_1d, 2),
+            "perf_1m": round(perf_1m, 2), "perf_3m": round(perf_3m, 2),
+            "volatility": round(vol_ann, 2), "avg_cap": round(avg_cap, 0)
         })
 
     return pd.DataFrame(records), macros
 
 
-import urllib.request, json as _json
-
-def _fmt_pct(v): return f'{v:+.2f}%' if isinstance(v, (int, float)) else 'N/A'
-def _ask_local_ollama(prompt: str, quant_context: str, df_kb: pd.DataFrame, macros: dict) -> str:
+def _safe_num(val, default=0.0):
     try:
-        cols = [c for c in ["ticker", "name", "sector", "n_obs", "close", "var_1d", "perf_1m", "perf_3m", "down_vol", "active_pct", "avg_vol_22d", "div_tnd", "div_yield_pct", "roe_pct", "per", "radar_carnet", "liq_tnd_22d", "ratio_ligne10k_liq_pct", "jours_absorption_10k"] if c in df_kb.columns]
-        top_local = df_kb[cols].head(6).to_string(index=False) if (not df_kb.empty and cols) else ""
-        top_cloud = df_kb[df_kb["sector"] != "Indice"][cols].sort_values("avg_vol_22d", ascending=False).to_string(index=False) if (not df_kb.empty and cols) else ""
-        base_instr = (
-            "Tu es l'Analyste Financier IA officiel de CantaTun (Bourse de Tunis - BVMT). "
-            "Reponds directement et precisement a la question dans la MEME langue que l'utilisateur (francais ou arabe), "
-            "sans formule de bienvenue. Utilise UNIQUEMENT les chiffres officiels ci-dessous.\n\n"
-            f"[MACRO BCT]\n{macros}\n\n"
-        )
-        try:
-            if urllib.request.urlopen("http://localhost:11434/api/tags", timeout=0.4).status == 200:
-                p_loc = f"{base_instr}[COTATIONS BVMT]\n{top_local}\n\n[ANALYSE]\n{quant_context[:650]}\n\n[QUESTION]\n{prompt}"
-                payload = _json.dumps({"model": "qwen2.5:1.5b", "prompt": p_loc, "stream": False, "options": {"temperature": 0.25, "num_predict": 220}}).encode("utf-8")
-                req = urllib.request.Request("http://localhost:11434/api/generate", data=payload, headers={"Content-Type": "application/json"})
-                with urllib.request.urlopen(req, timeout=45) as resp:
-                    txt = str(_json.loads(resp.read().decode("utf-8")).get("response") or "").strip()
-            if txt:
-                _cert = ""
-                for _tk in df_kb["ticker"]:
-                    if f" {_tk} " in f" {user_prompt.upper()} ":
-                        _r = df_kb[df_kb["ticker"] == _tk].iloc[0]
-                        _cert += (
-                            f"> 📌 **Fiche Certifiée Python (`{_tk}`) :** Cours `{_r['close']:.3f} TND` (`{_r['var_1d']:+.2f}%`) | "
-                            f"Volatilité baissière `{_r['down_vol']:.2f}%` | Liquidité `{_r['liq_tnd_22d']:,.0f} TND/j` (`{_r['avg_vol_22d']:,.0f} titres/j`) | "
-                            f"Ligne 10k TND = `{_r['ratio_ligne10k_liq_pct']:.1f}%` du vol. quotidien (`{_r['jours_absorption_10k']:.1f}` séances d'absorption) | "
-                            f"Radar Carnet : `{_r['radar_carnet']}` | Div `{_r['div_tnd']}` TND (`{_r['div_yield_pct']}%`) | ROE `{_r['roe_pct']}%` | PER `{_r['per']}x`\n\n"
-                        )
-                return _cert + f"🤖 **Synthèse IA Cloud 24h/24 (Multi-Modèles BVMT)**\n\n{txt}"
-        except Exception as _cloud_err:
-            return f"{quant_context}\n\n---\n*⚡ Analyse Quantitative Certifiée BVMT*"
+        if val is None or str(val).strip() in ("", "None", "nan", "NaN", "?", "-"):
+            return default
+        return float(str(val).replace(",", ".").replace("%", "").strip())
     except Exception:
-        return f"{quant_context}\n\n---\n*📊 Mode quantitatif actif (ajoutez LLM_API_KEY dans Streamlit Secrets pour activer Qwen 2.5 24h/24).*"
+        return default
 
 def _generate_ai_answer(prompt: str, df_kb: pd.DataFrame, macros: dict) -> str:
     if df_kb.empty:
@@ -126,7 +75,7 @@ def _generate_ai_answer(prompt: str, df_kb: pd.DataFrame, macros: dict) -> str:
     all_tickers = df_kb["ticker"].tolist()
     found_tickers = []
     for tk in sorted(all_tickers, key=len, reverse=True):
-        if tk not in {"ENTRE", "LES", "DES", "SUR", "PAR"} and re.search(rf"\b{re.escape(tk)}\b", q_up):
+        if re.search(rf"\b{re.escape(tk)}\b", q_up):
             found_tickers.append(tk)
 
     # Chercher aussi par nom de societe si aucun ticker exact trouve
@@ -155,9 +104,9 @@ def _generate_ai_answer(prompt: str, df_kb: pd.DataFrame, macros: dict) -> str:
             f"| **Variation Séance** | `{r1['var_1d']:+.2f} %` | `{r2['var_1d']:+.2f} %` |\n"
             f"| **Performance 1 Mois** | `{r1['perf_1m']:+.2f} %` | `{r2['perf_1m']:+.2f} %` |\n"
             f"| **Performance 3 Mois** | `{r1['perf_3m']:+.2f} %` | `{r2['perf_3m']:+.2f} %` |\n"
-            f"| **Volatilité Annualisée** | `{r1['down_vol']:.1f} %` | `{r2['down_vol']:.1f} %` |\n"
-            f"| **Liquidité Moy. (TND/j)** | `{r1['avg_vol_22d']:,.0f}` | `{r2['avg_vol_22d']:,.0f}` |\n\n"
-            f"**Synthèse IA :** Sur les 3 derniers mois, **{t1 if (r1['perf_3m'] if isinstance(r1['perf_3m'], (int, float)) else -999) >= (r2['perf_3m'] if isinstance(r2['perf_3m'], (int, float)) else -999) else t2}** affiche le meilleur momentum (`{max((r1['perf_3m'] if isinstance(r1['perf_3m'], (int, float)) else 0.0), (r2['perf_3m'] if isinstance(r2['perf_3m'], (int, float)) else 0.0)):+.2f}%`), tandis que **{t1 if r1['down_vol'] <= r2['down_vol'] else t2}** présente le profil le moins volatil (`{min(r1['down_vol'], r2['down_vol']):.1f}%`)."
+            f"| **Volatilité Annualisée** | `{r1['volatility']:.1f} %` | `{r2['volatility']:.1f} %` |\n"
+            f"| **Liquidité Moy. (TND/j)** | `{r1['avg_cap']:,.0f}` | `{r2['avg_cap']:,.0f}` |\n\n"
+            f"**Synthèse IA :** Sur les 3 derniers mois, **{t1 if r1['perf_3m'] >= r2['perf_3m'] else t2}** affiche le meilleur momentum (`{max(r1['perf_3m'], r2['perf_3m']):+.2f}%`), tandis que **{t1 if r1['volatility'] <= r2['volatility'] else t2}** présente le profil le moins volatil (`{min(r1['volatility'], r2['volatility']):.1f}%`)."
         )
 
     # Cas 2 : Diagnostic approfondi d'une valeur
@@ -165,25 +114,54 @@ def _generate_ai_answer(prompt: str, df_kb: pd.DataFrame, macros: dict) -> str:
         tk = found_tickers[0]
         r = df_kb[df_kb["ticker"] == tk].iloc[0]
         sec_df = df_kb[df_kb["sector"] == r["sector"]]
-        _p3 = pd.to_numeric(sec_df["perf_3m"], errors="coerce"); sec_perf_3m = float(_p3.mean()) if _p3.notna().any() else 0.0
-        _r_p3 = pd.to_numeric(r["perf_3m"], errors="coerce"); rel_sec = float(_r_p3 - sec_perf_3m) if pd.notna(_r_p3) else 0.0
+        sec_perf_3m = float(sec_df["perf_3m"].mean()) if not sec_df.empty else 0.0
+        rel_sec = r["perf_3m"] - sec_perf_3m
 
-        profil_risque = "Faible (Valeur défensive)" if r["down_vol"] < 18 else ("Modéré" if r["down_vol"] < 30 else "Élevé (Valeur dynamique)")
-        tendance = "Haussière" if isinstance(r["perf_1m"], (int, float)) and isinstance(r["perf_3m"], (int, float)) and isinstance(r["perf_1m"], (int, float)) and isinstance(r["perf_3m"], (int, float)) and r["perf_1m"] > 0 and r["perf_3m"] > 0 else ("Baissière" if isinstance(r["perf_1m"], (int, float)) and isinstance(r["perf_3m"], (int, float)) and isinstance(r["perf_1m"], (int, float)) and isinstance(r["perf_3m"], (int, float)) and r["perf_1m"] < 0 and r["perf_3m"] < 0 else "Consolidation / Neutre")
+        profil_risque = "Faible (Valeur défensive)" if r["volatility"] < 18 else ("Modéré" if r["volatility"] < 30 else "Élevé (Valeur dynamique)")
+        tendance = "Haussière" if r["perf_1m"] > 0 and r["perf_3m"] > 0 else ("Baissière" if r["perf_1m"] < 0 and r["perf_3m"] < 0 else "Consolidation / Neutre")
 
         return (
             f"### 🎯 Diagnostic IA : **{tk} — {r['name']}**\n"
             f"- **Secteur :** {r['sector']} | **Dernier cours :** `{r['close']:.3f} TND` (`{r['var_1d']:+.2f}%` sur la séance)\n"
-            f"- **Dynamique de prix :** Tendance **{tendance}** (`{_fmt_pct(r['perf_1m'])}` sur 1 mois | `{_fmt_pct(r['perf_3m'])}` sur 3 mois)\n"
-            f"- **Force Relative Sectorielle :** `{rel_sec:+.2f}%` (secteur `{sec_perf_3m:+.2f}%`)\n" if isinstance(r.get("perf_3m"), (int, float)) else "- **Force Relative Sectorielle :** `N/A (historique 3M < 65 séances)`\n"
-            f"- **Profil de Risque :** **{profil_risque}** (Volatilité annualisée : `{r['down_vol']:.1f}%` | Liquidité moyenne : `{r['avg_vol_22d']:,.0f} titres/séance`)\n"
+            f"- **Dynamique de prix :** Tendance **{tendance}** (`{r['perf_1m']:+.2f}%` sur 1 mois | `{r['perf_3m']:+.2f}%` sur 3 mois)\n"
+            f"- **Force Relative Sectorielle :** `{rel_sec:+.2f}%` par rapport à la moyenne de son secteur (`{sec_perf_3m:+.2f}%`)\n"
+            f"- **Profil de Risque :** **{profil_risque}** (Volatilité annualisée : `{r['volatility']:.1f}%` | Liquidité moyenne : `{r['avg_cap']:,.0f} TND/jour`)\n"
             f"- **Contexte Macro 2026 :** Avec un taux directeur BCT à **{bct_val}** et une inflation à **{inf_val}**, privilégiez une entrée fractionnée en intégrant les frais d'intermédiation (`0,6 %`) et le plafond réglementaire UCITS (`10 %` max par ligne)."
         )
+
+    # Cas OPCVM / FCP / CEA
+    if any(k in q_low for k in ["fcp", "opcvm", "sicav", "cea", "fonds"]):
+        try:
+            import sqlite3 as _sq
+            _c = _sq.connect("data/bvmt.db")
+            _rows = _c.execute("SELECT name, manager, perf_1y, perf_3y, date FROM opcvm WHERE date = (SELECT MAX(date) FROM opcvm) ORDER BY perf_1y DESC").fetchall()
+            _c.close()
+            if _rows:
+                _cea_rows = [r for r in _rows if "cea" in str(r[0]).lower()]
+                _target = _cea_rows if ("cea" in q_low and _cea_rows) else _rows
+                _top = _target[0]
+                _p1 = _safe_num(_top[2])
+                _p3 = _safe_num(_top[3])
+                _p3_txt = f" | Perf 3 ans : **{_p3:+.3f} %**" if abs(_p3) > 1e-6 else ""
+                _list_md = "\n".join([
+                    f"- **{r[0]}** ({r[1]}) : **{_safe_num(r[2]):+.3f} %** sur 1 an"
+                    + (f" ({_safe_num(r[3]):+.3f} % sur 3 ans)" if abs(_safe_num(r[3])) > 1e-6 else "")
+                    for r in _target[:5]
+                ])
+                _lbl = "FCP CEA" if ("cea" in q_low and _cea_rows) else "OPCVM / FCP Tunisiens"
+                return (
+                    f"### ?? Palmar?s {_lbl} ? Donn?es ?TAQ.AI au {_top[4]}\n"
+                    f"Le fonds en t?te du classement est **{_top[0]}** (g?r? par *{_top[1]}*) avec une performance de **{_p1:+.3f} %** sur 1 an{_p3_txt}.\n\n"
+                    f"**Top 5 du classement actualis? :**\n{_list_md}\n\n"
+                    f"*?? Avantage fiscal CEA : Les versements sur un Compte ?pargne en Actions ouvrent droit ? une d?duction fiscale selon la l?gislation tunisienne en vigueur.*"
+                )
+        except Exception:
+            pass
 
     # Cas 3 : Recommandation sectorielle / macro
     if any(k in q_low for k in ["secteur", "macro", "bct", "taux", "investir", "allocation"]):
         stocks_only = df_kb[~df_kb["sector"].str.lower().isin(["indice", "indices"])]
-        top_sec = stocks_only.assign(_p3=pd.to_numeric(stocks_only["perf_3m"], errors="coerce")).groupby("sector")["_p3"].mean().dropna().sort_values(ascending=False).head(3)
+        top_sec = stocks_only.groupby("sector")["perf_3m"].mean().sort_values(ascending=False).head(3)
         lines_s = "\n".join([f"- **{s}** : `{p:+.2f} %` sur 3 mois" for s, p in top_sec.items()])
         return (
             f"### 🏛️ Stratégie Sectorielle & Contexte Macro (BCT : {bct_val} | Inflation : {inf_val})\n"
@@ -196,150 +174,16 @@ def _generate_ai_answer(prompt: str, df_kb: pd.DataFrame, macros: dict) -> str:
     if any(k in q_low for k in ["stable", "défensif", "defensif", "faible risque", "prudent"]):
         sub = stocks_only[stocks_only["volatility"] > 0].sort_values("volatility", ascending=True).head(5)
         tit_list = "🛡️ Top 5 des valeurs les moins volatiles (Profil Prudent)"
-    elif any(k in q.lower() for k in ["portefeuille", "allocation", "investir", "placer", "repartir", "répartir"]):
-        import re as _re
-        from datetime import datetime as _dt
-        _m = _re.search(r"(\d[\d\s\.,]{2,})\s*(?:tnd|dt|dinars?)?", q.lower())
-        _cap = float(_re.sub(r"[^\d]", "", _m.group(1))) if _m else 100000.0
-        if _cap < 1000:
-            _cap = 100000.0
-
-        _is_cea = ("cea" in q.lower()) and ("cto" not in q.lower())
-        _acct_label = "CEA — Compte Épargne en Actions" if _is_cea else "CTO — Compte Titres Ordinaire"
-        _tax_div_mult = 1.00 if _is_cea else 0.90
-        if _is_cea:
-            _cea_cap_note = "Plafond annuel déductible IRPP : **100 000 TND/an** respecté" if _cap <= 100000 else f"⚠️ Budget (`{_cap:,.0f} TND`) supérieur au plafond déductible CEA de **100 000 TND/an** (l'excédent n'ouvre pas droit à déduction IRPP)"
-            _legal_txt = f"**Cadre Légal & Fiscal CEA (Tunisie 2026) :** {_cea_cap_note} | Allocation réglementaire **≥ 80 % en actions BVMT** (jusqu'à 20 % en BTA/OPCVM obligataires) | **Indisponibilité : 5 ans** à compter du 1er janvier suivant le versement | **Exonération totale d'impôt** sur les dividendes et plus-values pendant la période de blocage."
-        else:
-            _legal_txt = "**Cadre Légal & Fiscal CTO (Tunisie 2026) :** Aucun plafond de versement ni blocage des fonds (liquidité immédiate) | **Dividendes :** Retenue à la source libératoire de **10 %** déduite des rendements nets | **Plus-values :** Exonérées après l'expiration de l'année civile suivant l'acquisition (sinon **10 %**)."
-        _pool = stocks_only[
-            (stocks_only["n_obs"] >= 65) & (stocks_only["active_pct"] >= 50.0) & (stocks_only["down_vol"] > 0.5)
-            & (stocks_only["liq_tnd_22d"] >= 10000)
-            & (stocks_only["radar_carnet"].str.startswith("Normal", na=False))
-        ].copy()
-        if len(_pool) < 10:
-            _is_cea = ("cea" in q.lower()) and ("cto" not in q.lower())
-        _acct_label = "CEA — Compte Épargne en Actions" if _is_cea else "CTO — Compte Titres Ordinaire"
-        _tax_div_mult = 1.00 if _is_cea else 0.90
-        if _is_cea:
-            _cea_cap_note = "Plafond annuel déductible IRPP : **100 000 TND/an** respecté" if _cap <= 100000 else f"⚠️ Budget (`{_cap:,.0f} TND`) supérieur au plafond déductible CEA de **100 000 TND/an** (l'excédent n'ouvre pas droit à déduction IRPP)"
-            _legal_txt = f"**Cadre Légal & Fiscal CEA (Tunisie 2026) :** {_cea_cap_note} | Allocation réglementaire **≥ 80 % en actions BVMT** (jusqu'à 20 % en BTA/OPCVM obligataires) | **Indisponibilité : 5 ans** à compter du 1er janvier suivant le versement | **Exonération totale d'impôt** sur les dividendes et plus-values pendant la période de blocage."
-        else:
-            _legal_txt = "**Cadre Légal & Fiscal CTO (Tunisie 2026) :** Aucun plafond de versement ni blocage des fonds (liquidité immédiate) | **Dividendes :** Retenue à la source libératoire de **10 %** déduite des rendements nets | **Plus-values :** Exonérées après l'expiration de l'année civile suivant l'acquisition (sinon **10 %**)."
-        _pool = stocks_only[stocks_only["liq_tnd_22d"] > 0].copy()
-
-        _pool["_p1"] = pd.to_numeric(_pool["perf_1m"], errors="coerce").fillna(0.0)
-        _pool["_p3"] = pd.to_numeric(_pool["perf_3m"], errors="coerce").fillna(0.0)
-        _pool["_roe"] = pd.to_numeric(_pool["roe_pct"], errors="coerce").fillna(10.0)
-        _pool["_dy"] = pd.to_numeric(_pool["div_yield_pct"], errors="coerce").fillna(0.0)
-
-        _month = _dt.now().month
-        if _month in (1, 2, 3, 4, 5, 6):
-            _saison_lbl = "T1–T2 (Saison AG & Détachement Dividendes BVMT)"
-            _saison_bonus = _pool["_dy"] * 1.5
-        elif _month in (7, 8, 9):
-            _saison_lbl = "T3 (Saison Estivale — Consommation, Agro & Tourisme)"
-            _saison_bonus = _pool["sector"].str.contains("Agro|Conso|Distribution|Tourisme", case=False, na=False).astype(float) * 6.0
-        else:
-            _saison_lbl = "T4 (Publications 9M & Habillage de Bilan Fin d'Année)"
-            _saison_bonus = (_pool["_p1"] > 0).astype(float) * 4.0 + (_pool["_roe"] > 15).astype(float) * 3.0
-
-        _pool["_score_cons"] = (_pool["_dy"] * 2.0) + (_pool["_roe"] * 0.5) - (_pool["down_vol"] * 0.8) + (_pool["active_pct"] * 0.05)
-        _pool["_score_mod"] = (_pool["_p3"] * 0.5) + (_pool["_roe"] * 0.4) + (_pool["_dy"] * 0.8) - (_pool["down_vol"] * 0.4)
-        _pool["_score_dyn"] = (_pool["_p3"] * 0.8) + (_pool["_p1"] * 0.6) + _saison_bonus - (_pool["down_vol"] * 0.15)
-
-        def _build_ptf(df_src, score_col, max_per_sec, title, desc):
-            _df_s = df_src.sort_values(score_col, ascending=False)
-            _picked, _sec_cnt = [], {}
-            for _, _row in _df_s.iterrows():
-                _s = str(_row["sector"])
-                if _sec_cnt.get(_s, 0) < max_per_sec:
-                    _picked.append(_row)
-                    _sec_cnt[_s] = _sec_cnt.get(_s, 0) + 1
-                if len(_picked) == 10:
-                    break
-            _n = max(len(_picked), 1)
-            _w = round(100.0 / _n, 1)
-            _line_tnd = (_cap / _n) / 1.006
-            _rows, _inv, _frais_tot = [], 0.0, 0.0
-            for _r in _picked:
-                _qty = int(_line_tnd // _r["close"]) if _r["close"] > 0 else 0
-                _mnt = _qty * _r["close"]
-                _fr = _mnt * 0.006
-                _inv += _mnt
-                _frais_tot += _fr
-                _rows.append(
-                    f"| **{_r['ticker']}** | {_r['sector']} | {_w:.1f}% | {_qty} | {_r['close']:.3f} | {_mnt:,.2f} TND | {_fmt_pct(_r['perf_3m'])} | {_r['down_vol']:.1f}% | {f"{_r['div_yield_pct']}%" if isinstance(_r['div_yield_pct'], (int, float)) else 'N/A'} |"
-                )
-            _cash = _cap - _inv - _frais_tot
-            _div_net_tnd = 0.0
-            _ann_growth_sum = 0.0
-            _down_vol_sum = 0.0
-            for _r in _picked:
-                _qty = int(_line_tnd // _r["close"]) if _r["close"] > 0 else 0
-                _mnt = _qty * _r["close"]
-                _dy_v = float(_r["div_yield_pct"]) / 100.0 if isinstance(_r["div_yield_pct"], (int, float)) else 0.0
-                _div_net_tnd += _mnt * _dy_v * _tax_div_mult
-                _p3_v = float(_r["perf_3m"]) / 100.0 if isinstance(_r["perf_3m"], (int, float)) else 0.02
-                _ann_g = max(min(_p3_v * 2.5, 0.22), -0.10)
-                _ann_growth_sum += _mnt * _ann_g
-                _down_vol_sum += (_mnt / max(_inv, 1.0)) * float(_r["down_vol"])
-
-            _est_profit_tnd = _div_net_tnd + _ann_growth_sum - _frais_tot
-            _est_profit_pct = (_est_profit_tnd / max(_inv, 1.0)) * 100.0
-            _port_risk_pct = round(_down_vol_sum * 0.78, 2)
-            _var_95_1m_tnd = _inv * 1.65 * ((_port_risk_pct / 100.0) / (12.0 ** 0.5))
-
-            _disclaimer_html = (
-                "<p style='color:#dc2626; font-weight:bold; margin-top:6px;'>"
-                "⚠️ AVERTISSEMENT DE NON-RESPONSABILITÉ : Les estimations de bénéfice annuel et de taux de risque ci-dessus "
-                "sont des simulations statistiques basées sur l'historique de la BVMT. Elles ne constituent ni une garantie de performance "
-                "ni un conseil en investissement, et n'engagent en aucun cas la responsabilité de CantaTun sur les résultats réels futurs."
-                "</p>"
-            )
-
-            return (
-                f"#### {title}\n"
-                f"*{desc}*\n\n"
-                f"| Ticker | Secteur | Poids | Qté | Cours | Montant | Perf 3M | Vol. Baissière | Rend. Div. |\n"
-                f"| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |\n"
-                + "\n".join(_rows)
-                + f"\n\n> **Bilan Financier :** Investi `{_inv:,.2f} TND` | Frais BVMT (0,6 %) `{_frais_tot:,.2f} TND` | Liquidités restantes `{_cash:,.2f} TND`\n"
-                + f"> **Projection & Risque Estimés :** Bénéfice annuel net estimé : **`{_est_profit_tnd:+,.2f} TND` (`{_est_profit_pct:+.2f}%`/an)** *(dont `{_div_net_tnd:,.2f} TND` de dividendes nets {'exonérés CEA' if _is_cea else 'après RAS 10 % CTO'})* | **Taux de risque potentiel (volatilité baissière diversifiée) : `{_port_risk_pct:.2f}%`** *(VaR 95 % à 1 mois : `-{_var_95_1m_tnd:,.2f} TND`)*\n\n"
-                + f"{_disclaimer_html}\n"
-            )
-
-        _p1_md = _build_ptf(
-            _pool, "_score_cons", 2,
-            "🛡️ 1. Portefeuille Conservateur — Long Terme (> 2 ans)",
-            "Priorité à la préservation du capital, faible volatilité baissière, forte liquidité et dividendes récurrents (max 2 titres/secteur, ≤ 10 %/ligne)."
-        )
-        _p2_md = _build_ptf(
-            _pool, "_score_mod", 2,
-            "⚖️ 2. Portefeuille Modéré — Moyen Terme (6 à 18 mois)",
-            "Équilibre entre croissance bénéficiaire (ROE), rendement et maîtrise de la volatilité baissière (max 2 titres/secteur, ≤ 10 %/ligne)."
-        )
-        _p3_md = _build_ptf(
-            _pool, "_score_dyn", 3,
-            f"🚀 3. Portefeuille Dynamique — Rotation Saisonnière ({_saison_lbl})",
-            "Capture du momentum 1M/3M et des catalyseurs saisonniers BVMT avec rééquilibrage trimestriel (max 3 titres/secteur, ≤ 10 %/ligne)."
-        )
-
-        return (
-            f"### 💼 3 Propositions de Portefeuille Diversifié UCITS BVMT — `{_acct_label}` (`{_cap:,.0f} TND`)\n"
-            f"- **Cadre réglementaire & exécution :** Plafond strict **≤ 10 % par ligne**, filtres carnet d'ordres actifs (`Radar : Normal`, liquidité `≥ 10 000 TND/j`), frais d'intermédiation BVMT (`0,6 %`) intégrés sans dépassement de budget.\n"
-            f"- {_legal_txt}\n\n"
-            f"{_p1_md}\n---\n{_p2_md}\n---\n{_p3_md}"
-        )
     else:
-        sub = stocks_only.assign(_p3=pd.to_numeric(stocks_only["perf_3m"], errors="coerce")).dropna(subset=["_p3"]).sort_values("_p3", ascending=False).head(5)
+        sub = stocks_only.sort_values("perf_3m", ascending=False).head(5)
         tit_list = "🚀 Top 5 des valeurs les plus performantes sur 3 mois"
-        rows_md = "\n".join([f"- **{r['ticker']}** ({r['name']}) — Cours : `{r['close']:.3f}` TND | 3M : `{_fmt_pct(r['perf_3m'])}` | Volatilité : `{r['down_vol']:.1f}%`" for _, r in sub.iterrows()])
-        return f"### {tit_list}\n{rows_md}\n\n*Astuce : Demandez-moi l'analyse détaillée d'une société (ex: « Analyse BIAT ») ou une comparaison (ex: « Compare SFBT et DELICE »).*"
+
+    rows_md = "\n".join([f"- **{r['ticker']}** ({r['name']}) - Cours : `{_safe_num(r.get('close')):.3f} TND` | 3M : `{_safe_num(r.get('perf_3m')):+.2f}%` | Volatilit? : `{_safe_num(r.get('volatility')):.1f}%`" for _, r in sub.iterrows()])
+    return f"### {tit_list}\n{rows_md}\n\n*Astuce : Demandez-moi l'analyse détaillée d'une société (ex: « Analyse BIAT ») ou une comparaison (ex: « Compare SFBT et DELICE »).*"
 
 
 def render_ai_agent_page(db_path: str = "data/bvmt.db"):
-    st.markdown("<div style='font-size:22px; font-weight:700; color:#0f172a; margin-bottom:2px;'>🤖 Agent IA Financier &amp; Analytique BVMT</div>", unsafe_allow_html=True)
+    st.markdown("<div style='font-size:22px; font-weight:700; color:#0f172a; margin-bottom:2px;'>🤖 Agent IA Financier &amp; Quantitatif ? ?TAQ.AI</div>", unsafe_allow_html=True)
     st.caption("Assistant décisionnel instantané connecté à votre base de données BVMT, aux 17 secteurs et aux repères macro 2026.")
 
     df_kb, macros = _load_ai_knowledge_base(db_path)
@@ -356,45 +200,12 @@ def render_ai_agent_page(db_path: str = "data/bvmt.db"):
         quick_q = "Quel secteur privilégier avec le taux BCT actuel ?"
     if b4.button("🛡️ Valeurs les plus stables", width='stretch'):
         quick_q = "Quelles sont les valeurs à faible risque les plus stables ?"
-    col_bar1, col_bar2 = st.columns(2)
-    with col_bar1:
-        if st.button("🩺 Auditer mon Compte Virtuel (CTO / CEA)", type="primary", width='stretch'):
-            quick_q = "Audite mon compte virtuel"
-    with col_bar2:
-        if st.button("💼 Simuler Budget & Portefeuilles (CEA / CTO)", type="primary", width='stretch'):
-            st.session_state["show_sim_box"] = not st.session_state.get("show_sim_box", False)
-
-    if st.session_state.get("show_sim_box", False):
-        with st.container(border=True):
-            st.markdown("#### ⚙️ Paramètres de Simulation selon vos Capacités Financières")
-            sc1, sc2, sc3 = st.columns([1.2, 1.4, 1.0])
-            with sc1:
-                sim_budget = st.number_input(
-                    "Budget à investir (TND)",
-                    min_value=1000,
-                    max_value=5000000,
-                    value=25000,
-                    step=1000,
-                    key="sim_budget_val",
-                )
-            with sc2:
-                sim_compte = st.radio(
-                    "Nature du compte",
-                    ["CEA (Compte Épargne en Actions)", "CTO (Compte Titres Ordinaire)"],
-                    horizontal=True,
-                    key="sim_compte_type",
-                )
-            with sc3:
-                st.write("")
-                st.write("")
-                if st.button("🚀 Générer les 3 Portefeuilles", type="primary", width='stretch', key="run_sim_ptf"):
-                    _code_c = "CEA" if "CEA" in sim_compte else "CTO"
-                    quick_q = f"Construis un portefeuille diversifié de {int(sim_budget)} TND en compte {_code_c}"
-                    st.cache_data.clear()
+    if st.button("🩺 Auditer mon Compte Virtuel (CTO / CEA) en temps réel", type="primary", width='stretch'):
+        quick_q = "Audite mon compte virtuel"
 
     if "ai_chat_history" not in st.session_state:
         st.session_state["ai_chat_history"] = [
-            {"role": "assistant", "content": "Bonjour ! Je suis votre **Agent IA Financier BVMT**. Posez-moi une question sur une société cotée (ex: *« Analyse BIAT »*), demandez une comparaison (*« Compare SFBT et DELICE »*) ou interrogez-moi sur les secteurs et la macro-économie tunisienne."}
+            {"role": "assistant", "content": "Bonjour ! Je suis votre **Agent IA Financier ?TAQ.AI**. Posez-moi une question sur une société cotée (ex: *« Analyse BIAT »*), demandez une comparaison (*« Compare SFBT et DELICE »*) ou interrogez-moi sur les secteurs et la macro-économie tunisienne."}
         ]
 
     user_q = st.chat_input("Posez votre question financière (ex: Analyse ATTIJARI, Compare BIAT et BNA, Meilleurs secteurs...)...")
@@ -408,9 +219,6 @@ def render_ai_agent_page(db_path: str = "data/bvmt.db"):
                 ans = _audit_user_virtual_portfolio(db_path, df_kb, macros)
             else:
                 ans = _generate_ai_answer(final_q, df_kb, macros)
-            ollama_ans = _ask_local_ollama(final_q, ans, df_kb, macros)
-            if ollama_ans:
-                ans = ollama_ans
         except Exception as _e:
             ans = f"⚠️ Détail technique : {_e}"
 
@@ -418,7 +226,7 @@ def render_ai_agent_page(db_path: str = "data/bvmt.db"):
 
     for msg in st.session_state["ai_chat_history"]:
         with st.chat_message(msg["role"]):
-            st.markdown(msg["content"], unsafe_allow_html=True)
+            st.markdown(msg["content"])
 
     st.divider()
     # Bouton Export PDF si un rapport d'audit existe dans l'historique
@@ -428,7 +236,7 @@ def render_ai_agent_page(db_path: str = "data/bvmt.db"):
         st.download_button(
             label="📄 Télécharger le Rapport d'Audit IA (PDF)",
             data=pdf_bytes,
-            file_name=f"Audit_Portefeuille_QantaTun_{pd.Timestamp.now().strftime('%Y%m%d_%H%M')}.pdf",
+            file_name=f"Audit_Portefeuille_BTAQ_AI_{pd.Timestamp.now().strftime('%Y%m%d_%H%M')}.pdf",
             mime="application/pdf",
             type="secondary",
             width='stretch',
@@ -665,11 +473,3 @@ def _build_audit_pdf_bytes(markdown_text: str) -> bytes:
         out.extend(f"{off:010d} 00000 n \n".encode("ascii"))
     out.extend(f"trailer << /Size {len(objs)+1} /Root 1 0 R >>\nstartxref\n{xref_pos}\n%%EOF".encode("ascii"))
     return bytes(out)
-
-
-
-
-
-
-
-
