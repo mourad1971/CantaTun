@@ -137,6 +137,37 @@ def render_accounts_and_subscriptions_admin(validator_name: str = "admin"):
                 st.rerun()
 
         st.divider()
+        with st.expander("➕ Créer un nouveau compte utilisateur (Direct)", expanded=True):
+            with st.form("asa_create_user_direct_form"):
+                _cu1, _cu2 = st.columns(2)
+                _new_u = _cu1.text_input("Identifiant (username) *", placeholder="ex: investor2026")
+                _new_fn = _cu2.text_input("Nom complet *", placeholder="ex: Ahmed Ben Ali")
+                _new_em = _cu1.text_input("Email *", placeholder="ex: ahmed@exemple.tn")
+                _new_pw = _cu2.text_input("Mot de passe initial *", type="password")
+                _new_rl = _cu1.selectbox("Rôle du compte", ["free", "pro", "moderator", "admin"], index=1)
+                _new_ac = _cu2.checkbox("Compte activé immédiatement", value=True)
+                if st.form_submit_button("✅ Créer le compte maintenant", type="primary", use_container_width=True):
+                    if not _new_u.strip() or not _new_pw.strip():
+                        st.error("Identifiant et mot de passe obligatoires.")
+                    else:
+                        _ok_c, _msg_c = auth_manager.register_user(
+                            _new_u.strip(),
+                            _new_em.strip() or f"{_new_u.strip()}@cantatun.tn",
+                            _new_pw.strip(),
+                            _new_fn.strip() or _new_u.strip()
+                        )
+                        if _ok_c:
+                            with sqlite3.connect(DB_PATH, timeout=5) as _c_nu:
+                                _c_nu.execute(
+                                    "UPDATE users SET role = ?, is_active = ? WHERE LOWER(username) = LOWER(?)",
+                                    (_new_rl, 1 if _new_ac else 0, _new_u.strip())
+                                )
+                                _c_nu.commit()
+                            st.success(f"Compte '{_new_u.strip()}' ({_new_rl.upper()}) créé avec succès !")
+                            st.rerun()
+                        else:
+                            st.error(str(_msg_c))
+
         with st.expander("🔑 Modifier / Réinitialiser le mot de passe d'un compte", expanded=True):
             with sqlite3.connect(DB_PATH, timeout=5) as _c_pw:
                 _pw_rows = _c_pw.execute("SELECT id, username, full_name, role FROM users ORDER BY id ASC").fetchall()
@@ -203,6 +234,7 @@ def render_accounts_and_subscriptions_admin(validator_name: str = "admin"):
                     _c_cfg.commit()
                 st.success("✅ Coordonnées des 5 moyens de paiement mises à jour !")
                 st.rerun()
+
 
 
 
