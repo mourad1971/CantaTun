@@ -509,7 +509,7 @@ div[data-testid="stDataFrame"] {
 if st.button("☰ Ouvrir / Fermer le menu latéral", key="cantatun_sb_toggle_main"):
     import time as _t_sb
     st.components.v1.html(
-        f"""<!-- {_t_sb.time_ns()} -->
+        f"<!-- {_t_sb.time_ns()} -->" + """
         <script>
         (function() {
             const doc = window.parent.document;
@@ -2160,6 +2160,7 @@ st.markdown(
     """,
     unsafe_allow_html=True,
 )
+
 
 
 
