@@ -126,7 +126,7 @@ def _build_stock_pdf(db_path: str, ticker: str) -> bytes:
     pdf.ln(8)
     pdf.set_font("Helvetica", "I", 8.5)
     pdf.set_text_color(100, 116, 139)
-    pdf.multi_cell(0, 5, "Avertissement reglementaire : Document genere automatiquement a titre purement informatif par CantaTun. Ne constitue pas un conseil en investissement personnalise.")
+    pdf.multi_cell(0, 5, "Avertissement reglementaire : Document genere automatiquement a titre purement informatif par BVMT Analytics Pro. Ne constitue pas un conseil en investissement personnalise.")
     return bytes(pdf.output())
 
 
@@ -143,42 +143,6 @@ def render_alerts_and_exports_page(db_path: str = "data/bvmt.db", username: str 
 
     price_map = dict(zip(df_q["Code"], df_q["Cours (TND)"]))
     var_map = dict(zip(df_q["Code"], df_q["Var. Séance (%)"]))
-    try:
-        import market_sync as _ms
-        for _it in _ms.fetch_optiq_market_snapshot():
-            _ref = _it.get("referentiel") or {}
-            _tk = (_ref.get("ticker") or "").strip()
-            _px = float(_it.get("last") or _it.get("close") or 0.0)
-            if _tk and _px > 0:
-                price_map[_tk] = round(_px, 3)
-                var_map[_tk] = round(float(_it.get("change") or 0.0), 2)
-    except Exception:
-        pass
-    st.markdown("""<style>
-    div[data-testid="stDownloadButton"] > a,
-    div[data-testid="stDownloadButton"] > button {
-        background: #1e3a8a !important;
-        background-color: #1e3a8a !important;
-        color: #ffffff !important;
-        border: none !important;
-        border-radius: 8px !important;
-        font-weight: 600 !important;
-        padding: 0.5rem 1.1rem !important;
-        text-decoration: none !important;
-    }
-    div[data-testid="stDownloadButton"] > a *,
-    div[data-testid="stDownloadButton"] > button * {
-        background: transparent !important;
-        background-color: transparent !important;
-        color: #ffffff !important;
-        -webkit-text-fill-color: #ffffff !important;
-    }
-    div[data-testid="stDownloadButton"] > a:hover,
-    div[data-testid="stDownloadButton"] > button:hover {
-        background: #172554 !important;
-        background-color: #172554 !important;
-    }
-    </style>""", unsafe_allow_html=True)
 
     t_al, t_exp = st.tabs(["🔔 Mes Alertes de Marché", "📥 Export Excel & Fiches PDF"])
 
@@ -214,16 +178,14 @@ def render_alerts_and_exports_page(db_path: str = "data/bvmt.db", username: str 
             for aid, tk, ctype, tval, cur_p, cur_v, note in triggered:
                 st.markdown(f"- **{tk}** : Cours actuel **{cur_p:.3f} TND** (`{cur_v:+.2f}%`) — Condition atteinte : *{ctype} {tval}* {f'({note})' if note else ''}")
 
-        with st.container(border=True):
+        with st.form("form_new_alert", clear_on_submit=True):
             st.markdown("###### ➕ Créer une nouvelle alerte personnalisée")
             c1, c2, c3, c4 = st.columns([1.2, 1.5, 1, 1.5])
             a_tk = c1.selectbox("Valeur BVMT", df_q["Code"].tolist())
             a_cond = c2.selectbox("Condition", ["Prix >= Cible (TND)", "Prix <= Cible (TND)", "Variation Séance >= (%)", "Variation Séance <= (%)"])
-            _is_pct = "(%)" in str(a_cond)
-            _def_val = 0.0 if _is_pct else float(price_map.get(a_tk, 10.0))
-            a_val = c3.number_input("Seuil", value=_def_val, step=0.01 if not _is_pct else 0.1, format="%.3f" if not _is_pct else "%.2f", key=f"seuil_{a_tk}_{_is_pct}")
+            a_val = c3.number_input("Seuil", value=float(price_map.get(a_tk, 10.0)), step=0.1, format="%.3f")
             a_note = c4.text_input("Note (optionnel)", placeholder="Ex: Objectif prise de bénéfice")
-            if st.button("🔔 Activer l'alerte", type="primary"):
+            if st.form_submit_button("🔔 Activer l'alerte", type="primary"):
                 c_in = sqlite3.connect(db_path)
                 c_in.execute(
                     "INSERT INTO user_alerts (username, ticker, condition_type, target_value, note, created_at) VALUES (?, ?, ?, ?, ?, ?)",
@@ -271,4 +233,3 @@ def render_alerts_and_exports_page(db_path: str = "data/bvmt.db", username: str 
             type="primary",
             width='stretch'
         )
-
