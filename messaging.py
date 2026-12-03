@@ -407,6 +407,24 @@ def render_messaging_page(user_id: int, user_name: str, user_role: str) -> None:
                     conn.commit()
                 st.rerun()
 
+            if is_admin and dm_rows:
+                with st.expander("🔒 Administration privée (Admins uniquement) — Supprimer ou purger le Chat Direct", expanded=False):
+                    c_d1, c_d2 = st.columns([2, 1])
+                    msg_map = {f"#{d['id']} [{d['created_at']}] {d['sender_name']} : {d['body'][:45]}...": d["id"] for d in dm_rows}
+                    sel_msg_id = msg_map[c_d1.selectbox("Choisir un message à supprimer", list(msg_map.keys()), key=f"del_dm_sel_{target_uid}")]
+                    if c_d1.button("🗑️ Supprimer ce message", use_container_width=True, key=f"btn_del_dm_{target_uid}"):
+                        with _get_conn() as conn:
+                            conn.execute("DELETE FROM direct_messages WHERE id = ?", (sel_msg_id,))
+                            conn.commit()
+                        st.success("Message supprimé.")
+                        st.rerun()
+                    if c_d2.button(f"🧹 Purger tout le chat ({target_uname})", use_container_width=True, key=f"btn_purge_dm_{target_uid}"):
+                        with _get_conn() as conn:
+                            conn.execute("DELETE FROM direct_messages WHERE user_id = ?", (int(target_uid),))
+                            conn.commit()
+                        st.success(f"Conversation avec {target_uname} purgée.")
+                        st.rerun()
+
     with tab_news:
         if is_staff:
             with st.expander("📣 Diffuser une note de marché ou le Radar BVMT", expanded=True):
@@ -448,3 +466,4 @@ def render_messaging_page(user_id: int, user_name: str, user_role: str) -> None:
                     st.markdown(f"#### {'📌 Épinglé · ' if a['is_pinned'] else ''}[{a['category']}] {a['title']}")
                     st.caption(f"Publié le {a['created_at']}")
                     st.markdown(a["body"])
+
