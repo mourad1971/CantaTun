@@ -91,7 +91,7 @@ def _ask_local_ollama(user_prompt: str, quant_context: str, df_kb: pd.DataFrame,
             if api_key.startswith("gsk_"):
                 targets = [("https://://groq.com", "qwen-2.5-32b"), ("https://://groq.com", "llama-3.3-70b-versatile")]
             elif api_key.startswith("sk-or-"):
-                targets = [("https://openrouter.ai/api/v1/chat/completions", "openrouter/free"), ("https://openrouter.ai/api/v1/chat/completions", "qwen/qwen-2.5-7b-instruct:free")]
+                targets = [("https://openrouter.ai/api/v1/chat/completions", "openrouter/free"), ("https://openrouter.ai/api/v1/chat/completions", "qwen/qwen3.8-27b:free")]
             else:
                 targets = [
                     ("https://openrouter.ai/api/v1/chat/completions", "openrouter/free"),
@@ -499,6 +499,7 @@ def _build_audit_pdf_bytes(markdown_text: str) -> bytes:
         out.extend(f"{off:010d} 00000 n \n".encode("ascii"))
     out.extend(f"trailer << /Size {len(objs)+1} /Root 1 0 R >>\nstartxref\n{xref_pos}\n%%EOF".encode("ascii"))
     return bytes(out)
+
 
 
 
