@@ -11,7 +11,6 @@ def render_public_vitrine():
         '<div style="display:inline-block; background:#1d4ed8; color:#ffffff; font-size:11px; '
         'font-weight:700; letter-spacing:0.6px; padding:4px 12px; border-radius:20px; margin-bottom:10px;">'
         '🏛️ PLACE FINANCIÈRE DE TUNIS (BVMT) • ANALYSE QUANTITATIVE &amp; IA</div>'
-        ''
         '<p style="color:#e2e8f0 !important; -webkit-text-fill-color:#e2e8f0 !important; font-size:14px; '
         'margin:0 0 16px 0; line-height:1.55;">'
         'Terminal complet d\'aide à la décision dédié aux investisseurs tunisiens : '
@@ -128,7 +127,7 @@ def render_public_vitrine():
         c_vit.close()
         live_vit = press_and_news._fetch_live_economic_press()[:3]
         for eid, dt, rub, sec, imp, tit in ed_vit:
-            with st.container(border=True, height=315):
+            with st.container(border=True):
                 c_txt, c_btn = st.columns([4.6, 1])
                 c_txt.markdown(f"<div style='font-size:12px; color:#64748b; margin-bottom:2px;'>{imp} &nbsp;|&nbsp; <b>{rub}</b> &nbsp;•&nbsp; {sec} <i>({dt})</i></div><div style='font-size:14.5px; font-weight:600; color:#0f172a;'>{tit}</div>", unsafe_allow_html=True)
                 if c_btn.button("Lire plus →", key=f"vit_ed_{eid}", type="tertiary", width='stretch'):
@@ -154,7 +153,6 @@ def render_public_vitrine():
         ("🎓 ÉTUDIANT (-50 %)", "Pack Étudiant", "24,5 TND", "/ mois", ["Accès complet Pro + CFA", "Carte d'étudiant valide requise", "Idéal étudiants & chercheurs"], "Offre Étudiant", False),
         ("⭐ POPULAIRE", "Pro Mensuel", "49 TND", "/ mois", ["Toutes les sociétés cotées", "IA Prévisionnelle & Top 10", "Optimiseur UCITS & Screening"], "Offre Mensuelle", True),
         ("🏆 ÉCONOMIE", "Pro Annuel", "450 TND", "/ an (2 mois offerts)", ["Tous les avantages Pro", "Économie de 138 TND / an", "Support prioritaire & nouveautés"], "Offre Annuelle", False),
-        ("🏛️ INSTITUTIONNEL", "Pack Institutionnel", "390 TND", "/ trimestre (90 jours)", ["Accès multi-postes & API BVMT", "Rapports institutionnels & UCITS", "Support dédié & onboarding"], "Offre Institutionnelle", False),
     ]
     for idx, (badge, titre, prix, unite, feats, btn_txt, is_primary) in enumerate(plans):
         with cols[idx]:
@@ -162,7 +160,7 @@ def render_public_vitrine():
                 st.markdown(f"<div style='font-size:11px; font-weight:700; color:#1e3a8a;'>{badge}</div>", unsafe_allow_html=True)
                 st.markdown(f"**{titre}**")
                 st.markdown(f"<span style='font-size:17px; font-weight:800; color:#0f172a;'>{prix}</span> <span style='font-size:12px; color:#64748b;'>{unite}</span>", unsafe_allow_html=True)
-                st.markdown("<div style='min-height:142px; font-size:13.5px; line-height:1.55;'>" + "".join([f"<div style='margin-bottom:5px;'>&bull; {x}</div>" for x in feats]) + "</div>", unsafe_allow_html=True)
+                st.markdown(chr(10).join([f"- {x}" for x in feats]))
                 if st.button(btn_txt, key=f"plan_5_{idx}", type="primary" if is_primary else "secondary", width='stretch'):
                     st.session_state["public_view"] = "register"
                     st.rerun()
@@ -171,62 +169,16 @@ def render_public_vitrine():
     st.markdown(
         '<div style="margin-top:28px; padding:22px 24px; background:#f8fafc; border-top:2px solid #1e3a8a; border-radius:10px; color:#475569; font-size:12.5px; line-height:1.6;">'
         '<div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:20px; padding-bottom:14px; border-bottom:1px solid #e2e8f0;">'
-        '<div><div style="font-size:13.5px; font-weight:700; color:#0f172a; margin-bottom:4px;">🏛️ CantaTun</div><div>Terminal d\'analyse quantitative, sectorielle et prévisionnelle dédié à la Bourse des Valeurs Mobilières de Tunis (BVMT) et aux OPCVM.</div></div>'
+        '<div><div style="font-size:13.5px; font-weight:700; color:#0f172a; margin-bottom:4px;">🏛️ BVMT Analytics Pro</div><div>Terminal d\'analyse quantitative, sectorielle et prévisionnelle dédié à la Bourse des Valeurs Mobilières de Tunis (BVMT) et aux OPCVM.</div></div>'
         '<div><div style="font-size:13.5px; font-weight:700; color:#0f172a; margin-bottom:4px;">📐 Standards &amp; Méthodologie</div><div>Modélisation hybride calibrée BVMT (1 500 trajectoires, seuils ±6,09 %, backtest historique) • Allocation UCITS (5/10/40) • Fiscalité tunisienne (CTO/CEA, frais 0,60 %).</div></div>'
         '<div><div style="font-size:13.5px; font-weight:700; color:#0f172a; margin-bottom:4px;">🛡️ Sécurité &amp; Gouvernance</div><div>Architecture à isolation de comptes (CTO / CEA), sauvegarde chiffrée des portefeuilles et synchronisation automatisée des données de marché.</div></div>'
         '</div>'
-        '<div style="padding-top:12px; font-size:11.5px; color:#64748b;">ℹ️ <b>Avertissement réglementaire :</b> CantaTun est un outil d\'aide à l\'analyse quantitative et financière. Les indicateurs, simulations et projections fournis sont présentés à titre purement informatif et ne constituent pas un conseil en investissement personnalisé.</div>'
+        '<div style="padding-top:12px; font-size:11.5px; color:#64748b;">ℹ️ <b>Avertissement réglementaire :</b> BVMT Analytics Pro est un outil d\'aide à l\'analyse quantitative et financière. Les indicateurs, simulations et projections fournis sont présentés à titre purement informatif et ne constituent pas un conseil en investissement personnalisé.</div>'
         '</div>',
         unsafe_allow_html=True
     )
 
-    
-    # === 7B. RESEAUX SOCIAUX (CAMPAGNE DE LANCEMENT) & 4 FENETRES PARTENAIRES POTENTIELS ===
-    st.markdown(
-        '<div style="margin-top:22px; padding:20px 24px; background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; box-shadow:0 2px 6px rgba(15,23,42,0.04);">'
-        '<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px; padding-bottom:18px; border-bottom:1px solid #e2e8f0;">'
-        '<div>'
-        '<div style="font-size:15px; font-weight:700; color:#0f172a;">Rejoignez la communaut&eacute; CantaTun &amp; Partagez la plateforme</div>'
-        '<div style="font-size:12.5px; color:#475569;">Suivez nos analyses BVMT en temps r&eacute;el et participez &agrave; la campagne de lancement.</div>'
-        '</div>'
-        '<div style="display:flex; flex-wrap:wrap; gap:10px;">'
-        '<a href="https://linkedin.com" target="_blank" style="text-decoration:none; background:#0a66c2; color:#ffffff; padding:8px 14px; border-radius:6px; font-size:12.5px; font-weight:600;">in LinkedIn</a>'
-        '<a href="https://facebook.com" target="_blank" style="text-decoration:none; background:#1877f2; color:#ffffff; padding:8px 14px; border-radius:6px; font-size:12.5px; font-weight:600;">f Facebook</a>'
-        '<a href="https://twitter.com" target="_blank" style="text-decoration:none; background:#0f172a; color:#ffffff; padding:8px 14px; border-radius:6px; font-size:12.5px; font-weight:600;">X / Twitter</a>'
-        '<a href="https://whatsapp.com" target="_blank" style="text-decoration:none; background:#16a34a; color:#ffffff; padding:8px 14px; border-radius:6px; font-size:12.5px; font-weight:600;">WhatsApp</a>'
-        '<a href="https://instagram.com" target="_blank" style="text-decoration:none; background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888); color:#ffffff; padding:8px 14px; border-radius:6px; font-size:12.5px; font-weight:600;">Instagram</a>'
-        '</div>'
-        '</div>'
-        '<div style="margin-top:16px; margin-bottom:12px; display:flex; align-items:center; justify-content:space-between;">'
-        '<div style="font-size:14px; font-weight:700; color:#0f172a;">Espace Partenaires Potentiels &amp; &Eacute;cosyst&egrave;me Financier</div>'
-        '<span style="font-size:11.5px; color:#1e3a8a; background:#eff6ff; padding:3px 10px; border-radius:999px; font-weight:600;">4 emplacements disponibles</span>'
-        '</div>'
-        '<div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:14px;">'
-        '<div style="padding:14px; background:#f8fafc; border:1.5px dashed #94a3b8; border-radius:8px; text-align:center;">'
-        '<div style="font-size:12px; font-weight:700; color:#1e3a8a; margin-bottom:4px;">PARTENAIRE 01</div>'
-        '<div style="font-size:13px; font-weight:700; color:#1e293b;">Interm&eacute;diaire en Bourse</div>'
-        '<div style="font-size:11.5px; color:#64748b; margin-top:4px;">Connexion Carnet &amp; Ordres</div>'
-        '</div>'
-        '<div style="padding:14px; background:#f8fafc; border:1.5px dashed #94a3b8; border-radius:8px; text-align:center;">'
-        '<div style="font-size:12px; font-weight:700; color:#1e3a8a; margin-bottom:4px;">PARTENAIRE 02</div>'
-        '<div style="font-size:13px; font-weight:700; color:#1e293b;">Soci&eacute;t&eacute; de Gestion OPCVM</div>'
-        '<div style="font-size:11.5px; color:#64748b; margin-top:4px;">Analytics &amp; Reporting UCITS</div>'
-        '</div>'
-        '<div style="padding:14px; background:#f8fafc; border:1.5px dashed #94a3b8; border-radius:8px; text-align:center;">'
-        '<div style="font-size:12px; font-weight:700; color:#1e3a8a; margin-bottom:4px;">PARTENAIRE 03</div>'
-        '<div style="font-size:13px; font-weight:700; color:#1e293b;">Banque &amp; Institution</div>'
-        '<div style="font-size:11.5px; color:#64748b; margin-top:4px;">Simulateur CEA &amp; CTO</div>'
-        '</div>'
-        '<div style="padding:14px; background:#f8fafc; border:1.5px dashed #94a3b8; border-radius:8px; text-align:center;">'
-        '<div style="font-size:12px; font-weight:700; color:#1e3a8a; margin-bottom:4px;">PARTENAIRE 04</div>'
-        '<div style="font-size:13px; font-weight:700; color:#1e293b;">M&eacute;dia &Eacute;conomique</div>'
-        '<div style="font-size:11.5px; color:#64748b; margin-top:4px;">Sponsoring &amp; Visibilit&eacute; BVMT</div>'
-        '</div>'
-        '</div>'
-        '</div>',
-        unsafe_allow_html=True,
-    )
-# === 8. ASSISTANT VITRINE & RESPIRATION BAS DE PAGE ===
+    # === 8. ASSISTANT VITRINE & RESPIRATION BAS DE PAGE ===
     try:
         import importlib, vitrine_assistant
         importlib.reload(vitrine_assistant)
