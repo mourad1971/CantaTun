@@ -2006,7 +2006,7 @@ elif page == "Abonnement":
     elif real_role == "free":
         st.info("👤 **Statut actuel : Compte Découverte (Gratuit)** — Passez à l'offre Pro pour débloquer l'IA Prévisionnelle, le Palmarès Top 10 et l'Optimiseur UCITS.")
     else:
-        st.info(f"🛡️ **Compte Équipe ({real_role.upper()})** — Aperçu complet des offres et des 4 moyens de paiement disponibles pour vos clients.")
+        st.info(f"🛡️ **Compte Équipe ({real_role.upper()})** — Aperçu complet des offres et des 5 moyens de paiement disponibles pour vos clients.")
     if real_role in ("free", "pro", "admin", "moderator", "moderateur"):
         c_p1, c_p2 = st.columns(2)
         with c_p1:
