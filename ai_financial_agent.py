@@ -49,12 +49,28 @@ def _load_ai_knowledge_base(db_path: str = "data/bvmt.db"):
         rets = sub["close"].tail(65).pct_change().dropna()
         rets = rets[rets.abs() <= 0.15]; neg_rets = rets[rets < 0]; down_vol = float(np.sqrt((neg_rets ** 2).mean()) * np.sqrt(252) * 100.0) if len(neg_rets) >= 2 else 0.0; active_pct = float((sub["volume"].tail(65) > 0).mean() * 100.0)
         avg_vol_22d = float(sub["volume"].tail(22).mean())
+        v1_last = float(sub["volume"].iloc[-1]) if pd.notna(sub["volume"].iloc[-1]) else 0.0
+        v_avg20 = float(sub["volume"].tail(21).iloc[:-1].mean()) if len(sub) > 2 else avg_vol_22d
+        v_rat = (v1_last / v_avg20) if v_avg20 > 0 else 1.0
+        reasons = []
+        if abs(var_1d) >= 5.0:
+            reasons.append(f"Variation extreme ({var_1d:+.2f}%)")
+        if v_rat >= 3.0 and v1_last > 500:
+            reasons.append(f"Pic volume ({v_rat:.1f}x moy.20j)")
+        if abs(var_1d) >= 3.5 and 0 < v1_last < 200:
+            reasons.append(f"Decalage micro-volume carnet ({int(v1_last)} titres)")
+        if v1_last == 0 and abs(var_1d) > 0:
+            reasons.append("Variation sans volume (anomalie fixing)")
+        radar_flag = " | ".join(reasons) if reasons else "Normal (Aucune manipulation detectee)"
+        liq_tnd = round(c_last * avg_vol_22d, 0)
+        ratio_10k_pct = round((10000.0 / liq_tnd) * 100.0, 1) if liq_tnd > 0 else 999.0
+        jours_liq_10k = round(10000.0 / (liq_tnd * 0.20), 1) if liq_tnd > 0 else 999.0
 
         records.append({
             "ticker": tk, "name": row["name"], "sector": row["sector"],
             "n_obs": int(len(sub)), "close": round(c_last, 3), "var_1d": round(var_1d, 2),
             "perf_1m": round(perf_1m, 2) if len(sub) >= 22 else "N/A", "perf_3m": round(perf_3m, 2) if len(sub) >= 65 else "N/A",
-            "down_vol": round(down_vol, 2), "active_pct": round(active_pct, 1), "avg_vol_22d": round(avg_cap, 0), "div_tnd": (round(fund_map[tk]["div"], 3) if tk in fund_map and fund_map[tk]["div"] is not None else "N/A"), "div_yield_pct": (round((fund_map[tk]["div"] / c_last) * 100.0, 2) if tk in fund_map and fund_map[tk]["div"] is not None and c_last > 0 else "N/A"), "roe_pct": (round(fund_map[tk]["roe"], 1) if tk in fund_map and fund_map[tk]["roe"] is not None else "N/A"), "per": (round(fund_map[tk]["per"], 1) if tk in fund_map and fund_map[tk]["per"] is not None else "N/A"), "radar_carnet": radar_flag, "liq_tnd_22d": liq_tnd, "ratio_ligne10k_liq_pct": ratio_10k_pct, "jours_absorption_10k": jours_liq_10k
+            "down_vol": round(down_vol, 2), "active_pct": round(active_pct, 1), "avg_vol_22d": round(avg_vol_22d, 0), "div_tnd": (round(fund_map[tk]["div"], 3) if tk in fund_map and fund_map[tk]["div"] is not None else "N/A"), "div_yield_pct": (round((fund_map[tk]["div"] / c_last) * 100.0, 2) if tk in fund_map and fund_map[tk]["div"] is not None and c_last > 0 else "N/A"), "roe_pct": (round(fund_map[tk]["roe"], 1) if tk in fund_map and fund_map[tk]["roe"] is not None else "N/A"), "per": (round(fund_map[tk]["per"], 1) if tk in fund_map and fund_map[tk]["per"] is not None else "N/A"), "radar_carnet": radar_flag, "liq_tnd_22d": liq_tnd, "ratio_ligne10k_liq_pct": ratio_10k_pct, "jours_absorption_10k": jours_liq_10k
         })
 
     return pd.DataFrame(records), macros
