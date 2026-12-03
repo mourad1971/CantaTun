@@ -312,8 +312,41 @@ def render_ai_agent_page(db_path: str = "data/bvmt.db"):
         quick_q = "Quel secteur privilégier avec le taux BCT actuel ?"
     if b4.button("🛡️ Valeurs les plus stables", width='stretch'):
         quick_q = "Quelles sont les valeurs à faible risque les plus stables ?"
-    if st.button("🩺 Auditer mon Compte Virtuel (CTO / CEA) en temps réel", type="primary", width='stretch'):
-        quick_q = "Audite mon compte virtuel"
+    col_bar1, col_bar2 = st.columns(2)
+    with col_bar1:
+        if st.button("🩺 Auditer mon Compte Virtuel (CTO / CEA)", type="primary", width='stretch'):
+            quick_q = "Audite mon compte virtuel"
+    with col_bar2:
+        if st.button("💼 Simuler Budget & Portefeuilles (CEA / CTO)", type="primary", width='stretch'):
+            st.session_state["show_sim_box"] = not st.session_state.get("show_sim_box", False)
+
+    if st.session_state.get("show_sim_box", False):
+        with st.container(border=True):
+            st.markdown("#### ⚙️ Paramètres de Simulation selon vos Capacités Financières")
+            sc1, sc2, sc3 = st.columns([1.2, 1.4, 1.0])
+            with sc1:
+                sim_budget = st.number_input(
+                    "Budget à investir (TND)",
+                    min_value=1000,
+                    max_value=5000000,
+                    value=25000,
+                    step=1000,
+                    key="sim_budget_val",
+                )
+            with sc2:
+                sim_compte = st.radio(
+                    "Nature du compte",
+                    ["CEA (Compte Épargne en Actions)", "CTO (Compte Titres Ordinaire)"],
+                    horizontal=True,
+                    key="sim_compte_type",
+                )
+            with sc3:
+                st.write("")
+                st.write("")
+                if st.button("🚀 Générer les 3 Portefeuilles", type="primary", width='stretch', key="run_sim_ptf"):
+                    _code_c = "CEA" if "CEA" in sim_compte else "CTO"
+                    quick_q = f"Construis un portefeuille diversifié de {int(sim_budget)} TND en compte {_code_c}"
+                    st.session_state["show_sim_box"] = False
 
     if "ai_chat_history" not in st.session_state:
         st.session_state["ai_chat_history"] = [
