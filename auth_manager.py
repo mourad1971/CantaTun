@@ -258,11 +258,15 @@ def get_payment_details(db_path: str = "data/bvmt.db") -> dict:
         )
     """)
     defaults = {
-        "beneficiary": "CantaTun",
+        "beneficiary": "BVMT Analytics Pro",
         "d17_number": "+216 XX XXX XXX",
         "bank_name": "BIAT / Banque Tunisienne",
         "rib_number": "XX XXX XXXXXXXXXXXXXXX XX",
-        "support_email": "contact@cantatun.tn"
+        "support_email": "contact@bvmt-analytics.tn",
+        "fx_card_number": "XXXX XXXX XXXX XXXX (IBAN / Carte Devise)",
+        "fx_card_network": "Carte Internationale EUR / USD (Visa / Mastercard)",
+        "card_pay_provider": "Carte Bancaire CIB / e-Dinar / Visa / Mastercard",
+        "card_pay_link": "Paiement par carte via Flouci / Konnect ou lien TPE"
     }
     for k, v in defaults.items():
         cur.execute("INSERT OR IGNORE INTO app_settings (key, value) VALUES (?, ?)", (k, v))

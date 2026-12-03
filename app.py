@@ -2051,7 +2051,9 @@ elif page == "Abonnement":
                 [
                     "Flouci (Portefeuille Mobile / Carte Bancaire CIB)",
                     "D17 (La Poste Tunisienne / e-Dinar / Carte Bancaire)",
-                    "Virement Bancaire (RIB)"
+                    "Virement Bancaire (RIB)",
+                "Virement sur carte en devise (EUR / USD)",
+                "Paiement par carte bancaire (CIB / Visa / Mastercard)"
                 ]
             )
             ref_in = st.text_input("Référence de transaction / N° de reçu", placeholder="ex: FLOUCI-94821 ou D17-849201")
@@ -2085,6 +2087,7 @@ elif page == "Abonnement":
 
 elif page in ("Gestion Utilisateurs", "Import des données"):
     st.warning("🛡️ Module réservé au Back-Office Administrateur isolé (port 8502).")
+
 
 
 

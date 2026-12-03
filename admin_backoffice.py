@@ -40,7 +40,7 @@ def _bo_clear_session():
     conn.close()
 
 
-st.set_page_config(page_title="CantaTun — Back-Office Admin", page_icon="🛡️", layout="wide", initial_sidebar_state="expanded")
+st.set_page_config(page_title="BVMT Analytics Pro — Back-Office Admin", page_icon="🛡️", layout="wide", initial_sidebar_state="expanded")
 st.markdown("""
 <style>
 section[data-testid="stSidebar"] {
@@ -104,7 +104,7 @@ if not st.session_state["bo_user"]:
         with st.form("bo_login_form"):
             u_in = st.text_input("Identifiant Administrateur / Modérateur")
             p_in = st.text_input("Mot de passe", type="password")
-            sub = st.form_submit_button("🔐 Connexion Sécurisée Back-Office", type="primary", use_container_width=True)
+            sub = st.form_submit_button("🔐 Connexion Sécurisée Back-Office", type="primary", width='stretch')
             if sub:
                 usr = auth_manager.authenticate_user(u_in, p_in)
                 if usr and usr.get("role") in ("admin", "moderator"):
@@ -135,8 +135,8 @@ bo_tab = st.sidebar.radio(
     key="bo_nav_radio"
 )
 
-st.sidebar.link_button("🌐 Ouvrir le Site Public (8501)", "http://localhost:8501", use_container_width=True)
-if st.sidebar.button("🚪 Déconnexion Back-Office", use_container_width=True):
+st.sidebar.link_button("🌐 Ouvrir le Site Public (8501)", "http://localhost:8501", width='stretch')
+if st.sidebar.button("🚪 Déconnexion Back-Office", width='stretch'):
     st.session_state["bo_user"] = None
     st.rerun()
 
@@ -152,7 +152,7 @@ finally:
 
 st.markdown("""
 <div style="background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 100%);color:#ffffff;padding:14px 22px;border-radius:10px;margin-bottom:16px;box-shadow:0 3px 10px rgba(15,23,42,0.08);">
-  <div style="font-size:18px;font-weight:800;letter-spacing:-0.01em;">🛡️ CantaTun — Console d'Administration & Opérations</div>
+  <div style="font-size:18px;font-weight:800;letter-spacing:-0.01em;">🛡️ BVMT Analytics Pro — Console d'Administration & Opérations</div>
   <div style="font-size:12.5px;opacity:0.88;margin-top:2px;">Environnement cloisonné • Gestion abonnés, validation paiements, support et données marché</div>
 </div>
 """, unsafe_allow_html=True)
@@ -185,7 +185,7 @@ if bo_tab == "👥 Gestion Équipe & Clients (10 000)":
         pg = st.number_input(f"Page (1 à {total_pages} — {len(target_df)} comptes)", min_value=1, max_value=total_pages, value=1, step=1, key=f"{prefix_key}_pg")
         start_idx = (pg - 1) * page_size
         page_df = target_df.iloc[start_idx:start_idx + page_size]
-        st.dataframe(page_df, use_container_width=True, hide_index=True)
+        st.dataframe(page_df, width='stretch', hide_index=True)
         
         st.markdown("#### 🛠️ Action sur un compte de cette page")
         labels = {int(r["id"]): f"#{int(r['id'])} — {r['Identifiant']} | {r['Nom_Contact']} | {r['Role'].upper()} | {'✅ Actif' if r['Actif'] else '🚫 Bloqué'}" for _, r in page_df.iterrows()}
@@ -199,7 +199,7 @@ if bo_tab == "👥 Gestion Équipe & Clients (10 000)":
         new_pw = c3.text_input("Nouveau mot de passe (optionnel)", type="password", key=f"{prefix_key}_pwd")
         
         b1, b2 = st.columns(2)
-        if b1.button("💾 Enregistrer (Rôle / Blocage / Mot de passe)", type="primary", use_container_width=True, key=f"{prefix_key}_save"):
+        if b1.button("💾 Enregistrer (Rôle / Blocage / Mot de passe)", type="primary", width='stretch', key=f"{prefix_key}_save"):
             if not is_main_admin:
                 auth_manager.update_user_role_status(int(uid), ur, 1 if ua else 0)
             if new_pw and new_pw.strip():
@@ -211,7 +211,7 @@ if bo_tab == "👥 Gestion Équipe & Clients (10 000)":
             st.rerun()
         if not is_main_admin:
             conf = b2.checkbox(f"Confirmer suppression de '{row['Identifiant']}'", key=f"{prefix_key}_conf")
-            if b2.button("🗑️ Supprimer définitivement", disabled=not conf, use_container_width=True, key=f"{prefix_key}_del"):
+            if b2.button("🗑️ Supprimer définitivement", disabled=not conf, width='stretch', key=f"{prefix_key}_del"):
                 ok_d, msg_d = auth_manager.delete_user_account(int(uid))
                 if ok_d:
                     st.success(msg_d)
@@ -247,7 +247,7 @@ if bo_tab == "👥 Gestion Équipe & Clients (10 000)":
         nu_cat = c_n3.selectbox("Catégorie", ["Client Abonné (Pro)", "Client Découverte (Free)", "Employé / Analyste (moderator)", "Dirigeant (admin)"], key="new_u_cat")
         nu_pwd = c_n4.text_input("Mot de passe initial", type="password", key="new_u_pwd")
         role_map = {"Client Abonné (Pro)": "pro", "Client Découverte (Free)": "free", "Employé / Analyste (moderator)": "moderator", "Dirigeant (admin)": "admin"}
-        if st.button("➕ Créer le compte", type="primary", use_container_width=True, key="btn_create_u"):
+        if st.button("➕ Créer le compte", type="primary", width='stretch', key="btn_create_u"):
             ok_c, msg_c = auth_manager.create_user(nu_id, nu_name, role_map[nu_cat], nu_pwd)
             if ok_c:
                 st.success(msg_c)
@@ -264,7 +264,7 @@ if bo_tab == "👥 Gestion Équipe & Clients (10 000)":
         in_flouci = st.text_input("Numéro / Identifiant Flouci (Wallet & Cartes Bancaires)", value=p_det.get("flouci_number", p_det.get("d17_number", "")))
         in_bnk = eb2.text_input("Nom de la Banque", value=p_det["bank_name"])
         in_rib = eb2.text_input("RIB Bancaire (20 chiffres)", value=p_det["rib_number"])
-        if st.form_submit_button("💾 Enregistrer les coordonnées de paiement", use_container_width=True):
+        if st.form_submit_button("💾 Enregistrer les coordonnées de paiement", width='stretch'):
             auth_manager.update_payment_details({
                 "beneficiary": in_ben,
                 "d17_number": in_d17,
@@ -284,11 +284,31 @@ elif bo_tab == "💳 Abonnements & Messagerie":
     with _tab_pay:
         st.markdown("#### 🛡️ Espace Équipe : Validation des Paiements Clients")
         st.caption("Vérifiez la référence D17 ou le virement reçu puis validez en un clic pour activer automatiquement l'accès Pro du client.")
+        with st.expander("⚙️ Configurer les coordonnées de paiement (D17, RIB, Carte Devise & Carte Bancaire)", expanded=False):
+            _p_cur = auth_manager.get_payment_details()
+            with st.form("edit_pay_coords_form"):
+                _c1, _c2 = st.columns(2)
+                _in_ben = _c1.text_input("Bénéficiaire / Titulaire", value=_p_cur.get("beneficiary", "CantaTun"))
+                _in_d17 = _c2.text_input("Numéro D17 / Flouci", value=_p_cur.get("d17_number", ""))
+                _in_bnk = _c1.text_input("Banque (RIB)", value=_p_cur.get("bank_name", ""))
+                _in_rib = _c2.text_input("Numéro RIB", value=_p_cur.get("rib_number", ""))
+                _in_fxn = _c1.text_input("Réseau / Devise (Carte Devise)", value=_p_cur.get("fx_card_network", "Carte Internationale EUR / USD"))
+                _in_fxc = _c2.text_input("N° Carte en Devise / IBAN SWIFT", value=_p_cur.get("fx_card_number", ""))
+                _in_cpv = _c1.text_input("Cartes acceptées (Paiement par carte)", value=_p_cur.get("card_pay_provider", "CIB / e-Dinar / Visa / Mastercard"))
+                _in_cpl = _c2.text_input("Lien ou instruction Paiement par Carte", value=_p_cur.get("card_pay_link", ""))
+                if st.form_submit_button("💾 Enregistrer les coordonnées", use_container_width=True):
+                    import sqlite3 as _sq_p
+                    with _sq_p.connect("data/bvmt.db") as _cp_cfg:
+                        for _k_p, _v_p in [("beneficiary", _in_ben), ("d17_number", _in_d17), ("bank_name", _in_bnk), ("rib_number", _in_rib), ("fx_card_network", _in_fxn), ("fx_card_number", _in_fxc), ("card_pay_provider", _in_cpv), ("card_pay_link", _in_cpl)]:
+                            _cp_cfg.execute("INSERT OR REPLACE INTO app_settings (key, value) VALUES (?, ?)", (_k_p, _v_p.strip()))
+                        _cp_cfg.commit()
+                    st.success("Coordonnées de paiement mises à jour !")
+                    st.rerun()
         _df_all_pay = auth_manager.list_payments()
         if _df_all_pay is None or _df_all_pay.empty:
             st.info("Aucun paiement client enregistré pour le moment.")
         else:
-            st.dataframe(_df_all_pay, use_container_width=True, hide_index=True)
+            st.dataframe(_df_all_pay, width='stretch', hide_index=True)
             if os.path.exists("data/payment_proofs"):
                 _proofs = sorted(os.listdir("data/payment_proofs"), reverse=True)
                 if _proofs:
@@ -309,7 +329,7 @@ elif bo_tab == "💳 Abonnements & Messagerie":
                 )
                 _cp1, _cp2 = st.columns(2)
                 with _cp1:
-                    if st.button("✅ Valider le paiement & Activer Pro", type="primary", use_container_width=True):
+                    if st.button("✅ Valider le paiement & Activer Pro", type="primary", width='stretch'):
                         if hasattr(auth_manager, "approve_payment"):
                             auth_manager.approve_payment(int(_sel_pid), user.get("username", "admin"))
                             st.success(f"✅ Paiement #{_sel_pid} validé et compte client activé en Abonné Pro !")
@@ -326,7 +346,7 @@ elif bo_tab == "💳 Abonnements & Messagerie":
                             st.success(f"✅ Paiement #{_sel_pid} validé et compte client activé en Abonné Pro !")
                         st.rerun()
                 with _cp2:
-                    if st.button("❌ Rejeter la référence", use_container_width=True):
+                    if st.button("❌ Rejeter la référence", width='stretch'):
                         if hasattr(auth_manager, "reject_payment"):
                             auth_manager.reject_payment(int(_sel_pid), user.get("username", "admin"))
                             st.warning(f"Demande #{_sel_pid} rejetée.")
@@ -366,7 +386,7 @@ elif bo_tab == "⚙️ Administration & Importation des Données":
                 _aud_df = _pd_aud.read_sql_query("SELECT event_time AS Horodatage, actor AS Acteur, action AS Action, details AS D\u00e9tails FROM security_audit_log ORDER BY id DESC LIMIT 25", _ca)
                 _ca.close()
                 if not _aud_df.empty:
-                    st.dataframe(_aud_df, use_container_width=True, hide_index=True)
+                    st.dataframe(_aud_df, width='stretch', hide_index=True)
             except Exception:
                 pass
     st.markdown("---")
@@ -421,7 +441,7 @@ elif bo_tab == "⚙️ Administration & Importation des Données":
         with sqlite3.connect("data/bvmt.db") as _c_log:
             _df_logs = _pd_log.read_sql_query("SELECT * FROM sync_logs ORDER BY id DESC LIMIT 15", _c_log)
         if not _df_logs.empty:
-            st.dataframe(_df_logs, use_container_width=True, hide_index=True)
+            st.dataframe(_df_logs, width='stretch', hide_index=True)
         else:
             st.info("Aucune exécution enregistrée dans le journal.")
     except Exception as _e_log:
@@ -448,7 +468,7 @@ elif bo_tab == "💾 Sauvegardes (PC / Cloud / USB)" and user_role == "admin":
             st.markdown("#### 🗄️ 1. Sauvegarde Base de Données (`bvmt.db`)")
             usb_drive = st.text_input("Lettre de votre Clé USB (si branchée) :", value="E:\\")
             cloud_dir = st.text_input("Dossier Cloud (OneDrive / Google Drive) :", value=r"C:\Users\DELL\OneDrive\Sauvegardes_BVMT")
-            if st.button("🔒 Lancer la Sauvegarde Base (PC + Cloud + USB)", type="primary", use_container_width=True):
+            if st.button("🔒 Lancer la Sauvegarde Base (PC + Cloud + USB)", type="primary", width='stretch'):
                 os.makedirs(r"C:\Users\DELL\Desktop\Sauvegardes_BVMT\DB_Backups", exist_ok=True)
                 dst_pc = rf"C:\Users\DELL\Desktop\Sauvegardes_BVMT\DB_Backups\bvmt_{ts}.db"
                 src_conn = sqlite3.connect("data/bvmt.db")
@@ -482,7 +502,7 @@ elif bo_tab == "💾 Sauvegardes (PC / Cloud / USB)" and user_role == "admin":
         with st.container(border=True):
             st.markdown("#### 📦 2. Sauvegarde Complète Application (Code + Base)")
             st.caption("Enregistre une copie propre complète dans C:\\Users\\DELL\\Desktop\\Sauvegardes_BVMT")
-            if st.button("📦 Créer un Point de Restauration Complet", type="primary", use_container_width=True):
+            if st.button("📦 Créer un Point de Restauration Complet", type="primary", width='stretch'):
                 target_dir = rf"C:\Users\DELL\Desktop\Sauvegardes_BVMT\BVMT_Propre_{ts}"
                 shutil.copytree(
                     r"C:\Users\DELL\Desktop\bvmt_app\bvmt_app",
@@ -506,7 +526,7 @@ elif bo_tab == "🛡️ Sécurité & Anti-Brute Force" and user_role == "admin":
     if _locks.empty:
         st.success("✅ Aucun compte bloqué ou sous tentative d'intrusion.")
     else:
-        st.dataframe(_locks, use_container_width=True, hide_index=True)
+        st.dataframe(_locks, width='stretch', hide_index=True)
         _to_unlock = st.selectbox("Débloquer manuellement un identifiant :", _locks["Identifiant"].tolist())
         if st.button("🔓 Lever le verrouillage", type="primary"):
             _cur_sec.execute("DELETE FROM login_attempts WHERE username = ?", (_to_unlock,))
@@ -516,9 +536,8 @@ elif bo_tab == "🛡️ Sécurité & Anti-Brute Force" and user_role == "admin":
     if _cur_sec.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='security_audit_log'").fetchone():
         st.markdown("#### 📜 Derniers événements de sécurité")
         _logs = pd.read_sql("SELECT * FROM security_audit_log ORDER BY rowid DESC LIMIT 100", _c_sec)
-        st.dataframe(_logs, use_container_width=True, hide_index=True)
+        st.dataframe(_logs, width='stretch', hide_index=True)
     _c_sec.close()
-
 
 
 
