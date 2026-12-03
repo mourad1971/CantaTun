@@ -244,7 +244,7 @@ def _generate_ai_answer(prompt: str, df_kb: pd.DataFrame, macros: dict) -> str:
                     break
             _n = max(len(_picked), 1)
             _w = round(100.0 / _n, 1)
-            _line_tnd = _cap / _n
+            _line_tnd = (_cap / _n) / 1.006
             _rows, _inv, _frais_tot = [], 0.0, 0.0
             for _r in _picked:
                 _qty = int(_line_tnd // _r["close"]) if _r["close"] > 0 else 0
@@ -283,16 +283,15 @@ def _generate_ai_answer(prompt: str, df_kb: pd.DataFrame, macros: dict) -> str:
 
         return (
             f"### 💼 3 Propositions de Portefeuille Diversifié UCITS BVMT (`{_cap:,.0f} TND`)\n"
-            f"- **Cadre réglementaire & exécution :** Plafond strict **≤ 10 % par ligne**, filtres carnet d'ordres actifs (`Radar : Normal`, liquidité `≥ 10 000 TND/j`), frais d'intermédiation BVMT (`0,6 %`) intégrés.\n"
+            f"- **Cadre réglementaire & exécution :** Plafond strict **≤ 10 % par ligne**, filtres carnet d'ordres actifs (`Radar : Normal`, liquidité `≥ 10 000 TND/j`), frais d'intermédiation BVMT (`0,6 %`) intégrés sans dépassement de budget.\n"
             f"- **Rappel fiscal Tunisie :** Dividendes soumis à retenue à la source libératoire de **10 %** ; plus-values exonérées après l'expiration de l'année civile suivant l'acquisition.\n\n"
             f"{_p1_md}\n---\n{_p2_md}\n---\n{_p3_md}"
         )
     else:
         sub = stocks_only.assign(_p3=pd.to_numeric(stocks_only["perf_3m"], errors="coerce")).dropna(subset=["_p3"]).sort_values("_p3", ascending=False).head(5)
         tit_list = "🚀 Top 5 des valeurs les plus performantes sur 3 mois"
-
-    rows_md = "\n".join([f"- **{r['ticker']}** ({r['name']}) — Cours : `{r['close']:.3f} TND` | 3M : `{_fmt_pct(r['perf_3m'])}` | Volatilité : `{r['down_vol']:.1f}%`" for _, r in sub.iterrows()])
-    return f"### {tit_list}\n{rows_md}\n\n*Astuce : Demandez-moi l'analyse détaillée d'une société (ex: « Analyse BIAT ») ou une comparaison (ex: « Compare SFBT et DELICE »).*"
+        rows_md = "\n".join([f"- **{r['ticker']}** ({r['name']}) — Cours : `{r['close']:.3f}` TND | 3M : `{_fmt_pct(r['perf_3m'])}` | Volatilité : `{r['down_vol']:.1f}%`" for _, r in sub.iterrows()])
+        return f"### {tit_list}\n{rows_md}\n\n*Astuce : Demandez-moi l'analyse détaillée d'une société (ex: « Analyse BIAT ») ou une comparaison (ex: « Compare SFBT et DELICE »).*"
 
 
 def render_ai_agent_page(db_path: str = "data/bvmt.db"):
