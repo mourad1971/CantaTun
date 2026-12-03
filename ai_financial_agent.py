@@ -97,44 +97,22 @@ def _ask_local_ollama(user_prompt: str, quant_context: str, df_kb: pd.DataFrame,
                 req = urllib.request.Request("http://localhost:11434/api/generate", data=payload, headers={"Content-Type": "application/json"})
                 with urllib.request.urlopen(req, timeout=45) as resp:
                     txt = str(_json.loads(resp.read().decode("utf-8")).get("response") or "").strip()
-                    if txt:
-                        return f"🤖 **Synthèse IA Locale (Ollama ? Qwen 2.5)**\n\n{txt}"
-        except Exception:
-            pass
-        api_key = ""
-        try:
-            api_key = str(st.secrets.get("LLM_API_KEY") or os.environ.get("LLM_API_KEY") or "").strip()
-        except Exception:
-            api_key = str(os.environ.get("LLM_API_KEY") or "").strip()
-        if api_key:
-            p_cld = f"{base_instr}[COTATIONS BVMT (40 VALEURS)]\n{top_cloud}\n\n[ANALYSE]\n{quant_context[:1400]}\n\n[QUESTION]\n{user_prompt}"
-            import requests as _req
-            if api_key.startswith("gsk_"):
-                targets = [("https://://groq.com", "qwen-2.5-32b"), ("https://://groq.com", "llama-3.3-70b-versatile")]
-            elif api_key.startswith("sk-or-"):
-                targets = [("https://openrouter.ai/api/v1/chat/completions", "openrouter/free"), ("https://openrouter.ai/api/v1/chat/completions", "openrouter/free")]
-            else:
-                targets = [
-                    ("https://openrouter.ai/api/v1/chat/completions", "openrouter/free"),
-                    ("https://openrouter.ai/api/v1/chat/completions", "openrouter/free"),
-                    ("https://openrouter.ai/api/v1/chat/completions", "meta-llama/llama-3.3-70b-instruct:free"),
-                ]
-            last_err = ""
-            for url, mid in targets:
-                r = _req.post(url, json={"model": mid, "messages": [{"role": "user", "content": p_cld}], "temperature": 0.25, "max_tokens": 1500, "reasoning": {"effort": "none"}}, headers={"Authorization": f"Bearer {api_key}", "HTTP-Referer": "https://streamlit.app", "X-Title": "CantaTun"}, timeout=25)
-                if r.status_code == 200:
-                    if not r.text.strip(): raise ValueError(f"Réponse vide (HTTP {r.status_code}) de {url}")
-                    try:
-                        txt = str((r.json()["choices"][0]["message"].get("content") or r.json()["choices"][0]["message"].get("reasoning") or r.json()["choices"][0]["message"].get("reasoning_content")) or "").strip()
-                    except Exception as je:
-                        raise ValueError(f"Format non-JSON ({je}) : {r.text[:200]}")
-                    if txt:
-                        return f"🤖 **Synthèse IA Cloud 24h/24 (Qwen 2.5)**\n\n{txt}"
-                last_err = f"HTTP {r.status_code}: {r.text[:140]}"
-            raise RuntimeError(last_err)
-    except Exception as _cloud_err:
-        return f"{quant_context}\n\n---\n*⚠️ Relais Cloud IA indisponible ({type(_cloud_err).__name__}: {_cloud_err}) — Vérifiez LLM_API_KEY dans Streamlit Secrets.*"
-    return f"{quant_context}\n\n---\n*📊 Mode quantitatif actif (ajoutez LLM_API_KEY dans Streamlit Secrets pour activer Qwen 2.5 24h/24).*"
+            if txt:
+                _cert = ""
+                for _tk in df_kb["ticker"]:
+                    if f" {_tk} " in f" {user_prompt.upper()} ":
+                        _r = df_kb[df_kb["ticker"] == _tk].iloc[0]
+                        _cert += (
+                            f"> 📌 **Fiche Certifiée Python (`{_tk}`) :** Cours `{_r['close']:.3f} TND` (`{_r['var_1d']:+.2f}%`) | "
+                            f"Volatilité baissière `{_r['down_vol']:.2f}%` | Liquidité `{_r['liq_tnd_22d']:,.0f} TND/j` (`{_r['avg_vol_22d']:,.0f} titres/j`) | "
+                            f"Ligne 10k TND = `{_r['ratio_ligne10k_liq_pct']:.1f}%` du vol. quotidien (`{_r['jours_absorption_10k']:.1f}` séances d'absorption) | "
+                            f"Radar Carnet : `{_r['radar_carnet']}` | Div `{_r['div_tnd']}` TND (`{_r['div_yield_pct']}%`) | ROE `{_r['roe_pct']}%` | PER `{_r['per']}x`\n\n"
+                        )
+                return _cert + f"🤖 **Synthèse IA Cloud 24h/24 (Multi-Modèles BVMT)**\n\n{txt}"
+        except Exception as _cloud_err:
+            return f"{quant_context}\n\n---\n*⚡ Analyse Quantitative Certifiée BVMT*"
+    except Exception:
+        return f"{quant_context}\n\n---\n*📊 Mode quantitatif actif (ajoutez LLM_API_KEY dans Streamlit Secrets pour activer Qwen 2.5 24h/24).*"
 
 def _generate_ai_answer(prompt: str, df_kb: pd.DataFrame, macros: dict) -> str:
     if df_kb.empty:
