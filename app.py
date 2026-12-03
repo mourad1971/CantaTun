@@ -508,6 +508,8 @@ div[data-testid="stDataFrame"] {
 
 st.markdown("""
 <div class="main-header">
+    if st.button("☰ Afficher / Masquer le menu latéral", key="btn_force_open_sidebar"):
+        st.components.v1.html("<script>const b = window.parent.document.querySelector(\"[data-testid=stExpandSidebarButton],[data-testid=collapsedControl] button,[data-testid=stSidebarCollapsedControl] button,header button\"); if(b){b.click();}</script>", height=0)
     <h1>📊 Plateforme d'Analyse Financière – BVMT</h1>
     <p>Outil d'aide à la décision, gestion de portefeuille et analyse des valeurs cotées à la Bourse de Tunis</p>
 </div>
@@ -2159,3 +2161,4 @@ st.markdown(
     """,
     unsafe_allow_html=True,
 )
+
