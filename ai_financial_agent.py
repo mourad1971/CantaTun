@@ -48,7 +48,7 @@ def _load_ai_knowledge_base(db_path: str = "data/bvmt.db"):
 
         records.append({
             "ticker": tk, "name": row["name"], "sector": row["sector"],
-            "close": round(c_last, 3), "var_1d": round(var_1d, 2),
+            "n_obs": int(len(sub)), "close": round(c_last, 3), "var_1d": round(var_1d, 2),
             "perf_1m": round(perf_1m, 2), "perf_3m": round(perf_3m, 2),
             "volatility": round(vol_ann, 2), "avg_cap": round(avg_cap, 0)
         })
@@ -60,7 +60,7 @@ import urllib.request, json as _json
 
 def _ask_local_ollama(user_prompt: str, quant_context: str, df_kb: pd.DataFrame, macros: dict) -> str:
     try:
-        cols = [c for c in ["ticker", "name", "sector", "close", "var_1d", "perf_1m", "perf_3m", "down_vol", "active_pct", "avg_cap"] if c in df_kb.columns]
+        cols = [c for c in ["ticker", "name", "sector", "n_obs", "close", "var_1d", "perf_1m", "perf_3m", "down_vol", "active_pct", "avg_cap"] if c in df_kb.columns]
         top_local = df_kb[cols].head(6).to_string(index=False) if (not df_kb.empty and cols) else ""
         top_cloud = df_kb[df_kb["sector"] != "Indice"][cols].sort_values("avg_cap", ascending=False).to_string(index=False) if (not df_kb.empty and cols) else ""
         base_instr = (
