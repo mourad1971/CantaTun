@@ -231,6 +231,39 @@ def _generate_ai_answer(prompt: str, df_kb: pd.DataFrame, macros: dict) -> str:
         brut = qte * px; frais_a = brut * 0.006; total_a = brut + frais_a; pru_net = total_a / qte; cible_7 = (pru_net * 1.07) / 0.994
         return f"### 🧮 Simulation d'Ordre Net — **{tk}**\n- **Brut ({qte} × {px:.3f} DT) :** `{brut:,.2f} TND`\n- **Frais (0,60 %) :** `{frais_a:,.3f} TND`\n- **Coût Total & PRU Net :** **`{total_a:,.2f} TND`** (`{pru_net:.3f} TND`/action)\n- **Cible Vente (+7 % Net) :** **`{cible_7:.3f} TND`**"
 
+    # Cas 0c : Classement Top 10 / Palmares Hausses & Baisses BVMT (aligne sur intraday_ref officiel)
+    if any(k in q_low for k in ["top 10", "top10", "palmares", "palmarès", "classement", "top hausses", "top baisses", "plus fortes hausses", "plus fortes baisses"]):
+        try:
+            import sqlite3 as _sq_t
+            _ct = _sq_t.connect("data/bvmt.db")
+            _dt_r = _ct.execute("SELECT MAX(date) FROM intraday_ref").fetchone()
+            _dt_s = _dt_r[0] if (_dt_r and _dt_r[0]) else ""
+            _up = _ct.execute("""
+                SELECT r.ticker, COALESCE(c.name, r.ticker), r.close, r.change_pct, r.volume
+                FROM intraday_ref r LEFT JOIN companies c ON r.ticker = c.ticker
+                WHERE r.date = ? AND r.close > 0 AND COALESCE(r.volume, 0) > 0 AND r.change_pct > 0
+                ORDER BY r.change_pct DESC LIMIT 10
+            """, (_dt_s,)).fetchall()
+            _dn = _ct.execute("""
+                SELECT r.ticker, COALESCE(c.name, r.ticker), r.close, r.change_pct, r.volume
+                FROM intraday_ref r LEFT JOIN companies c ON r.ticker = c.ticker
+                WHERE r.date = ? AND r.close > 0 AND COALESCE(r.volume, 0) > 0 AND r.change_pct < 0
+                ORDER BY r.change_pct ASC LIMIT 10
+            """, (_dt_s,)).fetchall()
+            _ct.close()
+            if _up or _dn:
+                up_rows = "\n".join([f"| {i+1} | **{r[0]}** ({r[1]}) | `{r[2]:.3f} TND` | **`{r[3]:+.2f} %`** | `{r[4]:,.0f}` |" for i, r in enumerate(_up)])
+                dn_rows = "\n".join([f"| {i+1} | **{r[0]}** ({r[1]}) | `{r[2]:.3f} TND` | **`{r[3]:+.2f} %`** | `{r[4]:,.0f}` |" for i, r in enumerate(_dn)])
+                return (
+                    f"### 🏆 Palmarès Officiel Bourse de Tunis (BVMT) — Séance du {_dt_s}\n\n"
+                    f"#### 🟢 Top 10 Hausses (Valeurs actives)\n"
+                    f"| Rang | Valeur | Dernier Cours | Variation | Volume (Titres) |\n| :---: | :--- | :---: | :---: | :---: |\n{up_rows}\n\n"
+                    f"#### 🔴 Top 10 Baisses (Valeurs actives)\n"
+                    f"| Rang | Valeur | Dernier Cours | Variation | Volume (Titres) |\n| :---: | :--- | :---: | :---: | :---: |\n{dn_rows}"
+                )
+        except Exception:
+            pass
+
     # Cas 1 : Comparaison de deux valeurs
     if len(found_tickers) >= 2:
         t1, t2 = found_tickers[0], found_tickers[1]
