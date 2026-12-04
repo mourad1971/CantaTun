@@ -592,6 +592,358 @@ def _audit_user_virtual_portfolio(db_path: str, df_kb: pd.DataFrame, macros: dic
 
 
 def _build_audit_pdf_bytes(markdown_text: str) -> bytes:
+    import re, textwrap, unicodedata
+    from fpdf import FPDF
+
+    class BTAQAuditPDF(FPDF):
+        def header(self):
+            self.set_fill_color(11, 25, 44)
+            self.rect(0, 0, 210, 28, "F")
+            self.set_fill_color(212, 175, 55)
+            self.rect(0, 28, 210, 1.5, "F")
+            self.set_xy(10, 6)
+            self.set_text_color(212, 175, 55)
+            self.set_font("Symbol", "", 18)
+            self.cell(4.5, 9, "b", new_x="RIGHT", new_y="TOP")
+            self.set_font("Helvetica", "B", 16)
+            self.cell(14.5, 9, "TAQ", new_x="RIGHT", new_y="TOP")
+            self.set_text_color(16, 185, 129)
+            self.cell(11, 9, ".AI", new_x="RIGHT", new_y="TOP")
+            self.set_text_color(255, 255, 255)
+            self.set_font("Helvetica", "B", 10.5)
+            self.cell(0, 9, "  |  RAPPORT D'AUDIT QUANTITATIF DE PORTEFEUILLE", new_x="LMARGIN", new_y="NEXT")
+            self.set_x(10)
+            self.set_font("Helvetica", "", 8.5)
+            self.set_text_color(203, 213, 225)
+            self.cell(0, 6, f"Bourse, Technologie & Analyse Quantitative | www.btaq.tn | Edition : {pd.Timestamp.now().strftime('%d/%m/%Y %H:%M')}", new_x="LMARGIN", new_y="NEXT")
+            self.ln(8)
+
+        def footer(self):
+            self.set_y(-15)
+            self.set_draw_color(212, 175, 55)
+            self.line(10, self.get_y(), 200, self.get_y())
+            self.set_font("Helvetica", "I", 8)
+            self.set_text_color(100, 116, 139)
+            self.cell(165, 8, "2026 bTAQ.AI - 01 Rue 13 Aout 1956, Carthage Byrsa, 2025 Tunis | www.btaq.tn | contact@btaq.tn", align="L")
+            self.cell(0, 8, f"Page {self.page_no()}/{{nb}}", align="R")
+
+    pdf = BTAQAuditPDF()
+    pdf.alias_nb_pages()
+    pdf.add_page()
+    pdf.set_text_color(15, 23, 42)
+    for raw in markdown_text.splitlines():
+        clean = re.sub(r"[#*`]", "", raw).strip()
+        clean = unicodedata.normalize("NFKD", clean).encode("ascii", "ignore").decode("ascii")
+        if not clean:
+            pdf.ln(3)
+            continue
+        is_title = any(clean.startswith(p) for p in ("Audit Quantitatif", "Plan d'Arbitrage", "Detail de vos"))
+        pdf.set_font("Helvetica", "B" if is_title else "", 10.5 if is_title else 9.5)
+        pdf.set_text_color(11, 25, 44) if is_title else pdf.set_text_color(30, 41, 59)
+        for seg in textwrap.wrap(clean, width=88, break_long_words=True):
+            pdf.set_x(10)
+            pdf.cell(0, 5.8, seg, new_x="LMARGIN", new_y="NEXT")
+    return bytes(pdf.output())
+
+
+def render_ai_agent_page(db_path: str = "data/bvmt.db"):
+    st.markdown("<div style='font-size:22px; font-weight:700; color:#0f172a; margin-bottom:2px;'>🤖 Agent IA Financier &amp; Quantitatif \u2014 \u03b2TAQ.AI</div>", unsafe_allow_html=True)
+    st.caption("Assistant décisionnel instantané connecté à votre base de données BVMT, aux 17 secteurs et aux repères macro 2026.")
+
+    df_kb, macros = _load_ai_knowledge_base(db_path)
+
+    # Suggestions rapides en 1 clic
+    st.markdown("<div style='font-size:13px; font-weight:600; color:#64748b; margin-bottom:6px;'>💡 Questions rapides :</div>", unsafe_allow_html=True)
+    b1, b2, b3, b4 = st.columns(4)
+    quick_q = None
+    if b1.button("🎯 Analyse BIAT", width='stretch'):
+        quick_q = "Analyse complète de la BIAT"
+    if b2.button("⚖️ Compare SFBT et DELICE", width='stretch'):
+        quick_q = "Compare SFBT et DELICE"
+    if b3.button("🏛️ Quel secteur privilégier ?", width='stretch'):
+        quick_q = "Quel secteur privilégier avec le taux BCT actuel ?"
+    if b4.button("🛡️ Valeurs les plus stables", width='stretch'):
+        quick_q = "Quelles sont les valeurs à faible risque les plus stables ?"
+    col_audit_btn, col_sim_btn = st.columns(2)
+    with col_audit_btn:
+        if st.button("\U0001fa7a Auditer mon Compte Virtuel (CTO / CEA) en temps r\u00e9el", type="primary", width="stretch"):
+            quick_q = "Audite mon compte virtuel"
+    with col_sim_btn:
+        if st.button("\U0001f680 Simulateur IA : Budget, Capacit\u00e9s & 3 Propositions (CTO / CEA)", type="secondary", width="stretch"):
+            st.session_state["show_ai_budget_sim"] = not st.session_state.get("show_ai_budget_sim", False)
+    if st.session_state.get("show_ai_budget_sim", False):
+        with st.container(border=True):
+            st.markdown("#### \U0001f9ee Simulateur IA de Budget, Capacit\u00e9s Financi\u00e8res & Lois CTO / CEA")
+            sc1, sc2, sc3, sc4 = st.columns(4)
+            with sc1:
+                sim_budget = st.number_input("Budget (TND)", min_value=500.0, max_value=5000000.0, value=25000.0, step=1000.0, key="sim_btaq_budget")
+            with sc2:
+                sim_cap = st.selectbox("Capacit\u00e9 & Profil", ["Prudent (S\u00e9curit\u00e9)", "\u00c9quilibr\u00e9 (Croissance)", "Dynamique (Alpha)"], index=1, key="sim_btaq_cap")
+            with sc3:
+                sim_acc = st.selectbox("Nature du Compte", ["CEA (D\u00e9fiscalisation IRPP)", "CTO (Liquidit\u00e9 Libre)"], key="sim_btaq_acc")
+            with sc4:
+                sim_hor = st.slider("Horizon (ans)", 1, 15, 5, key="sim_btaq_hor")
+            if st.button("\u2728 G\u00e9n\u00e9rer mes 3 Propositions & Analyse Fiscale", type="primary", width="stretch", key="run_sim_btaq_btn"):
+                st.session_state["sim_btaq_payload"] = (sim_budget, sim_cap, sim_acc, sim_hor)
+                quick_q = f"Simulation IA Budget {sim_budget:,.0f} TND | {sim_acc} | {sim_cap} ({sim_hor} ans)"
+
+    if "ai_chat_history" not in st.session_state:
+        st.session_state["ai_chat_history"] = [
+            {"role": "assistant", "content": "Bonjour ! Je suis votre **Agent IA Financier \u03b2TAQ.AI**. Posez-moi une question sur une société cotée (ex: *« Analyse BIAT »*), demandez une comparaison (*« Compare SFBT et DELICE »*) ou interrogez-moi sur les secteurs et la macro-économie tunisienne."}
+        ]
+
+    user_q = st.chat_input("Posez votre question financière (ex: Analyse ATTIJARI, Compare BIAT et BNA, Meilleurs secteurs...)...")
+    final_q = quick_q or user_q
+
+    if final_q:
+        st.session_state["ai_chat_history"].append({"role": "user", "content": final_q})
+        try:
+            q_low = final_q.lower()
+            if st.session_state.get("sim_btaq_payload") and "simulation ia budget" in q_low:
+                _sb, _sc, _sa, _sh = st.session_state.pop("sim_btaq_payload")
+                ans = _run_budget_simulator_3_proposals(_sb, _sc, _sa, _sh, df_kb, macros)
+            elif any(k in q_low for k in ["audite", "audit", "mon compte", "mon portefeuille", "mon cea", "mes positions"]):
+                ans = _audit_user_virtual_portfolio(db_path, df_kb, macros)
+            else:
+                ans = _generate_ai_answer(final_q, df_kb, macros)
+        except Exception as _e:
+            ans = f"⚠️ Détail technique : {_e}"
+
+        st.session_state["ai_chat_history"].append({"role": "assistant", "content": ans})
+
+    st.markdown("""<style>
+    html body [data-testid="stAppViewContainer"] div[data-testid="stDownloadButton"] button, html body [data-testid="stAppViewContainer"] div[data-testid="stDownloadButton"] [data-testid="stBaseButton-primary"], html body [data-testid="stAppViewContainer"] div[data-testid="stDownloadButton"] button * {
+        background-color: #0B192C !important; color: #FFFFFF !important; -webkit-text-fill-color: #FFFFFF !important;
+        border: 1.5px solid #D4AF37 !important; border-radius: 8px !important; font-weight: 700 !important;
+    }
+    </style>""", unsafe_allow_html=True)
+
+    hist = st.session_state.get("ai_chat_history", [])
+    if len(hist) >= 3:
+        c_lbl, c_rst = st.columns([4, 1.3])
+        c_lbl.markdown(f"**💬 Dernière demande :** *{hist[-2]['content']}*")
+        if c_rst.button("🗑️ Réinitialiser le chat", type="primary", width="stretch", key="btn_rst_ia"):
+            st.session_state["ai_chat_history"] = [hist[0]]
+            st.rerun()
+        with st.chat_message("assistant"):
+            st.markdown(hist[-1]["content"])
+        if len(hist) > 3:
+            with st.expander(f"📜 Historique précédent ({(len(hist)-3)//2})", expanded=False):
+                for idx in range(len(hist) - 4, 0, -2):
+                    st.markdown(f"**Q :** {hist[idx]['content']}")
+                    st.markdown(hist[idx + 1]["content"])
+                    st.markdown("---")
+    else:
+        with st.chat_message("assistant"):
+            st.markdown(hist[0]["content"])
+
+    st.divider()
+    last_audit = next((m["content"] for m in reversed(hist) if "Audit Quantitatif de votre Compte Virtuel" in m.get("content", "")), None)
+    if last_audit:
+        pdf_bytes = _build_audit_pdf_bytes(last_audit)
+        _c_pdf1, _c_pdf2 = st.columns([1.6, 3.4])
+        with _c_pdf1:
+            st.download_button(
+                label="📄 Exporter l'Audit (PDF)",
+                data=pdf_bytes,
+                file_name=f"Audit_Portefeuille_BTAQ_AI_{pd.Timestamp.now().strftime('%Y%m%d_%H%M')}.pdf",
+                mime="application/pdf",
+                type="primary",
+                width='stretch',
+                key="dl_audit_pdf_btn"
+            )
+
+    with st.expander("⚡ Passerelle Rapide : Exécuter une idée ou rééquilibrer mon Compte Virtuel", expanded=True):
+        avail_tickers = sorted(df_kb["ticker"].dropna().unique().tolist()) if (not df_kb.empty and "ticker" in df_kb.columns) else ["BIAT", "SFBT", "DELICE"]
+        reb_plan = st.session_state.get("ia_rebalance_plan")
+        def_tk = reb_plan["sell_ticker"] if reb_plan else ("BIAT" if "BIAT" in avail_tickers else (avail_tickers[0] if avail_tickers else "BIAT"))
+        def_md_idx = 1 if reb_plan else 0
+        def_qty = int(reb_plan["sell_qty"]) if reb_plan else 10
+
+        c_tk, c_md, c_amt, c_go = st.columns([0.28, 0.32, 0.22, 0.18], vertical_alignment="bottom")
+        sel_tk = c_tk.selectbox("Action BVMT", avail_tickers, index=avail_tickers.index(def_tk) if def_tk in avail_tickers else 0, key="ia_bridge_tk")
+        sel_mode = c_md.selectbox("Stratégie", ["Achat Immédiat (Marché)", "Vente Immédiate (Rééquilibrage)", "Plan DCA Mensuel"], index=def_md_idx, key="ia_bridge_md")
+        lbl_val = "Budget (DT / mois)" if "DCA" in sel_mode else ("Qté à vendre" if "Vente" in sel_mode else "Qté à acheter")
+        sel_val = c_amt.number_input(lbl_val, min_value=1, value=300 if "DCA" in sel_mode else def_qty, step=1, key="ia_bridge_val")
+
+        # Affichage immédiat du cours marché réel, du montant estimé et des liquidités
+        ctx = _bridge_context(db_path, sel_tk)
+        px_live, u_r = ctx["px"], ctx["account"]
+        bridge_ok = bool(px_live and u_r)
+        if not px_live:
+            st.warning(f"Aucun cours disponible pour {sel_tk} : l'exécution est désactivée tant que la base ne contient pas son dernier cours.")
+        if not u_r:
+            st.info("Vous n'avez pas encore de Compte Virtuel : ouvrez la page **Compte Virtuel** pour en créer un avant d'exécuter un ordre.")
+        live_px = float(px_live) if px_live else 0.0
+        live_cash = float(u_r[1]) if u_r and u_r[1] is not None else 0.0
+        live_bpct = float(u_r[2]) if u_r and u_r[2] is not None else 0.60
+
+        if not bridge_ok:
+            pass
+        elif "DCA" in sel_mode:
+            est_actions = int(sel_val // live_px) if live_px > 0 else 0
+            st.caption(f"💹 Cours marché **{sel_tk}** : **{live_px:.3f} DT** | ~**{est_actions} actions/mois** | Liquidités : **{live_cash:,.3f} DT**")
+        else:
+            import order_engine as oe
+            f_prev = oe.compute_tunisian_fees(int(sel_val) * live_px, live_bpct)
+            net_lbl = f"Coût net : **{f_prev['net_buy']:,.3f} DT**" if "Achat" in sel_mode else f"Produit net : **{f_prev['net_sell']:,.3f} DT**"
+            st.caption(f"💹 Cours marché **{sel_tk}** : **{live_px:.3f} DT** | Brut : **{f_prev['gross']:,.3f} DT** | {net_lbl} *(frais & TVA inclus)* | Liquidités : **{live_cash:,.3f} DT**")
+
+        if c_go.button("🚀 Exécuter", type="primary", width='stretch', key="ia_bridge_go", disabled=not bridge_ok):
+            import order_engine as oe
+            conn_b = sqlite3.connect(db_path, timeout=20.0)
+            uid_b = int(u_r[0])
+            now_s, tod_s = pd.Timestamp.now().strftime("%Y-%m-%d %H:%M:%S"), pd.Timestamp.now().strftime("%Y-%m-%d")
+            if "Achat" in sel_mode:
+                if oe._book_transaction_to_virtual_account(conn_b, uid_b, sel_tk, "BUY", int(sel_val), live_px, live_bpct):
+                    fees = oe.compute_tunisian_fees(int(sel_val) * live_px, live_bpct)["total_fees"]
+                    conn_b.execute("INSERT INTO virtual_orders (account_id, ticker, side, order_type, quantity, executed_price, total_fees, status, created_at, executed_at) VALUES (?, ?, 'BUY', 'MARCHE', ?, ?, ?, 'EXECUTED', ?, ?)", (uid_b, sel_tk, int(sel_val), live_px, fees, now_s, now_s))
+                    st.success(f"✅ Achat exécuté : {int(sel_val)} {sel_tk} à {live_px:.3f} DT !")
+                else:
+                    st.error("Solde liquidités insuffisant sur votre Compte Virtuel.")
+            elif "Vente" in sel_mode:
+                if oe._book_transaction_to_virtual_account(conn_b, uid_b, sel_tk, "SELL", int(sel_val), live_px, live_bpct):
+                    fees = oe.compute_tunisian_fees(int(sel_val) * live_px, live_bpct)["total_fees"]
+                    conn_b.execute("INSERT INTO virtual_orders (account_id, ticker, side, order_type, quantity, executed_price, total_fees, status, created_at, executed_at) VALUES (?, ?, 'SELL', 'MARCHE', ?, ?, ?, 'EXECUTED', ?, ?)", (uid_b, sel_tk, int(sel_val), live_px, fees, now_s, now_s))
+                    st.session_state.pop("ia_rebalance_plan", None)
+                    st.success(f"✅ Vente exécutée : {int(sel_val)} {sel_tk} à {live_px:.3f} DT ! Liquidités créditées.")
+                else:
+                    st.error(f"Quantité détenue sur {sel_tk} insuffisante.")
+            else:
+                conn_b.execute("INSERT INTO virtual_orders (account_id, ticker, side, order_type, dca_amount_tnd, dca_frequency_days, next_execution_date, status, created_at) VALUES (?, ?, 'BUY', 'DCA', ?, 30, ?, 'ACTIVE_DCA', ?)", (uid_b, sel_tk, float(sel_val), tod_s, now_s))
+                st.success(f"✅ Plan DCA activé sur {sel_tk} ({float(sel_val):.0f} DT / mois) !")
+            conn_b.commit()
+            conn_b.close()
+
+def _audit_user_virtual_portfolio(db_path: str, df_kb: pd.DataFrame, macros: dict) -> str:
+    uid = _current_user_id()
+    if uid is None:
+        return "⚠️ Session non identifiée : reconnectez-vous pour auditer votre Compte Virtuel."
+
+    try:
+        conn = sqlite3.connect(db_path, timeout=20.0)
+    except sqlite3.Error:
+        return "⚠️ Base de données momentanément indisponible. Réessayez dans quelques instants."
+    try:
+        acc = conn.execute("SELECT account_type, initial_cash, cash_balance, broker_fee_pct FROM virtual_accounts WHERE user_id = ?", (uid,)).fetchone()
+        if not acc:
+            return "⚠️ Vous n'avez pas encore de Compte Virtuel. Ouvrez la page **Compte Virtuel** pour en créer un, puis relancez l'audit."
+        txs = conn.execute("SELECT ticker, SUM(CASE WHEN side='ACHAT' THEN qty ELSE -qty END) AS net_qty, SUM(CASE WHEN side='ACHAT' THEN net_amount ELSE 0 END) AS total_buy_cost, SUM(CASE WHEN side='ACHAT' THEN qty ELSE 0 END) AS total_buy_qty FROM virtual_transactions WHERE user_id = ? GROUP BY ticker HAVING net_qty > 0", (uid,)).fetchall()
+        try:
+            act_row = conn.execute("SELECT COUNT(*) FROM virtual_orders WHERE account_id = ? AND status IN ('PENDING', 'ACTIVE_DCA')", (uid,)).fetchone()
+        except sqlite3.OperationalError:
+            act_row = (0,)
+    except sqlite3.OperationalError:
+        return "⚠️ Le module Compte Virtuel n'est pas encore initialisé. Ouvrez d'abord la page **Compte Virtuel**, puis relancez l'audit."
+    finally:
+        conn.close()
+
+    acc_type, init_cash, cash_bal, _ = acc
+    init_cash, cash_bal = float(init_cash), float(cash_bal)
+    nb_actifs, = act_row if act_row else (0,)
+    tmm_entry = macros.get("TMM", ("TMM", 7.0))
+    tmm_val = float(tmm_entry[1]) if (isinstance(tmm_entry, (tuple, list)) and len(tmm_entry) >= 2) else 7.0
+
+    price_map, sector_map = {}, {}
+    if not df_kb.empty and "ticker" in df_kb.columns:
+        for _, r in df_kb.iterrows():
+            price_map[r["ticker"]] = float(r.get("last_close", r.get("close", 0)) or 0)
+            sector_map[r["ticker"]] = str(r.get("sector", "Autres"))
+
+    equity_val, lines_md, held_tickers = 0.0, [], set()
+    for tk, qty, buy_cost, buy_qty in txs:
+        qty = int(qty)
+        pru = (float(buy_cost) / int(buy_qty)) if int(buy_qty) > 0 else 0.0
+        cur_p = price_map.get(tk, pru)
+        val = qty * cur_p
+        pnl, pnl_pct = val - (qty * pru), (((cur_p / pru) - 1) * 100 if pru > 0 else 0.0)
+        equity_val += val
+        held_tickers.add(tk)
+        lines_md.append((tk, qty, pru, cur_p, val, pnl, pnl_pct, sector_map.get(tk, "Autres")))
+
+    total_portfolio = cash_bal + equity_val
+    global_pnl = total_portfolio - init_cash
+    global_pnl_pct = (global_pnl / init_cash) * 100 if init_cash > 0 else 0.0
+    equity_ratio = (equity_val / total_portfolio) * 100 if total_portfolio > 0 else 0.0
+
+    report = [
+        f"### 🩺 Audit Quantitatif de votre Compte Virtuel ({acc_type})",
+        f"- **Valorisation Totale :** **{total_portfolio:,.3f} DT** *(Capital initial : {init_cash:,.0f} DT)*",
+        f"- **Performance Globale :** **{global_pnl:+,.3f} DT ({global_pnl_pct:+.2f} %)** vs TMM BCT (**{tmm_val:.2f} % / an**)",
+        f"- **Allocation :** **{equity_ratio:.1f} % Actions** ({equity_val:,.3f} DT) | **{(100 - equity_ratio):.1f} % Liquidités** ({cash_bal:,.3f} DT) | **Ordres Actifs :** {int(nb_actifs)}",
+        ""
+    ]
+
+    if not lines_md:
+        report.append("💡 **Diagnostic :** Portefeuille 100 % en liquidités. Démarrez une allocation diversifiée sur 3 à 5 leaders de la BVMT.")
+        return "\n".join(report)
+
+    report.append("#### 📊 Détail de vos Positions :")
+    excess_lines = []
+    for tk, qty, pru, cur_p, val, pnl, pnl_pct, sec in lines_md:
+        w = (val / total_portfolio) * 100
+        report.append(f"- **{tk}** ({sec}) : {qty} actions | PRU `{pru:.3f}` → Cours `{cur_p:.3f} DT` | Poids **{w:.1f} %** | P&L : **{pnl:+,.3f} DT ({pnl_pct:+.2f} %)**")
+        if w > 35.0 and cur_p > 0:
+            qty_to_sell = min(max(1, int(round((val - 0.35 * total_portfolio) / cur_p))), max(1, qty - 1))
+            excess_lines.append((tk, sec, w, qty_to_sell, cur_p, qty_to_sell * cur_p))
+
+    report.append("\n#### 🎯 Plan d'Arbitrage & Rééquilibrage Recommandé :")
+    if excess_lines:
+        excess_lines.sort(key=lambda x: x[2], reverse=True)
+        main_tk, main_sec, main_w, sell_q, sell_px, freed_cash = excess_lines[0]
+        st.session_state["ia_rebalance_plan"] = {"sell_ticker": main_tk, "sell_qty": sell_q}
+        report.append(f"1. **Alléger {main_tk} ({main_sec}) :** Poids actuel **{main_w:.1f} %** (plafond Markowitz **35,0 %**) → **Vendre {sell_q} actions** à `{sell_px:.3f} DT` pour libérer **{freed_cash:,.3f} DT** *(pré-rempli ci-dessous)*.")
+
+        # Calcule le vrai Ratio de Sharpe depuis la table prices (comme l'optimiseur Markowitz)
+        conn_s = sqlite3.connect(db_path, timeout=20.0)
+        df_px = pd.read_sql("SELECT ticker, date, close FROM prices ORDER BY ticker, date", conn_s)
+        conn_s.close()
+        sharpe_map = {}
+        if not df_px.empty:
+            for tk_g, grp in df_px.groupby("ticker"):
+                if len(grp) >= 60:
+                    rets = grp["close"].pct_change().dropna()
+                    if rets.std() > 0:
+                        sharpe_map[tk_g] = float(((rets.mean() * 252) - (tmm_val / 100.0)) / (rets.std() * (252 ** 0.5)))
+
+        candidates = []
+        if not df_kb.empty and "ticker" in df_kb.columns:
+            for _, r in df_kb.iterrows():
+                c_tk, c_sec = r["ticker"], str(r.get("sector", "Autres"))
+                c_px = float(r.get("last_close", r.get("close", 0)) or 0)
+                # Exclut les penny stocks (< 2 DT) et valeurs sans historique suffisant
+                if c_tk not in held_tickers and c_px >= 2.0 and c_sec != main_sec and c_tk in sharpe_map:
+                    candidates.append((sharpe_map[c_tk], c_tk, c_sec, c_px))
+        candidates.sort(reverse=True); top10_bvmt = candidates[:10]
+        picked, picked_secs = [], set()
+        for _, c_tk, c_sec, c_px in top10_bvmt:
+            if c_sec not in picked_secs:
+                picked.append((c_tk, c_sec, c_px))
+                picked_secs.add(c_sec)
+            if len(picked) == 3:
+                break
+
+        if picked:
+            budget_each = freed_cash / len(picked)
+            report.append(f"2. **Réallouer les {freed_cash:,.3f} DT vers {len(picked)} actions cibles issues du Top 10 BVMT (Ratio de Sharpe & Diversification) :**")
+            for c_tk, c_sec, c_px in picked:
+                buy_q = max(1, int(budget_each // c_px))
+                report.append(f"   - **{c_tk}** *(Secteur : {c_sec}, Cours : {c_px:.3f} DT)* → Acheter **{buy_q} actions** (~**{(buy_q * c_px):,.3f} DT**)")
+    else:
+        st.session_state.pop("ia_rebalance_plan", None)
+        report.append("- **Aucune ligne en excès (> 35 % — norme Markowitz) :** Votre allocation est équilibrée.")
+
+    if acc_type == "CEA" and equity_ratio < 80.0:
+        report.append(f"- **Règle fiscale CEA :** Investissez encore **{((0.80 * total_portfolio) - equity_val):,.0f} DT** en actions pour atteindre le quota des **80 %**.")
+
+    return "\n".join(report)
+
+
+
+
+
+
+def _build_audit_pdf_bytes(markdown_text: str) -> bytes:
     import re, unicodedata
     from fpdf import FPDF
 
