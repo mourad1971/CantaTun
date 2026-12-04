@@ -1682,9 +1682,11 @@ elif page == "Portefeuille":
             _cur_row = pos_strat[pos_strat["Valeur"] == _sim_tk] if not pos_strat.empty else None
             _cur_qty = float(_cur_row["Quantité"].iloc[0]) if (_cur_row is not None and not _cur_row.empty) else 0.0
             _cur_pru = float(_cur_row["PRU"].iloc[0]) if (_cur_row is not None and not _cur_row.empty and pd.notna(_cur_row["PRU"].iloc[0])) else 0.0
-            _def_px = float(_cur_row["Dernier cours"].iloc[0]) if (_cur_row is not None and not _cur_row.empty and pd.notna(_cur_row["Dernier cours"].iloc[0]) and _cur_row["Dernier cours"].iloc[0] > 0) else 10.0
+            _mkt_df = an.load_prices(_sim_tk)
+            _mkt_px = float(_mkt_df["close"].iloc[-1]) if (not _mkt_df.empty and "close" in _mkt_df.columns and float(_mkt_df["close"].iloc[-1]) > 0) else 10.0
+            _def_px = float(_cur_row["Dernier cours"].iloc[0]) if (_cur_row is not None and not _cur_row.empty and pd.notna(_cur_row["Dernier cours"].iloc[0]) and _cur_row["Dernier cours"].iloc[0] > 0) else _mkt_px
 
-            _sim_px = _sc3.number_input("Cours limite envisage (DT)", min_value=0.001, value=round(_def_px, 3), step=0.010, format="%.3f", key="sim_ord_px")
+            _sim_px = _sc3.number_input(f"Cours limite envisage (Marche : {_mkt_px:.3f} DT)", min_value=0.001, value=round(_def_px, 3), step=0.010, format="%.3f", key=f"sim_ord_px_{_sim_tk}")
             _def_qty = float(max(1, round(1000.0 / _sim_px))) if _sim_side == "ACHAT" else max(1.0, _cur_qty)
             _sim_qty = _sc4.number_input("Quantite d'actions", min_value=1.0, value=_def_qty, step=1.0, format="%.0f", key="sim_ord_qty")
 
@@ -1736,6 +1738,9 @@ elif page == "Portefeuille":
                     st.success(f"Objectif atteint ({_pnl_pct:+.2f} % net >= +7 %) : prise de benefices optimale !")
                 else:
                     st.warning(f"Rendement net actuel de {_pnl_pct:+.2f} % (inferieur a votre seuil de +7 % net).")
+
+            if st.button("Valider et enregistrer cette simulation d'ordre", type="primary", key="btn_valider_sim_ordre"):
+                st.success(f"Simulation enregistree : {_sim_side} de {_sim_qty:.0f} {_sim_tk} a {_sim_px:.3f} DT (Total : {_brut:,.2f} DT).")
 
         with tab_perf:
             st.info("Aucune transaction.")
@@ -2168,3 +2173,17 @@ st.markdown(
 
 
 
+
+
+st.markdown("""<style>
+div[data-testid="stDownloadButton"] > button {
+    background-color: #0B192C !important;
+    color: #FFFFFF !important;
+    border: 1.5px solid #D4AF37 !important;
+}
+div[data-testid="stDownloadButton"] > button *,
+div[data-testid="stDownloadButton"] > button p,
+div[data-testid="stDownloadButton"] > button span {
+    color: #FFFFFF !important;
+}
+</style>""", unsafe_allow_html=True)
