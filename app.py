@@ -846,7 +846,16 @@ if "auth_user" not in st.session_state or st.session_state["auth_user"] is None:
         with col_r2:
             st.markdown("#### 📝 Créer un compte client (Particulier ou Société)")
             st.caption("Renseignez vos coordonnées pour activer votre accès Découverte gratuit et permettre l'édition de vos factures Pro.")
-            acc_type = st.radio("Type de souscripteur", ["Particulier", "Société"], horizontal=True, key="reg_acc_type")
+            st.markdown("#### ?? Cr?er un compte ?TAQ.AI ? Choisissez votre profil")
+            st.caption("S?lectionnez votre cat?gorie pour adapter votre espace (Challenge Campus 2026, Optimisation Fiscale CEA ou Outils Quantitatifs Pro).")
+            PROFILS_BTAQ = [
+            "?? ?tudiant (Finance, Gestion, Commerce, ?conomie ? Challenge Campus 2026)",
+            "?? Profession Lib?rale (M?decin, Avocat, Expert-Comptable, Architecte...)",
+            "?? Salari? / Enseignant / Fonctionnaire",
+            "?? Op?rateur Financier / Soci?t? (Courtier, OPCVM, Banque, Entreprise)"
+            ]
+            target_prof = st.selectbox("Votre profil cible *", PROFILS_BTAQ, key="reg_target_profile")
+            acc_type = "Soci?t?" if "Op?rateur Financier" in target_prof else "Particulier"
             with st.form("register_form"):
                 rc1, rc2 = st.columns(2)
                 reg_u = rc1.text_input("Identifiant souhaité *", placeholder="ex: karim_invest")
@@ -881,7 +890,7 @@ if "auth_user" not in st.session_state or st.session_state["auth_user"] is None:
                         st.error("Les deux mots de passe ne correspondent pas.")
                     else:
                         ok_r, msg_r = auth_manager.register_client_profile(
-                            reg_u, reg_fn, reg_pw, acc_type, reg_email, reg_phone, reg_addr, reg_comp, reg_tax, reg_hq
+                            reg_u, reg_fn, reg_pw, acc_type, reg_email, reg_phone, reg_addr, reg_comp, reg_tax, reg_hq, target_prof
                         )
                         if ok_r:
                             st.session_state.pop("captcha_a", None)
