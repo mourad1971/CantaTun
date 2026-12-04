@@ -1,6 +1,6 @@
 ﻿import threading
 import db_security
-db_security.harden_database()
+import hashlib as _hl_sec, re as _re_sec
 import os
 import sqlite3
 
@@ -310,6 +310,14 @@ st.markdown("""
 
 # --- PLANIFICATEUR AUTOMATIQUE TOUTES LES 15 MINUTES (ACTIONS + OPCVM + INDICES) ---
 @st.cache_resource
+@st.cache_resource
+def _run_db_hardening_once():
+    db_security.harden_database()
+    return True
+
+_run_db_hardening_once()
+
+@st.cache_resource
 def _start_15min_sync_scheduler():
     import threading, time
     from datetime import datetime
@@ -556,6 +564,9 @@ def _init_session_store():
     _c.execute('CREATE TABLE IF NOT EXISTS user_sessions (token TEXT PRIMARY KEY, user_id INTEGER NOT NULL, created_at REAL NOT NULL)')
     _c.commit(); _c.close()
 
+def _hash_session_token(tok: str) -> str:
+    return _hl_sec.sha256(str(tok).encode('utf-8')).hexdigest()
+
 def _create_persistent_session(user_dict):
     if not user_dict or 'id' not in user_dict: return
     try:
@@ -564,7 +575,7 @@ def _create_persistent_session(user_dict):
         tok = _sec.token_urlsafe(24)
         _c = _sq_s.connect('data/bvmt.db')
         _c.execute('DELETE FROM user_sessions WHERE created_at < ?', (_tm.time() - 86400,))
-        _c.execute('INSERT INTO user_sessions (token, user_id, created_at) VALUES (?, ?, ?)', (tok, int(user_dict['id']), _tm.time()))
+        _c.execute('INSERT INTO user_sessions (token, user_id, created_at) VALUES (?, ?, ?)', (_hash_session_token(tok), int(user_dict['id']), _tm.time()))
         _c.commit(); _c.close()
         st.query_params['sid'] = tok
     except Exception: pass
@@ -578,9 +589,9 @@ def _restore_persistent_session():
         _init_session_store()
         _c = _sq_s.connect('data/bvmt.db')
         _c.row_factory = _sq_s.Row
-        srow = _c.execute('SELECT user_id, created_at FROM user_sessions WHERE token = ?', (str(tok),)).fetchone()
+        srow = _c.execute('SELECT user_id, created_at FROM user_sessions WHERE token = ?', (_hash_session_token(str(tok)),)).fetchone()
         if srow and (_tm.time() - float(srow['created_at'])) < 86400:
-            urow = _c.execute('SELECT * FROM users WHERE id = ?', (int(srow['user_id']),)).fetchone()
+            urow = _c.execute('SELECT * FROM users WHERE id = ? AND is_active = 1', (int(srow['user_id']),)).fetchone()
             if urow:
                 ud = dict(urow)
                 ud.pop('password_hash', None); ud.pop('password', None)
@@ -594,7 +605,7 @@ def _clear_persistent_session():
         if tok:
             import sqlite3 as _sq_s
             _c = _sq_s.connect('data/bvmt.db')
-            _c.execute('DELETE FROM user_sessions WHERE token = ?', (str(tok),))
+            _c.execute('DELETE FROM user_sessions WHERE token IN (?, ?)', (_hash_session_token(str(tok)), str(tok)))
             _c.commit(); _c.close()
         if 'sid' in st.query_params: del st.query_params['sid']
     except Exception: pass
@@ -658,7 +669,7 @@ if "auth_user" not in st.session_state or st.session_state["auth_user"] is None:
                 if (_now_s - _last_dt).total_seconds() < 600:
                     _need_sync = False
             if _need_sync and (_now_s.weekday() < 5) and (9 <= _now_s.hour <= 15):
-                _sub_s.Popen([_sys_s.executable, "daily_sync.py"], stdout=_sub_s.DEVNULL, stderr=_sub_s.DEVNULL)
+                pass  # Synchro geree uniquement par le thread planifie
         except Exception:
             pass
 
@@ -910,7 +921,7 @@ if "auth_user" not in st.session_state or st.session_state["auth_user"] is None:
         with col_l2:
             st.markdown("## 🔐 Connexion à votre espace")
             with st.form("login_form"):
-                u_in = st.text_input("Identifiant", placeholder="ex: admin ou moderateur")
+                u_in = st.text_input("Identifiant", placeholder="Votre identifiant")
                 p_in = st.text_input("Mot de passe", type="password")
                 if st.form_submit_button("Se connecter", type="primary", width='stretch'):
                     user_obj = auth_manager.authenticate_user(u_in, p_in)
@@ -920,11 +931,28 @@ if "auth_user" not in st.session_state or st.session_state["auth_user"] is None:
                         db_security.log_security_event(str(user_obj.get("username", "user")), "LOGIN_SUCCESS", f"Role={user_obj.get('role')}")
                         st.rerun()
                     else:
+                        db_security.log_security_event(str(u_in or "inconnu")[:40], "LOGIN_FAILURE", "Echec authentification")
                         st.error("Identifiant ou mot de passe incorrect (ou compte suspendu).")
         st.stop()
 
 current_user = st.session_state["auth_user"]
-user_role = current_user["role"]
+try:
+    _c_chk_u = sqlite3.connect("data/bvmt.db", timeout=5)
+    _u_live = _c_chk_u.execute("SELECT role, is_active, subscription_end FROM users WHERE id = ?", (int(current_user["id"]),)).fetchone()
+    if not _u_live or int(_u_live[1] or 0) != 1:
+        _c_chk_u.close(); _clear_persistent_session(); st.session_state["auth_user"] = None; st.rerun()
+    _live_role, _, _live_exp = _u_live
+    if _live_role == "pro" and _live_exp and str(_live_exp)[:10] < datetime.now().strftime("%Y-%m-%d"):
+        _c_chk_u.execute("UPDATE users SET role = 'free' WHERE id = ?", (int(current_user["id"]),))
+        _c_chk_u.commit(); _live_role = "free"
+    _c_chk_u.close()
+    if _live_role not in ("admin", "moderator", "pro", "free"):
+        _live_role = "free"
+    current_user["role"] = _live_role
+    st.session_state["auth_user"]["role"] = _live_role
+except Exception:
+    pass
+user_role = current_user["role"] if current_user.get("role") in ("admin", "moderator", "pro", "free") else "free"
 ROLE_BADGES = {"admin": "🛡️ Administrateur", "moderator": "🛠️ Modérateur", "pro": "⭐ Abonné Pro", "free": "👤 Visiteur"}
 st.sidebar.success(f"**{current_user['full_name']}**\n\nRôle : {ROLE_BADGES.get(user_role, user_role)}")
 if st.sidebar.button("🚪 Déconnexion", width='stretch'):
@@ -2135,10 +2163,15 @@ elif page == "Abonnement":
                 _proof_tag = ""
                 if proof_file is not None:
                     os.makedirs("data/payment_proofs", exist_ok=True)
-                    _ext = os.path.splitext(proof_file.name).lower() or ".png"
-                    _fname = f"proof_{current_user['username']}_{datetime.now().strftime('%Y%m%d_%H%M%S')}{_ext}"
+                    _raw_bytes = proof_file.getvalue()
+                    if len(_raw_bytes) > 5 * 1024 * 1024:
+                        st.error("Le fichier justificatif depasse la limite autorisee de 5 Mo."); st.stop()
+                    _ext = os.path.splitext(proof_file.name)[1].lower()
+                    if _ext not in (".png", ".jpg", ".jpeg", ".pdf"): _ext = ".png"
+                    _safe_u = _re_sec.sub(r"[^a-zA-Z0-9_-]", "", str(current_user.get("username", "user")))[:30] or "user"
+                    _fname = f"proof_{_safe_u}_{datetime.now().strftime('%Y%m%d_%H%M%S')}{_ext}"
                     with open(os.path.join("data/payment_proofs", _fname), "wb") as _fp:
-                        _fp.write(proof_file.getbuffer())
+                        _fp.write(_raw_bytes)
                     _proof_tag = f" [Reçu: {_fname}]"
                 ok_p, msg_p = auth_manager.submit_payment_request(current_user["id"], current_user["username"], sel_plan, amt, sel_method, (ref_in or "").strip() + _proof_tag)
                 if ok_p:
