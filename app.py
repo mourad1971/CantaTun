@@ -845,17 +845,16 @@ if "auth_user" not in st.session_state or st.session_state["auth_user"] is None:
         col_r1, col_r2, col_r3 = st.columns([0.5, 2.0, 0.5])
         with col_r2:
             st.markdown("#### 📝 Créer un compte client (Particulier ou Société)")
-            st.caption("Renseignez vos coordonnées pour activer votre accès Découverte gratuit et permettre l'édition de vos factures Pro.")
-            st.markdown("#### ?? Cr?er un compte ?TAQ.AI ? Choisissez votre profil")
-            st.caption("S?lectionnez votre cat?gorie pour adapter votre espace (Challenge Campus 2026, Optimisation Fiscale CEA ou Outils Quantitatifs Pro).")
+            st.markdown("#### 📝 Créer un compte βTAQ.AI — Choisissez votre profil")
+            st.caption("Sélectionnez votre catégorie pour adapter votre espace (Challenge Campus 2026, Optimisation Fiscale CEA ou Outils Quantitatifs Pro).")
             PROFILS_BTAQ = [
-            "?? ?tudiant (Finance, Gestion, Commerce, ?conomie ? Challenge Campus 2026)",
-            "?? Profession Lib?rale (M?decin, Avocat, Expert-Comptable, Architecte...)",
-            "?? Salari? / Enseignant / Fonctionnaire",
-            "?? Op?rateur Financier / Soci?t? (Courtier, OPCVM, Banque, Entreprise)"
+                "🎓 Étudiant (Finance, Gestion, Commerce, Économie — Challenge Campus 2026)",
+                "⚖️ Profession Libérale (Médecin, Avocat, Expert-Comptable, Architecte...)",
+                "💼 Salarié / Enseignant / Fonctionnaire",
+                "🏦 Opérateur Financier / Société (Courtier, OPCVM, Banque, Entreprise)"
             ]
             target_prof = st.selectbox("Votre profil cible *", PROFILS_BTAQ, key="reg_target_profile")
-            acc_type = "Soci?t?" if "Op?rateur Financier" in target_prof else "Particulier"
+            acc_type = "Société" if "Opérateur Financier" in target_prof else "Particulier"
             with st.form("register_form"):
                 rc1, rc2 = st.columns(2)
                 reg_u = rc1.text_input("Identifiant souhaité *", placeholder="ex: karim_invest")
