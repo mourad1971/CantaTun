@@ -2076,7 +2076,7 @@ elif page == "IA Prévisionnelle":
 
 
 # --- Espace Institutionnel Multi-Postes & Multi-Portefeuilles ---
-if current_user and (str(current_user.get("role", "")).lower() in ("institutionnel", "pro", "admin") or str(current_user.get("username", "")).lower() == "instit.test@btaq.tn"):
+elif current_user and (str(current_user.get("role", "")).lower() in ("institutionnel", "pro", "admin") or str(current_user.get("username", "")).lower() == "instit.test@btaq.tn"):
     if "Accueil" in str(page) or page in ("Abonnement", "Portefeuille", "Compte Virtuel", "Simulateur", "Dashboard"):
         try:
             import institutional_org as _inst_mod
@@ -2086,6 +2086,8 @@ if current_user and (str(current_user.get("role", "")).lower() in ("institutionn
             st.warning(f"Module Institutionnel : {_e_inst}")
 
 elif page == "Admin_Clients" and str((current_user or {}).get("role", "")).lower() == "admin":
+    import institutional_org as _inst_adm
+    _inst_adm.render_admin_org_billing(DB_PATH if "DB_PATH" in globals() else "data/bvmt.db")
     import importlib as _imp_asa, account_subscription_admin as _asa_mod
     _imp_asa.reload(_asa_mod)
     st.subheader("👥 Gestion Équipe & Clients (10 000 abonnés)")
