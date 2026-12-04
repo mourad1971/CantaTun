@@ -2335,3 +2335,25 @@ html body [data-testid="stAppViewContainer"] a[data-testid="stLinkButton"]:hover
     border-color: #D4AF37 !important;
 }
 </style>''', unsafe_allow_html=True)
+
+
+st.markdown('''<style>
+[data-testid="stChatInput"], [data-testid="stChatInput"] > div {
+    background-color: #FFFFFF !important;
+    border: 2px solid #0B192C !important;
+    border-radius: 10px !important;
+    box-shadow: 0 3px 10px rgba(11, 25, 44, 0.08) !important;
+}
+[data-testid="stChatInput"]:focus-within, [data-testid="stChatInput"] > div:focus-within {
+    border-color: #10B981 !important;
+}
+[data-testid="stChatInput"] button {
+    background-color: #0B192C !important;
+    border: 1.5px solid #D4AF37 !important;
+    border-radius: 8px !important;
+}
+[data-testid="stChatInput"] button svg {
+    fill: #D4AF37 !important;
+    color: #D4AF37 !important;
+}
+</style>''', unsafe_allow_html=True)
