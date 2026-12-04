@@ -92,8 +92,8 @@ def _safe_num(val, default=0.0):
 
 def _run_budget_simulator_3_proposals(budget_tnd, capacity_profile, account_type, horizon_years, df_kb, macros):
     import sqlite3 as _sq
-    bct = _safe_num(macros.get("bct", 7.0), 7.0)
-    inf = _safe_num(macros.get("inflation", 5.6), 5.6)
+    bct = _safe_num(macros.get("bct_rate", macros.get("bct", 7.0)), 7.0)
+    inf = _safe_num(macros.get("tn_infl", macros.get("inflation", 5.6)), 5.6)
 
     if "CEA" in account_type:
         law_block = (
