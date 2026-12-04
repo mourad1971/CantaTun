@@ -100,7 +100,7 @@ def _build_stock_pdf(db_path: str, ticker: str) -> bytes:
     pdf.rect(0, 0, 210, 28, "F")
     pdf.set_text_color(255, 255, 255)
     pdf.set_font("Helvetica", "B", 15)
-    pdf.cell(0, 12, f"BVMT ANALYTICS PRO - NOTE DE SYNTHESE : {r['Code']}", new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(0, 12, f"BTAQ.AI - NOTE DE SYNTHESE : {r['Code']}", new_x="LMARGIN", new_y="NEXT")
     pdf.set_font("Helvetica", "", 10)
     pdf.cell(0, 6, f"Date d'edition : {datetime.now().strftime('%d/%m/%Y %H:%M')} | Place Financiere de Tunis", new_x="LMARGIN", new_y="NEXT")
 
@@ -126,7 +126,7 @@ def _build_stock_pdf(db_path: str, ticker: str) -> bytes:
     pdf.ln(8)
     pdf.set_font("Helvetica", "I", 8.5)
     pdf.set_text_color(100, 116, 139)
-    pdf.multi_cell(0, 5, "Avertissement reglementaire : Document genere automatiquement a titre purement informatif par BVMT Analytics Pro. Ne constitue pas un conseil en investissement personnalise.")
+    pdf.multi_cell(0, 5, "Avertissement reglementaire : Document genere automatiquement a titre purement informatif par BTAQ.AI - Bourse, Technologie & Analyse Quantitative (www.btaq.tn | contact@btaq.tn). Ne constitue pas un conseil en investissement personnalise.")
     return bytes(pdf.output())
 
 
