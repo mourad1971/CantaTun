@@ -389,15 +389,17 @@ def render_ai_agent_page(db_path: str = "data/bvmt.db"):
     last_audit = next((m["content"] for m in reversed(hist) if "Audit Quantitatif de votre Compte Virtuel" in m.get("content", "")), None)
     if last_audit:
         pdf_bytes = _build_audit_pdf_bytes(last_audit)
-        st.download_button(
-            label="📄 Télécharger le Rapport d'Audit IA (PDF βTAQ.AI)",
-            data=pdf_bytes,
-            file_name=f"Audit_Portefeuille_BTAQ_AI_{pd.Timestamp.now().strftime('%Y%m%d_%H%M')}.pdf",
-            mime="application/pdf",
-            type="primary",
-            width='stretch',
-            key="dl_audit_pdf_btn"
-        )
+        _c_pdf1, _c_pdf2 = st.columns([1.6, 3.4])
+        with _c_pdf1:
+            st.download_button(
+                label="📄 Exporter l'Audit (PDF)",
+                data=pdf_bytes,
+                file_name=f"Audit_Portefeuille_BTAQ_AI_{pd.Timestamp.now().strftime('%Y%m%d_%H%M')}.pdf",
+                mime="application/pdf",
+                type="primary",
+                width='stretch',
+                key="dl_audit_pdf_btn"
+            )
 
     with st.expander("⚡ Passerelle Rapide : Exécuter une idée ou rééquilibrer mon Compte Virtuel", expanded=True):
         avail_tickers = sorted(df_kb["ticker"].dropna().unique().tolist()) if (not df_kb.empty and "ticker" in df_kb.columns) else ["BIAT", "SFBT", "DELICE"]
@@ -591,47 +593,56 @@ def _audit_user_virtual_portfolio(db_path: str, df_kb: pd.DataFrame, macros: dic
 
 def _build_audit_pdf_bytes(markdown_text: str) -> bytes:
     import re, unicodedata
-    lines = ["BTAQ.AI - Rapport d'Audit Quantitatif & Reequilibrage BVMT", f"Genere le {pd.Timestamp.now().strftime('%d/%m/%Y a %H:%M')} | Norme Markowitz (Max 35% / titre)", "-" * 72]
+    from fpdf import FPDF
+
+    class AuditBrandPDF(FPDF):
+        def header(self):
+            self.set_fill_color(11, 25, 44)
+            self.rect(0, 0, 210, 30, "F")
+            self.set_fill_color(212, 175, 55)
+            self.rect(0, 30, 210, 1.5, "F")
+            self.set_xy(10, 6)
+            self.set_text_color(212, 175, 55)
+            self.set_font("Symbol", "", 18)
+            self.cell(4.5, 10, "b", new_x="RIGHT", new_y="TOP")
+            self.set_font("Helvetica", "B", 16)
+            self.cell(15, 10, "TAQ", new_x="RIGHT", new_y="TOP")
+            self.set_text_color(16, 185, 129)
+            self.cell(12, 10, ".AI", new_x="RIGHT", new_y="TOP")
+            self.set_text_color(255, 255, 255)
+            self.set_font("Helvetica", "B", 11)
+            self.cell(0, 10, " | AUDIT QUANTITATIF & REEQUILIBRAGE DE PORTEFEUILLE", new_x="LMARGIN", new_y="NEXT")
+            self.set_x(10)
+            self.set_font("Helvetica", "", 8.5)
+            self.set_text_color(203, 213, 225)
+            self.cell(0, 6, f"Bourse, Technologie & Analyse Quantitative | www.btaq.tn | Edition : {pd.Timestamp.now().strftime('%d/%m/%Y %H:%M')}", new_x="LMARGIN", new_y="NEXT")
+            self.ln(8)
+
+        def footer(self):
+            self.set_y(-16)
+            self.set_draw_color(212, 175, 55)
+            self.line(10, self.get_y(), 200, self.get_y())
+            self.set_font("Helvetica", "I", 8)
+            self.set_text_color(100, 116, 139)
+            self.cell(165, 8, "2026 bTAQ.AI - 01 Rue 13 Aout 1956, Carthage Byrsa, 2025 Tunis | www.btaq.tn | contact@btaq.tn", align="L")
+            self.cell(0, 8, f"Page {self.page_no()}/{{nb}}", align="R")
+
+    pdf = AuditBrandPDF()
+    pdf.alias_nb_pages()
+    pdf.add_page()
+    pdf.set_text_color(15, 23, 42)
     for raw in markdown_text.splitlines():
         clean = re.sub(r"[#*`]", "", raw).strip()
         clean = unicodedata.normalize("NFKD", clean).encode("ascii", "ignore").decode("ascii")
         if not clean:
-            lines.append("")
+            pdf.ln(3)
+        elif clean.startswith("Audit Quantitatif") or clean.startswith("Plan d'Arbitrage") or clean.startswith("Detail de vos"):
+            pdf.set_font("Helvetica", "B", 11)
+            pdf.set_text_color(11, 25, 44)
+            pdf.multi_cell(0, 6.5, clean)
+            pdf.set_font("Helvetica", "", 9.5)
+            pdf.set_text_color(30, 41, 59)
         else:
-            while len(clean) > 85:
-                cut = clean.rfind(" ", 0, 85)
-                cut = cut if cut > 0 else 85
-                lines.append(clean[:cut])
-                clean = clean[cut:].strip()
-            lines.append(clean)
-
-    # Construction d'un fichier PDF 1.4 valide en pur Python (zero dependance)
-    stream_cmds = ["BT", "/F1 10 Tf", "40 795 Td", "14 TL"]
-    for i, ln in enumerate(lines[:50]):
-        esc = ln.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
-        if i == 0:
-            stream_cmds.append(f"/F2 13 Tf ({esc}) Tj /F1 10 Tf T*")
-        else:
-            stream_cmds.append(f"({esc}) Tj T*")
-    stream_cmds.append("ET")
-    stream_data = "\n".join(stream_cmds).encode("latin-1", "ignore")
-
-    objs = [
-        b"1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n",
-        b"2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n",
-        b"3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> >> endobj\n",
-        f"4 0 obj << /Length {len(stream_data)} >> stream\n".encode("ascii") + stream_data + b"\nendstream\nendobj\n",
-        b"5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj\n",
-        b"6 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >> endobj\n"
-    ]
-    out = bytearray(b"%PDF-1.4\n")
-    offsets = []
-    for o in objs:
-        offsets.append(len(out))
-        out.extend(o)
-    xref_pos = len(out)
-    out.extend(f"xref\n0 {len(objs)+1}\n0000000000 65535 f \n".encode("ascii"))
-    for off in offsets:
-        out.extend(f"{off:010d} 00000 n \n".encode("ascii"))
-    out.extend(f"trailer << /Size {len(objs)+1} /Root 1 0 R >>\nstartxref\n{xref_pos}\n%%EOF".encode("ascii"))
-    return bytes(out)
+            pdf.set_font("Helvetica", "", 9.5)
+            pdf.multi_cell(0, 5.5, clean)
+    return bytes(pdf.output())
