@@ -2275,3 +2275,63 @@ div[data-testid="stDownloadButton"] > button span {
     -webkit-text-fill-color: #FFFFFF !important;
 }
 </style>''', unsafe_allow_html=True)
+
+st.markdown('''<style>
+/* CHARTE GRAPHIQUE STRICTE BTAQ.AI SUR TOUS LES BOUTONS DU SITE */
+html body [data-testid="stAppViewContainer"] button[kind="primary"],
+html body [data-testid="stAppViewContainer"] [data-testid="stBaseButton-primary"],
+html body [data-testid="stAppViewContainer"] div[data-testid="stDownloadButton"] > button,
+html body [data-testid="stAppViewContainer"] [data-testid="stDownloadButton"] button {
+    background: #0B192C !important;
+    background-color: #0B192C !important;
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+    border: 1.5px solid #D4AF37 !important;
+    border-radius: 8px !important;
+    font-weight: 700 !important;
+    transition: all 0.2s ease !important;
+}
+html body [data-testid="stAppViewContainer"] button[kind="primary"] *,
+html body [data-testid="stAppViewContainer"] [data-testid="stBaseButton-primary"] *,
+html body [data-testid="stAppViewContainer"] div[data-testid="stDownloadButton"] button *,
+html body [data-testid="stAppViewContainer"] div[data-testid="stDownloadButton"] button p,
+html body [data-testid="stAppViewContainer"] div[data-testid="stDownloadButton"] button span,
+html body [data-testid="stAppViewContainer"] div[data-testid="stDownloadButton"] button div {
+    background: transparent !important;
+    background-color: transparent !important;
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+}
+html body [data-testid="stAppViewContainer"] button[kind="primary"]:hover,
+html body [data-testid="stAppViewContainer"] [data-testid="stBaseButton-primary"]:hover,
+html body [data-testid="stAppViewContainer"] div[data-testid="stDownloadButton"] button:hover {
+    background: #0B192C !important;
+    background-color: #0B192C !important;
+    border-color: #10B981 !important;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25) !important;
+}
+html body [data-testid="stAppViewContainer"] button[kind="secondary"],
+html body [data-testid="stAppViewContainer"] [data-testid="stBaseButton-secondary"],
+html body [data-testid="stAppViewContainer"] a[data-testid="stLinkButton"] {
+    background: #FFFFFF !important;
+    background-color: #FFFFFF !important;
+    color: #0B192C !important;
+    -webkit-text-fill-color: #0B192C !important;
+    border: 1.5px solid #0B192C !important;
+    border-radius: 8px !important;
+    font-weight: 700 !important;
+}
+html body [data-testid="stAppViewContainer"] button[kind="secondary"] *,
+html body [data-testid="stAppViewContainer"] [data-testid="stBaseButton-secondary"] *,
+html body [data-testid="stAppViewContainer"] a[data-testid="stLinkButton"] * {
+    color: #0B192C !important;
+    -webkit-text-fill-color: #0B192C !important;
+}
+html body [data-testid="stAppViewContainer"] button[kind="secondary"]:hover,
+html body [data-testid="stAppViewContainer"] [data-testid="stBaseButton-secondary"]:hover,
+html body [data-testid="stAppViewContainer"] a[data-testid="stLinkButton"]:hover {
+    background: #F8FAFC !important;
+    background-color: #F8FAFC !important;
+    border-color: #D4AF37 !important;
+}
+</style>''', unsafe_allow_html=True)
