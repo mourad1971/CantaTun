@@ -215,7 +215,7 @@ def _ensure_base_library_pdfs(doc_dir: str):
         fp = os.path.join(doc_dir, fn)
         if not os.path.exists(fp):
             pdf = FPDF(); pdf.add_page(); pdf.set_font("Helvetica", "B", 13); pdf.cell(0, 10, tit, ln=True); pdf.ln(3); pdf.set_font("Helvetica", "", 10)
-            for l in lns: pdf.set_x(10); pdf.multi_cell(0, 6, _clean_pdf_txt(l); pdf.ln(1))
+            for l in lns: pdf.set_x(10); pdf.multi_cell(0, 6, _clean_pdf_txt(l)); pdf.ln(1)
             pdf.output(fp)
 
 def _sync_official_portals_pdfs(doc_dir: str):
