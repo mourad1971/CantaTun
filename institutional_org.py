@@ -135,19 +135,56 @@ def render_institutional_workspace(db_path: str, user_id: int):
 def render_admin_org_billing(db_path: str):
     conn = sqlite3.connect(db_path, timeout=15.0)
     conn.row_factory = sqlite3.Row
-    conn.execute("CREATE TABLE IF NOT EXISTS org_invoices (id INTEGER PRIMARY KEY AUTOINCREMENT, invoice_ref TEXT, org_id TEXT, org_name TEXT, old_seats INT, new_seats INT, amount_tnd REAL, status TEXT DEFAULT 'UNPAID', receipt_note TEXT, created_at TEXT, paid_at TEXT)")
-    invs = [dict(r) for r in conn.execute("SELECT * FROM org_invoices ORDER BY CASE WHEN status='PAID' THEN 1 ELSE 0 END, id DESC").fetchall()]
+    conn.execute("CREATE TABLE IF NOT EXISTS org_invoices (id INTEGER PRIMARY KEY AUTOINCREMENT, invoice_ref TEXT, org_id TEXT, org_name TEXT, old_seats INT, new_seats INT, amount_tnd REAL, status TEXT DEFAULT 'UNPAID', receipt_note TEXT, created_at TEXT, paid_at TEXT, is_archived INTEGER DEFAULT 0)")
+    if "is_archived" not in [d[1] for d in conn.execute("PRAGMA table_info(org_invoices)").fetchall()]:
+        conn.execute("ALTER TABLE org_invoices ADD COLUMN is_archived INTEGER DEFAULT 0")
+        conn.commit()
+
     st.markdown("### \U0001f9fe Facturation & Extensions Multi-Postes (Back-Office)")
+    c_f1, c_f2, c_f3 = st.columns([2, 2, 1.5])
+    f_stat = c_f1.selectbox("Filtrer par statut", ["Actives (Non archiv\u00e9es)", "\U0001f534 Impay\u00e9es uniquement", "\U0001f7e2 Sold\u00e9es uniquement", "\U0001f4e6 Archiv\u00e9es"], key="adm_inv_filter")
+    f_search = c_f2.text_input("Rechercher (Client ou N\u00b0 Facture)", placeholder="Ex: Carthage ou FAC-2026...", key="adm_inv_search").strip().lower()
+    f_sort = c_f3.selectbox("Trier par", ["Plus r\u00e9centes", "Montant d\u00e9croissant", "Plus anciennes"], key="adm_inv_sort")
+
+    where_sql = "WHERE COALESCE(is_archived, 0) = 0"
+    if "Impay" in f_stat:
+        where_sql += " AND status != 'PAID'"
+    elif "Sold" in f_stat:
+        where_sql += " AND status = 'PAID'"
+    elif "Archiv" in f_stat:
+        where_sql = "WHERE COALESCE(is_archived, 0) = 1"
+
+    order_sql = "ORDER BY CASE WHEN status='PAID' THEN 1 ELSE 0 END, id DESC"
+    if "Montant" in f_sort:
+        order_sql = "ORDER BY amount_tnd DESC, id DESC"
+    elif "anciennes" in f_sort:
+        order_sql = "ORDER BY id ASC"
+
+    invs = [dict(r) for r in conn.execute(f"SELECT * FROM org_invoices {where_sql} {order_sql}").fetchall()]
+    if f_search:
+        invs = [x for x in invs if f_search in str(x.get("org_name","")).lower() or f_search in str(x.get("invoice_ref","")).lower()]
+
     if not invs:
-        st.info("Aucune facture d'extension enregistr\u00e9e.")
+        st.info("Aucune facture correspondante dans cette vue.")
     for inv in invs:
         is_paid = inv["status"] == "PAID"
-        c1, c2 = st.columns([4, 1])
+        is_arch = int(inv.get("is_archived") or 0) == 1
+        c1, c2, c3 = st.columns([4, 1.2, 1.1])
         lbl = "\U0001f7e2 SOLD\u00c9E" if is_paid else f"\U0001f534 IMPAY\u00c9E ({inv['status']})"
-        nt = f" | Justificatif : `{inv['receipt_note']}`" if inv.get("receipt_note") else ""
-        c1.markdown(f"**{inv['invoice_ref']}** \u2014 **{inv['org_name']}** (`{inv['org_id']}`) | `{inv['old_seats']} \u2192 {inv['new_seats']} postes` | **`{float(inv['amount_tnd']):,.3f} DT`** | {lbl}{nt}")
-        if not is_paid and c2.button("\u2705 Valider Paiement", type="primary", key=f"adm_pay_{inv['id']}"):
+        nt = f" | Justif : `{inv['receipt_note']}`" if inv.get("receipt_note") else ""
+        c1.markdown(f"**{inv['invoice_ref']}** ({inv['created_at'][:10]}) \u2014 **{inv['org_name']}** | `{inv['old_seats']} \u2192 {inv['new_seats']} postes` | **`{float(inv['amount_tnd']):,.3f} DT`** | {lbl}{nt}")
+        if not is_paid and c2.button("\u2705 Valider", type="primary", key=f"adm_pay_{inv['id']}"):
             conn.execute("UPDATE org_invoices SET status='PAID', paid_at=? WHERE id=?", (datetime.now().strftime("%Y-%m-%d %H:%M:%S"), inv["id"]))
             conn.commit()
             st.rerun()
+        if not is_arch:
+            if c3.button("\U0001f4e6 Archiver", key=f"adm_arch_{inv['id']}"):
+                conn.execute("UPDATE org_invoices SET is_archived=1 WHERE id=?", (inv["id"],))
+                conn.commit()
+                st.rerun()
+        else:
+            if c3.button("\u21a9\ufe0f Restaurer", key=f"adm_unarch_{inv['id']}"):
+                conn.execute("UPDATE org_invoices SET is_archived=0 WHERE id=?", (inv["id"],))
+                conn.commit()
+                st.rerun()
     conn.close()
