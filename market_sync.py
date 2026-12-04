@@ -64,7 +64,17 @@ def _build_ticker_lookup(known_tickers: list, db_path: str) -> dict:
         conn.close()
     except Exception:
         pass
-    name_to_ticker.update({"MAGASIN GENERAL": "MAG", "TAWASOL": "TGH", "TAWASOL GROUP HOLDING": "TGH", "PLACEMENT TUNISIE": "PLTU", "TUNISIE PROFILES ALUMINIUM": "TPR"})
+    # Alias normalises (avec et sans espaces/ponctuation) dans lookup
+    _custom_aliases = {
+        "MAGASIN GENERAL": "MAG", "MAGASIN GENER": "MAG", "MAGASIN GENER.": "MAG", "STE MAGASIN GENERAL": "MAG",
+        "TAWASOL": "TGH", "TAWASOL GROUP HOLDING": "TGH", "TAWASOL GR.HOLDING": "TGH", "TAWASOL GR HOLDING": "TGH",
+        "PLACEMENT TUNISIE": "PLTU", "PL. TUNISIE-SICAF": "PLTU", "PL TUNISIE SICAF": "PLTU", "PLACEMENT TUNISIE SICAF": "PLTU",
+        "STE TUNISIENNE PAPIER": "STPAP", "SOTIPAPIER": "STPAP",
+        "TUNISIE PROFILES ALUMINIUM": "TPR"
+    }
+    for _k, _v in _custom_aliases.items():
+        lookup[_k] = _v
+        lookup[re.sub(r"[^A-Z0-9]", "", _k.upper())] = _v
     return lookup
 
 def fetch_macro_indices() -> dict:
