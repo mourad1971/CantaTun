@@ -64,6 +64,7 @@ def _build_ticker_lookup(known_tickers: list, db_path: str) -> dict:
         conn.close()
     except Exception:
         pass
+    name_to_ticker.update({"MAGASIN GENERAL": "MAG", "TAWASOL": "TGH", "TAWASOL GROUP HOLDING": "TGH", "PLACEMENT TUNISIE": "PLTU", "TUNISIE PROFILES ALUMINIUM": "TPR"})
     return lookup
 
 def fetch_macro_indices() -> dict:
