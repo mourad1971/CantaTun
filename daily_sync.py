@@ -112,20 +112,6 @@ def run_daily_bvmt_sync(db_path: str = "data/bvmt.db") -> dict:
                     chg_i = float(q.get("change_pct") or 0)
                     vol_i = float(q.get("volume") or 0)
                     if tk_i and px_i > 0:
-                # Garde-fou calibre BVMT : +/-6.15% sur 1 seance (plafond 6.09% + arrondi), +/-15% si rattrapage >3j
-                _last_row = c_intra.execute(
-                    "SELECT date, close FROM prices WHERE UPPER(ticker)=? AND close > 0 AND date < ? ORDER BY date DESC LIMIT 1",
-                    (tk_i.upper(), dt_i)
-                ).fetchone()
-                if _last_row and _last_row[1] and float(_last_row[1]) > 0:
-                    _prev_dt = datetime.strptime(str(_last_row[0])[:10], "%Y-%m-%d")
-                    _curr_dt = datetime.strptime(str(dt_i)[:10], "%Y-%m-%d")
-                    _gap_days = (_curr_dt - _prev_dt).days
-                    _max_var = 0.0615 if _gap_days <= 3 else 0.15
-                    _var_check = abs(px_i - float(_last_row[1])) / float(_last_row[1])
-                    if _var_check > _max_var:
-                        print(f"WARN Aberration BVMT bloquee pour {tk_i}: {px_i} vs {_last_row[1]} ({_var_check*100:.2f}% > seuil {_max_var*100:.2f}%)")
-                        continue
                         c_intra.execute("INSERT OR REPLACE INTO prices (ticker, date, close, volume) VALUES (?, ?, ?, ?)", (tk_i, dt_i, px_i, vol_i))
                         c_intra.execute("INSERT OR REPLACE INTO intraday_ref (ticker, date, close, prev_close, change_pct, volume) VALUES (?, ?, ?, ?, ?, ?)", (tk_i, dt_i, px_i, p_ref, chg_i, vol_i))
                 c_intra.commit(); c_intra.close()
