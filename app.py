@@ -110,7 +110,7 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="auto"
 )
-st.markdown('<style>[data-testid="stHeader"] { display: none !important; height: 0 !important; }[data-testid="stAppViewContainer"] > .main { padding-top: 0 !important; }[data-testid="stMainBlockContainer"], .block-container { padding-top: 0.4rem !important; margin-top: 0 !important; max-width: 100% !important; }[data-testid="stHorizontalBlock"] > [data-testid="stColumn"] [data-testid="stVerticalBlockBorderWrapper"] { min-height: 365px !important; height: 100% !important; display: flex !important; flex-direction: column !important; justify-content: space-between !important; }</style>', unsafe_allow_html=True)
+st.markdown('<style>[data-testid="stHeader"] { display: none !important; height: 0 !important; }[data-testid="stAppViewContainer"] > .main { padding-top: 0 !important; }[data-testid="stDownloadButton"] button { background-color: #0B192C !important; color: #FFFFFF !important; border: 1.5px solid #D4AF37 !important; opacity: 1 !important; } [data-testid="stDownloadButton"] button * { color: #FFFFFF !important; opacity: 1 !important; font-weight: 700 !important; } [data-testid="stMainBlockContainer"], .block-container { padding-top: 1.85rem !important; margin-top: 0 !important; max-width: 100% !important; }[data-testid="stHorizontalBlock"] > [data-testid="stColumn"] [data-testid="stVerticalBlockBorderWrapper"] { min-height: 365px !important; height: 100% !important; display: flex !important; flex-direction: column !important; justify-content: space-between !important; }</style>', unsafe_allow_html=True)
 
 st.markdown('''
 <style>
