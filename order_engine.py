@@ -248,69 +248,7 @@ def render_advanced_order_ticket(db_path: str, user_id: int, tickers_list: list)
         net_val = fees["net_buy"] if side == "BUY" else fees["net_sell"]
         st.caption(f"Brut : **{fees['gross']:.3f} DT** | Courtage ({broker_pct:.2f}%) : **{fees['ib']:.3f} DT** + BVMT : **{fees['bvmt']:.3f} DT** + TVA (19%) : **{fees['tva']:.3f} DT** → **Net : {net_val:.3f} DT**")
 
-    # --- 1. Verification temps reel des droits d'abonnement (Gratuit vs Etudiant/Pro/Institutionnel) ---
-    _is_paid_plan = False
-    _free_orders_used = 0
-    try:
-        _c_chk = sqlite3.connect(db_path, timeout=10.0)
-        _u_cols = [d[1] for d in _c_chk.execute("PRAGMA table_info(users)").fetchall()]
-        _sel_cols = [c for c in ["role", "is_pro", "pro_expires_at", "subscription_plan"] if c in _u_cols]
-        if _sel_cols:
-            _urow = _c_chk.execute(f"SELECT {','.join(_sel_cols)} FROM users WHERE id = ?", (user_id,)).fetchone()
-            if _urow:
-                _udict = dict(zip(_sel_cols, _urow))
-                _role_v = str(_udict.get("role") or "").lower()
-                _plan_v = str(_udict.get("subscription_plan") or "").lower()
-                _exp_v = str(_udict.get("pro_expires_at") or "")
-                _today_v = datetime.now().strftime("%Y-%m-%d")
-                if _role_v in ("admin", "superadmin", "pro", "etudiant", "institutionnel") or int(_udict.get("is_pro") or 0) == 1:
-                    if not _exp_v or _exp_v >= _today_v or _role_v in ("admin", "superadmin"):
-                        _is_paid_plan = True
-                if any(k in _plan_v for k in ["etudiant", "pro", "instit", "campus"]):
-                    _is_paid_plan = True
-        _cnt_row = _c_chk.execute(
-            "SELECT COUNT(*) FROM virtual_orders WHERE account_id = ? AND strftime('%Y-%m', created_at) = strftime('%Y-%m', 'now')",
-            (user_id,)
-        ).fetchone()
-        _free_orders_used = int(_cnt_row[0] or 0) if _cnt_row else 0
-        _c_chk.close()
-    except Exception:
-        _is_paid_plan = True
-
-    # --- 2. Alerte pedagogique plafond UCITS (10% max par ligne sur 100 000 DT) ---
-    if gross > 10000.0:
-        st.warning(f"?? **R?gle UCITS (10 % max) :** Cet ordre ({gross:,.0f} DT) d?passe le plafond prudentiel de 10 % d'un portefeuille standard de 100 000 DT.")
-
-    # --- 3. Encart conversion commerciale pour les comptes Decouverte (0 TND) ---
-    _blocked_by_plan = False
-    if not _is_paid_plan:
-        if stype != "MARCHE":
-            _blocked_by_plan = True
-            st.info(
-                f"?? **Ordre avanc? `{labels.get(stype, stype)}` r?serv? aux abonn?s ?TAQ.AI** ? "
-                f"D?bloquez les ordres Limite, Stop-Loss, ?volutif & DCA d?s **24,5 TND/mois** (**Pack ?tudiant ? Challenge Campus 2026**) ou **49 TND/mois** (**Pro Mensuel**)."
-            )
-        elif _free_orders_used >= 3:
-            _blocked_by_plan = True
-            st.warning(
-                f"?? **Quota Acc?s Gratuit atteint ({_free_orders_used}/3 ordres ce mois-ci)** ? "
-                f"Passez au **Pack ?tudiant (24,5 TND/mois)** ou **Pro Mensuel (49 TND/mois)** pour trader sans limite sur la BVMT."
-            )
-        else:
-            st.caption(f"?? **Acc?s D?couverte :** Il vous reste **{3 - _free_orders_used} ordre(s) au March?** ce mois-ci (ordres algorithmiques r?serv?s aux abonn?s).")
-
-    if st.button("? Valider et transmettre l'ordre", type="primary", width='stretch', key="sub_adv", disabled=_blocked_by_plan):
-        # --- 4. Garde-fou liquidite BVMT : blocage ordre MARCHE si titre non cote du jour (volume == 0) ---
-        if stype == "MARCHE":
-            try:
-                _c_liq = sqlite3.connect(db_path, timeout=10.0)
-                _vrow = _c_liq.execute("SELECT volume FROM intraday_ref WHERE UPPER(ticker) = ?", (ticker.upper(),)).fetchone()
-                _c_liq.close()
-                if _vrow is not None and float(_vrow[0] or 0) <= 0:
-                    st.error(f"? **Ex?cution au March? impossible sur {ticker} :** aucun titre ?chang? sur la s?ance (`volume = 0`). Utilisez un ordre **Limite (`LIMITE`)** pour fixer votre prix d'intervention.")
-                    st.stop()
-            except Exception:
-                pass
+    if st.button("✅ Valider et transmettre l'ordre", type="primary", width='stretch', key="sub_adv"):
         conn = sqlite3.connect(db_path, timeout=20.0)
         now_s, tod_s = datetime.now().strftime("%Y-%m-%d %H:%M:%S"), datetime.now().strftime("%Y-%m-%d")
         if stype == "MARCHE":
