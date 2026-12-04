@@ -114,7 +114,7 @@ def _run_budget_simulator_3_proposals(budget_tnd, capacity_profile, account_type
     for col in ["close", "perf_3m", "volatility"]:
         if col in df_s.columns:
             df_s[col] = df_s[col].apply(lambda x: _safe_num(x, 0.0))
-    df_s = df_s[df_s["close"] > 0]
+    df_s = df_s[(df_s["close"] > 0) & (df_s["avg_cap"] >= 5000) & (df_s["volatility"] > 0.1)]
     top_low_vol = df_s.sort_values(by=["volatility", "perf_3m"], ascending=[True, False]).head(5).to_dict("records")
     top_perf = df_s.sort_values(by=["perf_3m"], ascending=False).head(5).to_dict("records")
 
@@ -216,8 +216,20 @@ def _generate_ai_answer(prompt: str, df_kb: pd.DataFrame, macros: dict) -> str:
                 if len(found_tickers) >= 2:
                     break
 
-    bct_val = macros.get("BCT_RATE", ("", "7,00 %"))[1][1]
-    inf_val = macros.get("TN_INFL", ("", "5,6 %"))[1][1]
+    bct_val = str(macros.get("bct_rate", "7,00 %"))
+    inf_val = str(macros.get("tn_infl", "5,6 %"))
+
+    non_cotees = {"APPLE": "Apple Inc. (NASDAQ)", "TUNISIE TELECOM": "Tunisie Telecom (non cotee BVMT)", "GOOGLE": "Google / Alphabet", "MICROSOFT": "Microsoft", "TESLA": "Tesla"}
+    if not found_tickers:
+        for kw, lbl in non_cotees.items():
+            if kw in q_up:
+                return f"### ⚠️ Valeur non cotée sur la BVMT\n\n**{lbl}** ne figure pas dans la base officielle de la Bourse de Tunis suivie par **βTAQ.AI**."
+
+    m_ord = re.search(r"\b(\d{1,6})\s*(?:actions?|titres?)\b", q_low)
+    if len(found_tickers) == 1 and m_ord and any(w in q_low for w in ["acheter", "achat", "frais", "pru", "cible", "revendre", "combien"]):
+        tk = found_tickers[0]; r = df_kb[df_kb["ticker"] == tk].iloc[0]; qte = int(m_ord.group(1)); px = float(r["close"])
+        brut = qte * px; frais_a = brut * 0.006; total_a = brut + frais_a; pru_net = total_a / qte; cible_7 = (pru_net * 1.07) / 0.994
+        return f"### 🧮 Simulation d'Ordre Net — **{tk}**\n- **Brut ({qte} × {px:.3f} DT) :** `{brut:,.2f} TND`\n- **Frais (0,60 %) :** `{frais_a:,.3f} TND`\n- **Coût Total & PRU Net :** **`{total_a:,.2f} TND`** (`{pru_net:.3f} TND`/action)\n- **Cible Vente (+7 % Net) :** **`{cible_7:.3f} TND`**"
 
     # Cas 1 : Comparaison de deux valeurs
     if len(found_tickers) >= 2:
@@ -558,7 +570,7 @@ def _audit_user_virtual_portfolio(db_path: str, df_kb: pd.DataFrame, macros: dic
 
 def _build_audit_pdf_bytes(markdown_text: str) -> bytes:
     import re, unicodedata
-    lines = ["QantaTun - Rapport d'Audit Quantitatif & Reequilibrage BVMT", f"Genere le {pd.Timestamp.now().strftime('%d/%m/%Y a %H:%M')} | Norme Markowitz (Max 35% / titre)", "-" * 72]
+    lines = ["BTAQ.AI - Rapport d'Audit Quantitatif & Reequilibrage BVMT", f"Genere le {pd.Timestamp.now().strftime('%d/%m/%Y a %H:%M')} | Norme Markowitz (Max 35% / titre)", "-" * 72]
     for raw in markdown_text.splitlines():
         clean = re.sub(r"[#*`]", "", raw).strip()
         clean = unicodedata.normalize("NFKD", clean).encode("ascii", "ignore").decode("ascii")
