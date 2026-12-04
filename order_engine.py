@@ -1,4 +1,4 @@
-﻿import sqlite3
+import sqlite3
 from datetime import datetime, timedelta
 import streamlit as st
 
@@ -208,7 +208,7 @@ def render_advanced_order_ticket(db_path: str, user_id: int, tickers_list: list)
         if choix:
             st.session_state["sel_ord_type"] = choix
     with col_help:
-        if st.button("ℹ️ Définition de l'ordre", type="secondary", use_container_width=True, key="btn_def_sober"):
+        if st.button("ℹ️ Définition de l'ordre", type="secondary", width='stretch', key="btn_def_sober"):
             show_order_help_modal(st.session_state["sel_ord_type"])
     stype = st.session_state["sel_ord_type"]
     qty, lprice, tpct, dca_amt, dca_frq = 0, current_price, 0.0, 0.0, 30
@@ -248,7 +248,7 @@ def render_advanced_order_ticket(db_path: str, user_id: int, tickers_list: list)
         net_val = fees["net_buy"] if side == "BUY" else fees["net_sell"]
         st.caption(f"Brut : **{fees['gross']:.3f} DT** | Courtage ({broker_pct:.2f}%) : **{fees['ib']:.3f} DT** + BVMT : **{fees['bvmt']:.3f} DT** + TVA (19%) : **{fees['tva']:.3f} DT** → **Net : {net_val:.3f} DT**")
 
-    if st.button("✅ Valider et transmettre l'ordre", type="primary", use_container_width=True, key="sub_adv"):
+    if st.button("✅ Valider et transmettre l'ordre", type="primary", width='stretch', key="sub_adv"):
         conn = sqlite3.connect(db_path, timeout=20.0)
         now_s, tod_s = datetime.now().strftime("%Y-%m-%d %H:%M:%S"), datetime.now().strftime("%Y-%m-%d")
         if stype == "MARCHE":
@@ -298,7 +298,6 @@ def render_advanced_order_ticket(db_path: str, user_id: int, tickers_list: list)
             for oid, tk, sd, ot, qt, ep, tf, stt in hist:
                 px = f"à {ep:.3f} DT" if ep else ""
                 st.markdown(f"**#{oid}** | 🟢 EXÉCUTÉ | **{tk}** ({sd} - {ot}) | Qté: {qt or '-'} {px} | Frais: {tf:.3f} DT")
-
 
 
 
