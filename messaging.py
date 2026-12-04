@@ -142,14 +142,22 @@ def generate_daily_recap_and_radar() -> dict:
         tun_var = str(mac.get("tunindex_var") or "").strip()
 
         # 2. Cotations intraday en direct (fetch_equities_quotes)
-        eq_map = market_sync.fetch_equities_quotes() or {}
+        eq_res = market_sync.fetch_equities_quotes() or {}
+        items = eq_res if isinstance(eq_res, list) else next((v for v in eq_res.values() if isinstance(v, list)), [])
+        name_map = {}
+        try:
+            with _get_conn() as _cn:
+                name_map = dict(_cn.execute("SELECT ticker, name FROM companies").fetchall())
+        except Exception:
+            pass
         live_rows = []
-        for tk, info in eq_map.items():
+        for info in items:
             if not isinstance(info, dict):
                 continue
-            px = float(info.get("close") or info.get("last") or info.get("cours") or 0)
-            var = float(info.get("var_pct") or info.get("change_pct") or info.get("variation") or 0)
-            nm = str(info.get("name") or tk).strip()
+            tk = str(info.get("ticker") or info.get("code") or "").strip().upper()
+            px = float(info.get("close") or info.get("last") or 0)
+            var = float(info.get("change_pct") or info.get("var_pct") or 0)
+            nm = str(info.get("name") or name_map.get(tk) or tk).strip()
             if tk and px > 0 and tk.upper() not in ("PX1", "TUNINDEX", "TUNINDEX20"):
                 live_rows.append({"ticker": tk.upper(), "name": nm, "close": px, "var_pct": var})
 
