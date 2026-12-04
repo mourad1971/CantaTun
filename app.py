@@ -2075,6 +2075,16 @@ elif page == "IA Prévisionnelle":
 
 
 
+# --- Espace Institutionnel Multi-Postes & Multi-Portefeuilles ---
+if current_user and str(current_user.get("role", "")).lower() in ("institutionnel", "admin"):
+    if page in ("Mon_Compte", "Abonnement", "Portefeuille", "Simulateur", "Dashboard", "Accueil"):
+        try:
+            import institutional_org as _inst_mod
+            _db_p = DB_PATH if "DB_PATH" in globals() else "data/bvmt.db"
+            _inst_mod.render_institutional_workspace(_db_p, int(current_user["id"]))
+        except Exception as _e_inst:
+            st.warning(f"Module Institutionnel : {_e_inst}")
+
 elif page == "Admin_Clients" and str((current_user or {}).get("role", "")).lower() == "admin":
     import importlib as _imp_asa, account_subscription_admin as _asa_mod
     _imp_asa.reload(_asa_mod)
