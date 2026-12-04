@@ -2095,6 +2095,9 @@ elif page == "Admin_Visiteurs" and str((current_user or {}).get("role", "")).low
     _va_mod.render_audience_dashboard()
 
 elif page == "Abonnement":
+    if current_user and str(current_user.get("role", "")).lower() in ("institutionnel", "admin"):
+        import institutional_org as _inst_sub
+        _inst_sub.render_institutional_workspace(DB_PATH if "DB_PATH" in globals() else "data/bvmt.db", int(current_user["id"]))
     auth_manager.init_billing_db()
     st.subheader("💳 Abonnement Investisseur Pro & Facturation (TND)")
     real_role, exp_date = auth_manager.get_user_subscription_info(current_user["id"])
