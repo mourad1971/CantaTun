@@ -94,15 +94,37 @@ def _build_stock_pdf(db_path: str, ticker: str) -> bytes:
         return b""
     r = row.iloc[0]
 
-    pdf = FPDF()
+    class BTAQPDF(FPDF):
+        def header(self):
+            self.set_fill_color(11, 25, 44)
+            self.rect(0, 0, 210, 30, "F")
+            self.set_fill_color(212, 175, 55)
+            self.rect(0, 30, 210, 1.5, "F")
+            self.set_xy(10, 6)
+            self.set_text_color(212, 175, 55)
+            self.set_font("Helvetica", "B", 16)
+            self.cell(26, 10, "BTAQ.AI", new_x="RIGHT", new_y="TOP")
+            self.set_text_color(255, 255, 255)
+            self.set_font("Helvetica", "B", 12)
+            self.cell(0, 10, f" | NOTE DE SYNTHESE BOURSIERE : {r['Code']}", new_x="LMARGIN", new_y="NEXT")
+            self.set_x(10)
+            self.set_font("Helvetica", "", 9)
+            self.set_text_color(203, 213, 225)
+            self.cell(0, 6, f"Bourse, Technologie & Analyse Quantitative | www.btaq.tn | Edition : {datetime.now().strftime('%d/%m/%Y %H:%M')}", new_x="LMARGIN", new_y="NEXT")
+            self.ln(8)
+
+        def footer(self):
+            self.set_y(-16)
+            self.set_draw_color(212, 175, 55)
+            self.line(10, self.get_y(), 200, self.get_y())
+            self.set_font("Helvetica", "I", 8)
+            self.set_text_color(100, 116, 139)
+            self.cell(165, 8, "2026 BTAQ.AI - 01 Rue 13 Aout 1956, Carthage Byrsa, 2025 Tunis | www.btaq.tn | contact@btaq.tn", align="L")
+            self.cell(0, 8, f"Page {self.page_no()}/{{nb}}", align="R")
+
+    pdf = BTAQPDF()
+    pdf.alias_nb_pages()
     pdf.add_page()
-    pdf.set_fill_color(30, 58, 138)
-    pdf.rect(0, 0, 210, 28, "F")
-    pdf.set_text_color(255, 255, 255)
-    pdf.set_font("Helvetica", "B", 15)
-    pdf.cell(0, 12, f"BTAQ.AI - NOTE DE SYNTHESE : {r['Code']}", new_x="LMARGIN", new_y="NEXT")
-    pdf.set_font("Helvetica", "", 10)
-    pdf.cell(0, 6, f"Date d'edition : {datetime.now().strftime('%d/%m/%Y %H:%M')} | Place Financiere de Tunis", new_x="LMARGIN", new_y="NEXT")
 
     pdf.ln(10)
     pdf.set_text_color(15, 23, 42)
