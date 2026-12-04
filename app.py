@@ -2209,3 +2209,15 @@ html body [data-testid="stAppViewContainer"] [data-testid="stDownloadButton"] bu
     opacity: 1 !important;
 }
 </style>''', unsafe_allow_html=True)
+
+
+st.markdown('''<style>
+[data-testid="stDownloadButton"] button, [data-testid="stDownloadButton"] button:hover {
+    background-color: #0B192C !important; background: #0B192C !important; border: 1.5px solid #D4AF37 !important;
+}
+[data-testid="stDownloadButton"] [data-testid="stMarkdownContainer"],
+[data-testid="stDownloadButton"] [data-testid="stMarkdownContainer"] p,
+[data-testid="stDownloadButton"] button span, [data-testid="stDownloadButton"] button div {
+    background-color: transparent !important; color: #FFFFFF !important; -webkit-text-fill-color: #FFFFFF !important; font-weight: 700 !important;
+}
+</style>''', unsafe_allow_html=True)
