@@ -2221,3 +2221,16 @@ st.markdown('''<style>
     background-color: transparent !important; color: #FFFFFF !important; -webkit-text-fill-color: #FFFFFF !important; font-weight: 700 !important;
 }
 </style>''', unsafe_allow_html=True)
+
+
+st.markdown('''<style>
+div[data-testid="stDownloadButton"] > button,
+div[data-testid="stDownloadButton"] > button > div,
+div[data-testid="stDownloadButton"] > button > div > p,
+div[data-testid="stDownloadButton"] > button span {
+    background-color: #0B192C !important;
+    background: #0B192C !important;
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+}
+</style>''', unsafe_allow_html=True)
