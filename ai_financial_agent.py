@@ -309,9 +309,9 @@ def render_ai_agent_page(db_path: str = "data/bvmt.db"):
         try:
             q_low = final_q.lower()
             if st.session_state.get("sim_btaq_payload") and "simulation ia budget" in q_low:
-                    _sb, _sc, _sa, _sh = st.session_state.pop("sim_btaq_payload")
-                    ans = _run_budget_simulator_3_proposals(_sb, _sc, _sa, _sh, df_kb, macros)
-                elif any(k in q_low for k in ["audite", "audit", "mon compte", "mon portefeuille", "mon cea", "mes positions"]):
+                _sb, _sc, _sa, _sh = st.session_state.pop("sim_btaq_payload")
+                ans = _run_budget_simulator_3_proposals(_sb, _sc, _sa, _sh, df_kb, macros)
+            elif any(k in q_low for k in ["audite", "audit", "mon compte", "mon portefeuille", "mon cea", "mes positions"]):
                 ans = _audit_user_virtual_portfolio(db_path, df_kb, macros)
             else:
                 ans = _generate_ai_answer(final_q, df_kb, macros)
