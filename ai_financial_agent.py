@@ -269,18 +269,43 @@ def _generate_ai_answer(prompt: str, df_kb: pd.DataFrame, macros: dict) -> str:
         t1, t2 = found_tickers[0], found_tickers[1]
         r1 = df_kb[df_kb["ticker"] == t1].iloc[0]
         r2 = df_kb[df_kb["ticker"] == t2].iloc[0]
+        # Analyse intelligente du momentum, de la volatilite active et des alertes de liquidite
+        mom_leader = t1 if r1['perf_3m'] >= r2['perf_3m'] else t2
+        mom_val = max(r1['perf_3m'], r2['perf_3m'])
+        liq1, liq2 = float(r1['avg_cap'] or 0), float(r2['avg_cap'] or 0)
+        vol1, vol2 = float(r1['volatility'] or 0), float(r2['volatility'] or 0)
+        if liq1 <= 0 and liq2 <= 0:
+            vol_note = "aucune des deux valeurs n'enregistre de liquidit? active (`0 TND/j`), rendant la volatilit? statistique non significative"
+        elif liq1 <= 0:
+            vol_note = f"**{t1}** est fig? sans ?changes (`0 TND/j`, volatilit? nulle artificielle), tandis que **{t2}** affiche une volatilit? active de `{vol2:.1f}%`"
+        elif liq2 <= 0:
+            vol_note = f"**{t2}** est fig? sans ?changes (`0 TND/j`, volatilit? nulle artificielle), tandis que **{t1}** affiche une volatilit? active de `{vol1:.1f}%`"
+        else:
+            low_vol_tk = t1 if vol1 <= vol2 else t2
+            low_vol_val = min(vol1, vol2)
+            vol_note = f"**{low_vol_tk}** pr?sente le profil actif le moins volatil (`{low_vol_val:.1f}%`)"
+        alerts = []
+        for _tk, _liq in [(t1, liq1), (t2, liq2)]:
+            if _liq <= 0:
+                alerts.append(f"**{_tk}** est **non cot? / sans liquidit? (`0 TND/j`)** : risque ?lev? d'ex?cution (carnet fig?)")
+            elif _liq < 1000:
+                alerts.append(f"**{_tk}** pr?sente une **faible liquidit? (`{_liq:,.0f} TND/j`)** : privil?giez exclusivement des ordres ? cours limit?")
+        if alerts:
+            alert_line = f"\n\n?? **Alerte Liquidit? & Ex?cution BVMT :** {' ; '.join(alerts)}. Int?grez les frais d'interm?diation (`0,60 %`), le taux directeur BCT (`7,00 %`) et le plafond UCITS (`10 %` max par ligne)."
+        else:
+            alert_line = "\n\n?? **Conseil Ex?cution BVMT :** Liquidit? satisfaisante sur les deux lignes ; int?grez les frais d'interm?diation (`0,60 %`), le taux directeur BCT (`7,00 %`) et le plafond UCITS (`10 %` max par ligne)."
         return (
-            f"### ⚖️ Comparatif Analytique : **{t1}** vs **{t2}**\n\n"
+            f"### ?? Comparatif Analytique : **{t1}** vs **{t2}**\n\n"
             f"| Indicateur | **{t1}** ({r1['name']}) | **{t2}** ({r2['name']}) |\n"
             f"| :--- | :---: | :---: |\n"
             f"| **Secteur** | {r1['sector']} | {r2['sector']} |\n"
-            f"| **Dernier Cours** | `{r1['close']:.3f} TND` | `{r2['close']:.3f} TND` |\n"
-            f"| **Variation Séance** | `{r1['var_1d']:+.2f} %` | `{r2['var_1d']:+.2f} %` |\n"
-            f"| **Performance 1 Mois** | `{r1['perf_1m']:+.2f} %` | `{r2['perf_1m']:+.2f} %` |\n"
-            f"| **Performance 3 Mois** | `{r1['perf_3m']:+.2f} %` | `{r2['perf_3m']:+.2f} %` |\n"
-            f"| **Volatilité Annualisée** | `{r1['volatility']:.1f} %` | `{r2['volatility']:.1f} %` |\n"
-            f"| **Liquidité Moy. (TND/j)** | `{r1['avg_cap']:,.0f}` | `{r2['avg_cap']:,.0f}` |\n\n"
-            f"**Synthèse IA :** Sur les 3 derniers mois, **{t1 if r1['perf_3m'] >= r2['perf_3m'] else t2}** affiche le meilleur momentum (`{max(r1['perf_3m'], r2['perf_3m']):+.2f}%`), tandis que **{t1 if r1['volatility'] <= r2['volatility'] else t2}** présente le profil le moins volatil (`{min(r1['volatility'], r2['volatility']):.1f}%`)."
+            f"| **Dernier Cours** | `{r1['close']:.3f}` TND | `{r2['close']:.3f}` TND |\n"
+            f"| **Variation S?ance** | `{r1['var_1d']:+.2f}` % | `{r2['var_1d']:+.2f}` % |\n"
+            f"| **Performance 1 Mois** | `{r1['perf_1m']:+.2f}` % | `{r2['perf_1m']:+.2f}` % |\n"
+            f"| **Performance 3 Mois** | `{r1['perf_3m']:+.2f}` % | `{r2['perf_3m']:+.2f}` % |\n"
+            f"| **Volatilit? Annualis?e** | `{r1['volatility']:.1f}` % | `{r2['volatility']:.1f}` % |\n"
+            f"| **Liquidit? Moy. (TND/j)** | `{r1['avg_cap']:,.0f}` | `{r2['avg_cap']:,.0f}` |\n\n"
+            f"**Synth?se IA :** Sur les 3 derniers mois, **{mom_leader}** affiche le meilleur momentum (`{mom_val:+.2f}%`), tandis que {vol_note}.{alert_line}"
         )
 
     # Cas 2 : Diagnostic approfondi d'une valeur
