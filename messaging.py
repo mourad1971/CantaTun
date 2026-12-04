@@ -188,7 +188,7 @@ def generate_daily_recap_and_radar() -> dict:
             tun_txt = f"{s_row[0] if s_row else 'N/A'} pts ({v_row[0] if v_row else ''}) au {last_date}"
             has_ref = conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='intraday_ref'").fetchone()
             if has_ref:
-                df_ref = pd.read_sql_query("SELECT r.ticker, c.name, r.close, r.change_pct AS var_pct FROM intraday_ref r LEFT JOIN companies c ON r.ticker = c.ticker WHERE r.date = ? AND r.close > 0", conn, params=(last_date,))
+                df_ref = pd.read_sql_query("SELECT r.ticker, c.name, r.close, r.change_pct AS var_pct FROM intraday_ref r LEFT JOIN companies c ON r.ticker = c.ticker WHERE r.date = ? AND r.close > 0 AND COALESCE(r.volume, 0) > 0", conn, params=(last_date,))
             else:
                 df_ref = pd.DataFrame()
             df_p = pd.read_sql_query("""
