@@ -5,6 +5,34 @@ import pandas as pd
 import streamlit as st
 
 
+def _current_user_id():
+    """Identifiant de l'utilisateur connecté, ou None. Aucun repli sur un autre compte."""
+    try:
+        uid = st.session_state.get("active_uid")
+        return int(uid) if uid is not None else None
+    except (TypeError, ValueError):
+        return None
+
+
+def _bridge_context(db_path: str, ticker: str) -> dict:
+    """Dernier cours réel du titre et compte virtuel de l'utilisateur connecté (jamais d'un autre)."""
+    ctx = {"px": None, "account": None}
+    uid = _current_user_id()
+    try:
+        conn = sqlite3.connect(db_path, timeout=20.0)
+        try:
+            r = conn.execute("SELECT close FROM prices WHERE ticker = ? ORDER BY date DESC LIMIT 1", (ticker,)).fetchone()
+            if r and r[0] is not None and float(r[0]) > 0:
+                ctx["px"] = float(r[0])
+            if uid is not None:
+                ctx["account"] = conn.execute("SELECT user_id, cash_balance, broker_fee_pct FROM virtual_accounts WHERE user_id = ?", (uid,)).fetchone()
+        finally:
+            conn.close()
+    except (sqlite3.Error, ValueError):
+        pass
+    return ctx
+
+
 @st.cache_data(ttl=900, show_spinner=False)
 @st.cache_data(ttl=300)
 def _load_ai_knowledge_base(db_path: str = "data/bvmt.db"):
@@ -342,7 +370,7 @@ def render_ai_agent_page(db_path: str = "data/bvmt.db"):
     with st.expander("⚡ Passerelle Rapide : Exécuter une idée ou rééquilibrer mon Compte Virtuel", expanded=True):
         avail_tickers = sorted(df_kb["ticker"].dropna().unique().tolist()) if (not df_kb.empty and "ticker" in df_kb.columns) else ["BIAT", "SFBT", "DELICE"]
         reb_plan = st.session_state.get("ia_rebalance_plan")
-        def_tk = reb_plan["sell_ticker"] if reb_plan else ("BIAT" if "BIAT" in avail_tickers else avail_tickers)
+        def_tk = reb_plan["sell_ticker"] if reb_plan else ("BIAT" if "BIAT" in avail_tickers else (avail_tickers[0] if avail_tickers else "BIAT"))
         def_md_idx = 1 if reb_plan else 0
         def_qty = int(reb_plan["sell_qty"]) if reb_plan else 10
 
@@ -353,15 +381,20 @@ def render_ai_agent_page(db_path: str = "data/bvmt.db"):
         sel_val = c_amt.number_input(lbl_val, min_value=1, value=300 if "DCA" in sel_mode else def_qty, step=1, key="ia_bridge_val")
 
         # Affichage immédiat du cours marché réel, du montant estimé et des liquidités
-        conn_px = sqlite3.connect(db_path, timeout=20.0)
-        px_r = conn_px.execute("SELECT close FROM prices WHERE ticker = ? ORDER BY date DESC LIMIT 1", (sel_tk,)).fetchone()
-        u_r = conn_px.execute("SELECT user_id, cash_balance, broker_fee_pct FROM virtual_accounts WHERE user_id = ?", (int(st.session_state.get("active_uid") or 1),)).fetchone() or conn_px.execute("SELECT user_id, cash_balance, broker_fee_pct FROM virtual_accounts LIMIT 1").fetchone()
-        conn_px.close()
-        live_px = float(px_r[0]) if px_r else 15.0
-        live_cash = float(u_r[1]) if u_r else 50000.0
-        live_bpct = float(u_r[2]) if u_r else 0.60
+        ctx = _bridge_context(db_path, sel_tk)
+        px_live, u_r = ctx["px"], ctx["account"]
+        bridge_ok = bool(px_live and u_r)
+        if not px_live:
+            st.warning(f"Aucun cours disponible pour {sel_tk} : l'exécution est désactivée tant que la base ne contient pas son dernier cours.")
+        if not u_r:
+            st.info("Vous n'avez pas encore de Compte Virtuel : ouvrez la page **Compte Virtuel** pour en créer un avant d'exécuter un ordre.")
+        live_px = float(px_live) if px_live else 0.0
+        live_cash = float(u_r[1]) if u_r and u_r[1] is not None else 0.0
+        live_bpct = float(u_r[2]) if u_r and u_r[2] is not None else 0.60
 
-        if "DCA" in sel_mode:
+        if not bridge_ok:
+            pass
+        elif "DCA" in sel_mode:
             est_actions = int(sel_val // live_px) if live_px > 0 else 0
             st.caption(f"💹 Cours marché **{sel_tk}** : **{live_px:.3f} DT** | ~**{est_actions} actions/mois** | Liquidités : **{live_cash:,.3f} DT**")
         else:
@@ -370,10 +403,10 @@ def render_ai_agent_page(db_path: str = "data/bvmt.db"):
             net_lbl = f"Coût net : **{f_prev['net_buy']:,.3f} DT**" if "Achat" in sel_mode else f"Produit net : **{f_prev['net_sell']:,.3f} DT**"
             st.caption(f"💹 Cours marché **{sel_tk}** : **{live_px:.3f} DT** | Brut : **{f_prev['gross']:,.3f} DT** | {net_lbl} *(frais & TVA inclus)* | Liquidités : **{live_cash:,.3f} DT**")
 
-        if c_go.button("🚀 Exécuter", type="primary", width='stretch', key="ia_bridge_go"):
+        if c_go.button("🚀 Exécuter", type="primary", width='stretch', key="ia_bridge_go", disabled=not bridge_ok):
             import order_engine as oe
             conn_b = sqlite3.connect(db_path, timeout=20.0)
-            uid_b = int(u_r[0]) if u_r else 1
+            uid_b = int(u_r[0])
             now_s, tod_s = pd.Timestamp.now().strftime("%Y-%m-%d %H:%M:%S"), pd.Timestamp.now().strftime("%Y-%m-%d")
             if "Achat" in sel_mode:
                 if oe._book_transaction_to_virtual_account(conn_b, uid_b, sel_tk, "BUY", int(sel_val), live_px, live_bpct):
@@ -397,26 +430,27 @@ def render_ai_agent_page(db_path: str = "data/bvmt.db"):
             conn_b.close()
 
 def _audit_user_virtual_portfolio(db_path: str, df_kb: pd.DataFrame, macros: dict) -> str:
+    uid = _current_user_id()
+    if uid is None:
+        return "⚠️ Session non identifiée : reconnectez-vous pour auditer votre Compte Virtuel."
+
     try:
-        uid = int(st.session_state.get("active_uid") or st.session_state.get("user_id") or 1)
-    except Exception as _e:
-        uid = 1
-
-    conn = sqlite3.connect(db_path, timeout=20.0)
-    acc = conn.execute("SELECT account_type, initial_cash, cash_balance, broker_fee_pct FROM virtual_accounts WHERE user_id = ?", (uid,)).fetchone()
-    if not acc:
-        acc = conn.execute("SELECT account_type, initial_cash, cash_balance, broker_fee_pct FROM virtual_accounts LIMIT 1").fetchone()
-        uid_row = conn.execute("SELECT user_id FROM virtual_accounts LIMIT 1").fetchone()
-        if uid_row:
-            uid, = uid_row
-            uid = int(uid)
-
-    txs = conn.execute("SELECT ticker, SUM(CASE WHEN side='ACHAT' THEN qty ELSE -qty END) AS net_qty, SUM(CASE WHEN side='ACHAT' THEN net_amount ELSE 0 END) AS total_buy_cost, SUM(CASE WHEN side='ACHAT' THEN qty ELSE 0 END) AS total_buy_qty FROM virtual_transactions WHERE user_id = ? GROUP BY ticker HAVING net_qty > 0", (uid,)).fetchall()
-    act_row = conn.execute("SELECT COUNT(*) FROM virtual_orders WHERE account_id = ? AND status IN ('PENDING', 'ACTIVE_DCA')", (uid,)).fetchone()
-    conn.close()
-
-    if not acc:
-        return "⚠️ Aucun Compte Virtuel actif détecté."
+        conn = sqlite3.connect(db_path, timeout=20.0)
+    except sqlite3.Error:
+        return "⚠️ Base de données momentanément indisponible. Réessayez dans quelques instants."
+    try:
+        acc = conn.execute("SELECT account_type, initial_cash, cash_balance, broker_fee_pct FROM virtual_accounts WHERE user_id = ?", (uid,)).fetchone()
+        if not acc:
+            return "⚠️ Vous n'avez pas encore de Compte Virtuel. Ouvrez la page **Compte Virtuel** pour en créer un, puis relancez l'audit."
+        txs = conn.execute("SELECT ticker, SUM(CASE WHEN side='ACHAT' THEN qty ELSE -qty END) AS net_qty, SUM(CASE WHEN side='ACHAT' THEN net_amount ELSE 0 END) AS total_buy_cost, SUM(CASE WHEN side='ACHAT' THEN qty ELSE 0 END) AS total_buy_qty FROM virtual_transactions WHERE user_id = ? GROUP BY ticker HAVING net_qty > 0", (uid,)).fetchall()
+        try:
+            act_row = conn.execute("SELECT COUNT(*) FROM virtual_orders WHERE account_id = ? AND status IN ('PENDING', 'ACTIVE_DCA')", (uid,)).fetchone()
+        except sqlite3.OperationalError:
+            act_row = (0,)
+    except sqlite3.OperationalError:
+        return "⚠️ Le module Compte Virtuel n'est pas encore initialisé. Ouvrez d'abord la page **Compte Virtuel**, puis relancez l'audit."
+    finally:
+        conn.close()
 
     acc_type, init_cash, cash_bal, _ = acc
     init_cash, cash_bal = float(init_cash), float(cash_bal)
