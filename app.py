@@ -1210,6 +1210,9 @@ if page == "Messagerie":
     _msg_mod.render_messaging_page(int(current_user["id"]), str(current_user.get("full_name") or current_user.get("username") or "Utilisateur"), user_role)
 
 elif page == "Compte Virtuel":
+    if current_user and str(current_user.get("role", "")).lower() in ("institutionnel", "admin"):
+        import institutional_org as _inst_mod
+        _inst_mod.render_institutional_workspace(DB_PATH if "DB_PATH" in globals() else "data/bvmt.db", int(current_user["id"]))
     import virtual_portfolio as vp
     vp.render_virtual_account_page(int(current_user["id"]), tickers)
     st.divider()
@@ -1667,6 +1670,9 @@ elif page == "Screening":
 
 # ---------------------------------------------------------------- Portefeuille
 elif page == "Portefeuille":
+    if current_user and str(current_user.get("role", "")).lower() in ("institutionnel", "admin"):
+        import institutional_org as _inst_mod
+        _inst_mod.render_institutional_workspace(DB_PATH if "DB_PATH" in globals() else "data/bvmt.db", int(current_user["id"]))
     tx = pf.load_transactions()
     tab_pos, tab_perf, tab_tx = st.tabs(["Positions & allocation", "Performance", "Transactions"])
 
@@ -2106,9 +2112,6 @@ elif page == "Abonnement":
         st.info("👤 **Statut actuel : Compte Découverte (Gratuit)** — Passez à l'offre Pro pour débloquer l'IA Prévisionnelle, le Palmarès Top 10 et l'Optimiseur UCITS.")
     else:
         st.info(f"🛡️ **Compte Équipe ({real_role.upper()})** — Aperçu complet des offres et des 5 moyens de paiement disponibles pour vos clients.")
-        if current_user:
-            import institutional_org as _inst_mod
-            _inst_mod.render_institutional_workspace(DB_PATH if 'DB_PATH' in globals() else 'data/bvmt.db', int(current_user['id']))
 
     if real_role in ("free", "pro", "admin", "moderator", "moderateur"):
         c_p1, c_p2 = st.columns(2)
