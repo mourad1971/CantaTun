@@ -2106,6 +2106,10 @@ elif page == "Abonnement":
         st.info("👤 **Statut actuel : Compte Découverte (Gratuit)** — Passez à l'offre Pro pour débloquer l'IA Prévisionnelle, le Palmarès Top 10 et l'Optimiseur UCITS.")
     else:
         st.info(f"🛡️ **Compte Équipe ({real_role.upper()})** — Aperçu complet des offres et des 5 moyens de paiement disponibles pour vos clients.")
+        if current_user:
+            import institutional_org as _inst_mod
+            _inst_mod.render_institutional_workspace(DB_PATH if 'DB_PATH' in globals() else 'data/bvmt.db', int(current_user['id']))
+
     if real_role in ("free", "pro", "admin", "moderator", "moderateur"):
         c_p1, c_p2 = st.columns(2)
         with c_p1:
