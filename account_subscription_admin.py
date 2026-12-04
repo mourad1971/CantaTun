@@ -112,7 +112,13 @@ def render_accounts_and_subscriptions_admin(validator_name: str = "admin"):
                     st.rerun()
 
     with tab_users:
-        st.dataframe(df_users, width="stretch", hide_index=True)
+        df_u_view = df_users.copy()
+        if "Profil_Cible" in df_u_view.columns:
+            _profs = ["Tous les profils"] + sorted(df_u_view["Profil_Cible"].dropna().unique().tolist())
+            _sel_p = st.selectbox("Filtrer les inscrits par profil cible (Vagues Marketing)", _profs, key="admin_filter_prof")
+            if _sel_p != "Tous les profils":
+                df_u_view = df_u_view[df_u_view["Profil_Cible"] == _sel_p]
+        st.dataframe(df_u_view, width="stretch", hide_index=True)
         if not df_users.empty:
             st.markdown("#### 🛠️ Modifier le rôle ou le statut d'un compte")
             u_ids = df_users[u_id_col].tolist()
