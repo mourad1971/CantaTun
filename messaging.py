@@ -186,6 +186,11 @@ def generate_daily_recap_and_radar() -> dict:
             s_row = conn.execute("SELECT value FROM app_settings WHERE key='last_tunindex'").fetchone()
             v_row = conn.execute("SELECT value FROM app_settings WHERE key='last_tunindex_var'").fetchone()
             tun_txt = f"{s_row[0] if s_row else 'N/A'} pts ({v_row[0] if v_row else ''}) au {last_date}"
+            has_ref = conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='intraday_ref'").fetchone()
+            if has_ref:
+                df_ref = pd.read_sql_query("SELECT r.ticker, c.name, r.close, r.change_pct AS var_pct FROM intraday_ref r LEFT JOIN companies c ON r.ticker = c.ticker WHERE r.date = ? AND r.close > 0", conn, params=(last_date,))
+            else:
+                df_ref = pd.DataFrame()
             df_p = pd.read_sql_query("""
                 SELECT p.ticker, c.name, p.date, p.close
                 FROM prices p LEFT JOIN companies c ON p.ticker = c.ticker
@@ -194,10 +199,13 @@ def generate_daily_recap_and_radar() -> dict:
             """, conn)
         if df_p.empty:
             return {"date": last_date, "tunindex": tun_txt, "top_gainers": [], "top_losers": [], "summary": f"📊 Radar BVMT ({last_date}) — Tunindex : {tun_txt}"}
-        df_p["prev_close"] = df_p.groupby("ticker")["close"].shift(1)
-        latest = df_p.groupby("ticker").tail(1).copy()
-        latest = latest[latest["prev_close"].notna() & (latest["prev_close"] > 0)].copy()
-        latest["var_pct"] = ((latest["close"] - latest["prev_close"]) / latest["prev_close"]) * 100.0
+        if not df_ref.empty:
+            latest = df_ref.copy()
+        else:
+            df_p["prev_close"] = df_p.groupby("ticker")["close"].shift(1)
+            latest = df_p.groupby("ticker").tail(1).copy()
+            latest = latest[latest["prev_close"].notna() & (latest["prev_close"] > 0)].copy()
+            latest["var_pct"] = ((latest["close"] - latest["prev_close"]) / latest["prev_close"]) * 100.0
         gainers = latest.sort_values("var_pct", ascending=False).head(3)
         losers = latest.sort_values("var_pct", ascending=True).head(3)
         g_lines = [f"• **{r['ticker']}** ({r['name'] or r['ticker']}) : `{r['close']:.3f} TND` ({r['var_pct']:+.2f}%)" for _, r in gainers.iterrows()]
