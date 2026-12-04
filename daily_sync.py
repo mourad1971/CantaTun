@@ -1,4 +1,4 @@
-﻿import sqlite3
+import sqlite3
 import logging
 from datetime import datetime
 from concurrent.futures import ThreadPoolExecutor
@@ -22,8 +22,18 @@ def run_daily_bvmt_sync(db_path: str = "data/bvmt.db") -> dict:
     try:
         # 1. Indices en direct (TUNINDEX / TUNINDEX20)
         macro = market_sync.fetch_macro_indices()
-        tun_val = str(macro.get("tunindex_val", "N/A"))
-        tun_var = str(macro.get("tunindex_var", "N/A"))
+        tun_val = str(macro.get("tunindex") or macro.get("tunindex_val") or "").strip()
+        tun_var = str(macro.get("tunindex_var") or "").strip()
+        if not tun_val or tun_val == "N/A":
+            try:
+                optiq = market_sync.fetch_optiq_market_snapshot()
+                if optiq and optiq.get("tunindex"):
+                    tun_val = str(optiq["tunindex"])
+                    tun_var = str(optiq.get("tunindex_var", tun_var or "0,00%"))
+            except Exception:
+                pass
+        tun_val = tun_val or "N/A"
+        tun_var = tun_var or "N/A"
 
         # 2. Actions BVMT (en parallele rapide sur les 78 valeurs)
         def _fetch_one(item):
@@ -58,6 +68,27 @@ def run_daily_bvmt_sync(db_path: str = "data/bvmt.db") -> dict:
 
         # 4. Sauvegarde atomique dans SQLite (prices + opcvm)
         bvmt_eod_updater.save_all_to_sqlite(prices_df, opcvm_df)
+        # Fusion des cotations intraday temps reel (MAC SA / BVMT) dans la table prices du jour
+        try:
+            eq_res = market_sync.fetch_equities_quotes() or {}
+            items = eq_res if isinstance(eq_res, list) else next((v for v in eq_res.values() if isinstance(v, list)), [])
+            if items:
+                c_intra = sqlite3.connect(db_path)
+                c_intra.execute("CREATE TABLE IF NOT EXISTS intraday_ref (ticker TEXT PRIMARY KEY, date TEXT, close REAL, prev_close REAL, change_pct REAL, volume REAL DEFAULT 0)")
+                for q in items:
+                    tk_i = str(q.get("ticker") or "").strip().upper()
+                    dt_i = str(q.get("date") or datetime.now().strftime("%Y-%m-%d"))[:10]
+                    px_i = float(q.get("close") or 0)
+                    p_ref = float(q.get("prev_close") or 0)
+                    chg_i = float(q.get("change_pct") or 0)
+                    vol_i = float(q.get("volume") or 0)
+                    if tk_i and px_i > 0:
+                        c_intra.execute("INSERT OR REPLACE INTO prices (ticker, date, close, volume) VALUES (?, ?, ?, ?)", (tk_i, dt_i, px_i, vol_i))
+                        c_intra.execute("INSERT OR REPLACE INTO intraday_ref (ticker, date, close, prev_close, change_pct, volume) VALUES (?, ?, ?, ?, ?, ?)", (tk_i, dt_i, px_i, p_ref, chg_i, vol_i))
+                c_intra.commit(); c_intra.close()
+                updated_stocks = max(updated_stocks, len(items))
+        except Exception:
+            pass
 
         status = "SUCCESS" if updated_stocks > 0 else "PARTIAL"
         details = f"{updated_stocks}/{len(tickers)} actions + {updated_opcvm} OPCVM synchronises | TUNINDEX={tun_val} ({tun_var})"
@@ -67,8 +98,30 @@ def run_daily_bvmt_sync(db_path: str = "data/bvmt.db") -> dict:
             "INSERT INTO sync_logs (run_at, status, updated_count, total_tickers, tunindex_val, tunindex_var, details) VALUES (?, ?, ?, ?, ?, ?, ?)",
             (start_ts, status, updated_stocks, len(tickers), tun_val, tun_var, details)
         )
+        conn.execute("CREATE TABLE IF NOT EXISTS app_settings (key TEXT PRIMARY KEY, value TEXT)")
+        if tun_val != "N/A":
+            conn.execute("INSERT OR REPLACE INTO app_settings (key, value) VALUES ('last_tunindex', ?)", (tun_val,))
+        if tun_var != "N/A":
+            conn.execute("INSERT OR REPLACE INTO app_settings (key, value) VALUES ('last_tunindex_var', ?)", (tun_var,))
+        conn.execute("INSERT OR REPLACE INTO app_settings (key, value) VALUES ('last_sync_at', ?)", (start_ts,))
         conn.commit()
         conn.close()
+
+        if updated_stocks > 0 or updated_opcvm > 0:
+            try:
+                import os, sync_cantatun_online
+                db_tmp = os.path.join("data", "bvmt_cloud_tmp.db")
+                src = sqlite3.connect(db_path)
+                dst = sqlite3.connect(db_tmp)
+                src.backup(dst)
+                dst.close()
+                src.close()
+                sync_cantatun_online.push_file(db_tmp, "data/bvmt.db")
+                if os.path.exists(db_tmp):
+                    os.remove(db_tmp)
+                logging.info("Cloud sync GitHub : True")
+            except Exception as ce:
+                logging.warning(f"Cloud sync ignore : {ce}")
 
         logging.info(f"Termine : {details}")
         return {"status": status, "updated": updated_stocks, "opcvm": updated_opcvm, "total": len(tickers), "tunindex": tun_val, "tunindex_var": tun_var}
@@ -88,4 +141,3 @@ def run_daily_bvmt_sync(db_path: str = "data/bvmt.db") -> dict:
 
 if __name__ == "__main__":
     print(run_daily_bvmt_sync())
-
