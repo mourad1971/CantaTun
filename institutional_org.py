@@ -37,15 +37,30 @@ def ensure_org_initialized(db_path: str, user_id: int) -> dict:
     conn.close()
     return ud
 
+
 def render_institutional_workspace(db_path: str, user_id: int):
     org_user = ensure_org_initialized(db_path, user_id)
     if not org_user:
         return
     org_id, org_name, org_role, max_seats = org_user["org_id"], org_user.get("org_name") or "Organisation", org_user.get("org_role") or "owner", int(org_user.get("max_seats") or 5)
     st.markdown(f"### \U0001f3db\ufe0f Espace Institutionnel \u2014 **{org_name}** (`{org_id}`)")
-    t1, t2, t3 = st.tabs(["\U0001f4c2 Multi-Portefeuilles", f"\U0001f465 Gestion des Postes ({max_seats} max)", "\U0001f4b3 Simulateur Paliers (5 postes)"])
     conn = sqlite3.connect(db_path, timeout=15.0)
     conn.row_factory = sqlite3.Row
+
+    unpaid = [dict(r) for r in conn.execute("SELECT * FROM org_invoices WHERE org_id=? AND status!='PAID' ORDER BY id DESC", (org_id,)).fetchall()]
+    if unpaid:
+        total_due = sum(float(inv["amount_tnd"]) for inv in unpaid)
+        st.error(f"\u26a0\ufe0f **Facturation en attente de r\u00e8glement ({len(unpaid)} facture(s) impay\u00e9e(s)) : `{total_due:,.3f} DT`**")
+        for inv in unpaid:
+            with st.expander(f"\U0001f9fe Facture **{inv['invoice_ref']}** | Extension `{inv['old_seats']} \u2192 {inv['new_seats']} postes` | **`{float(inv['amount_tnd']):,.3f} DT`** | Statut : **{inv['status']}**", expanded=True):
+                note_pay = st.text_input("R\u00e9f\u00e9rence virement / justificatif", value=inv.get("receipt_note") or "", key=f"note_inv_{inv['id']}")
+                if st.button("Notifier le r\u00e8glement \u00e0 l'administration", key=f"btn_notify_inv_{inv['id']}"):
+                    conn.execute("UPDATE org_invoices SET status='RECEIPT_SENT', receipt_note=? WHERE id=?", (note_pay.strip(), inv["id"]))
+                    conn.commit()
+                    st.success("Justificatif transmis au Back-Office \u03b2TAQ.AI !")
+                    st.rerun()
+
+    t1, t2, t3, t4 = st.tabs(["\U0001f4c2 Multi-Portefeuilles", f"\U0001f465 Gestion des Postes ({max_seats} max)", "\U0001f4b3 Simulateur & Extension", "\U0001f9fe Historique Factures"])
     with t1:
         ports = [dict(r) for r in conn.execute("SELECT * FROM institutional_portfolios WHERE org_id=? AND is_active=1 ORDER BY id ASC", (org_id,)).fetchall()]
         st.caption(f"**{len(ports)} portefeuille(s) actif(s)** rattach\u00e9s \u00e0 `{org_name}`.")
@@ -87,14 +102,52 @@ def render_institutional_workspace(db_path: str, user_id: int):
                             st.error(msg_c)
                     else:
                         st.error("Email invalide/existant ou mot de passe < 8 caract\u00e8res.")
+
     with t3:
         opts = [5, 10, 15, 20, 25, 30, 35, 40, 50]
         target = st.select_slider("Nombre de postes requis (paliers de 5)", options=opts, value=max_seats if max_seats in opts else 5, key="slider_inst_seats")
         q = calculate_institutional_tier_pricing(target)
+        q_curr = calculate_institutional_tier_pricing(max_seats)
         ca, cb, cc = st.columns(3)
         ca.metric("Total Mensuel TTC", f"{q['total_monthly']:.3f} DT", f"-{q['total_discount']:.3f} DT remise")
         cb.metric("Co\u00fbt moyen / poste", f"{q['avg_seat_effective']:.3f} DT", "Base 20.000 DT")
         cc.metric("Socle API & Multi-Portefeuilles", f"{q['platform_fee']:.3f} DT", "Inclus")
+        if target > max_seats and org_role == "owner":
+            diff = round(q["total_monthly"] - q_curr["total_monthly"], 3)
+            st.warning(f"\U0001f680 **Extension : `{max_seats} \u2192 {target} postes`** | Suppl\u00e9ment : **`+{diff:.3f} DT`** (Nouveau total : `{q['total_monthly']:.3f} DT/mois`).")
+            if st.button(f"\u2705 Activer imm\u00e9diatement {target} postes (Facture +{diff:.3f} DT)", type="primary", key="btn_upgrade_seats"):
+                inv_ref = f"FAC-{datetime.now().strftime('%Y%m%d')}-{secrets.token_hex(2).upper()}"
+                conn.execute("UPDATE users SET max_seats=?, seat_tier=? WHERE org_id=?", (target, target // 5, org_id))
+                conn.execute("INSERT INTO org_invoices (invoice_ref, org_id, org_name, old_seats, new_seats, amount_tnd, status, created_at) VALUES (?, ?, ?, ?, ?, ?, 'UNPAID', ?)", (inv_ref, org_id, org_name, max_seats, target, diff, datetime.now().strftime("%Y-%m-%d %H:%M:%S")))
+                conn.commit()
+                st.rerun()
         for b in q["breakdown"]:
             st.markdown(f"- **Palier {b['palier']}** ({b['plage']}) : `{b['prix_unitaire']:.3f} DT/poste` (remise `{b['remise_pct']:.0f}%`) \u2192 **`{b['sous_total']:.3f} DT`**")
+    with t4:
+        all_invs = [dict(r) for r in conn.execute("SELECT * FROM org_invoices WHERE org_id=? ORDER BY id DESC", (org_id,)).fetchall()]
+        if not all_invs:
+            st.caption("Aucune facture d'extension enregistr\u00e9e.")
+        for inv in all_invs:
+            st_b = "\U0001f7e2 PAY\u00c9E" if inv["status"] == "PAID" else f"\U0001f534 IMPAY\u00c9E ({inv['status']})"
+            st.markdown(f"- **{inv['invoice_ref']}** ({inv['created_at'][:10]}) | `{inv['old_seats']} \u2192 {inv['new_seats']} postes` | **`{float(inv['amount_tnd']):,.3f} DT`** | {st_b}")
+    conn.close()
+
+def render_admin_org_billing(db_path: str):
+    conn = sqlite3.connect(db_path, timeout=15.0)
+    conn.row_factory = sqlite3.Row
+    conn.execute("CREATE TABLE IF NOT EXISTS org_invoices (id INTEGER PRIMARY KEY AUTOINCREMENT, invoice_ref TEXT, org_id TEXT, org_name TEXT, old_seats INT, new_seats INT, amount_tnd REAL, status TEXT DEFAULT 'UNPAID', receipt_note TEXT, created_at TEXT, paid_at TEXT)")
+    invs = [dict(r) for r in conn.execute("SELECT * FROM org_invoices ORDER BY CASE WHEN status='PAID' THEN 1 ELSE 0 END, id DESC").fetchall()]
+    st.markdown("### \U0001f9fe Facturation & Extensions Multi-Postes (Back-Office)")
+    if not invs:
+        st.info("Aucune facture d'extension enregistr\u00e9e.")
+    for inv in invs:
+        is_paid = inv["status"] == "PAID"
+        c1, c2 = st.columns([4, 1])
+        lbl = "\U0001f7e2 SOLD\u00c9E" if is_paid else f"\U0001f534 IMPAY\u00c9E ({inv['status']})"
+        nt = f" | Justificatif : `{inv['receipt_note']}`" if inv.get("receipt_note") else ""
+        c1.markdown(f"**{inv['invoice_ref']}** \u2014 **{inv['org_name']}** (`{inv['org_id']}`) | `{inv['old_seats']} \u2192 {inv['new_seats']} postes` | **`{float(inv['amount_tnd']):,.3f} DT`** | {lbl}{nt}")
+        if not is_paid and c2.button("\u2705 Valider Paiement", type="primary", key=f"adm_pay_{inv['id']}"):
+            conn.execute("UPDATE org_invoices SET status='PAID', paid_at=? WHERE id=?", (datetime.now().strftime("%Y-%m-%d %H:%M:%S"), inv["id"]))
+            conn.commit()
+            st.rerun()
     conn.close()
