@@ -75,6 +75,35 @@ def run_daily_bvmt_sync(db_path: str = "data/bvmt.db") -> dict:
             if items:
                 c_intra = sqlite3.connect(db_path)
                 c_intra.execute("CREATE TABLE IF NOT EXISTS intraday_ref (ticker TEXT PRIMARY KEY, date TEXT, close REAL, prev_close REAL, change_pct REAL, volume REAL DEFAULT 0)")
+                # --- Surcharge officielle temps reel via API Optiq BVMT (78 titres exacts) ---
+                try:
+                    optiq_items = market_sync.fetch_optiq_market_snapshot(force_refresh=True)
+                    if optiq_items:
+                        by_tk = {str(x.get("ticker", "")).upper(): x for x in items if x.get("ticker")}
+                        today_iso = datetime.now().strftime("%Y-%m-%d")
+                        for oit in optiq_items:
+                            ref = oit.get("referentiel") or {}
+                            tk_o = str(ref.get("ticker") or "").strip().upper()
+                            if not tk_o:
+                                continue
+                            qty_o = float(oit.get("quantity") or 0)
+                            last_o = float(oit.get("last") or 0)
+                            prev_o = float(oit.get("close") or 0)
+                            px_o = last_o if last_o > 0 else prev_o
+                            chg_o = float(oit.get("change") or 0) if qty_o > 0 else 0.0
+                            if px_o > 0:
+                                by_tk[tk_o] = {
+                                    "ticker": tk_o,
+                                    "date": today_iso,
+                                    "close": px_o,
+                                    "prev_close": prev_o if prev_o > 0 else px_o,
+                                    "change_pct": round(chg_o, 2),
+                                    "volume": qty_o,
+                                }
+                        items = list(by_tk.values())
+                except Exception as _e_optiq:
+                    print("WARN Optiq:", _e_optiq)
+
                 for q in items:
                     tk_i = str(q.get("ticker") or "").strip().upper()
                     dt_i = str(q.get("date") or datetime.now().strftime("%Y-%m-%d"))[:10]
