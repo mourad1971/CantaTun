@@ -114,7 +114,7 @@ def _run_budget_simulator_3_proposals(budget_tnd, capacity_profile, account_type
     for col in ["close", "perf_3m", "volatility"]:
         if col in df_s.columns:
             df_s[col] = df_s[col].apply(lambda x: _safe_num(x, 0.0))
-    df_s = df_s[(df_s["close"] > 0) & (df_s["avg_cap"] >= 5000) & (df_s["volatility"] > 0.1)]
+    df_s = df_s[(df_s["close"] > 0) & (df_s["avg_cap"] >= 5000) & (df_s["volatility"] > 0.1) & (~df_s["ticker"].isin(["PX1", "TUNINDEX", "TUNINDEX20"]))]
     top_low_vol = df_s.sort_values(by=["volatility", "perf_3m"], ascending=[True, False]).head(5).to_dict("records")
     top_perf = df_s.sort_values(by=["perf_3m"], ascending=False).head(5).to_dict("records")
 
@@ -220,7 +220,7 @@ def _generate_ai_answer(prompt: str, df_kb: pd.DataFrame, macros: dict) -> str:
     inf_val = str(macros.get("tn_infl", "5,6 %"))
 
     non_cotees = {"APPLE": "Apple Inc. (NASDAQ)", "TUNISIE TELECOM": "Tunisie Telecom (non cotee BVMT)", "GOOGLE": "Google / Alphabet", "MICROSOFT": "Microsoft", "TESLA": "Tesla"}
-    if not found_tickers:
+    if True:
         for kw, lbl in non_cotees.items():
             if kw in q_up:
                 return f"### ⚠️ Valeur non cotée sur la BVMT\n\n**{lbl}** ne figure pas dans la base officielle de la Bourse de Tunis suivie par **βTAQ.AI**."
@@ -360,7 +360,7 @@ def render_ai_agent_page(db_path: str = "data/bvmt.db"):
         st.session_state["ai_chat_history"].append({"role": "assistant", "content": ans})
 
     st.markdown("""<style>
-    div[data-testid="stDownloadButton"] > button, div[data-testid="stDownloadButton"] > button * {
+    html body [data-testid="stAppViewContainer"] div[data-testid="stDownloadButton"] button, html body [data-testid="stAppViewContainer"] div[data-testid="stDownloadButton"] [data-testid="stBaseButton-primary"], html body [data-testid="stAppViewContainer"] div[data-testid="stDownloadButton"] button * {
         background-color: #0B192C !important; color: #FFFFFF !important; -webkit-text-fill-color: #FFFFFF !important;
         border: 1.5px solid #D4AF37 !important; border-radius: 8px !important; font-weight: 700 !important;
     }
