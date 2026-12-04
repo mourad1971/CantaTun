@@ -8,7 +8,7 @@ import streamlit as st
 def _current_user_id():
     """Identifiant de l'utilisateur connecté, ou None. Aucun repli sur un autre compte."""
     try:
-        uid = st.session_state.get("active_uid")
+        uid = st.session_state.get("active_uid") or (st.session_state.get("auth_user") or {}).get("id")
         return int(uid) if uid is not None else None
     except (TypeError, ValueError):
         return None
@@ -33,15 +33,14 @@ def _bridge_context(db_path: str, ticker: str) -> dict:
     return ctx
 
 
-@st.cache_data(ttl=900, show_spinner=False)
-@st.cache_data(ttl=300)
+@st.cache_data(ttl=300, show_spinner=False)
 def _load_ai_knowledge_base(db_path: str = "data/bvmt.db"):
     conn = sqlite3.connect(db_path)
     try:
         comp = pd.read_sql_query("SELECT ticker, name, COALESCE(sector, 'Autres') AS sector FROM companies", conn)
         prices = pd.read_sql_query("SELECT ticker, date, close, volume FROM prices ORDER BY date ASC", conn)
         try:
-            macros = dict((r, (r, r)) for r in conn.execute("SELECT code, label, valeur FROM macro_benchmarks").fetchall())
+            macros = {str(r[0]).lower(): r[2] for r in conn.execute("SELECT code, label, valeur FROM macro_benchmarks").fetchall()}
         except Exception as _e:
             macros = {}
     finally:
