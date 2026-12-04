@@ -95,39 +95,64 @@ LIBRARY_BY_LEVEL = {
 
 
 def _build_library_polycopie_pdf(level: int) -> bytes:
-    lib = LIBRARY_BY_LEVEL[level]
+    import textwrap, unicodedata
+    from datetime import datetime
+    from fpdf import FPDF
+
+    def _asc(s: str) -> str:
+        s = str(s).replace("?", "-").replace("?", "-").replace("?", "x").replace("?", "'")
+        return unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode("ascii").strip()
+
+    lib = LIBRARY_BY_LEVEL.get(level, LIBRARY_BY_LEVEL[1])
     pdf = FPDF()
+    pdf.alias_nb_pages()
     pdf.add_page()
     pdf.set_fill_color(11, 25, 44)
-    pdf.rect(0, 0, 210, 26, "F")
+    pdf.rect(0, 0, 210, 28, "F")
+    pdf.set_fill_color(212, 175, 55)
+    pdf.rect(0, 28, 210, 1.5, "F")
+    pdf.set_xy(10, 6)
+    pdf.set_text_color(212, 175, 55)
+    pdf.set_font("Symbol", "", 18)
+    pdf.cell(4.5, 9, "b", new_x="RIGHT", new_y="TOP")
+    pdf.set_font("Helvetica", "B", 16)
+    pdf.cell(14.5, 9, "TAQ", new_x="RIGHT", new_y="TOP")
+    pdf.set_text_color(16, 185, 129)
+    pdf.cell(11, 9, ".AI", new_x="RIGHT", new_y="TOP")
     pdf.set_text_color(255, 255, 255)
-    pdf.set_font("Helvetica", "B", 13)
-    pdf.cell(0, 12, _clean_pdf_txt(lib["titre"]), new_x="LMARGIN", new_y="NEXT")
-    pdf.set_font("Helvetica", "", 9.5)
-    pdf.cell(0, 6, f"Support Pedagogique Officiel | BETAQ.AI - Bourse, Technologie & Analyse Quantitative | Edition {datetime.now().strftime('%Y')}", new_x="LMARGIN", new_y="NEXT")
+    pdf.set_font("Helvetica", "B", 10.5)
+    pdf.cell(0, 9, f"  |  ACADEMIE FINANCE & BOURSE - CFA LEVEL {level}", new_x="LMARGIN", new_y="NEXT")
+    pdf.set_x(10)
+    pdf.set_font("Helvetica", "", 8.5)
+    pdf.set_text_color(203, 213, 225)
+    pdf.cell(0, 6, f"Support Pedagogique Officiel | www.btaq.tn | Edition : {datetime.now().strftime('%d/%m/%Y')}", new_x="LMARGIN", new_y="NEXT")
     pdf.ln(8)
+
+    pdf.set_font("Helvetica", "B", 12)
+    pdf.set_text_color(11, 25, 44)
+    for seg in textwrap.wrap(_asc(lib["titre"]), width=82):
+        pdf.set_x(10); pdf.cell(0, 7, seg, new_x="LMARGIN", new_y="NEXT")
+    pdf.ln(3)
+
     for chap_t, chap_txt in lib["fiches"]:
-        pdf.set_font("Helvetica", "B", 11)
-        pdf.set_text_color(30, 58, 138)
-        pdf.set_x(10); pdf.multi_cell(0, 6, _clean_pdf_txt(chap_t))
+        pdf.set_font("Helvetica", "B", 10.5)
+        pdf.set_text_color(11, 25, 44)
+        for seg in textwrap.wrap(_asc(chap_t), width=85):
+            pdf.set_x(10); pdf.cell(0, 6.5, seg, new_x="LMARGIN", new_y="NEXT")
         pdf.set_font("Helvetica", "", 9.5)
         pdf.set_text_color(30, 41, 59)
-        pdf.set_x(10); pdf.multi_cell(0, 5.2, chap_txt)
+        for seg in textwrap.wrap(_asc(chap_txt), width=92):
+            pdf.set_x(10); pdf.cell(0, 5.5, seg, new_x="LMARGIN", new_y="NEXT")
         pdf.ln(3)
-    pdf.ln(2)
-    pdf.set_font("Helvetica", "B", 11)
-    pdf.set_text_color(15, 23, 42)
-    pdf.cell(0, 7, "Bibliographie & Textes de Reference :", new_x="LMARGIN", new_y="NEXT")
-    pdf.set_font("Helvetica", "", 9)
-    for ref_t, ref_d in lib["references"]:
-        pdf.set_x(10); pdf.multi_cell(0, 5, f"- {ref_t} : {ref_d}")
-    pdf.ln(6)
+
+    pdf.ln(4)
     pdf.set_draw_color(212, 175, 55)
     pdf.line(10, pdf.get_y(), 200, pdf.get_y())
     pdf.ln(2)
     pdf.set_font("Helvetica", "I", 8)
     pdf.set_text_color(100, 116, 139)
-    pdf.multi_cell(0, 5, "2026 BETAQ.AI - 01 Rue 13 Aout 1956, Carthage Byrsa, 2025 Tunis | www.btaq.tn | contact@btaq.tn")
+    pdf.set_x(10)
+    pdf.cell(0, 5, "2026 bTAQ.AI - 01 Rue 13 Aout 1956, Carthage Byrsa, 2025 Tunis | www.btaq.tn | contact@btaq.tn", new_x="LMARGIN", new_y="NEXT")
     return bytes(pdf.output())
 
 
