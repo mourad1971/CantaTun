@@ -142,11 +142,14 @@ def fetch_equities_quotes(known_tickers: list = None, db_path: str = "data/bvmt.
                 _vdt = tds.pop(0)
                 cl_s = tds.pop(0)
                 var_s = tds.pop(0) if tds else "0"
-                nom = nom_raw.upper().strip()
-                tk = name_to_ticker.get(nom)
+                nom = re.sub(r"[^A-Z0-9 ]", " ", nom_raw.upper()).strip()
+                nom = re.sub(r"\s+", " ", nom)
+                nom_compact = nom.replace(" ", "")
+                tk = name_to_ticker.get(nom) or name_to_ticker.get(nom_compact)
                 if not tk:
-                    for k_nm, v_tk in name_to_ticker.items():
-                        if len(k_nm) >= 4 and (k_nm == nom or nom.startswith(k_nm + " ")):
+                    for k_nm, v_tk in sorted(name_to_ticker.items(), key=lambda x: len(x[0]), reverse=True):
+                        k_c = re.sub(r"[^A-Z0-9]", "", k_nm)
+                        if len(k_c) >= 4 and (k_c == nom_compact or nom_compact.startswith(k_c) or k_c.startswith(nom_compact)):
                             tk = v_tk
                             break
                 if tk:
@@ -156,7 +159,7 @@ def fetch_equities_quotes(known_tickers: list = None, db_path: str = "data/bvmt.
                         found[tk] = {
                             "ticker": tk, "date": today_str,
                             "open": op or cl, "high": hi or cl, "low": lo or cl,
-                            "close": cl, "prev_close": prev_c, "volume": vol,
+                            "close": cl, "prev_close": prev_c, "volume": (_to_f(_vdt) or vol or 0.0),
                             "change_pct": var_p or 0.0
                         }
     except Exception:
