@@ -131,38 +131,74 @@ def get_unread_count(user_id: int, role: str) -> int:
 @st.cache_data(ttl=120, show_spinner=False)
 def generate_daily_recap_and_radar() -> dict:
     try:
-        with _get_conn() as conn:
-            df_p = pd.read_sql_query(
-                "SELECT p.ticker, p.date, p.close, p.volume, c.name FROM prices p LEFT JOIN companies c ON p.ticker = c.ticker WHERE p.ticker NOT IN ('PX1', 'PX20', 'UNIM') AND p.close IS NOT NULL ORDER BY p.ticker, p.date ASC",
-                conn,
+        from datetime import datetime
+        import market_sync
+        today_str = datetime.now().strftime("%Y-%m-%d")
+        time_str = datetime.now().strftime("%H:%M")
+
+        # 1. Priorite au flux temps reel Optiq BVMT (://tunis-stockexchange.com)
+        snap = market_sync.fetch_optiq_market_snapshot(force_refresh=True)
+        quotes = (snap or {}).get("quotes") or (snap or {}).get("stocks") or []
+        if isinstance(quotes, dict):
+            quotes = [{"ticker": k, **v} if isinstance(v, dict) else {"ticker": k, "close": v} for k, v in quotes.items()]
+
+        live_rows = []
+        for q in quotes:
+            tk = str(q.get("ticker") or q.get("code") or "").strip().upper()
+            px = float(q.get("close") or q.get("last") or q.get("cours") or 0)
+            var = float(q.get("var_pct") or q.get("variation") or q.get("pct") or 0)
+            nm = str(q.get("name") or q.get("label") or tk).strip()
+            if tk and px > 0 and tk not in ("PX1", "TUNINDEX", "TUNINDEX20"):
+                live_rows.append({"ticker": tk, "name": nm, "close": px, "var_pct": var})
+
+        if len(live_rows) >= 5:
+            df_live = pd.DataFrame(live_rows)
+            gainers = df_live[df_live["var_pct"] > 0].sort_values("var_pct", ascending=False).head(3)
+            losers = df_live[df_live["var_pct"] < 0].sort_values("var_pct", ascending=True).head(3)
+            tun_v = str((snap or {}).get("tunindex") or "").strip()
+            tun_var = str((snap or {}).get("tunindex_var") or "").strip()
+            if not tun_v:
+                mac = market_sync.fetch_macro_indices()
+                tun_v = str(mac.get("tunindex", "N/A"))
+                tun_var = str(mac.get("tunindex_var", ""))
+            tun_txt = f"{tun_v} pts ({tun_var}) au {today_str} ({time_str} Tunis ? Flux Live BVMT)"
+            g_lines = [f"? **{r['ticker']}** ({r['name']}) : `{r['close']:.3f} TND` ({r['var_pct']:+.2f}%)" for _, r in gainers.iterrows()]
+            l_lines = [f"? **{r['ticker']}** ({r['name']}) : `{r['close']:.3f} TND` ({r['var_pct']:+.2f}%)" for _, r in losers.iterrows()]
+            summary = (
+                f"?? **Radar Quotidien BVMT ? {today_str} ({time_str})**\n"
+                f"**Tunindex :** {tun_txt}\n\n"
+                f"?? **Top Hausses (Temps R?el) :**\n" + ("\n".join(g_lines) if g_lines else "? N/A") + "\n\n"
+                f"?? **Top Baisses (Temps R?el) :**\n" + ("\n".join(l_lines) if l_lines else "? N/A")
             )
-            idx_rows = conn.execute("SELECT date, close FROM prices WHERE ticker = 'PX1' ORDER BY date DESC LIMIT 2").fetchall()
+            return {"date": today_str, "tunindex": tun_txt, "top_gainers": gainers.to_dict("records"), "top_losers": losers.to_dict("records"), "summary": summary}
+    except Exception:
+        pass
 
-        tun_txt = "N/A"
-        last_date = datetime.now().strftime("%Y-%m-%d")
-        if len(idx_rows) >= 1:
-            d0, c0 = idx_rows[0]["date"], float(idx_rows[0]["close"])
-            last_date = str(d0)
-            if len(idx_rows) >= 2 and float(idx_rows[1]["close"]) != 0:
-                c1 = float(idx_rows[1]["close"])
-                var_idx = ((c0 - c1) / c1) * 100.0
-                tun_txt = f"{c0:,.2f} pts ({var_idx:+.2f}%) au {d0}"
-            else:
-                tun_txt = f"{c0:,.2f} pts au {d0}"
-
+    # 2. Repli automatique sur la base SQLite (seance cloturee)
+    try:
+        with _get_conn() as conn:
+            last_d_row = conn.execute("SELECT MAX(date) FROM prices").fetchone()
+            last_date = last_d_row[0] if (last_d_row and last_d_row[0]) else datetime.now().strftime("%Y-%m-%d")
+            s_row = conn.execute("SELECT value FROM app_settings WHERE key='last_tunindex'").fetchone()
+            v_row = conn.execute("SELECT value FROM app_settings WHERE key='last_tunindex_var'").fetchone()
+            tun_txt = f"{s_row[0] if s_row else 'N/A'} pts ({v_row[0] if v_row else ''}) au {last_date}"
+            df_p = pd.read_sql_query("""
+                SELECT p.ticker, c.name, p.date, p.close
+                FROM prices p LEFT JOIN companies c ON p.ticker = c.ticker
+                WHERE p.date >= (SELECT date FROM prices GROUP BY date ORDER BY date DESC LIMIT 1 OFFSET 1)
+                ORDER BY p.ticker, p.date ASC
+            """, conn)
         if df_p.empty:
-            return {"date": last_date, "tunindex": tun_txt, "top_gainers": [], "top_losers": [], "summary": f"📊 Radar BVMT ({last_date}) — Tunindex : {tun_txt}"}
-
+            return {"date": last_date, "tunindex": tun_txt, "top_gainers": [], "top_losers": [], "summary": f"?? Radar BVMT ({last_date}) ? Tunindex : {tun_txt}"}
         df_p["prev_close"] = df_p.groupby("ticker")["close"].shift(1)
         latest = df_p.groupby("ticker").tail(1).copy()
         latest = latest[latest["prev_close"].notna() & (latest["prev_close"] > 0)].copy()
         latest["var_pct"] = ((latest["close"] - latest["prev_close"]) / latest["prev_close"]) * 100.0
         gainers = latest.sort_values("var_pct", ascending=False).head(3)
         losers = latest.sort_values("var_pct", ascending=True).head(3)
-
-        g_lines = [f"• **{r['ticker']}** ({r['name'] or r['ticker']}) : `{r['close']:.3f} TND` ({r['var_pct']:+.2f}%)" for _, r in gainers.iterrows()]
-        l_lines = [f"• **{r['ticker']}** ({r['name'] or r['ticker']}) : `{r['close']:.3f} TND` ({r['var_pct']:+.2f}%)" for _, r in losers.iterrows()]
-        summary = f"📊 **Radar Quotidien BVMT — {last_date}**\n**Tunindex :** {tun_txt}\n\n🟢 **Top Hausses :**\n" + ("\n".join(g_lines) if g_lines else "• N/A") + "\n\n🔴 **Top Baisses :**\n" + ("\n".join(l_lines) if l_lines else "• N/A")
+        g_lines = [f"? **{r['ticker']}** ({r['name'] or r['ticker']}) : `{r['close']:.3f} TND` ({r['var_pct']:+.2f}%)" for _, r in gainers.iterrows()]
+        l_lines = [f"? **{r['ticker']}** ({r['name'] or r['ticker']}) : `{r['close']:.3f} TND` ({r['var_pct']:+.2f}%)" for _, r in losers.iterrows()]
+        summary = f"?? **Radar Quotidien BVMT ? {last_date}**\n**Tunindex :** {tun_txt}\n\n?? **Top Hausses :**\n" + ("\n".join(g_lines) if g_lines else "? N/A") + "\n\n?? **Top Baisses :**\n" + ("\n".join(l_lines) if l_lines else "? N/A")
         return {"date": last_date, "tunindex": tun_txt, "top_gainers": gainers.to_dict("records"), "top_losers": losers.to_dict("records"), "summary": summary}
     except Exception as exc:
         return {"date": datetime.now().strftime("%Y-%m-%d"), "tunindex": "Indisponible", "top_gainers": [], "top_losers": [], "summary": f"Radar indisponible ({exc})."}
