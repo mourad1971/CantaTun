@@ -3,6 +3,12 @@ from datetime import datetime
 from fpdf import FPDF
 import streamlit as st
 
+
+def _clean_pdf_txt(s: str) -> str:
+    s = str(s).replace("?", "-").replace("?", "-").replace("?", "x").replace("?", "'").replace("?", '"').replace("?", '"')
+    s = "".join(ch for ch in s if ord(ch) < 256)
+    return s.strip()
+
 LIBRARY_BY_LEVEL = {
     1: {
         "titre": "Bibliothèque Académique — CFA Level I (Fondamentaux & Marché Tunisien)",
@@ -92,21 +98,21 @@ def _build_library_polycopie_pdf(level: int) -> bytes:
     lib = LIBRARY_BY_LEVEL[level]
     pdf = FPDF()
     pdf.add_page()
-    pdf.set_fill_color(30, 58, 138)
+    pdf.set_fill_color(11, 25, 44)
     pdf.rect(0, 0, 210, 26, "F")
     pdf.set_text_color(255, 255, 255)
     pdf.set_font("Helvetica", "B", 13)
-    pdf.cell(0, 12, lib["titre"].encode("latin-1", "replace").decode("latin-1"), new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(0, 12, lib["titre"], new_x="LMARGIN", new_y="NEXT")
     pdf.set_font("Helvetica", "", 9.5)
-    pdf.cell(0, 6, f"Support Pedagogique Officiel | BVMT Analytics Pro | Edition {datetime.now().strftime('%Y')}", new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(0, 6, f"Support Pedagogique Officiel | BTAQ.AI - Bourse, Technologie & Analyse Quantitative | Edition {datetime.now().strftime('%Y')}", new_x="LMARGIN", new_y="NEXT")
     pdf.ln(8)
     for chap_t, chap_txt in lib["fiches"]:
         pdf.set_font("Helvetica", "B", 11)
         pdf.set_text_color(30, 58, 138)
-        pdf.set_x(10); pdf.multi_cell(0, 6, chap_t.encode("latin-1", "replace").decode("latin-1"))
+        pdf.set_x(10); pdf.multi_cell(0, 6, _clean_pdf_txt(chap_t))
         pdf.set_font("Helvetica", "", 9.5)
         pdf.set_text_color(30, 41, 59)
-        pdf.set_x(10); pdf.multi_cell(0, 5.2, chap_txt.encode("latin-1", "replace").decode("latin-1"))
+        pdf.set_x(10); pdf.multi_cell(0, 5.2, chap_txt)
         pdf.ln(3)
     pdf.ln(2)
     pdf.set_font("Helvetica", "B", 11)
@@ -114,7 +120,14 @@ def _build_library_polycopie_pdf(level: int) -> bytes:
     pdf.cell(0, 7, "Bibliographie & Textes de Reference :", new_x="LMARGIN", new_y="NEXT")
     pdf.set_font("Helvetica", "", 9)
     for ref_t, ref_d in lib["references"]:
-        pdf.set_x(10); pdf.multi_cell(0, 5, f"- {ref_t} : {ref_d}".encode("latin-1", "replace").decode("latin-1"))
+        pdf.set_x(10); pdf.multi_cell(0, 5, f"- {ref_t} : {ref_d}")
+    pdf.ln(6)
+    pdf.set_draw_color(212, 175, 55)
+    pdf.line(10, pdf.get_y(), 200, pdf.get_y())
+    pdf.ln(2)
+    pdf.set_font("Helvetica", "I", 8)
+    pdf.set_text_color(100, 116, 139)
+    pdf.multi_cell(0, 5, "2026 BTAQ.AI - 01 Rue 13 Aout 1956, Carthage Byrsa, 2025 Tunis | www.btaq.tn | contact@btaq.tn")
     return bytes(pdf.output())
 
 
@@ -202,7 +215,7 @@ def _ensure_base_library_pdfs(doc_dir: str):
         fp = os.path.join(doc_dir, fn)
         if not os.path.exists(fp):
             pdf = FPDF(); pdf.add_page(); pdf.set_font("Helvetica", "B", 13); pdf.cell(0, 10, tit, ln=True); pdf.ln(3); pdf.set_font("Helvetica", "", 10)
-            for l in lns: pdf.set_x(10); pdf.multi_cell(0, 6, l); pdf.ln(1)
+            for l in lns: pdf.set_x(10); pdf.multi_cell(0, 6, _clean_pdf_txt(l); pdf.ln(1))
             pdf.output(fp)
 
 def _sync_official_portals_pdfs(doc_dir: str):
@@ -359,4 +372,3 @@ def render_cfa_library_tab(unlocked_level: int):
             st.markdown(f"**{ref_t}**")
             st.caption(ref_d)
     render_library_documents_and_glossary(is_admin=(st.session_state.get("auth_user", {}).get("role") == "admin"))
-
