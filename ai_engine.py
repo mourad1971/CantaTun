@@ -30,13 +30,13 @@ def run_ai_analysis(ticker: str, horizon_days: int = 15, db_path: str = "data/bv
     finally:
         conn.close()
 
-    if df.empty or len(df) < 15:
+    if df.empty or len(df) < 2:
         return None
 
     df["close"] = pd.to_numeric(df["close"], errors="coerce")
     df["volume"] = pd.to_numeric(df["volume"], errors="coerce").fillna(0.0)
     df = df.dropna(subset=["close"]).reset_index(drop=True)
-    if len(df) < 15:
+    if len(df) < 2:
         return None
 
     closes = df["close"].values
@@ -66,7 +66,7 @@ def run_ai_analysis(ticker: str, horizon_days: int = 15, db_path: str = "data/bv
     # 2. Rendements logarithmiques filtres (evite la sous-estimation du risque sur jours sans volume)
     all_log_rets = np.diff(np.log(np.maximum(closes, 1e-6)))
     active_mask = vols[1:] > 0
-    active_rets = all_log_rets[active_mask] if np.sum(active_mask) >= 10 else all_log_rets
+    active_rets = all_log_rets[active_mask] if np.sum(active_mask) >= 3 else all_log_rets
 
     # Derive hybride : tendance de fond (60%) + momentum recent EWMA (40%)
     mu_long = float(np.mean(all_log_rets[-min(120, len(all_log_rets)):]))
@@ -338,5 +338,4 @@ def run_bvmt_backtest(ticker: str, horizon_days: int = 15, db_path: str = "data/
         "mape": mape,
         "verdict": verdict,
     }
-
 
