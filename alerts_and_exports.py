@@ -102,8 +102,10 @@ def _build_stock_pdf(db_path: str, ticker: str) -> bytes:
             self.rect(0, 30, 210, 1.5, "F")
             self.set_xy(10, 6)
             self.set_text_color(212, 175, 55)
+            self.set_font("Symbol", "", 17)
+            self.cell(4.5, 10, "b", new_x="RIGHT", new_y="TOP")
             self.set_font("Helvetica", "B", 16)
-            self.cell(26, 10, "BTAQ.AI", new_x="RIGHT", new_y="TOP")
+            self.cell(23, 10, "TAQ.AI", new_x="RIGHT", new_y="TOP")
             self.set_text_color(255, 255, 255)
             self.set_font("Helvetica", "B", 12)
             self.cell(0, 10, f" | NOTE DE SYNTHESE BOURSIERE : {r['Code']}", new_x="LMARGIN", new_y="NEXT")
@@ -119,7 +121,7 @@ def _build_stock_pdf(db_path: str, ticker: str) -> bytes:
             self.line(10, self.get_y(), 200, self.get_y())
             self.set_font("Helvetica", "I", 8)
             self.set_text_color(100, 116, 139)
-            self.cell(165, 8, "2026 BTAQ.AI - 01 Rue 13 Aout 1956, Carthage Byrsa, 2025 Tunis | www.btaq.tn | contact@btaq.tn", align="L")
+            self.cell(165, 8, "2026 BETAQ.AI (bTAQ.AI) - 01 Rue 13 Aout 1956, Carthage Byrsa, 2025 Tunis | www.btaq.tn | contact@btaq.tn", align="L")
             self.cell(0, 8, f"Page {self.page_no()}/{{nb}}", align="R")
 
     pdf = BTAQPDF()
@@ -148,7 +150,7 @@ def _build_stock_pdf(db_path: str, ticker: str) -> bytes:
     pdf.ln(8)
     pdf.set_font("Helvetica", "I", 8.5)
     pdf.set_text_color(100, 116, 139)
-    pdf.multi_cell(0, 5, "Avertissement reglementaire : Document genere automatiquement a titre purement informatif par BTAQ.AI - Bourse, Technologie & Analyse Quantitative (www.btaq.tn | contact@btaq.tn). Ne constitue pas un conseil en investissement personnalise.")
+    pdf.multi_cell(0, 5, "Avertissement reglementaire : Document genere automatiquement a titre purement informatif par BETAQ.AI - Bourse, Technologie & Analyse Quantitative (www.btaq.tn | contact@btaq.tn). Ne constitue pas un conseil en investissement personnalise.")
     return bytes(pdf.output())
 
 
