@@ -63,6 +63,65 @@ def _safe_num(val, default=0.0):
     except Exception:
         return default
 
+def _run_budget_simulator_3_proposals(budget_tnd, capacity_profile, account_type, horizon_years, df_kb, macros):
+    import sqlite3 as _sq
+    bct = _safe_num(macros.get("bct", 7.0), 7.0)
+    inf = _safe_num(macros.get("inflation", 5.6), 5.6)
+
+    if "CEA" in account_type:
+        law_block = (
+            "#### \u2696\ufe0f Cadre L\u00e9gal & Fiscal Tunisien \u2014 Compte \u00c9pargne en Actions (CEA)\n"
+            "- **Avantage fiscal (Loi de Finances / IRPP) :** D\u00e9duction des sommes d\u00e9pos\u00e9es de l'assiette imposable (dans la limite des plafonds l\u00e9gaux en vigueur, sous r\u00e9serve du minimum d'imp\u00f4t).\n"
+            "- **R\u00e8gle d'affectation obligatoire :** Minimum **80 %** investis en actions cot\u00e9es \u00e0 la BVMT (ou parts de FCP CEA) et reliquat en BTA / liquidit\u00e9s.\n"
+            "- **Contrainte de d\u00e9tention :** Blocage des fonds pendant **5 ans** \u00e0 compter du 1er janvier de l'ann\u00e9e suivant celle du d\u00e9p\u00f4t."
+        )
+    else:
+        law_block = (
+            "#### \u2696\ufe0f Cadre L\u00e9gal & Fiscal Tunisien \u2014 Compte Titres Ordinaire (CTO)\n"
+            "- **Libert\u00e9 totale & Liquidit\u00e9 :** Aucun blocage de dur\u00e9e ni contrainte minimale d'investissement en actions (0 % \u00e0 100 % libre).\n"
+            "- **Fiscalit\u00e9 des dividendes :** Retenue \u00e0 la source lib\u00e9ratoire de **10 %** sur les dividendes distribu\u00e9s par les soci\u00e9t\u00e9s cot\u00e9es tunisiennes.\n"
+            "- **Plus-values de cession :** Exon\u00e9ration sous conditions de d\u00e9tention ou imposition au taux sp\u00e9cifique applicable."
+        )
+
+    df_s = df_kb.copy()
+    for col in ["close", "perf_3m", "volatility"]:
+        if col in df_s.columns:
+            df_s[col] = df_s[col].apply(lambda x: _safe_num(x, 0.0))
+    df_s = df_s[df_s["close"] > 0]
+    top_low_vol = df_s.sort_values(by=["volatility", "perf_3m"], ascending=[True, False]).head(5).to_dict("records")
+    top_perf = df_s.sort_values(by=["perf_3m"], ascending=False).head(5).to_dict("records")
+
+    opcvm_list = []
+    try:
+        _c = _sq.connect("data/bvmt.db")
+        _rows = _c.execute("SELECT name, manager, perf_1y FROM opcvm WHERE date = (SELECT MAX(date) FROM opcvm) ORDER BY perf_1y DESC").fetchall()
+        _c.close()
+        _cea = [r for r in _rows if "cea" in str(r[0]).lower()]
+        opcvm_list = (_cea[:3] if _cea else _rows[:3]) if "CEA" in account_type else _rows[:3]
+    except Exception:
+        pass
+
+    w_core, w_fcp, w_dyn = (0.50, 0.35, 0.15) if "Prudent" in capacity_profile else ((0.25, 0.25, 0.50) if "Dynamique" in capacity_profile else (0.40, 0.35, 0.25))
+
+    p1_lines = "\n".join([f"  - **{r['ticker']}** ({r['name']}) : **{(budget_tnd / max(1, len(top_low_vol))):,.2f} TND** ({100/max(1,len(top_low_vol)):.0f}%) | Cours `{r['close']:.3f} TND` | Volatilit\u00e9 `{r['volatility']:.1f}%`" for r in top_low_vol])
+    fcp_lines = "\n".join([f"  - **{r[0]}** (*{r[1]}*) : **{(budget_tnd * w_fcp / max(1, len(opcvm_list))):,.2f} TND** | Perf. 1 an : **{_safe_num(r[2]):+.3f} %**" for r in opcvm_list]) if opcvm_list else "  - Allocation FCP / OPCVM selon disponibilit\u00e9"
+    act_hyb_lines = "\n".join([f"  - **{r['ticker']}** ({r['name']}) : **{(budget_tnd * (1 - w_fcp) / max(1, len(top_low_vol[:3]))):,.2f} TND** | Cours `{r['close']:.3f} TND`" for r in top_low_vol[:3]])
+    p3_txt = (
+        f"  - **Socle D\u00e9fensif ({w_core*100:.0f}%) :** {', '.join([r['ticker'] for r in top_low_vol[:2]])} (**{budget_tnd * w_core:,.2f} TND**)\n"
+        f"  - **Poche OPCVM ({w_fcp*100:.0f}%) :** {opcvm_list[0][0] if opcvm_list else 'FCP CEA'} (**{budget_tnd * w_fcp:,.2f} TND**)\n"
+        f"  - **Moteur Croissance ({w_dyn*100:.0f}%) :** {', '.join([r['ticker'] for r in top_perf[:2]])} (**{budget_tnd * w_dyn:,.2f} TND**)"
+    )
+
+    return (
+        f"### \U0001f9ee Simulation IA \u03b2TAQ.AI \u2014 3 Propositions ({budget_tnd:,.2f} TND | {account_type})\n"
+        f"**Param\u00e8tres :** Budget **{budget_tnd:,.2f} TND** | Profil **{capacity_profile}** | Horizon **{horizon_years} ans** | BCT `{bct:.2f}%` | Inflation `{inf:.2f}%`\n\n"
+        f"{law_block}\n\n---\n"
+        f"#### \U0001f947 Proposition 1 : Portefeuille Direct Actions BVMT (Faible Volatilit\u00e9)\n{p1_lines}\n\n"
+        f"#### \U0001f948 Proposition 2 : Strat\u00e9gie Hybride (Actions BVMT + OPCVM / FCP)\n{act_hyb_lines}\n{fcp_lines}\n\n"
+        f"#### \U0001f949 Proposition 3 : Allocation C\u0153ur / Satellite ({capacity_profile})\n{p3_txt}\n\n"
+        f"*\u26a0\ufe0f Frais d'interm\u00e9diation BVMT estim\u00e9s : ~0,60 % par ordre. Simulation quantitative \u00e0 titre informatif.*"
+    )
+
 def _generate_ai_answer(prompt: str, df_kb: pd.DataFrame, macros: dict) -> str:
     if df_kb.empty:
         return "La base de données de marché est actuellement vide. Veuillez lancer une synchronisation."
@@ -214,8 +273,28 @@ def render_ai_agent_page(db_path: str = "data/bvmt.db"):
         quick_q = "Quel secteur privilégier avec le taux BCT actuel ?"
     if b4.button("🛡️ Valeurs les plus stables", width='stretch'):
         quick_q = "Quelles sont les valeurs à faible risque les plus stables ?"
-    if st.button("🩺 Auditer mon Compte Virtuel (CTO / CEA) en temps réel", type="primary", width='stretch'):
-        quick_q = "Audite mon compte virtuel"
+    col_audit_btn, col_sim_btn = st.columns(2)
+    with col_audit_btn:
+        if st.button("\U0001fa7a Auditer mon Compte Virtuel (CTO / CEA) en temps r\u00e9el", type="primary", width="stretch"):
+            quick_q = "Audite mon compte virtuel"
+    with col_sim_btn:
+        if st.button("\U0001f680 Simulateur IA : Budget, Capacit\u00e9s & 3 Propositions (CTO / CEA)", type="secondary", width="stretch"):
+            st.session_state["show_ai_budget_sim"] = not st.session_state.get("show_ai_budget_sim", False)
+    if st.session_state.get("show_ai_budget_sim", False):
+        with st.container(border=True):
+            st.markdown("#### \U0001f9ee Simulateur IA de Budget, Capacit\u00e9s Financi\u00e8res & Lois CTO / CEA")
+            sc1, sc2, sc3, sc4 = st.columns(4)
+            with sc1:
+                sim_budget = st.number_input("Budget (TND)", min_value=500.0, max_value=5000000.0, value=25000.0, step=1000.0, key="sim_btaq_budget")
+            with sc2:
+                sim_cap = st.selectbox("Capacit\u00e9 & Profil", ["Prudent (S\u00e9curit\u00e9)", "\u00c9quilibr\u00e9 (Croissance)", "Dynamique (Alpha)"], index=1, key="sim_btaq_cap")
+            with sc3:
+                sim_acc = st.selectbox("Nature du Compte", ["CEA (D\u00e9fiscalisation IRPP)", "CTO (Liquidit\u00e9 Libre)"], key="sim_btaq_acc")
+            with sc4:
+                sim_hor = st.slider("Horizon (ans)", 1, 15, 5, key="sim_btaq_hor")
+            if st.button("\u2728 G\u00e9n\u00e9rer mes 3 Propositions & Analyse Fiscale", type="primary", width="stretch", key="run_sim_btaq_btn"):
+                st.session_state["sim_btaq_payload"] = (sim_budget, sim_cap, sim_acc, sim_hor)
+                quick_q = f"Simulation IA Budget {sim_budget:,.0f} TND | {sim_acc} | {sim_cap} ({sim_hor} ans)"
 
     if "ai_chat_history" not in st.session_state:
         st.session_state["ai_chat_history"] = [
@@ -229,7 +308,10 @@ def render_ai_agent_page(db_path: str = "data/bvmt.db"):
         st.session_state["ai_chat_history"].append({"role": "user", "content": final_q})
         try:
             q_low = final_q.lower()
-            if any(k in q_low for k in ["audite", "audit", "mon compte", "mon portefeuille", "mon cea", "mes positions"]):
+            if st.session_state.get("sim_btaq_payload") and "simulation ia budget" in q_low:
+                    _sb, _sc, _sa, _sh = st.session_state.pop("sim_btaq_payload")
+                    ans = _run_budget_simulator_3_proposals(_sb, _sc, _sa, _sh, df_kb, macros)
+                elif any(k in q_low for k in ["audite", "audit", "mon compte", "mon portefeuille", "mon cea", "mes positions"]):
                 ans = _audit_user_virtual_portfolio(db_path, df_kb, macros)
             else:
                 ans = _generate_ai_answer(final_q, df_kb, macros)
