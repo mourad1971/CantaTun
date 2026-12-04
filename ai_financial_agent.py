@@ -359,21 +359,42 @@ def render_ai_agent_page(db_path: str = "data/bvmt.db"):
 
         st.session_state["ai_chat_history"].append({"role": "assistant", "content": ans})
 
-    for msg in st.session_state["ai_chat_history"]:
-        with st.chat_message(msg["role"]):
-            st.markdown(msg["content"])
+    st.markdown("""<style>
+    div[data-testid="stDownloadButton"] > button, div[data-testid="stDownloadButton"] > button * {
+        background-color: #0B192C !important; color: #FFFFFF !important; -webkit-text-fill-color: #FFFFFF !important;
+        border: 1.5px solid #D4AF37 !important; border-radius: 8px !important; font-weight: 700 !important;
+    }
+    </style>""", unsafe_allow_html=True)
+
+    hist = st.session_state.get("ai_chat_history", [])
+    if len(hist) >= 3:
+        c_lbl, c_rst = st.columns([4, 1.3])
+        c_lbl.markdown(f"**💬 Dernière demande :** *{hist[-2]['content']}*")
+        if c_rst.button("🗑️ Réinitialiser le chat", type="primary", width="stretch", key="btn_rst_ia"):
+            st.session_state["ai_chat_history"] = [hist[0]]
+            st.rerun()
+        with st.chat_message("assistant"):
+            st.markdown(hist[-1]["content"])
+        if len(hist) > 3:
+            with st.expander(f"📜 Historique précédent ({(len(hist)-3)//2})", expanded=False):
+                for idx in range(len(hist) - 4, 0, -2):
+                    st.markdown(f"**Q :** {hist[idx]['content']}")
+                    st.markdown(hist[idx + 1]["content"])
+                    st.markdown("---")
+    else:
+        with st.chat_message("assistant"):
+            st.markdown(hist[0]["content"])
 
     st.divider()
-    # Bouton Export PDF si un rapport d'audit existe dans l'historique
-    last_audit = next((m["content"] for m in reversed(st.session_state.get("ai_chat_history", [])) if "Audit Quantitatif de votre Compte Virtuel" in m.get("content", "")), None)
+    last_audit = next((m["content"] for m in reversed(hist) if "Audit Quantitatif de votre Compte Virtuel" in m.get("content", "")), None)
     if last_audit:
         pdf_bytes = _build_audit_pdf_bytes(last_audit)
         st.download_button(
-            label="📄 Télécharger le Rapport d'Audit IA (PDF)",
+            label="📄 Télécharger le Rapport d'Audit IA (PDF βTAQ.AI)",
             data=pdf_bytes,
             file_name=f"Audit_Portefeuille_BTAQ_AI_{pd.Timestamp.now().strftime('%Y%m%d_%H%M')}.pdf",
             mime="application/pdf",
-            type="secondary",
+            type="primary",
             width='stretch',
             key="dl_audit_pdf_btn"
         )
