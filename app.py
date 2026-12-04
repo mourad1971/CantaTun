@@ -2187,3 +2187,25 @@ div[data-testid="stDownloadButton"] > button span {
     color: #FFFFFF !important;
 }
 </style>""", unsafe_allow_html=True)
+
+
+st.markdown('''<style>
+html body [data-testid="stAppViewContainer"] div[data-testid="stDownloadButton"] > button,
+html body [data-testid="stAppViewContainer"] [data-testid="stDownloadButton"] button {
+    background-color: #0B192C !important;
+    background: #0B192C !important;
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+    border: 1.5px solid #D4AF37 !important;
+    border-radius: 8px !important;
+    opacity: 1 !important;
+}
+html body [data-testid="stAppViewContainer"] div[data-testid="stDownloadButton"] > button *,
+html body [data-testid="stAppViewContainer"] [data-testid="stDownloadButton"] button *,
+html body [data-testid="stAppViewContainer"] [data-testid="stDownloadButton"] button p,
+html body [data-testid="stAppViewContainer"] [data-testid="stDownloadButton"] button span {
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+    opacity: 1 !important;
+}
+</style>''', unsafe_allow_html=True)
