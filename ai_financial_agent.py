@@ -639,10 +639,10 @@ def _build_audit_pdf_bytes(markdown_text: str) -> bytes:
         elif clean.startswith("Audit Quantitatif") or clean.startswith("Plan d'Arbitrage") or clean.startswith("Detail de vos"):
             pdf.set_font("Helvetica", "B", 11)
             pdf.set_text_color(11, 25, 44)
-            pdf.multi_cell(0, 6.5, clean)
+            pdf.set_x(10); pdf.multi_cell(190, 6.5, clean, new_x="LMARGIN", new_y="NEXT")
             pdf.set_font("Helvetica", "", 9.5)
             pdf.set_text_color(30, 41, 59)
         else:
             pdf.set_font("Helvetica", "", 9.5)
-            pdf.multi_cell(0, 5.5, clean)
+            pdf.set_x(10); pdf.multi_cell(190, 5.5, clean, new_x="LMARGIN", new_y="NEXT")
     return bytes(pdf.output())
