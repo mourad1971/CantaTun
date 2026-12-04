@@ -102,9 +102,9 @@ def _build_library_polycopie_pdf(level: int) -> bytes:
     pdf.rect(0, 0, 210, 26, "F")
     pdf.set_text_color(255, 255, 255)
     pdf.set_font("Helvetica", "B", 13)
-    pdf.cell(0, 12, lib["titre"], new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(0, 12, _clean_pdf_txt(lib["titre"]), new_x="LMARGIN", new_y="NEXT")
     pdf.set_font("Helvetica", "", 9.5)
-    pdf.cell(0, 6, f"Support Pedagogique Officiel | BTAQ.AI - Bourse, Technologie & Analyse Quantitative | Edition {datetime.now().strftime('%Y')}", new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(0, 6, f"Support Pedagogique Officiel | BETAQ.AI - Bourse, Technologie & Analyse Quantitative | Edition {datetime.now().strftime('%Y')}", new_x="LMARGIN", new_y="NEXT")
     pdf.ln(8)
     for chap_t, chap_txt in lib["fiches"]:
         pdf.set_font("Helvetica", "B", 11)
@@ -127,7 +127,7 @@ def _build_library_polycopie_pdf(level: int) -> bytes:
     pdf.ln(2)
     pdf.set_font("Helvetica", "I", 8)
     pdf.set_text_color(100, 116, 139)
-    pdf.multi_cell(0, 5, "2026 BTAQ.AI - 01 Rue 13 Aout 1956, Carthage Byrsa, 2025 Tunis | www.btaq.tn | contact@btaq.tn")
+    pdf.multi_cell(0, 5, "2026 BETAQ.AI - 01 Rue 13 Aout 1956, Carthage Byrsa, 2025 Tunis | www.btaq.tn | contact@btaq.tn")
     return bytes(pdf.output())
 
 
