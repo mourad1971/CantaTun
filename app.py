@@ -953,7 +953,7 @@ try:
 except Exception:
     pass
 user_role = current_user["role"] if current_user.get("role") in ("admin", "moderator", "pro", "free") else "free"
-ROLE_BADGES = {"admin": "🛡️ Administrateur", "moderator": "🛠️ Modérateur", "pro": "⭐ Abonné Pro", "free": "👤 Visiteur"}
+ROLE_BADGES = {"admin": "🛡️ Administrateur", "moderator": "🛠️ Modérateur", "institutionnel": "🏛️ Institutionnel", "pro": "⭐ Abonné Pro", "free": "👤 Visiteur"}
 st.sidebar.success(f"**{current_user['full_name']}**\n\nRôle : {ROLE_BADGES.get(user_role, user_role)}")
 if st.sidebar.button("🚪 Déconnexion", width='stretch'):
     _clear_persistent_session()
