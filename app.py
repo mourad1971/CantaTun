@@ -1347,21 +1347,21 @@ elif page == "Accueil":
                     st.caption(f"Aucun état financier annuel enregistré pour {fiche_ticker} (importable via '⚙️ Administration des données').")
 
     st.markdown("---")
-    with st.expander("\U0001f91d Devenir Annonceur / Partenaire B2B ? Offre Multi-Postes & Espaces Publicitaires", expanded=False):
+    with st.expander("\U0001f91d Devenir Annonceur / Partenaire B2B — Offre Multi-Postes & Espaces Publicitaires", expanded=False):
         p1, p2 = st.columns([1.2, 1.2])
-        p1.markdown("**\U0001f465 Abonnement Multi-Postes Institutionnel**\n- **Pack 5 postes : 149 TND HT/mois** (49 TND base + 20 TND/poste)\n- Extension par tranches de 5 sieges (remise degressive jusqu'a **-25 %**)\n- Covariance lissee (\u03bb = 0,4), 108 OPCVM/CEA, simulateur CTO/CEA")
-        p2.markdown("**\U0001f4e2 Espaces Publicitaires & Sponsoring B2B (Tarifs HT)**\n- **Banniere Header Premium** : 950 TND/mois (2 420 TND/trim.)\n- **Sponsoring Module 108 OPCVM / CEA** : 750 TND/mois\n- **Pave Lateral Navigation** : 550 TND/mois | **Pack Integral** : 1 850 TND/mois")
+        p1.markdown("**\U0001f465 Abonnement Multi-Postes Institutionnel**\n- **Pack 5 postes : 149 TND HT/mois** (49 TND base + 20 TND/poste)\n- Extension par tranches de 5 sièges (remise dégressive jusqu'a **-25 %**)\n- Covariance lissée (\u03bb = 0,4), 108 OPCVM/CEA, simulateur CTO/CEA")
+        p2.markdown("**\U0001f4e2 Espaces Publicitaires & Sponsoring B2B (Tarifs HT)**\n- **Bannière Header Premium** : 950 TND/mois (2 420 TND/trim.)\n- **Sponsoring Module 108 OPCVM / CEA** : 750 TND/mois\n- **Pavé Latéral Navigation** : 550 TND/mois | **Pack Intégral** : 1 850 TND/mois")
         with st.form("form_b2b_partner", clear_on_submit=True):
             f1, f2, f3 = st.columns([1.2, 1.2, 1.3])
-            p_org = f1.text_input("Societe / Institution", placeholder="Ex: Amen Invest / Tunisie Valeurs")
+            p_org = f1.text_input("Société / Institution", placeholder="Ex: Amen Invest / Tunisie Valeurs")
             p_mail = f2.text_input("Email professionnel", placeholder="contact@institution.tn")
-            p_need = f3.selectbox("Formule souhaitee", ["Essai Multi-Postes 7 jours (5 sieges)", "Banniere Header Premium (950 TND/mois)", "Sponsoring Module OPCVM (750 TND/mois)", "Pave Lateral Navigation (550 TND/mois)", "Pack Partenaire Integral (1 850 TND/mois)"])
+            p_need = f3.selectbox("Formule souhaitée", ["Essai Multi-Postes 7 jours (5 sièges)", "Bannière Header Premium (950 TND/mois)", "Sponsoring Module OPCVM (750 TND/mois)", "Pavé Latéral Navigation (550 TND/mois)", "Pack Partenaire Integral (1 850 TND/mois)"])
             if st.form_submit_button("\U0001f4e9 Demander une activation / reservation"):
                 if p_org.strip() and "@" in p_mail:
                     with sqlite3.connect("data/bvmt.db") as _cp:
                         _cp.execute("CREATE TABLE IF NOT EXISTS partner_inquiries(id INTEGER PRIMARY KEY AUTOINCREMENT, org TEXT, email TEXT, offer TEXT, created_at TEXT)")
                         _cp.execute("INSERT INTO partner_inquiries(org, email, offer, created_at) VALUES (?,?,?,datetime('now'))", (p_org.strip(), p_mail.strip(), p_need))
-                    st.success("Demande enregistree. L'equipe betaTAQ.AI vous recontacte sous 24h.")
+                    st.success("Demande enregistrée. L'équipe betaTAQ.AI vous recontacte sous 24h.")
                 else:
                     st.warning("Veuillez renseigner le nom de votre societe et un email professionnel valide.")
 
