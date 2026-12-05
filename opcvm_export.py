@@ -1,4 +1,5 @@
-﻿import io, pandas as pd
+from compliance_footer import append_pedagogical_sheet_row as _append_ped_row
+import io, pandas as pd
 from openpyxl.styles import Font, PatternFill, Alignment
 from openpyxl.utils import get_column_letter
 
