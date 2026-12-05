@@ -2050,6 +2050,8 @@ elif page == "IA Prévisionnelle":
     import ai_engine
     r = ai_engine.run_ai_analysis(ai_tk, ai_hor)
     if r:
+        if len(r.get('closes', [])) < 40:
+            st.warning(f"⚠️ **Historique court ({len(r.get('closes', []))} séances / 40 minimum recommandées) :** projection purement indicative sur **{r['ticker']}**.")
         st.info(f"**Synthèse IA ({r['ticker']}) :** {r['synthese']}")
         k1, k2, k3, k4 = st.columns(4)
         k1.metric("Score IA", f"{r['score_ia']} / 100")
@@ -2082,7 +2084,9 @@ elif page == "IA Prévisionnelle":
         import ai_engine
         return ai_engine.scan_bvmt_opportunities(list(tks_tuple), horizon_days=hor)
 
-    df_scan = _cached_ai_scan(tuple(sorted(t for t in tickers if t.upper() not in ('PX1', 'PX2', 'TUNINDEX', 'TUNINDEX20'))), ai_hor)
+    import risque_bvmt as _rb_scan
+    _valid_tks = tuple(sorted(t for t in tickers if t.upper() not in ('PX1', 'PX2', 'TUNINDEX', 'TUNINDEX20') and _rb_scan.diagnostic_titre(t).get('nb_jours', 0) >= 40))
+    df_scan = _cached_ai_scan(_valid_tks, ai_hor)
     if not df_scan.empty:
         st.markdown("#### 🟢 Top 10 Meilleurs Scores IA")
         st.dataframe(df_scan.head(10), width='stretch', hide_index=True)
