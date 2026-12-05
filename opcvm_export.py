@@ -34,7 +34,7 @@ def _style_and_autofit(ws, df: pd.DataFrame):
             elif "Perf" in col_name:
                 cell.number_format = '+0.00"%";-0.00"%";0.00"%"'
 
-def build_opcvm_excel(df_all: pd.DataFrame) -> bytes:
+def build_opcvm_excel(df_all: pd.DataFrame, sim_df: pd.DataFrame = None) -> bytes:
     d = df_all.copy()
     d["R\u00e9gime (CEA / Mixte / Libre)"] = d.apply(_map_groupe_3, axis=1) if not d.empty else pd.Series(dtype=str)
     cols = ["R\u00e9gime (CEA / Mixte / Libre)", "ISIN", "Fonds", "Gestionnaire", "Cat\u00e9gorie CMF", "VL (TND)", "Perf 1 an %", "Perf 3 ans %", "MAJ"]
@@ -49,6 +49,8 @@ def build_opcvm_excel(df_all: pd.DataFrame) -> bytes:
             ("Mixte", d[d["R\u00e9gime (CEA / Mixte / Libre)"] == "Mixte"]),
             ("Libre", d[d["R\u00e9gime (CEA / Mixte / Libre)"] == "Libre"]),
         ]
+        if sim_df is not None and not sim_df.empty:
+            sheets.append(("Simulation_CEA_2026", sim_df))
         for sname, sdf in sheets:
             sdf.to_excel(writer, sheet_name=sname, index=False)
             _style_and_autofit(writer.sheets[sname], sdf)
