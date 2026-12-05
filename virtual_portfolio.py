@@ -1,3 +1,4 @@
+from compliance_footer import render_pedagogical_notice as _render_ped_notice
 import sqlite3
 from datetime import datetime
 import pandas as pd
@@ -281,3 +282,5 @@ def render_virtual_account_page(user_id: int, tickers_list: list):
         conn.execute("DELETE FROM virtual_transactions WHERE user_id = ?", (user_id,))
         conn.execute("UPDATE virtual_accounts SET cash_balance = initial_cash, updated_at = ? WHERE user_id = ?", (datetime.now().strftime("%Y-%m-%d %H:%M:%S"), user_id))
         conn.commit(); conn.close(); st.rerun()
+
+    _render_ped_notice()
