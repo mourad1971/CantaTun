@@ -1,4 +1,4 @@
-﻿import threading
+import threading
 import db_security
 import hashlib as _hl_sec, re as _re_sec
 import os
@@ -906,12 +906,12 @@ if "auth_user" not in st.session_state or st.session_state["auth_user"] is None:
                 reg_pw2 = pc2.text_input("Confirmer le mot de passe *", type="password")
                 st.caption("🔒 Exigence de sécurité : minimum **10 caractères**, incluant **1 majuscule**, **1 minuscule**, **1 chiffre** et **1 caractère spécial** (ex: `@`, `#`, `!`, `$`).")
 
-                import captcha_security as _cap_sec
+        import captcha_security as _cap_sec
         _cap_user = _cap_sec.render_visual_captcha_widget()
         _otp_code_in = st.text_input("📧 Code OTP reçu par e-mail (6 chiffres — requis après 1er clic)", max_chars=6, key="reg_otp_in")
         _consent = legal_footer.render_signup_consent()
 
-                if st.form_submit_button("Créer mon compte sécurisé", type="primary", width='stretch'):
+        if st.form_submit_button("Créer mon compte sécurisé", type="primary", width='stretch'):
             _cap_ok, _cap_msg = _cap_sec.verify_visual_captcha(_cap_user)
             if not _consent.get("accepted"):
                 st.error("⚠️ Acceptez les 6 Chartes de Gouvernance βTAQ.AI (v2.0 - 2026).")
