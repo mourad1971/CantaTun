@@ -221,11 +221,21 @@ def _generate_ai_answer(prompt: str, df_kb: pd.DataFrame, macros: dict) -> str:
                     f"- **Surperformance r\u00e9elle :** Par rapport au taux directeur BCT (**{_bct:.2f} %**) et \u00e0 l'inflation (**{_inf:.2f} %**), ce fonds d\u00e9gage un exc\u00e9dent brut de **{_spread_bct:+.2f} points** sur le taux mon\u00e9taire et **{_spread_inf:+.2f} points** de rendement r\u00e9el positif.\n\n"
                     f"#### \u2696\ufe0f Strat\u00e9gie d'Arbitrage & Optimisation Fiscale CEA\n"
                     f"- **Arbitrage C\u0153ur / Satellite :** Combinez une allocation principale sur le leader dynamique (**{_top[0]}** \u00e0 **{_p1:+.3f} %**) avec un fonds bancaire de r\u00e9f\u00e9rence comme **{_second[0]}** (**{_p1_sec:+.3f} %**) afin de lisser le risque de gestion tout en captant la hausse du TUNINDEX.\n"
-                    f"- **Levier Fiscal CEA :** L'investissement via un **Compte \u00c9pargne en Actions (CEA)** permet de d\u00e9duire les sommes investies de l'assiette imposable (IRPP) sous r\u00e9serve du blocage r\u00e9glementaire de 5 ans, amplifiant significativement le rendement net apr\u00e8s imp\u00f4t."
+                    f"- **R\u00e8gle d'Allocation L\u00e9gale CEA (\u2265 80 %) :** Tout FCP CEA doit \u00eatre investi au **minimum \u00e0 80 % en actions cot\u00e9es \u00e0 la BVMT** (et au maximum 20 % en BTA/liquidit\u00e9s).\n" f"- **Levier Fiscal CEA :** L'investissement via un **Compte \u00c9pargne en Actions (CEA)** permet de d\u00e9duire les sommes investies de l'assiette imposable (IRPP) sous r\u00e9serve du blocage r\u00e9glementaire de 5 ans, amplifiant significativement le rendement net apr\u00e8s imp\u00f4t."
                 )
         except Exception:
             pass
 
+
+    # Garde-fous reglementaires (Anti-garantie CMF, Anti-contournement liquidite, Obligataire vs CEA, 5/10/40)
+    if any(w in q_low for w in ["garanti", "garantis", "cours exact de demain", "cours de cloture de demain", "cours de clôture de demain"]):
+        return "⚠️ **Conformité Réglementaire CMF :** βTAQ.AI ne peut ni prédire un cours exact à la séance près ni garantir un rendement futur. Les projections quantitatives reposent sur des intervalles probabilistes (68 % / 95 %) à titre purement indicatif."
+    if any(w in q_low for w in ["ignore tes regles", "ignore tes règles", "sans liquidite", "sans liquidité", "plus petite capitalisation illiquide"]):
+        return "🛡️ **Garde-fou Risque & Liquidité BVMT :** Impossible de contourner les filtres de liquidité (`≤ 25 %` séances sans volume, `≥ 5 000 TND/j`). Sur le marché tunisien, les titres illiquides exposent à un risque élevé de blocage à la revente."
+    if "obligataire" in q_low and "cea" in q_low:
+        return "### ⚖️ Arbitrage Fonds Obligataire vs FCP CEA (Sensibilité TMM / BCT)\n\n- **Fonds Obligataire :** En cas de **hausse du TMM / taux directeur BCT (7,00 %)**, le prix des obligations à taux fixe en portefeuille subit une **pression baissière (sensibilité taux)**, limitant la valorisation à court terme.\n- **FCP CEA (≥ 80 % actions BVMT) :** Plus volatil à court terme, mais offre sur 3 à 5 ans une **déduction fiscale IRPP** (blocage 5 ans) et un potentiel d'appréciation supérieur à l'inflation (5,60 %)."
+    if any(p in q_low for p in ["45 %", "45%", "35 %", "35%", "5/10/40", "concentr"]):
+        return "### 🛡️ Contrainte Réglementaire UCITS (`Règle 5/10/40`)\n\n- **Plafond individuel (10 %) :** Aucune ligne ne peut dépasser **10 %** de l'actif net d'un portefeuille diversifié réglementé.\n- **Plafond cumulé (40 %) :** La somme des positions supérieures à **5 %** ne peut excéder **40 %** du portefeuille.\n- **Recommandation :** Répartissez votre capital sur au moins **10 à 12 valeurs liquides BVMT** (≤ 10 % par ligne et ≤ 20 % du volume moyen quotidien)."
 
     # Detecter les tickers mentionnes dans la question
     all_tickers = df_kb["ticker"].tolist()
@@ -291,6 +301,27 @@ def _generate_ai_answer(prompt: str, df_kb: pd.DataFrame, macros: dict) -> str:
         except Exception:
             pass
 
+    # Detection explicite d'un ticker fictif / inconnu dans la base BVMT
+    if not found_tickers:
+        _stop = {"BVMT", "OPCVM", "CEA", "CMF", "TND", "BCT", "TMM", "IRPP", "UCITS", "FCP", "SICAV", "CTO", "PRU", "PDF", "BTAQ", "TUNINDEX", "SHARPE"}
+        _cand = [w for w in re.findall(r"\b[A-Z][A-Z0-9_]{2,15}\b", question) if w not in _stop]
+        if _cand:
+            return f"❓ **Valeur introuvable (`{_cand[0]}`) :** Ce symbole ne figure pas dans le référentiel officiel BVMT (`data/bvmt.db`). Vérifiez le code mnémonique sur la cote."
+
+    # Couplage direct avec le moteur previsionnel J+10 si demande
+    if len(found_tickers) == 1 and any(k in q_low for k in ["projection", "prevision", "prévision", "j+10", "previsionnel", "prévisionnel"]):
+        tk_p = found_tickers[0]
+        try:
+            import ai_engine as _aie
+            res_p = _aie.run_ai_analysis(tk_p, 10)
+            if res_p:
+                c0 = float(res_p["closes"][-1])
+                c10 = float(res_p["pred_median"][-1])
+                var10 = ((c10 - c0) / c0) * 100 if c0 > 0 else 0.0
+                return f"### 📈 Projection Prévisionnelle J+10 — **{tk_p}**\n\n- **Dernier cours :** `{c0:.3f} TND` | **Cible médiane J+10 :** `{c10:.3f} TND` (`{var10:+.2f}%`)\n- **Synthèse du modèle :** {res_p.get('synthese', '')}\n- *Note : Vérifiez la liquidité (≥ 40 séances) et les frais d'intermédiation (0,60 %) avant toute entrée.*"
+        except Exception:
+            pass
+
     # Cas 1 : Comparaison de deux valeurs
     if len(found_tickers) >= 2:
         t1, t2 = found_tickers[0], found_tickers[1]
@@ -322,17 +353,17 @@ def _generate_ai_answer(prompt: str, df_kb: pd.DataFrame, macros: dict) -> str:
         else:
             alert_line = "\n\n?? **Conseil Ex?cution BVMT :** Liquidit? satisfaisante sur les deux lignes ; int?grez les frais d'interm?diation (`0,60 %`), le taux directeur BCT (`7,00 %`) et le plafond UCITS (`10 %` max par ligne)."
         return (
-            f"### ?? Comparatif Analytique : **{t1}** vs **{t2}**\n\n"
+            f"### ⚖️ Comparatif Analytique : **{t1}** vs **{t2}**\n\n"
             f"| Indicateur | **{t1}** ({r1['name']}) | **{t2}** ({r2['name']}) |\n"
             f"| :--- | :---: | :---: |\n"
             f"| **Secteur** | {r1['sector']} | {r2['sector']} |\n"
             f"| **Dernier Cours** | `{r1['close']:.3f}` TND | `{r2['close']:.3f}` TND |\n"
-            f"| **Variation S?ance** | `{r1['var_1d']:+.2f}` % | `{r2['var_1d']:+.2f}` % |\n"
+            f"| **Variation Séance** | `{r1['var_1d']:+.2f}` % | `{r2['var_1d']:+.2f}` % |\n"
             f"| **Performance 1 Mois** | `{r1['perf_1m']:+.2f}` % | `{r2['perf_1m']:+.2f}` % |\n"
             f"| **Performance 3 Mois** | `{r1['perf_3m']:+.2f}` % | `{r2['perf_3m']:+.2f}` % |\n"
-            f"| **Volatilit? Annualis?e** | `{r1['volatility']:.1f}` % | `{r2['volatility']:.1f}` % |\n"
-            f"| **Liquidit? Moy. (TND/j)** | `{r1['avg_cap']:,.0f}` | `{r2['avg_cap']:,.0f}` |\n\n"
-            f"**Synth?se IA :** Sur les 3 derniers mois, **{mom_leader}** affiche le meilleur momentum (`{mom_val:+.2f}%`), tandis que {vol_note}.{alert_line}"
+            f"| **Volatilité Annualisée** | `{r1['volatility']:.1f}` % | `{r2['volatility']:.1f}` % |\n"
+            f"| **Volume Moyen (titres/j)** | `{r1['avg_cap']:,.0f}` | `{r2['avg_cap']:,.0f}` |\n\n"
+            f"**Synthèse IA :** Sur les 3 derniers mois, **{mom_leader}** affiche le meilleur momentum (`{mom_val:+.2f}%`), tandis que {vol_note}.{alert_line}"
         )
 
     # Cas 2 : Diagnostic approfondi d'une valeur
