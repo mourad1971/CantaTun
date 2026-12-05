@@ -1,4 +1,5 @@
-﻿import streamlit as st
+from compliance_footer import render_pedagogical_notice as _render_ped_notice
+import streamlit as st
 import pandas as pd
 
 def calculer_irpp_tunisie_2026(revenu_imposable: float) -> float:
@@ -25,7 +26,7 @@ def render_public_cea_simulator():
     st.markdown("""
     <div style="background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); padding: 20px 24px; border-radius: 12px; color: white; margin-bottom: 16px;">
         <div style="font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: #93c5fd; font-weight: 700;">Fiscalit\u00e9 Boursi\u00e8re Tunisienne \u2022 Loi de Finances 2026</div>
-        <h2 style="margin: 4px 0 6px 0; color: white; font-size: 1.5rem;">\U0001f9ee Simulateur d'Avantages Fiscaux : CEA vs CTO</h2>
+        <div style="margin: 4px 0 6px 0; color: #FFFFFF !important; font-size: 1.5rem; font-weight: 700;">\U0001f9ee Simulateur d'Avantages Fiscaux : CEA vs CTO</div>
         <p style="margin: 0; color: #e2e8f0; font-size: 0.9rem;">Calculez votre \u00e9conomie d'imp\u00f4t (IRPP) gr\u00e2ce au Compte \u00c9pargne en Actions (plafond 100 000 DT/an, minimum d'imp\u00f4t 45 %) pour un Salari\u00e9 ou une Profession Lib\u00e9rale.</p>
     </div>
     """, unsafe_allow_html=True)
@@ -104,10 +105,26 @@ def render_public_cea_simulator():
             {"Crit\u00e8re (Loi Tunisienne 2026)": "Disponibilit\u00e9 des fonds", "CTO Classique": "Libre \u00e0 tout moment", "CEA (Compte \u00c9pargne Actions)": "Blocage 5 ans (hors ann\u00e9e de versement)"},
             {"Crit\u00e8re (Loi Tunisienne 2026)": "Frais de courtage BVMT estim\u00e9s (0,60 %)", "CTO Classique": f"{versement_cea * 0.006:,.2f} DT".replace(",", " "), "CEA (Compte \u00c9pargne Actions)": f"{versement_cea * 0.006:,.2f} DT".replace(",", " ")},
         ])
-        st.dataframe(df_comp, use_container_width=True, hide_index=True)
+        st.dataframe(df_comp, width='stretch', hide_index=True)
 
         if is_salarie:
             st.caption(f"D\u00e9tail salari\u00e9 : Brut {revenu_brut:,.0f} DT \u2212 CNSS (9,68 %) {cnss:,.2f} DT \u2212 Frais pro (10 %, max 2 000 DT) {frais_pro:,.2f} DT \u2212 Famille {ded_fam:,.0f} DT = Assiette {assiette_initiale:,.2f} DT.".replace(",", " "))
         else:
             st.caption(f"D\u00e9tail profession lib\u00e9rale : Revenu net {revenu_brut:,.0f} DT \u2212 Famille {ded_fam:,.0f} DT = Assiette {assiette_initiale:,.2f} DT.".replace(",", " "))
 
+
+    try:
+        import sqlite3 as _sq_cea
+        _con = _sq_cea.connect("data/bvmt.db")
+        _df_fcp = pd.read_sql_query("SELECT isin AS ISIN, name AS Fonds, manager AS Gestionnaire, vl AS 'VL (TND)', perf_1y AS 'Perf 1 an %', perf_3y AS 'Perf 3 ans %' FROM opcvm WHERE cea_eligible = 1 ORDER BY perf_1y DESC LIMIT 4", _con)
+        _con.close()
+        if not _df_fcp.empty and versement_cea > 0:
+            st.markdown("---")
+            st.markdown("#### 🎯 Allocation Recommandée sur les FCP CEA Éligibles (≥ 80 % Actions BVMT)")
+            _w = [0.40, 0.30, 0.20, 0.10][:len(_df_fcp)]
+            _df_fcp["Allocation (DT)"] = [round(versement_cea * w, 2) for w in _w]
+            st.dataframe(_df_fcp, width="stretch", hide_index=True)
+    except Exception:
+        pass
+
+    _render_ped_notice()
