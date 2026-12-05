@@ -94,7 +94,9 @@ def fetch_stock_history(ticker: str, name: str) -> pd.DataFrame:
     except Exception:
         return pd.DataFrame()
 
-def fetch_opcvm_data() -> pd.DataFrame:
+from opcvm_sync import sync_all_opcvm
+
+def sync_all_opcvm() -> pd.DataFrame:
     url = "https://" + "www." + "ilboursa" + ".com/opcvm"
     try:
         r = requests.get(url, headers=HEADERS, timeout=15)
@@ -154,7 +156,7 @@ def run_daily_eod_pipeline():
         time.sleep(0.4)
     master_p = pd.concat(all_p, ignore_index=True) if all_p else pd.DataFrame()
     print("\n--- Recuperation des OPCVM ---")
-    opcvm_df = fetch_opcvm_data()
+    opcvm_df = sync_all_opcvm()
     print(f"[OK] OPCVM recuperes : {len(opcvm_df)} fonds")
     save_all_to_sqlite(master_p, opcvm_df)
     if not master_p.empty:
@@ -174,4 +176,3 @@ if __name__ == "__main__":
         scheduler.start()
     except (KeyboardInterrupt, SystemExit):
         print("\nArret.")
-
