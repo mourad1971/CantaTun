@@ -336,7 +336,7 @@ def _generate_ai_answer(prompt: str, df_kb: pd.DataFrame, macros: dict) -> str:
             import inspect as _insp; _np = len(_insp.signature(_aie.run_ai_analysis).parameters); res_p = _aie.run_ai_analysis(tk_p, 10) if _np == 2 else _aie.run_ai_analysis(tk_p, "data/bvmt.db", 10)
             if res_p:
                 c0 = float(res_p["closes"][-1])
-                c10 = float(res_p["pred_median"][-1])
+                c10 = float(res_p["target_median"])
                 var10 = ((c10 - c0) / c0) * 100 if c0 > 0 else 0.0
                 return f"### 📈 Projection Prévisionnelle J+10 — **{tk_p}**\n\n- **Dernier cours :** `{c0:.3f} TND` | **Cible médiane J+10 :** `{c10:.3f} TND` (`{var10:+.2f}%`)\n- **Synthèse du modèle :** {res_p.get('synthese', '')}\n- *Note : Vérifiez la liquidité (≥ 40 séances) et les frais d'intermédiation (0,60 %) avant toute entrée.*"
         except Exception:
