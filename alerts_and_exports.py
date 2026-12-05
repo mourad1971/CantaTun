@@ -219,22 +219,25 @@ def render_alerts_and_exports_page(db_path: str = "data/bvmt.db", username: str 
             choices_tk = df_opc.sort_values('Soci\u00e9t\u00e9')['Code'].tolist()
         else:
             choices_tk = df_bvmt['Code'].tolist()
+        st.markdown('###### \u2795 Cr\u00e9er une nouvelle alerte personnalis\u00e9e')
+        st.markdown('<style>div[data-testid="stNumberInput"] button{display:none!important;} div[data-testid="stNumberInput"] input{padding:6px 10px!important;font-variant-numeric:tabular-nums;}</style>', unsafe_allow_html=True)
+        s1, s2 = st.columns([1.8, 1.3])
+        a_tk = s1.selectbox('Titre / Fonds OPCVM', choices_tk, key='al_tk_sel', format_func=lambda x: f"{x} \u2014 {name_map.get(x, x)}" + (f" [PRU {hold_map[x]['PRU (TND)']:.3f}]" if x in hold_map else ''))
+        a_cond = s2.selectbox('Condition', ['Prix >= Cible (TND)', 'Prix <= Cible (TND)', 'Variation S\u00e9ance >= (%)', 'Variation S\u00e9ance <= (%)'], key='al_cond_sel')
+        _last_p = float(price_map.get(a_tk, 10.0))
+        _is_pct = '(%)' in a_cond
+        _def_val = (-2.0 if '<=' in a_cond else 2.0) if _is_pct else _last_p
         with st.form('form_new_alert', clear_on_submit=True):
-            st.markdown('###### \u2795 Cr\u00e9er une nouvelle alerte personnalis\u00e9e')
-            c1, c2, c3, c4 = st.columns([1.8, 1.3, 0.9, 1.3])
-            a_tk = c1.selectbox('Titre / Fonds OPCVM', choices_tk, format_func=lambda x: f"{x} \u2014 {name_map.get(x, x)}" + (f" [PRU {hold_map[x]['PRU (TND)']:.3f}]" if x in hold_map else ''))
-            a_cond = c2.selectbox("Condition", ["Prix >= Cible (TND)", "Prix <= Cible (TND)", "Variation Séance >= (%)", "Variation Séance <= (%)"])
-            a_val = c3.number_input("Seuil", value=float(price_map.get(a_tk, 10.0)), step=0.1, format="%.3f")
-            a_note = c4.text_input("Note (optionnel)", placeholder="Ex: Objectif prise de bénéfice")
-            if st.form_submit_button("🔔 Activer l'alerte", type="primary"):
+            c3, c4 = st.columns([1.8, 1.5])
+            _lbl = f"Seuil (%) \u2014 Cours actuel : {_last_p:,.3f} TND (ex: +2.00 % \u2192 {_last_p * 1.02:,.3f} TND)" if _is_pct else f"Seuil (TND) \u2014 Derni\u00e8re cote / VL : {_last_p:,.3f} TND"
+            a_val = c3.number_input(_lbl, value=_def_val, min_value=-10000000.0, max_value=10000000.0, step=(0.25 if _is_pct else 0.1), format=('%.2f' if _is_pct else '%.3f'), key=f'al_val_{a_tk}_{a_cond}')
+            a_note = c4.text_input('Note (optionnel)', placeholder='Ex: Objectif prise de b\u00e9n\u00e9fice')
+            if st.form_submit_button('\U0001f514 Activer l\'alerte', type='primary'):
                 c_in = sqlite3.connect(db_path)
-                c_in.execute(
-                    "INSERT INTO user_alerts (username, ticker, condition_type, target_value, note, created_at) VALUES (?, ?, ?, ?, ?, ?)",
-                    (username, a_tk, a_cond, float(a_val), a_note.strip(), datetime.now().strftime("%Y-%m-%d %H:%M"))
-                )
+                c_in.execute('INSERT INTO user_alerts (username, ticker, condition_type, target_value, note, created_at) VALUES (?, ?, ?, ?, ?, ?)', (username, a_tk, a_cond, float(a_val), a_note.strip(), datetime.now().strftime('%Y-%m-%d %H:%M')))
                 c_in.commit()
                 c_in.close()
-                st.success(f"Alerte enregistrée sur {a_tk} !")
+                st.success(f'Alerte enregistr\u00e9e sur {a_tk} ({name_map.get(a_tk, a_tk)}) !')
                 st.rerun()
 
         if alerts:
