@@ -76,11 +76,13 @@ def run_ai_analysis(ticker: str, horizon_days: int = 15, db_path: str = "data/bv
     mu_adj = float(np.clip(mu_hybrid, -0.0035, 0.0035))
 
     sigma = float(np.std(active_rets[-min(90, len(active_rets)):])) if len(active_rets) > 1 else 0.012
-    sigma = float(np.clip(sigma, 0.004, 0.045))
+    sigma = float(np.clip(sigma, 0.004, 0.045)) * float(np.sqrt(max(active_ratio, 0.25)))
+    if len(closes) < 40:
+        mu_adj = mu_adj * (len(closes) / 40.0)
 
     # 3. Simulation Monte-Carlo contrainte par les seuils de reservation BVMT (+/- 6.09% max/seance)
-    np.random.seed(42)
-    daily_shocks = (mu_adj - 0.5 * sigma ** 2) + sigma * np.random.normal(0, 1, (1500, horizon_days))
+    _rng = np.random.default_rng(42)
+    daily_shocks = (mu_adj - 0.5 * sigma ** 2) + sigma * _rng.normal(0, 1, (1500, horizon_days))
     # Borne logarithmique correspondant aux seuils de reservation quotidiens BVMT (~ +/- 6.09%)
     daily_shocks = np.clip(daily_shocks, -0.0628, 0.0591)
     paths = last_price * np.cumprod(np.exp(daily_shocks), axis=1)
@@ -113,7 +115,7 @@ def run_ai_analysis(ticker: str, horizon_days: int = 15, db_path: str = "data/bv
     z_p = (last_price - float(np.mean(closes[-win:]))) / max(float(np.std(closes[-win:])), 1e-6)
     v_rat = float(vols[-1]) / max(float(np.mean(vols[-win:])), 1e-6)
 
-    if active_ratio < 0.40:
+    if active_ratio < 0.75 or avg_vol_dt < 5000:
         ano = f"Titre peu liquide ({active_ratio*100:.0f}% de séances cotées) — Prudence sur l'exécution"
     elif abs(z_p) >= 2.0:
         ano = f"Écart statistique marqué (Z = {z_p:+.2f} sigma) — Risque de retour à la moyenne"
