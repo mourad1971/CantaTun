@@ -77,11 +77,14 @@ def _build_excel_workbook(db_path: str) -> bytes:
     buf = io.BytesIO()
     from opcvm_export import _style_and_autofit
     with pd.ExcelWriter(buf, engine='openpyxl') as writer:
-        df_q.to_excel(writer, sheet_name='Cotations_BVMT', index=False)
-        _style_and_autofit(writer.sheets['Cotations_BVMT'], df_q)
+        df_q_s = df_q.sort_values('Var. Séance (%)', ascending=False) if 'Var. Séance (%)' in df_q.columns else df_q
+        df_q_s.to_excel(writer, sheet_name='Cotations_BVMT', index=False)
+        _style_and_autofit(writer.sheets['Cotations_BVMT'], df_q_s)
         if not df_sec.empty:
-            df_sec.to_excel(writer, sheet_name='Statistiques_17_Secteurs', index=False)
-            _style_and_autofit(writer.sheets['Statistiques_17_Secteurs'], df_sec)
+            _scol = 'Perf. Période (%)' if 'Perf. Période (%)' in df_sec.columns else ('Var. Séance (%)' if 'Var. Séance (%)' in df_sec.columns else df_sec.columns[0])
+            df_sec_s = df_sec.sort_values(_scol, ascending=False)
+            df_sec_s.to_excel(writer, sheet_name='Statistiques_17_Secteurs', index=False)
+            _style_and_autofit(writer.sheets['Statistiques_17_Secteurs'], df_sec_s)
         if not df_opc.empty:
             df_opc.to_excel(writer, sheet_name='Palmares_OPCVM', index=False)
             _style_and_autofit(writer.sheets['Palmares_OPCVM'], df_opc)
@@ -221,9 +224,8 @@ def render_alerts_and_exports_page(db_path: str = "data/bvmt.db", username: str 
             choices_tk = df_bvmt['Code'].tolist()
         st.markdown('###### \u2795 Cr\u00e9er une nouvelle alerte personnalis\u00e9e')
         st.markdown('<style>div[data-testid="stNumberInput"] button{display:none!important;} div[data-testid="stNumberInput"] input{padding:6px 10px!important;font-variant-numeric:tabular-nums;}</style>', unsafe_allow_html=True)
-        s1, s2 = st.columns([1.8, 1.3])
-        a_tk = s1.selectbox('Titre / Fonds OPCVM', choices_tk, key='al_tk_sel', format_func=lambda x: f"{x} \u2014 {name_map.get(x, x)}" + (f" [PRU {hold_map[x]['PRU (TND)']:.3f}]" if x in hold_map else ''))
-        a_cond = s2.selectbox('Condition', ['Prix >= Cible (TND)', 'Prix <= Cible (TND)', 'Variation S\u00e9ance >= (%)', 'Variation S\u00e9ance <= (%)'], key='al_cond_sel')
+        a_tk = st.selectbox('Titre / Fonds OPCVM', choices_tk, key='al_tk_sel', format_func=lambda x: f"{x} \u2014 {name_map.get(x, x)}" + (f" [PRU {hold_map[x]['PRU (TND)']:.3f}]" if x in hold_map else ''))
+        a_cond = st.radio('Condition de d\u00e9clenchement', ['Prix >= Cible (TND)', 'Prix <= Cible (TND)', 'Variation S\u00e9ance >= (%)', 'Variation S\u00e9ance <= (%)'], horizontal=True, key='al_cond_sel')
         _last_p = float(price_map.get(a_tk, 10.0))
         _is_pct = '(%)' in a_cond
         _def_val = (-2.0 if '<=' in a_cond else 2.0) if _is_pct else _last_p
