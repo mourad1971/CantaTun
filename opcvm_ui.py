@@ -1,4 +1,5 @@
-﻿import sqlite3, pandas as pd, streamlit as st
+from compliance_footer import render_pedagogical_notice as _render_ped_notice
+import sqlite3, pandas as pd, streamlit as st
 from datetime import datetime
 import portfolio
 
@@ -104,3 +105,5 @@ def _render_cea_fiscal_simulator(df_all: pd.DataFrame):
             st.markdown("**🎯 Sélection Top 3 FCP CEA Éligibles (≥ 80 % Actions BVMT) :**")
             st.dataframe(top3[["ISIN", "Fonds", "Gestionnaire", "VL (TND)", "Perf 1 an %", "Allocation Suggérée (TND)"]], width="stretch", hide_index=True)
             st.session_state["cea_sim_export_df"] = top3[["ISIN", "Fonds", "Gestionnaire", "VL (TND)", "Perf 1 an %", "Allocation Suggérée (TND)"]]
+
+    _render_ped_notice()
