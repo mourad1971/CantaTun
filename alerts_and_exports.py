@@ -75,12 +75,16 @@ def _build_excel_workbook(db_path: str) -> bytes:
         conn.close()
 
     buf = io.BytesIO()
-    with pd.ExcelWriter(buf, engine="openpyxl") as writer:
-        df_q.to_excel(writer, sheet_name="Cotations_BVMT", index=False)
+    from opcvm_export import _style_and_autofit
+    with pd.ExcelWriter(buf, engine='openpyxl') as writer:
+        df_q.to_excel(writer, sheet_name='Cotations_BVMT', index=False)
+        _style_and_autofit(writer.sheets['Cotations_BVMT'], df_q)
         if not df_sec.empty:
-            df_sec.to_excel(writer, sheet_name="Statistiques_17_Secteurs", index=False)
+            df_sec.to_excel(writer, sheet_name='Statistiques_17_Secteurs', index=False)
+            _style_and_autofit(writer.sheets['Statistiques_17_Secteurs'], df_sec)
         if not df_opc.empty:
-            df_opc.to_excel(writer, sheet_name="Palmares_OPCVM", index=False)
+            df_opc.to_excel(writer, sheet_name='Palmares_OPCVM', index=False)
+            _style_and_autofit(writer.sheets['Palmares_OPCVM'], df_opc)
     return buf.getvalue()
 
 
