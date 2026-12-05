@@ -72,9 +72,50 @@ def _build_legal_pdf_bytes() -> bytes:
     pdf.cell(0, 7, "Editeur : bTAQ.AI (www.btaq.tn) | 01 Rue 13 Aout 1956, Carthage Byrsa, 2025 Tunis | contact@btaq.tn")
     return bytes(pdf.output())
 
+
+def build_legal_markdown() -> str:
+    return f"# GOUVERNANCE & 6 CHARTES RÉGLEMENTAIRES — βTAQ.AI ({CHARTERS_VERSION})\n\n{AVERTISSEMENT_COMPLET}\n\n" + "\n".join([
+        "- **Charte 1 (Non-Conseil & Gestion Libre) :** Loi n° 94-117 / CMF — Autonomie et responsabilité exclusive de l'utilisateur.",
+        "- **Charte 2 (Éthique & IA) :** Indépendance des scores, supervision humaine (AI Act) et prévention des abus de marché.",
+        "- **Charte 3 (Confidentialité) :** Loi organique n° 2004-63 (INPDP) & RGPD — Cloisonnement strict des portefeuilles.",
+        "- **Charte 4 (Qualité & Propriété des Données) :** Sources BVMT, CMF, BCT, INS — Interdiction d'extraction/rediffusion.",
+        "- **Charte 5 (Sécurité & PCA) :** Loi n° 2004-5 (ANCS) & ISO/IEC 27001 — TLS 1.3, isolation multi-tenant et sauvegardes.",
+        "- **Charte 6 (Usage Acceptable & LBC-FT) :** Loi organique n° 2015-26 & GAFI/CTAF — KYC institutionnel et anti-scraping.",
+    ])
+
+def build_legal_pdf() -> bytes:
+    pdf = FPDF()
+    pdf.add_page()
+    pdf.set_fill_color(11, 25, 44)
+    pdf.rect(0, 0, 210, 26, "F")
+    pdf.set_text_color(212, 175, 55)
+    pdf.set_font("Helvetica", "B", 13)
+    pdf.set_xy(14, 9)
+    pdf.cell(0, 8, f"BETAQ.AI - 6 CHARTES DE GOUVERNANCE ({CHARTERS_VERSION})")
+    pdf.set_y(32)
+    pdf.set_text_color(30, 30, 30)
+    pdf.set_font("Helvetica", "", 9.2)
+    clean_md = build_legal_markdown().replace("**", "").replace("*", "").replace("# ", "").encode("latin-1", "replace").decode("latin-1")
+    pdf.multi_cell(182, 5.0, clean_md)
+    return bytes(pdf.output())
+
+def save_signup_consent_to_db(user_email: str, consent: dict, db_path: str = "data/bvmt.db") -> None:
+    if not consent or not consent.get("accepted"):
+        return
+    conn = sqlite3.connect(db_path)
+    try:
+        conn.execute("CREATE TABLE IF NOT EXISTS legal_consents (id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT, version TEXT, accepted_at_utc TEXT)")
+        conn.execute("INSERT INTO legal_consents (email, version, accepted_at_utc) VALUES (?, ?, ?)", (user_email.strip().lower(), consent.get("version"), consent.get("timestamp_utc")))
+        conn.commit()
+    finally:
+        conn.close()
+
 def render_legal_footer():
-    st.session_state["_lf_n"] = st.session_state.get("_lf_n", 0) + 1
+    st.session_state["_lf_cnt"] = st.session_state.get("_lf_cnt", 0) + 1
+    _k = st.session_state["_lf_cnt"]
     st.markdown("---")
-    with st.expander("⚖️ Gouvernance, Chartes Légales, Éthique IA & Confidentialité — βTAQ.AI", expanded=False):
+    with st.expander(f"⚖️ Gouvernance, 6 Chartes Légales, Éthique IA, Sécurité & Conformité LBC-FT — βTAQ.AI ({CHARTERS_VERSION})", expanded=False):
         render_legal_page()
-        st.download_button("📄 Télécharger la Charte Réglementaire Complète (PDF)", data=_build_legal_pdf_bytes(), file_name="Chartes_Legales_BTAQ_AI_2026.pdf", mime="application/pdf", key=f"dl_legal_pdf_{st.session_state['_lf_n']}", width="stretch")
+        c_pdf, c_md = st.columns(2)
+        c_pdf.download_button("📄 Télécharger les 6 Chartes (PDF)", data=build_legal_pdf(), file_name="Chartes_BTAQ_AI_v2_2026.pdf", mime="application/pdf", key=f"dl_ch_pdf_{_k}", width="stretch")
+        c_md.download_button("📝 Télécharger les 6 Chartes (Markdown)", data=build_legal_markdown().encode("utf-8"), file_name="Chartes_BTAQ_AI_v2_2026.md", mime="text/markdown", key=f"dl_ch_md_{_k}", width="stretch")
