@@ -1,4 +1,4 @@
-﻿import sqlite3
+import sqlite3
 from datetime import datetime
 import pandas as pd
 import plotly.graph_objects as go
@@ -102,6 +102,12 @@ def _build_valuation_history(tx_df: pd.DataFrame, initial_cash: float, current_w
         hdf["Tunindex_%"] = 0.0
     return hdf
 def render_virtual_account_page(user_id: int, tickers_list: list):
+    try:
+        with sqlite3.connect('data/bvmt.db') as _c:
+            _op = [x[0] for x in _c.execute('SELECT DISTINCT code FROM opcvm WHERE vl IS NOT NULL').fetchall()]
+            tickers_list = sorted(set(list(tickers_list) + _op))
+    except Exception:
+        pass
     st.subheader("\U0001f3ae Compte Virtuel BVMT \u2014 Simulation R\u00e9aliste (CTO & CEA)")
 
     with st.expander("\U0001f4d8 Guide P\u00e9dagogique : Diff\u00e9rence entre CTO et CEA en Tunisie", expanded=False):
@@ -125,7 +131,7 @@ def render_virtual_account_page(user_id: int, tickers_list: list):
     new_broker = p2.slider("Commission de courtage HT (%)", 0.50, 0.80, float(min(0.80, max(0.50, acc["broker_fee_pct"]))), 0.05, key="vp_broker_pct")
     with p3:
         st.write("")
-        if st.button("\U0001f4be Appliquer", use_container_width=True, key="vp_save_cfg"):
+        if st.button("\U0001f4be Appliquer", width='stretch', key="vp_save_cfg"):
             _ft = acc["account_type"] if _has_activity else new_type
             conn = sqlite3.connect(DB_PATH)
             conn.execute("UPDATE virtual_accounts SET account_type = ?, broker_fee_pct = ?, updated_at = ? WHERE user_id = ?", (_ft, new_broker, datetime.now().strftime("%Y-%m-%d %H:%M:%S"), user_id))
@@ -204,7 +210,7 @@ def render_virtual_account_page(user_id: int, tickers_list: list):
     st.markdown("---")
     if pos_rows:
         disp_cols = ["Valeur", "Qt\u00e9", "PRU", "Cours", "Var. Jour", "Valorisation", "+/- Value", "Perf. %", "Poids"]
-        st.dataframe(pd.DataFrame(pos_rows)[disp_cols], use_container_width=True, hide_index=True)
+        st.dataframe(pd.DataFrame(pos_rows)[disp_cols], width='stretch', hide_index=True)
 
         qv1, qv2, qv3 = st.columns([1.4, 1, 1.2])
         sell_tk = qv1.selectbox("Vendre rapidement une ligne d\u00e9tenue", [p["Valeur"] for p in pos_rows], key="vp_qs_tk")
@@ -212,7 +218,7 @@ def render_virtual_account_page(user_id: int, tickers_list: list):
         sell_q = qv2.number_input("Qt\u00e9 \u00e0 vendre", min_value=1, max_value=max(1, max_q), value=max(1, max_q), key="vp_qs_q")
         with qv3:
             st.write("")
-            if st.button(f"\U0001f534 VENDRE {sell_tk} ({snap[sell_tk]['close']:.2f} DT)", use_container_width=True, key="vp_qs_btn"):
+            if st.button(f"\U0001f534 VENDRE {sell_tk} ({snap[sell_tk]['close']:.2f} DT)", width='stretch', key="vp_qs_btn"):
                 g_s = sell_q * snap[sell_tk]["close"]
                 f_s = compute_bvmt_fees(g_s, new_broker)
                 net_s = max(0.0, g_s - f_s["total_fees"])
@@ -245,7 +251,7 @@ def render_virtual_account_page(user_id: int, tickers_list: list):
             fig_cmp.add_trace(go.Scatter(x=hist_df["Date"], y=hist_df["Portefeuille_%"], mode="lines+markers", name="Portefeuille", line=dict(color="#059669", width=2.5), fill="tozeroy", fillcolor="rgba(5, 150, 105, 0.12)"))
             fig_cmp.add_trace(go.Scatter(x=hist_df["Date"], y=hist_df["Tunindex_%"], mode="lines+markers", name="Tunindex", line=dict(color="#ef4444", width=2)))
             fig_cmp.update_layout(height=300, margin=dict(l=10, r=10, t=15, b=10), yaxis_title="Perf (%)", legend=dict(orientation="h", y=1.12))
-            st.plotly_chart(fig_cmp, use_container_width=True)
+            st.plotly_chart(fig_cmp, width='stretch')
         else:
             st.caption("La courbe compar\u00e9e au Tunindex s'affichera d\u00e8s votre premier ordre.")
 
@@ -255,13 +261,13 @@ def render_virtual_account_page(user_id: int, tickers_list: list):
         values = [p["_val_raw"] for p in pos_rows] + [acc["cash_balance"]]
         fig_donut = go.Figure(data=[go.Pie(labels=labels, values=values, hole=0.55, textinfo="label+percent")])
         fig_donut.update_layout(height=320, margin=dict(l=10, r=10, t=15, b=10), showlegend=True)
-        st.plotly_chart(fig_donut, use_container_width=True)
+        st.plotly_chart(fig_donut, width='stretch')
 
     if not hist_df.empty:
         st.markdown("#### \U0001f4c5 Historique de valorisation")
         h_disp = hist_df[["Date", "Valorisation", "Perf_Jour_%"]].sort_values("Date", ascending=False).copy()
         h_disp["Perf_Jour_%"] = h_disp["Perf_Jour_%"].apply(lambda v: f"{v:+.2f}%")
-        st.dataframe(h_disp, use_container_width=True, hide_index=True)
+        st.dataframe(h_disp, width='stretch', hide_index=True)
         st.download_button("\U0001f4e5 Exporter l'historique de valorisation (CSV)", data=h_disp.to_csv(index=False).encode("utf-8-sig"), file_name=f"valorisation_virtuelle_{acc['account_type']}.csv", mime="text/csv")
 
     with st.expander("\U0001f4b0 Simulateur de Dividendes Nets (Retenue \u00e0 la source 10 %)"):
@@ -275,4 +281,3 @@ def render_virtual_account_page(user_id: int, tickers_list: list):
         conn.execute("DELETE FROM virtual_transactions WHERE user_id = ?", (user_id,))
         conn.execute("UPDATE virtual_accounts SET cash_balance = initial_cash, updated_at = ? WHERE user_id = ?", (datetime.now().strftime("%Y-%m-%d %H:%M:%S"), user_id))
         conn.commit(); conn.close(); st.rerun()
-
