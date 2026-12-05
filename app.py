@@ -1428,16 +1428,8 @@ elif page == "Marché & risque":
         st.info("\U0001f512 **Fonctionnalit\u00e9 r\u00e9serv\u00e9e aux abonn\u00e9s Pro.** Passez \u00e0 l'offre Pro dans l'onglet **Abonnement & Paiement** pour d\u00e9bloquer le Radar d'anomalies et le R\u00e9capitulatif quotidien.")
 
     st.divider()
-    st.subheader("Palmares des OPCVM Tunisiens (SICAV / FCP)")
-    if not _opcvm_df.empty:
-        _opcvm_disp = _opcvm_df.copy()
-        _opcvm_disp["Perf 1 an %"] = _opcvm_disp["Perf 1 an %"].apply(lambda x: f"{x:+.3f} %" if pd.notnull(x) else "\u2014")
-        _opcvm_disp["Perf 3 ans %"] = _opcvm_disp["Perf 3 ans %"].apply(lambda x: f"{x:+.3f} %" if (pd.notnull(x) and abs(x) > 1e-6) else "\u2014")
-        st.dataframe(_opcvm_disp, width="stretch", hide_index=True)
-        _chart_df = _opcvm_df[["Fonds", "Perf 1 an %", "Perf 3 ans %"]].set_index("Fonds")
-        st.bar_chart(_chart_df)
-    else:
-        st.info("Aucune donnee OPCVM disponible.")
+    from opcvm_ui import render_opcvm_universe
+    render_opcvm_universe()
 
     st.markdown("---")
     st.subheader("💧 Analyse de Liquidité BVMT (Carnet & Présence en séance)")
