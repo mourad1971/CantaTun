@@ -1022,6 +1022,7 @@ with st.sidebar:
         "🏠 Accueil & Vue d'ensemble": "Accueil",
         "📈 Marché & risque": "Marché & risque",
         "🏛️ Statistiques Sectorielles": "Statistiques Sectorielles",
+        "?? OPCVM & SICAV": "OPCVM & SICAV",
         "📰 Point de Presse & Actualité": "Point de Presse & Actualité",
         "🔔 Alertes & Exports PDF/Excel": "Alertes & Exports PDF/Excel",
         "🤖 Agent IA Financier": "Agent IA Financier",
@@ -1039,9 +1040,9 @@ with st.sidebar:
     }
     _ROLE_ALLOWED = {
         'admin': None,
-        'moderator': ['Accueil', 'Marché & risque', 'Statistiques Sectorielles', 'Point de Presse & Actualité', 'Alertes & Exports PDF/Excel', 'Agent IA Financier', 'Alertes & Exports PDF/Excel', 'Agent IA Financier', 'Académie Finance CFA', 'Analyse technique', 'Comparaison', 'Analyse fondamentale', 'Screening', 'Portefeuille', 'IA Prévisionnelle', 'Import des données', 'Compte Virtuel', 'Messagerie', 'Abonnement'],
-        'pro': ['Accueil', 'Marché & risque', 'Statistiques Sectorielles', 'Point de Presse & Actualité', 'Alertes & Exports PDF/Excel', 'Agent IA Financier', 'Académie Finance CFA', 'Analyse technique', 'Comparaison', 'Analyse fondamentale', 'Screening', 'Portefeuille', 'IA Prévisionnelle', 'Compte Virtuel', 'Messagerie', 'Abonnement'],
-        'free': ['Accueil', 'Marché & risque', 'Statistiques Sectorielles', 'Point de Presse & Actualité', 'Académie Finance CFA', 'Compte Virtuel', 'Messagerie', 'Abonnement']
+        'moderator': ['Accueil', 'Marché & risque', 'Statistiques Sectorielles', 'OPCVM & SICAV', 'Point de Presse & Actualité', 'Alertes & Exports PDF/Excel', 'Agent IA Financier', 'Alertes & Exports PDF/Excel', 'Agent IA Financier', 'Académie Finance CFA', 'Analyse technique', 'Comparaison', 'Analyse fondamentale', 'Screening', 'Portefeuille', 'IA Prévisionnelle', 'Import des données', 'Compte Virtuel', 'Messagerie', 'Abonnement'],
+        'pro': ['Accueil', 'Marché & risque', 'Statistiques Sectorielles', 'OPCVM & SICAV', 'Point de Presse & Actualité', 'Alertes & Exports PDF/Excel', 'Agent IA Financier', 'Académie Finance CFA', 'Analyse technique', 'Comparaison', 'Analyse fondamentale', 'Screening', 'Portefeuille', 'IA Prévisionnelle', 'Compte Virtuel', 'Messagerie', 'Abonnement'],
+        'free': ['Accueil', 'Marché & risque', 'Statistiques Sectorielles', 'OPCVM & SICAV', 'Point de Presse & Actualité', 'Académie Finance CFA', 'Compte Virtuel', 'Messagerie', 'Abonnement']
     }
     _allow = _ROLE_ALLOWED.get(user_role)
     if _allow is not None:
@@ -1428,8 +1429,6 @@ elif page == "Marché & risque":
         st.info("\U0001f512 **Fonctionnalit\u00e9 r\u00e9serv\u00e9e aux abonn\u00e9s Pro.** Passez \u00e0 l'offre Pro dans l'onglet **Abonnement & Paiement** pour d\u00e9bloquer le Radar d'anomalies et le R\u00e9capitulatif quotidien.")
 
     st.divider()
-    from opcvm_ui import render_opcvm_universe
-    render_opcvm_universe()
 
     st.markdown("---")
     st.subheader("💧 Analyse de Liquidité BVMT (Carnet & Présence en séance)")
@@ -1463,6 +1462,10 @@ elif page == "Marché & risque":
 elif page == "Statistiques Sectorielles":
     import sector_analytics
     sector_analytics.render_sector_analytics_page("data/bvmt.db")
+
+elif page == "OPCVM & SICAV":
+    from opcvm_ui import render_opcvm_universe
+    render_opcvm_universe()
 
 elif page == "Point de Presse & Actualité":
     import press_and_news, importlib; importlib.reload(press_and_news)
