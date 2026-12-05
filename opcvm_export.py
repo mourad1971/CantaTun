@@ -14,7 +14,8 @@ def _style_and_autofit(ws, df: pd.DataFrame):
     hdr_fill = PatternFill(start_color="0F2942", end_color="0F2942", fill_type="solid")
     hdr_font = Font(color="FFFFFF", bold=True, size=10)
     ws.freeze_panes = "A2"
-    ws.auto_filter.ref = ws.dimensions
+    if not df.empty:
+        ws.auto_filter.ref = ws.dimensions
     for c_idx, col_name in enumerate(df.columns, 1):
         cell = ws.cell(row=1, column=c_idx)
         cell.fill = hdr_fill
@@ -35,7 +36,7 @@ def _style_and_autofit(ws, df: pd.DataFrame):
 
 def build_opcvm_excel(df_all: pd.DataFrame) -> bytes:
     d = df_all.copy()
-    d["R\u00e9gime (CEA / Mixte / Libre)"] = d.apply(_map_groupe_3, axis=1)
+    d["R\u00e9gime (CEA / Mixte / Libre)"] = d.apply(_map_groupe_3, axis=1) if not d.empty else pd.Series(dtype=str)
     cols = ["R\u00e9gime (CEA / Mixte / Libre)", "ISIN", "Fonds", "Gestionnaire", "Cat\u00e9gorie CMF", "VL (TND)", "Perf 1 an %", "Perf 3 ans %", "MAJ"]
     d = d[[c for c in cols if c in d.columns]]
     if 'Perf 1 an %' in d.columns:
