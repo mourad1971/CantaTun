@@ -280,3 +280,60 @@ def render_alerts_and_exports_page(db_path: str = "data/bvmt.db", username: str 
             type="primary",
             width='stretch'
         )
+
+
+from compliance_footer import render_pedagogical_notice as _render_ped_notice, get_pedagogical_text as _get_ped_txt, append_pedagogical_sheet_row as _append_ped_row
+
+def _compute_portfolio_quant_summary(db_path: str) -> dict:
+    import numpy as np
+    conn = sqlite3.connect(db_path)
+    try:
+        tx = pd.read_sql_query("SELECT ticker, side, quantity, price FROM transactions", conn)
+        if tx.empty: return {"empty": True}
+        tx["signed_qty"] = np.where(tx["side"].str.upper() == "BUY", tx["quantity"], -tx["quantity"])
+        pos = tx.groupby("ticker", as_index=False)["signed_qty"].sum()
+        pos = pos[pos["signed_qty"] > 0]
+        if pos.empty: return {"empty": True}
+        prices_df = pd.read_sql_query("SELECT ticker, date, close, volume FROM prices WHERE ticker IN ({}) ORDER BY date ASC".format(",".join("?"*len(pos))), conn, params=pos["ticker"].tolist())
+    finally:
+        conn.close()
+    last_px = prices_df.groupby("ticker")["close"].last().to_dict()
+    pos["last_price"] = pos["ticker"].map(last_px).fillna(0.0)
+    pos["val_tnd"] = pos["signed_qty"] * pos["last_price"]
+    tot_val = float(pos["val_tnd"].sum())
+    if tot_val <= 0: return {"empty": True}
+    pos["poids_pct"] = pos["val_tnd"] / tot_val * 100.0
+    max_w = float(pos["poids_pct"].max())
+    ucits_ok = max_w <= 10.0 and float(pos.loc[pos["poids_pct"] > 5.0, "poids_pct"].sum()) <= 40.0
+    piv = prices_df.pivot(index="date", columns="ticker", values="close").ffill().dropna()
+    rets = piv.pct_change().dropna()
+    w_vec = np.array([float(pos.loc[pos["ticker"] == c, "val_tnd"].iloc[0]) / tot_val for c in rets.columns]) if not rets.empty else np.array([])
+    if len(rets) >= 5 and len(w_vec) == len(rets.columns):
+        p_ret = rets.values @ w_vec
+        rf_d = 0.07 / 252.0
+        vol_ann = float(np.std(p_ret) * np.sqrt(252) * 100.0)
+        sharpe = float(((np.mean(p_ret) - rf_d) / np.std(p_ret)) * np.sqrt(252)) if np.std(p_ret) > 0 else 0.0
+        down = p_ret[p_ret < rf_d]
+        sortino = float(((np.mean(p_ret) - rf_d) / np.std(down)) * np.sqrt(252)) if len(down) > 1 and np.std(down) > 0 else sharpe
+        var95_1d = float(-np.percentile(p_ret, 5) * tot_val)
+        cum = np.cumprod(1.0 + p_ret)
+        mdd = float(np.min(cum / np.maximum.accumulate(cum) - 1.0) * 100.0)
+    else:
+        vol_ann, sharpe, sortino, var95_1d, mdd = 0.0, 0.0, 0.0, 0.0, 0.0
+    return {"empty": False, "nb_lignes": len(pos), "tot_val": tot_val, "max_w": max_w, "ucits_ok": ucits_ok, "vol_ann": vol_ann, "sharpe": sharpe, "sortino": sortino, "var95_1d": var95_1d, "mdd": mdd}
+
+def _render_annexed_recap_report(db_path: str):
+    q = _compute_portfolio_quant_summary(db_path)
+    st.markdown("---")
+    st.markdown("<div style='background:#0B192C;color:#FFFFFF;padding:12px 16px;border-radius:8px;border-left:4px solid #D4AF37;'><b style='color:#D4AF37;'>📑 RAPPORT RÉCAPITULATIF ANNEXÉ — DIAGNOSTIC RISQUE, PERFORMANCE & CONFORMITÉ BVMT</b></div>", unsafe_allow_html=True)
+    if q.get("empty"):
+        st.info("Aucune position ouverte détectée dans le portefeuille réel pour le calcul multi-actifs (Sharpe / Sortino / VaR 95 %).")
+    else:
+        c1, c2, c3, c4 = st.columns(4)
+        c1.metric("Valorisation Portefeuille", f"{q['tot_val']:,.2f} TND", f"{q['nb_lignes']} lignes")
+        c2.metric("Sharpe / Sortino (Ann.)", f"{q['sharpe']:.2f} / {q['sortino']:.2f}", f"Volatilité : {q['vol_ann']:.1f}%")
+        c3.metric("VaR 95 % (1 séance)", f"-{q['var95_1d']:,.2f} TND", f"Max DD : {q['mdd']:.2f}%")
+        c4.metric("Conformité UCITS 5/10/40", "Conforme" if q["ucits_ok"] else "Concentration > 10%", f"Ligne max : {q['max_w']:.1f}%")
+    _render_ped_notice()
+
+    _render_annexed_recap_report(db_path)
