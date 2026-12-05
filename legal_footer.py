@@ -25,8 +25,9 @@ def _build_legal_pdf_bytes() -> bytes:
     return bytes(pdf.output())
 
 def render_legal_footer():
+    st.session_state['_lf_n'] = st.session_state.get('_lf_n', 0) + 1
     st.markdown("---")
     with st.expander("\u2696\ufe0f Mentions L\u00e9gales, Avertissement CMF & Chartes B2B \u2014 \u03b2TAQ.AI", expanded=False):
         c1, c2 = st.columns([2.2, 1.0])
         c1.caption("**\u03b2TAQ.AI** (`www.btaq.tn`) \u2022 01 Rue 13 Ao\u00fbt 1956, Carthage Byrsa, 2025 Tunis | Aide \u00e0 la d\u00e9cision quantitative BVMT & 108 OPCVM (hors conseil au sens de la loi n\u00b0 94-117). Donn\u00e9es portefeuilles cloisonn\u00e9es (Loi n\u00b0 2004-63). Ind\u00e9pendance totale des algorithmes vis-\u00e0-vis des espaces sponsoris\u00e9s.")
-        c2.download_button("\U0001f4c4 T\u00e9l\u00e9charger les Chartes B2B (PDF)", data=_build_legal_pdf_bytes(), file_name="Chartes_Legales_B2B_BTAQ_AI_2026.pdf", mime="application/pdf", key="dl_legal_charters_pdf", width="stretch")
+        c2.download_button("\U0001f4c4 T\u00e9l\u00e9charger les Chartes B2B (PDF)", data=_build_legal_pdf_bytes(), file_name="Chartes_Legales_B2B_BTAQ_AI_2026.pdf", mime="application/pdf", key=f"dl_legal_charters_pdf_{st.session_state.setdefault('_lf_n', 0) + 1}", width="stretch")
