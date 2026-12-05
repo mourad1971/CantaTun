@@ -237,8 +237,8 @@ def render_alerts_and_exports_page(db_path: str = "data/bvmt.db", username: str 
             for aid, tk, ctype, tval, note, dt in alerts:
                 cur_p = price_map.get(tk, 0.0)
                 col_a1, col_a2 = st.columns([4.5, 1])
-                pos_tag = f" | ?? Qté: `{hold_map[tk]['Qté']}` ? PRU: `{hold_map[tk]['PRU (TND)']:.3f}` (`{hold_map[tk]['+/- Value (%)']:+.2f}%`)" if tk in hold_map else ""
-                col_al1.markdown(f"**{tk}** (Cours/VL : `{cur_p:.3f} TND`{pos_tag}) ? **{ctype} `{tval}`** {f'- *{note}*' if note else ''}")
+                pos_tag = f" | 💼 Qté: `{hold_map[tk]['Qté']}` • PRU: `{hold_map[tk]['PRU (TND)']:.3f}` (`{hold_map[tk]['+/- Value (%)']:+.2f}%`)" if tk in hold_map else ""
+                col_a1.markdown(f"**{tk}** (Cours/VL : `{cur_p:.3f} TND`{pos_tag}) — **{ctype} `{tval}`** {f'- *{note}*' if note else ''}")
                 if col_a2.button("🗑️ Supprimer", key=f"del_al_{aid}"):
                     c_del = sqlite3.connect(db_path)
                     c_del.execute("DELETE FROM user_alerts WHERE id = ?", (aid,))
