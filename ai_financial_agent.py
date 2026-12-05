@@ -372,8 +372,20 @@ def _generate_ai_answer(prompt: str, df_kb: pd.DataFrame, macros: dict) -> str:
     # Cas 4 : Top opportunites / momentum / faible risque
     stocks_only = df_kb[~df_kb["sector"].str.lower().isin(["indice", "indices"])]
     if any(k in q_low for k in ["stable", "défensif", "defensif", "faible risque", "prudent"]):
-        sub = stocks_only[stocks_only["volatility"] > 0].sort_values("volatility", ascending=True).head(5)
-        tit_list = "🛡️ Top 5 des valeurs les moins volatiles (Profil Prudent)"
+        from risque_bvmt import diagnostic_titre, selection_portefeuille
+        cands = stocks_only[stocks_only["volatility"] > 0].sort_values("volatility", ascending=True)
+        retenus = []
+        for _, row in cands.iterrows():
+            d = diagnostic_titre(row["ticker"])
+            if d.get("statut") == "ok" and d.get("pct_volume_nul", 100) <= 25 and d.get("pct_rendement_nul", 100) <= 45 and d.get("montant_moyen_tnd", 0) >= 5000:
+                retenus.append(row["ticker"])
+            if len(retenus) >= 5:
+                break
+        sub = stocks_only[stocks_only["ticker"].isin(retenus)].sort_values("volatility", ascending=True)
+        ptf = selection_portefeuille(k=5, capital=50000)
+        note_ptf = f"\n\n📊 **Portefeuille diversifié (50 000 TND) :** {ptf['message']}" if ptf.get("statut") == "ok" else ""
+        rows_md = "\n".join([f"- **{r['ticker']}** ({r['name']}) — Cours : `{_safe_num(r.get('close')):.3f} TND` | 3M : `{_safe_num(r.get('perf_3m')):+.2f}%` | Volatilité : `{_safe_num(r.get('volatility')):.1f}%`" for _, r in sub.iterrows()])
+        return f"### 🛡️ Top 5 des valeurs liquides les plus stables (Profil Prudent)\n{rows_md}{note_ptf}\n\n*Filtre qualité appliqué : titres actifs (≤ 25 % séances sans volume) et liquidité ≥ 5 000 TND/j (exclusion des valeurs figées type TAIR/SCB).*"
     else:
         sub = stocks_only.sort_values("perf_3m", ascending=False).head(5)
         tit_list = "🚀 Top 5 des valeurs les plus performantes sur 3 mois"
