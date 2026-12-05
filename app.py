@@ -2230,6 +2230,8 @@ st.markdown(
     """,
     unsafe_allow_html=True,
 )
+from legal_footer import render_legal_footer
+render_legal_footer()
 
 
 
