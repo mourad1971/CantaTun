@@ -4,6 +4,33 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
+try:
+    import risque_bvmt as _rb
+except Exception:
+    _rb = None
+
+def _message_donnees_bloquant(tk):
+    if _rb is None:
+        return None
+    try:
+        d = _rb.diagnostic_titre(tk)
+    except Exception:
+        return None
+    if d.get("statut") == "non_applicable" or (d.get("statut") == "donnees_insuffisantes" and d.get("nb_jours", 99) < 5):
+        return "### ℹ️ Analyse impossible pour " + str(tk) + chr(10) + chr(10) + str(d.get("message", ""))
+    return None
+
+def _bloc_donnees(tk):
+    if _rb is None:
+        return ""
+    try:
+        d = _rb.diagnostic_titre(tk)
+    except Exception:
+        return ""
+    if not d.get("message"):
+        return ""
+    return chr(10) + "- **Fiabilité des données :** " + str(d["message"])
+
 
 def _current_user_id():
     """Identifiant de l'utilisateur connecté, ou None. Aucun repli sur un autre compte."""
@@ -311,6 +338,9 @@ def _generate_ai_answer(prompt: str, df_kb: pd.DataFrame, macros: dict) -> str:
     # Cas 2 : Diagnostic approfondi d'une valeur
     if len(found_tickers) == 1:
         tk = found_tickers[0]
+        _pre = _message_donnees_bloquant(tk)
+        if _pre:
+            return _pre
         r = df_kb[df_kb["ticker"] == tk].iloc[0]
         sec_df = df_kb[df_kb["sector"] == r["sector"]]
         sec_perf_3m = float(sec_df["perf_3m"].mean()) if not sec_df.empty else 0.0
@@ -324,9 +354,9 @@ def _generate_ai_answer(prompt: str, df_kb: pd.DataFrame, macros: dict) -> str:
             f"- **Secteur :** {r['sector']} | **Dernier cours :** `{r['close']:.3f} TND` (`{r['var_1d']:+.2f}%` sur la séance)\n"
             f"- **Dynamique de prix :** Tendance **{tendance}** (`{r['perf_1m']:+.2f}%` sur 1 mois | `{r['perf_3m']:+.2f}%` sur 3 mois)\n"
             f"- **Force Relative Sectorielle :** `{rel_sec:+.2f}%` par rapport à la moyenne de son secteur (`{sec_perf_3m:+.2f}%`)\n"
-            f"- **Profil de Risque :** **{profil_risque}** (Volatilité annualisée : `{r['volatility']:.1f}%` | Liquidité moyenne : `{r['avg_cap']:,.0f} TND/jour`)\n"
+            f"- **Profil de Risque :** **{profil_risque}** (Volatilité annualisée : `{r['volatility']:.1f}%` | Volume moyen : `{r['avg_cap']:,.0f} titres/jour`)\n"
             f"- **Contexte Macro 2026 :** Avec un taux directeur BCT à **{bct_val}** et une inflation à **{inf_val}**, privilégiez une entrée fractionnée en intégrant les frais d'intermédiation (`0,6 %`) et le plafond réglementaire UCITS (`10 %` max par ligne)."
-        )
+        ) + _bloc_donnees(tk)
 
     # Cas 3 : Recommandation sectorielle / macro
     if any(k in q_low for k in ["secteur", "macro", "bct", "taux", "investir", "allocation"]):
