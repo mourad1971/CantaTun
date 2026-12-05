@@ -628,7 +628,7 @@ if "auth_user" not in st.session_state or st.session_state["auth_user"] is None:
         _badge_txt = "Séance BVMT ouverte" if _is_open else "Séance BVMT clôturée"
         st.markdown(f'''
         <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding-top:2px;">
-            <span style="font-size:1.9rem; font-weight:800; color:#0F172A; letter-spacing:-0.02em;">📊 βTAQ.AI</span>
+            <span style="display:inline-flex;align-items:center;font-size:1.9rem;font-weight:800;color:#0F172A;letter-spacing:-0.02em;"><svg width="34" height="34" viewBox="0 0 64 64" xmlns="http://w3.org" style="vertical-align:middle;margin-right:8px;"><rect width="64" height="64" rx="14" fill="#0B192C" stroke="#D4AF37" stroke-width="2.5"/><text x="11" y="47" font-family="Georgia, serif" font-size="44" font-weight="bold" fill="#D4AF37">&#946;</text><line x1="39" y1="15" x2="39" y2="31" stroke="#10B981" stroke-width="2"/><rect x="36.5" y="19" width="5" height="8" fill="#10B981" rx="1"/><line x1="47" y1="21" x2="47" y2="43" stroke="#D4AF37" stroke-width="2"/><rect x="44.5" y="26" width="5" height="11" fill="#D4AF37" rx="1"/></svg>βTAQ.AI</span>
             <span style="display:inline-flex; align-items:center; gap:6px; background:{_badge_bg}; color:{_badge_col}; border:1px solid #CBD5E1; border-radius:999px; padding:3px 10px; font-size:11.5px; font-weight:700;">
                 <span style="width:7px; height:7px; border-radius:50%; background:{_badge_dot}; display:inline-block;"></span>
                 {_badge_txt}
