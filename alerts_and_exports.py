@@ -69,7 +69,7 @@ def _build_excel_workbook(db_path: str) -> bytes:
     conn = sqlite3.connect(db_path)
     try:
         df_opc = pd.read_sql_query(
-            df_o = pd.read_sql("SELECT code AS ISIN, name AS Fonds, manager AS Gestionnaire, cmf_category AS [Cat\u00e9gorie CMF], CASE WHEN cea_eligible=1 THEN 'Oui (>=80%)' ELSE 'Non' END AS [\u00c9ligible CEA], vl AS [VL (TND)], perf_1y AS [Perf 1 an (%)], perf_3y AS [Perf 3 ans (%)], date AS MAJ FROM opcvm WHERE date=(SELECT MAX(date) FROM opcvm) ORDER BY perf_1y DESC", conn)
+            df_o = pd.read_sql("""SELECT code AS ISIN, name AS Fonds, manager AS Gestionnaire, cmf_category AS [Catégorie CMF], CASE WHEN cea_eligible=1 THEN 'Oui (>=80%)' ELSE 'Non' END AS [Éligible CEA], vl AS [VL (TND)], perf_1y AS [Perf 1 an (%)], perf_3y AS [Perf 3 ans (%)], date AS MAJ FROM opcvm WHERE date=(SELECT MAX(date) FROM opcvm) ORDER BY perf_1y DESC""", conn)
             conn
         )
     except Exception:
