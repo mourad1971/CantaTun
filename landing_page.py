@@ -184,8 +184,8 @@ def render_public_vitrine():
     try:
         import importlib, vitrine_assistant
         importlib.reload(vitrine_assistant)
-    from legal_footer import render_legal_footer; render_legal_footer()
     render_vitrine_assistant()
+    from legal_footer import render_legal_footer; render_legal_footer()
     except Exception:
         pass
         st.markdown(
