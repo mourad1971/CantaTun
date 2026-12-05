@@ -184,7 +184,7 @@ def render_public_vitrine():
     try:
         import importlib, vitrine_assistant
         importlib.reload(vitrine_assistant)
-        vitrine_assistant.from legal_footer import render_legal_footer; render_legal_footer()
+    from legal_footer import render_legal_footer; render_legal_footer()
     render_vitrine_assistant()
     except Exception:
         pass
