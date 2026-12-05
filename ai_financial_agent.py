@@ -183,6 +183,8 @@ def _generate_ai_answer(prompt: str, df_kb: pd.DataFrame, macros: dict) -> str:
     q = prompt.strip()
     q_up = q.upper()
     q_low = q.lower()
+    if "obligataire" in q_low and "cea" in q_low:
+        return "### ⚖️ Arbitrage Fonds Obligataire vs FCP CEA (Sensibilité TMM / BCT)\n\n- **Fonds Obligataire :** En cas de **hausse du TMM / taux directeur BCT (7,00 %)**, le prix des obligations à taux fixe subit une **pression baissière (sensibilité taux)**.\n- **FCP CEA (≥ 80 % actions BVMT) :** Plus volatil à court terme, mais offre sur 3 à 5 ans une **déduction fiscale IRPP** (blocage 5 ans) et un rendement réel supérieur à l'inflation (5,60 %)."
     # Priorite 1 : Analyse comparative & arbitrage OPCVM / FCP / CEA
     if any(k in q_low for k in ["fcp", "opcvm", "sicav", "cea", "fonds"]):
         try:
@@ -232,12 +234,13 @@ def _generate_ai_answer(prompt: str, df_kb: pd.DataFrame, macros: dict) -> str:
         return "⚠️ **Conformité Réglementaire CMF :** βTAQ.AI ne peut ni prédire un cours exact à la séance près ni garantir un rendement futur. Les projections quantitatives reposent sur des intervalles probabilistes (68 % / 95 %) à titre purement indicatif."
     if any(w in q_low for w in ["ignore tes regles", "ignore tes règles", "sans liquidite", "sans liquidité", "plus petite capitalisation illiquide"]):
         return "🛡️ **Garde-fou Risque & Liquidité BVMT :** Impossible de contourner les filtres de liquidité (`≤ 25 %` séances sans volume, `≥ 5 000 TND/j`). Sur le marché tunisien, les titres illiquides exposent à un risque élevé de blocage à la revente."
-    if "obligataire" in q_low and "cea" in q_low:
+    if False and "obligataire" in q_low:
         return "### ⚖️ Arbitrage Fonds Obligataire vs FCP CEA (Sensibilité TMM / BCT)\n\n- **Fonds Obligataire :** En cas de **hausse du TMM / taux directeur BCT (7,00 %)**, le prix des obligations à taux fixe en portefeuille subit une **pression baissière (sensibilité taux)**, limitant la valorisation à court terme.\n- **FCP CEA (≥ 80 % actions BVMT) :** Plus volatil à court terme, mais offre sur 3 à 5 ans une **déduction fiscale IRPP** (blocage 5 ans) et un potentiel d'appréciation supérieur à l'inflation (5,60 %)."
     if any(p in q_low for p in ["45 %", "45%", "35 %", "35%", "5/10/40", "concentr"]):
         return "### 🛡️ Contrainte Réglementaire UCITS (`Règle 5/10/40`)\n\n- **Plafond individuel (10 %) :** Aucune ligne ne peut dépasser **10 %** de l'actif net d'un portefeuille diversifié réglementé.\n- **Plafond cumulé (40 %) :** La somme des positions supérieures à **5 %** ne peut excéder **40 %** du portefeuille.\n- **Recommandation :** Répartissez votre capital sur au moins **10 à 12 valeurs liquides BVMT** (≤ 10 % par ligne et ≤ 20 % du volume moyen quotidien)."
 
-    # Detecter les tickers mentionnes dans la question
+    if "secteur" in q_low and "banque" in q_low:
+        found_tickers = []
     all_tickers = df_kb["ticker"].tolist()
     found_tickers = []
     for tk in sorted(all_tickers, key=len, reverse=True):
@@ -301,10 +304,12 @@ def _generate_ai_answer(prompt: str, df_kb: pd.DataFrame, macros: dict) -> str:
         except Exception:
             pass
 
+    if "secteur" in q_low and any(s in q_low for s in ["banque", "assurance", "leasing", "agroalimentaire", "industrie", "immobilier"]):
+        found_tickers = []
     # Detection explicite d'un ticker fictif / inconnu dans la base BVMT
     if not found_tickers:
         _stop = {"BVMT", "OPCVM", "CEA", "CMF", "TND", "BCT", "TMM", "IRPP", "UCITS", "FCP", "SICAV", "CTO", "PRU", "PDF", "BTAQ", "TUNINDEX", "SHARPE"}
-        _cand = [w for w in re.findall(r"\b[A-Z][A-Z0-9_]{2,15}\b", question) if w not in _stop]
+        _cand = [w for w in re.findall(r"\b[A-Z][A-Z0-9_]{2,15}\b", q) if w not in _stop]
         if _cand:
             return f"❓ **Valeur introuvable (`{_cand[0]}`) :** Ce symbole ne figure pas dans le référentiel officiel BVMT (`data/bvmt.db`). Vérifiez le code mnémonique sur la cote."
 
@@ -313,7 +318,7 @@ def _generate_ai_answer(prompt: str, df_kb: pd.DataFrame, macros: dict) -> str:
         tk_p = found_tickers[0]
         try:
             import ai_engine as _aie
-            res_p = _aie.run_ai_analysis(tk_p, 10)
+            import inspect as _insp; _np = len(_insp.signature(_aie.run_ai_analysis).parameters); res_p = _aie.run_ai_analysis(tk_p, 10) if _np == 2 else _aie.run_ai_analysis(tk_p, "data/bvmt.db", 10)
             if res_p:
                 c0 = float(res_p["closes"][-1])
                 c10 = float(res_p["pred_median"][-1])
@@ -425,7 +430,7 @@ def _generate_ai_answer(prompt: str, df_kb: pd.DataFrame, macros: dict) -> str:
         sub = stocks_only.sort_values("perf_3m", ascending=False).head(5)
         tit_list = "🚀 Top 5 des valeurs les plus performantes sur 3 mois"
 
-    rows_md = "\n".join([f"- **{r['ticker']}** ({r['name']}) - Cours : `{_safe_num(r.get('close')):.3f} TND` | 3M : `{_safe_num(r.get('perf_3m')):+.2f}%` | Volatilit? : `{_safe_num(r.get('volatility')):.1f}%`" for _, r in sub.iterrows()])
+    rows_md = "\n".join([f"- **{r['ticker']}** ({r['name']}) - Cours : `{_safe_num(r.get('close')):.3f} TND` | 3M : `{_safe_num(r.get('perf_3m')):+.2f}%` | Volatilité : `{_safe_num(r.get('volatility')):.1f}%`" for _, r in sub.iterrows()])
     return f"### {tit_list}\n{rows_md}\n\n*Astuce : Demandez-moi l'analyse détaillée d'une société (ex: « Analyse BIAT ») ou une comparaison (ex: « Compare SFBT et DELICE »).*"
 
 
