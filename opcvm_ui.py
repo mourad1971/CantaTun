@@ -27,8 +27,8 @@ def render_opcvm_universe(db_path="data/bvmt.db"):
     from opcvm_export import build_opcvm_excel
     from datetime import datetime as _dt
     c_ex1, c_ex2 = st.columns([1.3, 1.3])
-    c_ex1.download_button("\U0001f4e5 Exporter Tous les OPCVM (.xlsx ? CEA / Mixte / Libre)", data=build_opcvm_excel(df), file_name=f"OPCVM_Tunisie_Complet_{_dt.now().strftime('%Y%m%d')}.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", width="stretch")
-    if len(sub) < len(df):
+    c_ex1.download_button("\U0001f4e5 Exporter Tous les OPCVM (.xlsx — CEA / Mixte / Libre)", data=build_opcvm_excel(df), file_name=f"OPCVM_Tunisie_Complet_{_dt.now().strftime('%Y%m%d')}.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", width="stretch")
+    if not sub.empty and len(sub) < len(df):
         c_ex2.download_button(f"\U0001f50d Exporter la s\u00e9lection filtr\u00e9e ({len(sub)} fonds)", data=build_opcvm_excel(sub), file_name=f"OPCVM_Tunisie_Filtre_{_dt.now().strftime('%Y%m%d')}.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", width="stretch")
     _render_opcvm_order_box(sub, db_path)
 def _render_opcvm_order_box(sub: pd.DataFrame, db_path: str):
