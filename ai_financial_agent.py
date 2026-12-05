@@ -1,3 +1,4 @@
+from compliance_footer import get_pedagogical_text as _get_ped_txt
 import re
 import sqlite3
 import numpy as np
@@ -176,7 +177,7 @@ def _run_budget_simulator_3_proposals(budget_tnd, capacity_profile, account_type
         f"*\u26a0\ufe0f Frais d'interm\u00e9diation BVMT estim\u00e9s : ~0,60 % par ordre. Simulation quantitative \u00e0 titre informatif.*"
     )
 
-def _generate_ai_answer(prompt: str, df_kb: pd.DataFrame, macros: dict) -> str:
+def _generate_ai_answer_core(prompt: str, df_kb: pd.DataFrame, macros: dict) -> str:
     if df_kb.empty:
         return "La base de données de marché est actuellement vide. Veuillez lancer une synchronisation."
 
@@ -820,3 +821,9 @@ def _build_audit_pdf_bytes(markdown_text: str) -> bytes:
             pdf.set_x(10)
             pdf.cell(0, 5.8, seg, new_x="LMARGIN", new_y="NEXT")
     return bytes(pdf.output())
+
+
+def _generate_ai_answer(q, df_kb, macros):
+    res = _generate_ai_answer_core(q, df_kb, macros)
+    txt = _get_ped_txt()
+    return res if txt in str(res) else f"{res}\n\n---\n*{txt}*"
