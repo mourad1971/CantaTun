@@ -525,7 +525,10 @@ def _render_btaq_rotating_banner():
         ("🛡️", "CMF<br>RISQUE", "CONFORMITÉ RÉGLEMENTAIRE & PROTECTION DE L'ÉPARGNANT", "Investissez avec la discipline des gérants institutionnels", "Contrôle automatique de la règle 5/10/40, alertes de concentration (&gt; 10 %) et diagnostic de profondeur d'historique (&ge; 40 séances).", "Auditer mon Portefeuille"),
         ("🎓", "CAMPUS<br>2026", "COMPÉTITION NATIONALE DE GESTION DE PORTEFEUILLE", "Challenge Boursier <span style='color:#D4AF37;'>&#946;</span>TAQ<span style='color:#10B981;'>.AI</span> &mdash; 10 000 TND Virtuels", "Spécial Étudiants Finance, Gestion, Commerce & Économie &bull; Cotations BVMT & 108 OPCVM en temps réel &bull; Certificat PFE.", "Inscription Gratuite"),
     ]
-    _sig = f"{st.session_state.get('public_view','')}_{st.session_state.get('user_role','')}_{st.session_state.get('nav_page','')}"
+    _qp_page = str(st.query_params.get("page", "")) if hasattr(st, "query_params") else ""
+    if not st.session_state.get("authenticated") and _qp_page in ("", "Accueil") and st.session_state.get("public_view", "landing") == "landing":
+        return
+    _sig = f"{_qp_page}_{st.session_state.get('public_view','')}_{st.session_state.get('user_role','')}"
     if st.session_state.get("_btaq_last_sig") != _sig:
         st.session_state["_btaq_last_sig"] = _sig
         st.session_state["_btaq_slide_idx"] = (int(st.session_state.get("_btaq_slide_idx", -1)) + 1) % len(_slides)
