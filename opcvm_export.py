@@ -14,6 +14,7 @@ def _style_and_autofit(ws, df: pd.DataFrame):
     hdr_fill = PatternFill(start_color="0F2942", end_color="0F2942", fill_type="solid")
     hdr_font = Font(color="FFFFFF", bold=True, size=10)
     ws.freeze_panes = "A2"
+    ws.auto_filter.ref = ws.dimensions
     for c_idx, col_name in enumerate(df.columns, 1):
         cell = ws.cell(row=1, column=c_idx)
         cell.fill = hdr_fill
