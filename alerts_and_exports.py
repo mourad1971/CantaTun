@@ -160,13 +160,18 @@ def render_alerts_and_exports_page(db_path: str = "data/bvmt.db", username: str 
     st.markdown("<div style='font-size:22px; font-weight:700; color:#0f172a; margin-bottom:2px;'>🔔 Alertes Marché &amp; 📥 Rapports PDF / Excel</div>", unsafe_allow_html=True)
     st.caption("Surveillance automatique des seuils de prix BVMT et exportation instantanée des données de marché.")
 
+    from portfolio_alerts_helper import load_opcvm_quotes, get_client_holdings
     df_q = _get_latest_quotes(db_path)
+    df_opc = load_opcvm_quotes(db_path)
+    if not df_opc.empty:
+        df_q = pd.concat([df_q, df_opc[~df_opc['Code'].isin(df_q['Code'])]], ignore_index=True)
     if df_q.empty:
-        st.warning("Aucune donnée de marché disponible.")
+        st.warning('Aucune donnee de marche disponible.')
         return
-
-    price_map = dict(zip(df_q["Code"], df_q["Cours (TND)"]))
-    var_map = dict(zip(df_q["Code"], df_q["Var. Séance (%)"]))
+    price_map = dict(zip(df_q['Code'], df_q['Cours (TND)']))
+    var_map = dict(zip(df_q['Code'], df_q['Var. S?ance (%)']))
+    df_hold = get_client_holdings(db_path, price_map)
+    hold_map = df_hold.set_index('Code').to_dict(orient='index') if not df_hold.empty else {}
 
     t_al, t_exp = st.tabs(["🔔 Mes Alertes de Marché", "📥 Export Excel & Fiches PDF"])
 
@@ -202,10 +207,17 @@ def render_alerts_and_exports_page(db_path: str = "data/bvmt.db", username: str 
             for aid, tk, ctype, tval, cur_p, cur_v, note in triggered:
                 st.markdown(f"- **{tk}** : Cours actuel **{cur_p:.3f} TND** (`{cur_v:+.2f}%`) — Condition atteinte : *{ctype} {tval}* {f'({note})' if note else ''}")
 
-        with st.form("form_new_alert", clear_on_submit=True):
-            st.markdown("###### ➕ Créer une nouvelle alerte personnalisée")
-            c1, c2, c3, c4 = st.columns([1.2, 1.5, 1, 1.5])
-            a_tk = c1.selectbox("Valeur BVMT", df_q["Code"].tolist())
+        if not df_hold.empty:
+            with st.expander(f'?? Mes lignes r?elles d?tenues ({len(df_hold)} positions Actions / FCP)', expanded=True):
+                st.dataframe(df_hold, width='stretch', hide_index=True)
+        _opts_sc = ['?? Mes lignes d?tenues (Actions + FCP)', '?? Tout le march? (Actions BVMT + OPCVM)'] if not df_hold.empty else ['?? Tout le march? (Actions BVMT + OPCVM)']
+        scope_al = st.radio('P?rim?tre des titres ? surveiller', _opts_sc, horizontal=True, key='al_scope_rad')
+        choices_tk = df_hold['Code'].tolist() if ('Mes lignes' in scope_al and not df_hold.empty) else df_q['Code'].tolist()
+        name_map = dict(zip(df_q['Code'], df_q['Soci?t?']))
+        with st.form('form_new_alert', clear_on_submit=True):
+            st.markdown('###### ? Cr?er une nouvelle alerte personnalis?e (Actions BVMT & FCP/SICAV)')
+            c1, c2, c3, c4 = st.columns([1.4, 1.4, 1, 1.4])
+            a_tk = c1.selectbox('Titre / Fonds FCP', choices_tk, format_func=lambda x: f"{x} ? {str(name_map.get(x, ''))[:22]}" + (f" [PRU {hold_map[x]['PRU (TND)']:.3f}]" if x in hold_map else ''))
             a_cond = c2.selectbox("Condition", ["Prix >= Cible (TND)", "Prix <= Cible (TND)", "Variation Séance >= (%)", "Variation Séance <= (%)"])
             a_val = c3.number_input("Seuil", value=float(price_map.get(a_tk, 10.0)), step=0.1, format="%.3f")
             a_note = c4.text_input("Note (optionnel)", placeholder="Ex: Objectif prise de bénéfice")
@@ -225,7 +237,8 @@ def render_alerts_and_exports_page(db_path: str = "data/bvmt.db", username: str 
             for aid, tk, ctype, tval, note, dt in alerts:
                 cur_p = price_map.get(tk, 0.0)
                 col_a1, col_a2 = st.columns([4.5, 1])
-                col_a1.markdown(f"**{tk}** (Cours : `{cur_p:.3f} TND`) — **{ctype} `{tval}`** {f'— *{note}*' if note else ''}")
+                pos_tag = f" | ?? Qt?: `{hold_map[tk]['Qt?']}` ? PRU: `{hold_map[tk]['PRU (TND)']:.3f}` (`{hold_map[tk]['+/- Value (%)']:+.2f}%`)" if tk in hold_map else ""
+                col_al1.markdown(f"**{tk}** (Cours/VL : `{cur_p:.3f} TND`{pos_tag}) ? **{ctype} `{tval}`** {f'- *{note}*' if note else ''}")
                 if col_a2.button("🗑️ Supprimer", key=f"del_al_{aid}"):
                     c_del = sqlite3.connect(db_path)
                     c_del.execute("DELETE FROM user_alerts WHERE id = ?", (aid,))
