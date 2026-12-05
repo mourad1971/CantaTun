@@ -516,7 +516,7 @@ div[data-testid="stDataFrame"] {
 """, unsafe_allow_html=True)
 
 st.markdown('<div style="background:linear-gradient(135deg, #0B192C 0%, #162E4D 55%, #0B192C 100%); border:2px solid #D4AF37; border-radius:14px; padding:38px 36px; min-height:220px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:20px; box-shadow:0 8px 24px rgba(11,25,44,0.22); margin-bottom:14px;"><div style="display:flex; align-items:center; gap:22px; flex:1; min-width:320px;"><div style="background:rgba(212,175,55,0.18); border:2px solid #D4AF37; color:#D4AF37; font-size:13px; font-weight:900; padding:12px 18px; border-radius:10px; letter-spacing:1px; text-transform:uppercase; text-align:center;">&#127891;<br>CAMPUS<br>2026</div><div><div style="color:#D4AF37; font-size:12px; font-weight:800; letter-spacing:1px; text-transform:uppercase; margin-bottom:6px;">COMP&Eacute;TITION NATIONALE DE GESTION DE PORTEFEUILLE</div><div style="color:#FFFFFF; font-size:24px; font-weight:900; letter-spacing:0.3px; line-height:1.25; margin-bottom:8px;">Challenge Boursier <span style="color:#D4AF37;">&#946;</span>TAQ<span style="color:#10B981;">.AI</span> &mdash; 10 000 TND Virtuels</div><div style="color:#E2E8F0; font-size:14.5px; line-height:1.5;">Sp&eacute;cial &Eacute;tudiants Finance, Gestion, Commerce &amp; &Eacute;conomie &bull; Cotations BVMT &amp; 108 OPCVM en temps r&eacute;el &bull; Optimiseur Markowitz &amp; Certificat PFE</div></div></div><div style="background:#10B981; color:#FFFFFF; font-size:15px; font-weight:800; padding:14px 24px; border-radius:10px; letter-spacing:0.4px; white-space:nowrap; box-shadow:0 4px 12px rgba(16,185,129,0.35);">Inscription Gratuite &bull; www.btaq.tn</div></div>', unsafe_allow_html=True)
-if st.button("☰ Ouvrir / Fermer le menu latéral", key="cantatun_sb_toggle_main"):
+if st.button("☰ Menu latéral", key="cantatun_sb_toggle_main"):
     import time as _t_sb
     st.components.v1.html(
         f"<!-- {_t_sb.time_ns()} -->" + """
@@ -958,6 +958,12 @@ st.sidebar.success(f"**{current_user['full_name']}**\n\nRôle : {ROLE_BADGES.get
 if st.sidebar.button("🚪 Déconnexion", width='stretch'):
     _clear_persistent_session()
     st.session_state["auth_user"] = None
+    st.session_state["public_view"] = "landing"
+    try:
+        st.query_params.clear()
+        st.query_params["page"] = "Accueil"
+    except Exception:
+        pass
     st.rerun()
 st.sidebar.markdown("---")
 
