@@ -69,7 +69,7 @@ def _build_excel_workbook(db_path: str) -> bytes:
     conn = sqlite3.connect(db_path)
     try:
         df_opc = pd.read_sql_query(
-            "SELECT name AS Fonds, date AS Date, vl AS VL, perf_1y AS Perf_1An, perf_3y AS Perf_3Ans FROM opcvm WHERE date = (SELECT MAX(date) FROM opcvm)",
+            df_o = pd.read_sql("SELECT code AS ISIN, name AS Fonds, manager AS Gestionnaire, cmf_category AS [Cat\u00e9gorie CMF], CASE WHEN cea_eligible=1 THEN 'Oui (>=80%)' ELSE 'Non' END AS [\u00c9ligible CEA], vl AS [VL (TND)], perf_1y AS [Perf 1 an (%)], perf_3y AS [Perf 3 ans (%)], date AS MAJ FROM opcvm WHERE date=(SELECT MAX(date) FROM opcvm) ORDER BY perf_1y DESC", conn)
             conn
         )
     except Exception:
@@ -161,17 +161,17 @@ def render_alerts_and_exports_page(db_path: str = "data/bvmt.db", username: str 
     st.caption("Surveillance automatique des seuils de prix BVMT et exportation instantanée des données de marché.")
 
     from portfolio_alerts_helper import load_opcvm_quotes, get_client_holdings
-    df_q = _get_latest_quotes(db_path)
+    df_bvmt = _get_latest_quotes(db_path)
     df_opc = load_opcvm_quotes(db_path)
-    if not df_opc.empty:
-        df_q = pd.concat([df_q, df_opc[~df_opc['Code'].isin(df_q['Code'])]], ignore_index=True)
+    df_q = pd.concat([df_bvmt, df_opc[~df_opc['Code'].isin(df_bvmt['Code'])]], ignore_index=True) if not df_opc.empty else df_bvmt.copy()
     if df_q.empty:
-        st.warning('Aucune donnee de marche disponible.')
+        st.warning('Aucune donn\u00e9e de march\u00e9 disponible.')
         return
     price_map = dict(zip(df_q['Code'], df_q['Cours (TND)']))
-    var_map = dict(zip(df_q['Code'], df_q['Var. Séance (%)']))
-    df_hold = get_client_holdings(db_path, price_map)
-    hold_map = df_hold.set_index('Code').to_dict(orient='index') if not df_hold.empty else {}
+    var_map = dict(zip(df_q['Code'], df_q['Var. S\u00e9ance (%)']))
+    name_map = dict(zip(df_q['Code'], df_q['Soci\u00e9t\u00e9']))
+    df_hold = get_client_holdings(db_path, price_map, name_map)
+    hold_map = df_hold.set_index('Code / ISIN').to_dict(orient='index') if not df_hold.empty else {}
 
     t_al, t_exp = st.tabs(["🔔 Mes Alertes de Marché", "📥 Export Excel & Fiches PDF"])
 
@@ -208,16 +208,20 @@ def render_alerts_and_exports_page(db_path: str = "data/bvmt.db", username: str 
                 st.markdown(f"- **{tk}** : Cours actuel **{cur_p:.3f} TND** (`{cur_v:+.2f}%`) — Condition atteinte : *{ctype} {tval}* {f'({note})' if note else ''}")
 
         if not df_hold.empty:
-            with st.expander(f'?? Mes lignes réelles détenues ({len(df_hold)} positions Actions / FCP)', expanded=True):
+            with st.expander(f'\U0001f4bc Mes lignes r\u00e9elles & virtuelles d\u00e9tenues ({len(df_hold)} positions)', expanded=True):
                 st.dataframe(df_hold, width='stretch', hide_index=True)
-        _opts_sc = ['?? Mes lignes détenues (Actions + FCP)', '?? Tout le marché (Actions BVMT + OPCVM)'] if not df_hold.empty else ['?? Tout le marché (Actions BVMT + OPCVM)']
-        scope_al = st.radio('Périmètre des titres à surveiller', _opts_sc, horizontal=True, key='al_scope_rad')
-        choices_tk = df_hold['Code'].tolist() if ('Mes lignes' in scope_al and not df_hold.empty) else df_q['Code'].tolist()
-        name_map = dict(zip(df_q['Code'], df_q['Société']))
+        _opts_sc = (['\U0001f3af Mes lignes d\u00e9tenues'] if not df_hold.empty else []) + ['\U0001f4c8 Soci\u00e9t\u00e9s cot\u00e9es BVMT', '\U0001f3e6 OPCVM (SICAV / FCP)']
+        scope_al = st.radio('Triage / Univers des titres \u00e0 surveiller', _opts_sc, horizontal=True, key='al_scope_rad')
+        if 'Mes lignes' in scope_al and not df_hold.empty:
+            choices_tk = df_hold['Code / ISIN'].unique().tolist()
+        elif 'OPCVM' in scope_al and not df_opc.empty:
+            choices_tk = df_opc.sort_values('Soci\u00e9t\u00e9')['Code'].tolist()
+        else:
+            choices_tk = df_bvmt['Code'].tolist()
         with st.form('form_new_alert', clear_on_submit=True):
-            st.markdown('###### ? Créer une nouvelle alerte personnalisée (Actions BVMT & FCP/SICAV)')
-            c1, c2, c3, c4 = st.columns([1.4, 1.4, 1, 1.4])
-            a_tk = c1.selectbox('Titre / Fonds FCP', choices_tk, format_func=lambda x: f"{x} ? {str(name_map.get(x, ''))[:22]}" + (f" [PRU {hold_map[x]['PRU (TND)']:.3f}]" if x in hold_map else ''))
+            st.markdown('###### \u2795 Cr\u00e9er une nouvelle alerte personnalis\u00e9e')
+            c1, c2, c3, c4 = st.columns([1.8, 1.3, 0.9, 1.3])
+            a_tk = c1.selectbox('Titre / Fonds OPCVM', choices_tk, format_func=lambda x: f"{x} \u2014 {name_map.get(x, x)}" + (f" [PRU {hold_map[x]['PRU (TND)']:.3f}]" if x in hold_map else ''))
             a_cond = c2.selectbox("Condition", ["Prix >= Cible (TND)", "Prix <= Cible (TND)", "Variation Séance >= (%)", "Variation Séance <= (%)"])
             a_val = c3.number_input("Seuil", value=float(price_map.get(a_tk, 10.0)), step=0.1, format="%.3f")
             a_note = c4.text_input("Note (optionnel)", placeholder="Ex: Objectif prise de bénéfice")
@@ -238,7 +242,7 @@ def render_alerts_and_exports_page(db_path: str = "data/bvmt.db", username: str 
                 cur_p = price_map.get(tk, 0.0)
                 col_a1, col_a2 = st.columns([4.5, 1])
                 pos_tag = f" | 💼 Qté: `{hold_map[tk]['Qté']}` • PRU: `{hold_map[tk]['PRU (TND)']:.3f}` (`{hold_map[tk]['+/- Value (%)']:+.2f}%`)" if tk in hold_map else ""
-                col_a1.markdown(f"**{tk}** (Cours/VL : `{cur_p:.3f} TND`{pos_tag}) — **{ctype} `{tval}`** {f'- *{note}*' if note else ''}")
+                col_a1.markdown(f"**{tk}** ({name_map.get(tk, tk)}) \u2022 Cours/VL : `{cur_p:.3f} TND`{pos_tag} \u2014 **{ctype} `{tval}`** {f'- *{note}*' if note else ''}")
                 if col_a2.button("🗑️ Supprimer", key=f"del_al_{aid}"):
                     c_del = sqlite3.connect(db_path)
                     c_del.execute("DELETE FROM user_alerts WHERE id = ?", (aid,))
@@ -260,7 +264,7 @@ def render_alerts_and_exports_page(db_path: str = "data/bvmt.db", username: str 
         st.markdown("---")
         st.markdown("###### 📄 Génération de Note de Synthèse PDF par Société")
         col_p1, col_p2 = st.columns([2, 1.5])
-        sel_pdf_tk = col_p1.selectbox("Choisir la société cotée :", df_q["Code"].tolist(), key="pdf_tk_sel")
+        sel_pdf_tk = col_p1.selectbox("Choisir la soci\u00e9t\u00e9 cot\u00e9e BVMT :", df_bvmt["Code"].tolist(), format_func=lambda x: f"{x} \u2014 {name_map.get(x, x)}", key="pdf_tk_sel")
         col_p2.markdown("<div style='height:28px;'></div>", unsafe_allow_html=True)
         col_p2.download_button(
             f"📄 Télécharger Note_{sel_pdf_tk}.pdf",
