@@ -1251,7 +1251,7 @@ elif page == "Accueil":
     _nb_act = len(df_summary) if not df_summary.empty else len([x for x in active_tickers if str(x).upper() not in ("PX1", "PX2", "TUNINDEX", "TUNINDEX20")])
     try:
         _c_opc = sqlite3.connect("data/bvmt.db")
-        _nb_opc = int(_c_opc.execute("SELECT COUNT(*) FROM opcvm").fetchone()[0])
+        _nb_opc = int(_c_opc.execute("SELECT COUNT(DISTINCT isin) FROM opcvm").fetchone()[0])
         _c_opc.close()
     except Exception:
         _nb_opc = 108
