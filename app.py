@@ -1248,7 +1248,14 @@ elif page == "Accueil":
     active_tickers = [t for t in tickers if t.upper() not in exclure_us] if bvmt_only else tickers
     df_summary = get_market_summary(active_tickers)
     col1, col2, col3, col4 = st.columns(4)
-    col1.metric("Valeurs suivies", f"{len([x for x in active_tickers if str(x) != "PX1"])} sociétés", "BVMT Tunis" if bvmt_only else "Base complète")
+    _nb_act = len(df_summary) if not df_summary.empty else len([x for x in active_tickers if str(x).upper() not in ("PX1", "PX2", "TUNINDEX", "TUNINDEX20")])
+    try:
+        _c_opc = sqlite3.connect("data/bvmt.db")
+        _nb_opc = int(_c_opc.execute("SELECT COUNT(*) FROM opcvm").fetchone()[0])
+        _c_opc.close()
+    except Exception:
+        _nb_opc = 108
+    col1.metric("Valeurs suivies", f"{_nb_act + _nb_opc} titres", f"{_nb_act} Actions BVMT • {_nb_opc} OPCVM")
     if not df_summary.empty:
         top_g = df_summary.sort_values("Var. Période (%)", ascending=False).iloc[0]
         top_l = df_summary.sort_values("Var. Période (%)", ascending=True).iloc[0]
