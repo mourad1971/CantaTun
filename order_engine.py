@@ -1,3 +1,4 @@
+from compliance_footer import render_pedagogical_notice as _render_ped_notice
 import sqlite3
 from datetime import datetime, timedelta
 import streamlit as st
@@ -301,3 +302,5 @@ def render_advanced_order_ticket(db_path: str, user_id: int, tickers_list: list)
 
 
 
+
+    _render_ped_notice()
