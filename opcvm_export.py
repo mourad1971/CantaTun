@@ -37,6 +37,8 @@ def build_opcvm_excel(df_all: pd.DataFrame) -> bytes:
     d["R\u00e9gime (CEA / Mixte / Libre)"] = d.apply(_map_groupe_3, axis=1)
     cols = ["R\u00e9gime (CEA / Mixte / Libre)", "ISIN", "Fonds", "Gestionnaire", "Cat\u00e9gorie CMF", "VL (TND)", "Perf 1 an %", "Perf 3 ans %", "MAJ"]
     d = d[[c for c in cols if c in d.columns]]
+    if 'Perf 1 an %' in d.columns:
+        d = d.sort_values('Perf 1 an %', ascending=False, na_position='last')
     buf = io.BytesIO()
     with pd.ExcelWriter(buf, engine="openpyxl") as writer:
         sheets = [
