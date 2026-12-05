@@ -180,12 +180,22 @@ def render_public_vitrine():
         unsafe_allow_html=True
     )
 
-# === 8. ASSISTANT VITRINE & PIED DE PAGE LEGAL ===
-try:
-    import importlib, vitrine_assistant
-    importlib.reload(vitrine_assistant)
-    vitrine_assistant.render_vitrine_assistant()
-except Exception:
-    pass
-from legal_footer import render_legal_footer
-render_legal_footer()
+    # === 8. ESPACE PARTENAIRES INSTITUTIONNELS & FOOTER COMPLET ===
+    st.markdown('''<div style="margin-top:16px;padding:18px 22px;background:#F8FAFC;border:1px solid #CBD5E1;border-radius:12px;">
+    <div style="text-align:center;font-size:12px;font-weight:800;color:#0B192C;letter-spacing:0.6px;margin-bottom:12px;text-transform:uppercase;">Espace Partenaires Institutionnels &amp; Sponsors Officiels (4 Emplacements Disponibles)</div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:14px;">
+      <div style="background:#FFFFFF;border:1.5px dashed #CBD5E1;border-radius:10px;padding:14px 10px;text-align:center;"><div style="font-size:11px;font-weight:800;color:#D4AF37;">EMPLACEMENT 01</div><div style="font-size:13px;font-weight:700;color:#0B192C;margin:4px 0;">Banque Partenaire</div><div style="font-size:11px;color:#64748B;">Logo &amp; Lien Direct</div></div>
+      <div style="background:#FFFFFF;border:1.5px dashed #CBD5E1;border-radius:10px;padding:14px 10px;text-align:center;"><div style="font-size:11px;font-weight:800;color:#D4AF37;">EMPLACEMENT 02</div><div style="font-size:13px;font-weight:700;color:#0B192C;margin:4px 0;">Soci&eacute;t&eacute; de Gestion OPCVM</div><div style="font-size:11px;color:#64748B;">Mise en avant FCP / CEA</div></div>
+      <div style="background:#FFFFFF;border:1.5px dashed #CBD5E1;border-radius:10px;padding:14px 10px;text-align:center;"><div style="font-size:11px;font-weight:800;color:#D4AF37;">EMPLACEMENT 03</div><div style="font-size:13px;font-weight:700;color:#0B192C;margin:4px 0;">Interm&eacute;diaire en Bourse</div><div style="font-size:11px;color:#64748B;">Courtage &amp; Comptes Titres</div></div>
+      <div style="background:#FFFFFF;border:1.5px dashed #CBD5E1;border-radius:10px;padding:14px 10px;text-align:center;"><div style="font-size:11px;font-weight:800;color:#D4AF37;">EMPLACEMENT 04</div><div style="font-size:13px;font-weight:700;color:#0B192C;margin:4px 0;">Compagnie Assurance</div><div style="font-size:11px;color:#64748B;">&Eacute;pargne &amp; Pr&eacute;voyance</div></div>
+    </div>
+    <div style="text-align:center;padding-top:10px;border-top:1px solid #E2E8F0;color:#475569;font-size:0.84rem;"><strong><span style="color:#D4AF37;">&#946;</span>TAQ<span style="color:#10B981;">.AI</span> &mdash; Bourse, Technologie &amp; Analyse Quantitative</strong><br><span style="font-size:0.78rem;color:#64748B;">&copy; 2026 &beta;TAQ.AI &mdash; Tous droits r&eacute;serv&eacute;s &bull; 01 Rue 13 Ao&ucirc;t 1956, Carthage Byrsa, 2025 Tunis &bull; <a href="https://btaq.tn" target="_blank" style="color:#0B192C;font-weight:600;text-decoration:none;">www.btaq.tn</a> &bull; contact@btaq.tn</span></div>
+    </div>''', unsafe_allow_html=True)
+    from legal_footer import render_legal_footer
+    render_legal_footer()
+    try:
+        import importlib, vitrine_assistant
+        importlib.reload(vitrine_assistant)
+        vitrine_assistant.render_vitrine_assistant()
+    except Exception:
+        pass
