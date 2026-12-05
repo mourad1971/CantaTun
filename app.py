@@ -906,14 +906,17 @@ if "auth_user" not in st.session_state or st.session_state["auth_user"] is None:
                 reg_pw2 = pc2.text_input("Confirmer le mot de passe *", type="password")
                 st.caption("🔒 Exigence de sécurité : minimum **10 caractères**, incluant **1 majuscule**, **1 minuscule**, **1 chiffre** et **1 caractère spécial** (ex: `@`, `#`, `!`, `$`).")
 
-                ca, cb = st.session_state["captcha_a"], st.session_state["captcha_b"]
-                cap_ans = st.text_input(f"🤖 Vérification anti-robot : Combien font {ca} + {cb} ? *", placeholder="Saisissez le résultat en chiffres")
+                import captcha_security as _cap_sec
+        _cap_user = _cap_sec.render_visual_captcha_widget()
+        _otp_code_in = st.text_input("📧 Code OTP reçu par e-mail (6 chiffres — requis après 1er clic)", max_chars=6, key="reg_otp_in")
+        _consent = legal_footer.render_signup_consent()
 
                 if st.form_submit_button("Créer mon compte sécurisé", type="primary", width='stretch'):
-                    if not cap_ans.strip().isdigit() or int(cap_ans.strip()) != (ca + cb):
-                        st.session_state["captcha_a"] = random.randint(4, 19)
-                        st.session_state["captcha_b"] = random.randint(3, 15)
-                        st.error("🤖 Vérification anti-robot échouée : réponse incorrecte. Un nouveau calcul a été généré.")
+            _cap_ok, _cap_msg = _cap_sec.verify_visual_captcha(_cap_user)
+            if not _consent.get("accepted"):
+                st.error("⚠️ Acceptez les 6 Chartes de Gouvernance βTAQ.AI (v2.0 - 2026).")
+            elif not _cap_ok:
+                st.error(f"🛡️ {_cap_msg}")
                     elif reg_pw != reg_pw2:
                         st.error("Les deux mots de passe ne correspondent pas.")
                     else:
