@@ -955,7 +955,7 @@ if "auth_user" not in st.session_state or st.session_state["auth_user"] is None:
                                 reg_u, reg_fn, reg_pw, acc_type, reg_email, reg_phone, reg_addr, reg_comp, reg_tax, reg_hq, target_prof
                             )
                             if ok_r:
-                                _u_obj = auth_manager.authenticate_user(reg_u, reg_pw)
+                                _ok_a, _msg_a, _u_obj = auth_manager.authenticate_user(reg_u, reg_pw)
                                 if _u_obj:
                                     st.success("Compte sécurisé créé avec succès ! Connexion en cours...")
                                     st.session_state["auth_user"] = _u_obj
