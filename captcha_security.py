@@ -19,31 +19,32 @@ def _new_code(n: int = 6) -> str:
     return "".join(random.SystemRandom().choice(_CHARS) for _ in range(n))
 
 def _render_captcha_png(code: str) -> bytes:
-    w, h = 165, 44
+    w, h = 175, 46
     img = Image.new("RGB", (w, h), (11, 25, 44))
     draw = ImageDraw.Draw(img)
     rng = random.SystemRandom()
-    for _ in range(5):
-        draw.line([(rng.randint(0, w), rng.randint(0, h)), (rng.randint(0, w), rng.randint(0, h))], fill=(45, 75, 115), width=1)
-    for _ in range(65):
-        draw.point((rng.randint(0, w - 1), rng.randint(0, h - 1)), fill=(160, 135, 50))
+    for _ in range(4):
+        draw.line([(rng.randint(0, w), rng.randint(0, h)), (rng.randint(0, w), rng.randint(0, h))], fill=(45, 80, 125), width=1)
+    for _ in range(45):
+        draw.point((rng.randint(0, w - 1), rng.randint(0, h - 1)), fill=(170, 145, 55))
     font = None
     for fp in ("arialbd.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"):
         try:
-            font = ImageFont.truetype(fp, 24)
+            font = ImageFont.truetype(fp, 26)
             break
         except Exception:
             continue
-    if font is None:
-        try:
-            font = ImageFont.load_default(size=24)
-        except Exception:
-            font = ImageFont.load_default()
     for i, ch in enumerate(code):
-        ch_img = Image.new("RGBA", (28, 36), (0, 0, 0, 0))
-        ImageDraw.Draw(ch_img).text((4, 3), ch, font=font, fill=(245, 200, 66) if i % 2 == 0 else (255, 255, 255))
-        ch_rot = ch_img.rotate(rng.randint(-12, 12), expand=1)
-        img.paste(ch_rot, (8 + i * 25, rng.randint(3, 7)), ch_rot)
+        col = (245, 200, 66) if i % 2 == 0 else (255, 255, 255)
+        if font is not None:
+            ch_img = Image.new("RGBA", (30, 38), (0, 0, 0, 0))
+            ImageDraw.Draw(ch_img).text((4, 3), ch, font=font, fill=col)
+        else:
+            tiny = Image.new("RGBA", (10, 14), (0, 0, 0, 0))
+            ImageDraw.Draw(tiny).text((1, 1), ch, fill=col)
+            ch_img = tiny.resize((24, 34), Image.Resampling.NEAREST)
+        ch_rot = ch_img.rotate(rng.randint(-10, 10), expand=1)
+        img.paste(ch_rot, (9 + i * 26, rng.randint(4, 8)), ch_rot)
     buf = io.BytesIO()
     img.save(buf, format="PNG")
     return buf.getvalue()
