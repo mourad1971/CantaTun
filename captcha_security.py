@@ -56,8 +56,8 @@ def verify_visual_captcha(user_txt: str) -> tuple[bool, str]:
     if time.time() < lock:
         return False, f"Trop de tentatives. Réessayez dans {int(lock - time.time())}s."
     exp = st.session_state.get("sec_cap_code", "")
-    st.session_state["sec_cap_code"] = _new_code()
     if not user_txt or user_txt != exp:
+        st.session_state["sec_cap_code"] = _new_code()
         fails = int(st.session_state.get("sec_cap_fails", 0)) + 1
         st.session_state["sec_cap_fails"] = fails
         if fails >= 5:
@@ -97,7 +97,7 @@ def send_signup_otp_email(to_email: str) -> tuple[bool, str]:
                     return True, f"Un code à 6 chiffres a été envoyé à {em}."
             except Exception:
                 continue
-    return True, f"[Mode Test Local] Code OTP généré pour {em} : {otp}"
+    return False, "Service d'envoi d'e-mail SMTP indisponible. Vérifiez la configuration SMTP (OVH / Gmail)."
 
 def verify_signup_otp(email: str, code_input: str) -> tuple[bool, str]:
     if time.time() > float(st.session_state.get("otp_exp", 0)):
