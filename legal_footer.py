@@ -1,4 +1,6 @@
-﻿import streamlit as st
+from datetime import datetime, timezone
+CHARTERS_VERSION = "v2.0 - 2026"
+import streamlit as st
 from fpdf import FPDF
 
 AVERTISSEMENT_COMPLET = (
@@ -28,13 +30,16 @@ def render_footer_disclaimer():
     st.markdown("---")
     st.info(AVERTISSEMENT_COMPLET)
 
-def render_signup_consent() -> bool:
-    return st.checkbox(
-        "J'ai lu et j'accepte les CGU, la Charte de Non-Conseil et la Politique de Confidentialité. "
+def render_signup_consent() -> dict:
+    accepted = st.checkbox(
+        "J'ai lu et j'accepte sans réserve les CGU ainsi que les 6 Chartes de Gouvernance βTAQ.AI (v2.0 - 2026) : "
+        "(1) Non-Conseil & Gestion Libre, (2) Éthique & IA, (3) Confidentialité & Données, "
+        "(4) Qualité & Traçabilité, (5) Sécurité & Continuité PCA, et (6) Usage & Conformité LBC-FT. "
         "Je reconnais agir en gestion libre et assumer l'entière responsabilité de mes décisions financières.",
         value=False,
         key="legal_consent_checkbox",
     )
+    return {"accepted": accepted, "version": "v2.0 - 2026", "timestamp_utc": datetime.now(timezone.utc).isoformat() if accepted else None}
 
 def render_legal_page():
     st.markdown("<div style='background:#0B192C;color:#FFFFFF;padding:14px 18px;border-radius:10px;border-left:4px solid #D4AF37;margin-bottom:12px;'><b style='color:#D4AF37;font-size:1.1rem;'>⚖️ GOUVERNANCE, CHARTES & MENTIONS RÉGLEMENTAIRES — βTAQ.AI</b></div>", unsafe_allow_html=True)
