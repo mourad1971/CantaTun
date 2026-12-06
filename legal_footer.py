@@ -125,3 +125,5 @@ def render_legal_footer():
         c_pdf, c_md = st.columns(2)
         c_pdf.download_button("📄 Télécharger les 6 Chartes (PDF)", data=build_legal_pdf(), file_name="Chartes_BTAQ_AI_v2_2026.pdf", mime="application/pdf", key=f"dl_ch_pdf_{_k}", width="stretch")
         c_md.download_button("📝 Télécharger les 6 Chartes (Markdown)", data=build_legal_markdown().encode("utf-8"), file_name="Chartes_BTAQ_AI_v2_2026.md", mime="text/markdown", key=f"dl_ch_md_{_k}", width="stretch")
+
+    st.markdown('<div style="height: 75px;"></div>', unsafe_allow_html=True)
