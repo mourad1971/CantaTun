@@ -92,7 +92,7 @@ def authenticate_user(username: str, password: str, db_path: str = "data/bvmt.db
         conn.close()
         return None
 
-    cur.execute("SELECT id, username, full_name, role, password_hash, is_active FROM users WHERE LOWER(username) = ?", (uname,))
+    cur.execute("SELECT id, username, full_name, role, password_hash, is_active FROM users WHERE LOWER(username) = ? OR LOWER(email) = ?", (uname, uname))
     row = cur.fetchone()
     if row:
         uid, u_name, f_name, u_role, p_hash, is_act = row
@@ -120,7 +120,7 @@ def list_users(db_path: str = "data/bvmt.db") -> pd.DataFrame:
     init_auth_db(db_path)
     ensure_kyc_columns(db_path)
     conn = sqlite3.connect(db_path)
-    df = pd.read_sql_query("SELECT id, username AS Identifiant, account_type AS Type, full_name AS Nom_Contact, email AS Email, phone AS Telephone, address AS Adresse, company_name AS Societe, tax_id AS Immatriculation_MF_RNE, hq_address AS Siege_Social, role AS Role, is_active AS Actif, subscription_end AS Expiration_Pro FROM users ORDER BY id", conn)
+    df = pd.read_sql_query("SELECT id, username AS Identifiant, COALESCE(target_profile, account_type) AS Profil_Cible, account_type AS Type, full_name AS Nom_Contact, email AS Email, phone AS Telephone, address AS Adresse, company_name AS Societe, tax_id AS Immatriculation_MF_RNE, hq_address AS Siege_Social, role AS Role, is_active AS Actif, subscription_end AS Expiration_Pro FROM users ORDER BY id", conn)
     conn.close()
     return df
 
@@ -141,6 +141,8 @@ def create_user(username: str, full_name: str, role: str, password: str, db_path
         return False, "Cet identifiant existe déjà."
 
 def update_user_role_status(user_id: int, new_role: str, is_active: int, db_path: str = "data/bvmt.db"):
+    if new_role not in ("admin", "moderator", "pro", "free"):
+        return False, "Role invalide."
     conn = sqlite3.connect(db_path)
     conn.execute("UPDATE users SET role = ?, is_active = ? WHERE id = ?", (new_role, is_active, user_id))
     conn.commit()
@@ -259,7 +261,7 @@ def get_payment_details(db_path: str = "data/bvmt.db") -> dict:
     """)
     defaults = {
         "beneficiary": "BVMT Analytics Pro",
-        "d17_number": "+216 XX XXX XXX",
+        "flouci_number": "50448418", "d17_number": "+216 XX XXX XXX",
         "bank_name": "BIAT / Banque Tunisienne",
         "rib_number": "XX XXX XXXXXXXXXXXXXXX XX",
         "support_email": "contact@bvmt-analytics.tn",
@@ -285,6 +287,10 @@ def update_payment_details(details: dict, db_path: str = "data/bvmt.db"):
 
 
 def ensure_kyc_columns(db_path: str = "data/bvmt.db"):
+    try:
+        _c = sqlite3.connect(db_path); _c.execute("ALTER TABLE users ADD COLUMN target_profile TEXT DEFAULT 'Salari? / Investisseur'"); _c.commit(); _c.close()
+    except Exception:
+        pass
     conn = sqlite3.connect(db_path)
     cur = conn.cursor()
     cols = [
@@ -304,7 +310,7 @@ def ensure_kyc_columns(db_path: str = "data/bvmt.db"):
     conn.commit()
     conn.close()
 
-def register_client_profile(username: str, full_name: str, password: str, account_type: str, email: str, phone: str, address: str, company_name: str = "", tax_id: str = "", hq_address: str = "", db_path: str = "data/bvmt.db"):
+def register_client_profile(username: str, full_name: str, password: str, account_type: str, email: str, phone: str, address: str, company_name: str = "", tax_id: str = "", hq_address: str = "", target_profile: str = "Salari? / Investisseur", db_path: str = "data/bvmt.db"):
     init_auth_db(db_path)
     ensure_kyc_columns(db_path)
     if not username.strip():
@@ -320,15 +326,22 @@ def register_client_profile(username: str, full_name: str, password: str, accoun
         conn = sqlite3.connect(db_path)
         now = datetime.now().strftime("%Y-%m-%d %H:%M")
         conn.execute(
-            """INSERT INTO users (username, full_name, role, password_hash, is_active, created_at, account_type, email, phone, address, company_name, tax_id, hq_address)
-               VALUES (?, ?, 'free', ?, 1, ?, ?, ?, ?, ?, ?, ?, ?)""",
-            (username.strip().lower(), full_name.strip(), _hash_password(password), now, account_type, email.strip(), phone.strip(), address.strip(), company_name.strip(), tax_id.strip(), hq_address.strip())
+            """INSERT INTO users (username, full_name, role, password_hash, is_active, created_at, account_type, email, phone, address, company_name, tax_id, hq_address, target_profile)
+               VALUES (?, ?, 'free', ?, 1, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+            (username.strip().lower(), full_name.strip(), _hash_password(password), now, account_type, email.strip(), phone.strip(), address.strip(), company_name.strip(), tax_id.strip(), hq_address.strip(), target_profile.strip())
         )
         conn.commit()
         conn.close()
         return True, "Compte créé avec succès !"
-    except sqlite3.IntegrityError:
-        return False, "Cet identifiant est déjà utilisé."
+    except sqlite3.IntegrityError as ie:
+        err_l = str(ie).lower()
+        if "email" in err_l:
+            return False, "Cette adresse e-mail est deja associee a un compte."
+        if "username" in err_l:
+            return False, "Cet identifiant est deja utilise."
+        if "phone" in err_l:
+            return False, "Ce numero de telephone est deja utilise."
+        return False, f"Conflit d'enregistrement en base ({ie})."
     except Exception as e:
         return False, str(e)
 
@@ -367,7 +380,7 @@ def delete_user_account(user_id: int, db_path: str = "data/bvmt.db") -> tuple:
         row = conn.execute("SELECT username FROM users WHERE id = ?", (int(user_id),)).fetchone()
         if not row:
             return False, "Compte introuvable."
-        if str(row).lower() == "admin":
+        if str(row[0]).lower() == "admin":
             return False, "Le compte admin principal est protégé et ne peut pas être supprimé."
         conn.execute("DELETE FROM users WHERE id = ?", (int(user_id),))
         conn.commit()
@@ -376,4 +389,5 @@ def delete_user_account(user_id: int, db_path: str = "data/bvmt.db") -> tuple:
         return False, "Action bloquée : le compte Administrateur principal est protégé par la base de données."
     finally:
         conn.close()
+
 
