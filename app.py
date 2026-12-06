@@ -961,8 +961,9 @@ if "auth_user" not in st.session_state or st.session_state["auth_user"] is None:
                                     if _k.startswith(("reg_", "otp_", "captcha_", "FormSubmitter:")):
                                         del st.session_state[_k]
                                 st.session_state["public_view"] = "landing"
-                                if "page" in st.query_params:
-                                    del st.query_params["page"]
+                                for _qp in ("page", "sid"):
+                                    if _qp in st.query_params:
+                                        del st.query_params[_qp]
                                 if isinstance(_u_obj, dict) and _u_obj:
                                     st.session_state["auth_user"] = _u_obj
                                     _create_persistent_session(_u_obj)
