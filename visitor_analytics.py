@@ -89,12 +89,19 @@ def render_cookie_banner():
     if get_cookie_choice() != "pending":
         return
     with st.container(border=True):
-        c_txt, c_ok, c_min = st.columns([6.2, 1.9, 1.9])
-        c_txt.markdown("🍪 **Gestion des Cookies & Traçabilité Réglementaire (βTAQ.AI)** — Nous utilisons des journaux techniques obligatoires (sécurité & conformité INPDP/CMF) et un cookie facultatif à **titre indicatif et commercial** pour améliorer nos analyses.")
+        c_txt, c_ok, c_min = st.columns([5.8, 2.1, 2.1])
+        c_txt.markdown("🍪 **Cookies & Traçabilité Réglementaire (βTAQ.AI — Loi n° 2004-63 / INPDP)** — Journaux techniques obligatoires (IP, navigateur, sécurité) + cookie facultatif **à titre indicatif et commercial** (6 mois).")
         if c_ok.button("✅ Accepter (Commercial)", key="ck_accept_btn", use_container_width=True):
             _save_cookie_choice("accepted"); st.rerun()
         if c_min.button("🔒 Essentiels uniquement", key="ck_ess_btn", use_container_width=True):
             _save_cookie_choice("essential_only"); st.rerun()
+        with st.expander("📋 Détail des traceurs et cookies utilisés", expanded=False):
+            st.markdown("""| Catégorie | Nom / Traceur | Finalité exacte | Base légale & Durée |
+
+| :--- | :--- | :--- | :--- |
+| **1. Sécurité & Audit (Obligatoire)** | isitor_logs (IP, User-Agent, horodatage) | Prévention de la fraude, traçabilité réglementaire CMF/INPDP | Obligation légale — Conservation d'audit |
+| **2. Session Essentielle (Obligatoire)** | sid / st.session_state | Maintien sécurisé de la connexion et des paramètres de portefeuille | Strictement nécessaire — Fin de session / 30 min |
+| **3. Analytique & Commercial (Facultatif)** | taq_commercial_cookie | Mesure d'audience des rubriques BVMT/OPCVM et offres commerciales adaptées | Consentement explicite — 6 mois (révocable) |""")
 def track_visit(page_name: str = "Accueil", user_role: str = "visiteur"):
     try:
         _init_table()
@@ -141,3 +148,11 @@ def render_audience_dashboard():
     cols_show = [c for c in ["ts", "ip_address", "country", "city", "username", "user_role", "browser_os", "page", "cookie_consent", "referrer"] if c in df.columns]
     st.download_button("⬇️ Exporter le Journal d'Audit Légal (CSV)", df[cols_show].to_csv(index=False).encode("utf-8-sig"), "btaq_audit_internautes.csv", "text/csv", key="dl_audit_ip")
     st.dataframe(df[cols_show], use_container_width=True, hide_index=True)
+    st.markdown("### 🍪 Preuves Horodatées de Consentement Cookies (INPDP / Loi n° 2004-63)")
+    conn2 = sqlite3.connect(DB_PATH, timeout=5)
+    df_ck = pd.read_sql_query("SELECT ts AS Horodatage, ip_address AS Adresse_IP, username AS Utilisateur, choice AS Choix_Cookie, user_agent AS Navigateur_Brut FROM cookie_consents ORDER BY id DESC LIMIT 500", conn2)
+    conn2.close()
+    if df_ck.empty:
+        st.info("Aucun consentement cookie enregistré pour le moment.")
+    else:
+        st.dataframe(df_ck, use_container_width=True, hide_index=True)
