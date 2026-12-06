@@ -255,10 +255,10 @@ def _generate_ai_answer_core(prompt: str, df_kb: pd.DataFrame, macros: dict) -> 
         found_tickers = []
     all_tickers = df_kb["ticker"].tolist()
     _aliases = {"attijari bank": "TJARI", "attijari": "TJARI", "amen bank": "AB", "banque de tunisie": "BT", "delice": "DH", "poulina": "PGH", "monoprix": "MNP"}
+    found_tickers = []
     for _al, _tk in _aliases.items():
         if _al in q_low and _tk in all_tickers and _tk not in found_tickers:
             found_tickers.append(_tk)
-    found_tickers = []
     for tk in sorted(all_tickers, key=len, reverse=True):
         if re.search(rf"\b{re.escape(tk)}\b", q_up):
             found_tickers.append(tk)
@@ -579,7 +579,6 @@ def render_ai_agent_page(db_path: str = "data/bvmt.db"):
             )
 
     with st.expander("⚡ Passerelle Rapide : Exécuter une idée ou rééquilibrer mon Compte Virtuel", expanded=True):
-        avail_tickers = sorted(df_kb["ticker"].dropna().unique().tolist()) if (not df_kb.empty and "ticker" in df_kb.columns) else ["BIAT", "SFBT", "DELICE"]
         reb_plan = st.session_state.get("ia_rebalance_plan")
         def_tk = reb_plan["sell_ticker"] if reb_plan else ("BIAT" if "BIAT" in avail_tickers else (avail_tickers[0] if avail_tickers else "BIAT"))
         def_md_idx = 1 if reb_plan else 0
