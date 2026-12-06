@@ -543,10 +543,11 @@ def _clean_pg_title(s):
     s = _re_pg.sub(r"^[^A-Za-z0-9\u00C0-\u017F]+", "", str(s or "")).strip()
     return _re_pg.sub(r"\s*\(\d+\)$", "", s).strip() or "Accueil"
 _pv_map = {"landing": "Accueil", "login": "Connexion", "register": "Inscription"}
-_cur_pg_title = _clean_pg_title(st.session_state.get("main_mod_radio") or st.query_params.get("page")) if st.session_state.get("auth_user") else _pv_map.get(st.session_state.get("public_view", "landing"), "Accueil")
+_cur_pg_title = _clean_pg_title(st.query_params.get("page") or st.session_state.get("main_mod_radio")) if st.session_state.get("auth_user") else _pv_map.get(st.session_state.get("public_view", "landing"), "Accueil")
 _c_sb, _c_pg_ttl = st.columns([1.35, 6.65])
 with _c_pg_ttl:
-    st.markdown(f"<div style='padding-top:6px;font-size:17px;font-weight:800;color:#0B192C;'>📌 {_cur_pg_title}</div>", unsafe_allow_html=True)
+    _pg_title_slot = st.empty()
+    _pg_title_slot.markdown(f"<div style='padding-top:6px;font-size:17px;font-weight:800;color:#0B192C;'>📌 {_cur_pg_title}</div>", unsafe_allow_html=True)
 with _c_sb:
   if st.button("☰ Menu latéral", key="cantatun_sb_toggle_main"):
     import time as _t_sb
@@ -985,6 +986,7 @@ if "auth_user" not in st.session_state or st.session_state["auth_user"] is None:
                                     st.rerun()
                             else:
                                 st.error(msg_r)
+        import visitor_analytics as _va_ck; _va_ck.render_cookie_banner()
         legal_footer.render_legal_footer()
         st.stop()
 
@@ -1131,6 +1133,15 @@ with st.sidebar:
         _unread_msg = _msg_mod.get_unread_count(int(current_user["id"]), user_role)
         _msg_label = f"\U0001f4e9 Messagerie ({_unread_msg})" if _unread_msg > 0 else "\U0001f4e9 Messagerie"
         pages_map = {k: v for k, v in pages_map.items() if v in _allow}
+    if user_role == "admin":
+        _adm_codes = {"Admin_Clients", "Admin_Paiements", "Admin_Visiteurs", "Admin_Data", "Admin_Backup", "Admin_Securite"}
+        _qp_raw = st.query_params.get("page", "")
+        _in_mkt = any((_clean_pg_title(k) == _clean_pg_title(_qp_raw) or v == _qp_raw) and v not in _adm_codes for k, v in pages_map.items()) if _qp_raw else False
+        _adm_mode = st.radio("Espace :", ["🛡️ Console Administration", "📊 Espace Marché"], index=(1 if _in_mkt else 0), horizontal=True, label_visibility="collapsed", key="admin_space_switch")
+        if _adm_mode == "🛡️ Console Administration":
+            pages_map = {k: v for k, v in pages_map.items() if v in _adm_codes}
+        else:
+            pages_map = {k: v for k, v in pages_map.items() if v not in _adm_codes}
     _qp_pg = _clean_pg_title(st.query_params.get("page", ""))
     _opts_pg = list(pages_map.keys())
     _def_idx = next((idx for idx, k in enumerate(_opts_pg) if _clean_pg_title(k) == _qp_pg or pages_map.get(k) == st.query_params.get("page", "")), 0)
@@ -1142,6 +1153,7 @@ with st.sidebar:
     _real_pg = _clean_pg_title(selected_label)
     if st.query_params.get("page") != _real_pg: st.query_params["page"] = _real_pg
     st.session_state["_last_qp_pg"] = _real_pg
+    _pg_title_slot.markdown(f"<div style='padding-top:6px;font-size:17px;font-weight:800;color:#0B192C;'>📌 {_real_pg}</div>", unsafe_allow_html=True)
     if st.session_state.get("_scroll_sig") != str(page):
         st.session_state["_scroll_sig"] = str(page)
         import time as _tm_sc
