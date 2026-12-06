@@ -544,6 +544,10 @@ def _clean_pg_title(s):
     return _re_pg.sub(r"\s*\(\d+\)$", "", s).strip() or "Accueil"
 _pv_map = {"landing": "Accueil", "login": "Connexion", "register": "Inscription"}
 _cur_pg_title = _clean_pg_title(st.query_params.get("page") or st.session_state.get("main_mod_radio")) if st.session_state.get("auth_user") else _pv_map.get(st.session_state.get("public_view", "landing"), "Accueil")
+if not st.session_state.get("auth_user"):
+    st.query_params.pop("sid", None)
+    if st.query_params.get("page") != _cur_pg_title:
+        st.query_params["page"] = _cur_pg_title
 _c_sb, _c_pg_ttl = st.columns([1.35, 6.65])
 with _c_pg_ttl:
     _pg_title_slot = st.empty()
@@ -982,10 +986,15 @@ if "auth_user" not in st.session_state or st.session_state["auth_user"] is None:
                                     _create_persistent_session(_u_obj)
                                     st.rerun()
                                 else:
-                                    st.success("Compte créé avec succès. Veuillez vous connecter.")
-                                    st.rerun()
+                                    st.session_state["public_view"] = "login"
+                                    st.warning("⚠️ Profil enregistré en base, mais l'ouverture automatique de session a échoué (compte inactif ou verrouillé). Veuillez vous connecter ci-dessous.")
                             else:
                                 st.error(msg_r)
+        try:
+            import visitor_analytics as _va_p
+            _va_p.track_visit("Visiteur:" + str(st.session_state.get("public_view", "landing")), "visiteur")
+        except Exception:
+            pass
         import visitor_analytics as _va_ck; _va_ck.render_cookie_banner()
         legal_footer.render_legal_footer()
         st.stop()
@@ -1153,6 +1162,11 @@ with st.sidebar:
     _real_pg = _clean_pg_title(selected_label)
     if st.query_params.get("page") != _real_pg: st.query_params["page"] = _real_pg
     st.session_state["_last_qp_pg"] = _real_pg
+    try:
+        import visitor_analytics as _va_tr
+        _va_tr.track_visit(_real_pg, str(user_role))
+    except Exception:
+        pass
     _pg_title_slot.markdown(f"<div style='padding-top:6px;font-size:17px;font-weight:800;color:#0B192C;'>📌 {_real_pg}</div>", unsafe_allow_html=True)
     if st.session_state.get("_scroll_sig") != str(page):
         st.session_state["_scroll_sig"] = str(page)
