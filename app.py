@@ -1175,7 +1175,7 @@ with st.sidebar:
     if st.session_state.get("_scroll_sig") != str(page):
         st.session_state["_scroll_sig"] = str(page)
         import time as _tm_sc
-        st.components.v1.html("<!-- " + str(_tm_sc.time_ns()) + " -->" + '''<script>try{var p=window.parent;function up(){p.scrollTo(0,0);var ta=p.document.querySelector("[data-testid=stChatInputTextArea]");if(ta)ta.blur();p.document.querySelectorAll("div,section,main").forEach(function(e){if(!e.closest("[data-testid=stSidebar]")&&e.scrollTop>0)e.scrollTop=0;});}[0,80,250,600].forEach(function(t){setTimeout(up,t);});if(!p._btaqPop){p._btaqPop=true;p.addEventListener("popstate",function(){p.location.reload();});}if(p.location.href!==p._btaqLastUrl){if(p._btaqLastUrl){p.history.pushState({},"",p.location.href);}p._btaqLastUrl=p.location.href;}}catch(e){}</script>''', height=0)
+        st.components.v1.html("<!-- " + str(_tm_sc.time_ns()) + " -->" + '''<script>try{var p=window.parent;function up(){p.scrollTo(0,0);var ta=p.document.querySelector("[data-testid=stChatInputTextArea]");if(ta&&p.document.activeElement===ta)ta.blur();p.document.querySelectorAll("div,section,main").forEach(function(e){if(!e.closest("[data-testid=stSidebar]")&&e.scrollTop>0)e.scrollTop=0;});}[0,60,180,400,800,1300,1800].forEach(function(t){setTimeout(up,t);});}catch(e){}</script>''', height=0)
     st.divider()
 
 @st.cache_data(ttl=900)
