@@ -538,7 +538,17 @@ def _render_btaq_rotating_banner():
     st.markdown(f'<div style="background:linear-gradient(135deg, #0B192C 0%, #162E4D 55%, #0B192C 100%); border:2px solid #D4AF37; border-radius:14px; padding:26px 32px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:18px; box-shadow:0 8px 24px rgba(11,25,44,0.22); margin-bottom:14px;"><div style="display:flex; align-items:center; gap:20px; flex:1; min-width:300px;"><div style="background:rgba(212,175,55,0.18); border:2px solid #D4AF37; color:#D4AF37; font-size:13px; font-weight:900; padding:12px 16px; border-radius:10px; letter-spacing:1px; text-transform:uppercase; text-align:center;">{_ico}<br>{_badge}</div><div><div style="color:#D4AF37; font-size:12px; font-weight:800; letter-spacing:1px; text-transform:uppercase; margin-bottom:5px;">{_sup}</div><div style="color:#FFFFFF; font-size:22px; font-weight:900; letter-spacing:0.3px; line-height:1.25; margin-bottom:6px;">{_tit}</div><div style="color:#E2E8F0; font-size:14px; line-height:1.45;">{_sub}</div></div></div><div style="background:#10B981; color:#FFFFFF; font-size:14px; font-weight:800; padding:13px 22px; border-radius:10px; letter-spacing:0.4px; white-space:nowrap; box-shadow:0 4px 12px rgba(16,185,129,0.35);">{_cta} &bull; www.btaq.tn</div></div>', unsafe_allow_html=True)
 
 _render_btaq_rotating_banner()
-if st.button("☰ Menu latéral", key="cantatun_sb_toggle_main"):
+import re as _re_pg
+def _clean_pg_title(s):
+    s = _re_pg.sub(r"^[^A-Za-z0-9\u00C0-\u017F]+", "", str(s or "")).strip()
+    return _re_pg.sub(r"\s*\(\d+\)$", "", s).strip() or "Accueil"
+_pv_map = {"landing": "Accueil", "login": "Connexion", "register": "Inscription"}
+_cur_pg_title = _clean_pg_title(st.session_state.get("main_mod_radio") or st.query_params.get("page")) if st.session_state.get("auth_user") else _pv_map.get(st.session_state.get("public_view", "landing"), "Accueil")
+_c_sb, _c_pg_ttl = st.columns([1.35, 6.65])
+with _c_pg_ttl:
+    st.markdown(f"<div style='padding-top:6px;font-size:17px;font-weight:800;color:#0B192C;'>📌 {_cur_pg_title}</div>", unsafe_allow_html=True)
+with _c_sb:
+  if st.button("☰ Menu latéral", key="cantatun_sb_toggle_main"):
     import time as _t_sb
     st.components.v1.html(
         f"<!-- {_t_sb.time_ns()} -->" + """
@@ -1107,7 +1117,7 @@ with st.sidebar:
     _msg_label: "Messagerie",
         "🤖 IA Analytique & Prévisionnelle": "IA Prévisionnelle",
         "💳 Abonnement & Paiement": "Abonnement",
-    **({"👥 Gestion Comptes & Clients (10k)": "Admin_Clients", "⚙️ Paiements & 5 Moyens": "Admin_Paiements", "📊 Suivi des Internautes": "Admin_Visiteurs"} if str((current_user or {}).get("role", "")).lower() == "admin" else {})
+    **({"👥 Gestion Équipe & Clients": "Admin_Clients", "💳 Abonnements & Messagerie": "Admin_Paiements", "📊 Suivi des Internautes": "Admin_Visiteurs", "⚙️ Administration & Données": "Admin_Data", "💾 Sauvegardes (PC / Cloud / USB)": "Admin_Backup", "🛡️ Sécurité & Anti-Brute Force": "Admin_Securite"} if str((current_user or {}).get("role", "")).lower() == "admin" else {})
     }
     _ROLE_ALLOWED = {
         'admin': None,
@@ -1121,19 +1131,21 @@ with st.sidebar:
         _unread_msg = _msg_mod.get_unread_count(int(current_user["id"]), user_role)
         _msg_label = f"\U0001f4e9 Messagerie ({_unread_msg})" if _unread_msg > 0 else "\U0001f4e9 Messagerie"
         pages_map = {k: v for k, v in pages_map.items() if v in _allow}
-    _qp_pg = st.query_params.get("page", "")
+    _qp_pg = _clean_pg_title(st.query_params.get("page", ""))
     _opts_pg = list(pages_map.keys())
-    _def_idx = next((idx for idx, k in enumerate(_opts_pg) if pages_map.get(k) == _qp_pg), 0)
-    if _qp_pg and st.session_state.get("_last_qp_pg") != _qp_pg:
-        _lbl_u = next((k for k, v in pages_map.items() if v == _qp_pg), None)
+    _def_idx = next((idx for idx, k in enumerate(_opts_pg) if _clean_pg_title(k) == _qp_pg or pages_map.get(k) == st.query_params.get("page", "")), 0)
+    if st.query_params.get("page") and st.session_state.get("_last_qp_pg") != _qp_pg:
+        _lbl_u = next((k for k in _opts_pg if _clean_pg_title(k) == _qp_pg or pages_map.get(k) == st.query_params.get("page", "")), None)
         if _lbl_u: st.session_state["main_mod_radio"] = _lbl_u
     selected_label = st.radio("Choisir un module :", _opts_pg, index=_def_idx, label_visibility="collapsed", key="main_mod_radio")
     page = pages_map[selected_label]
-    if st.query_params.get("page") != str(page): st.query_params["page"] = str(page)
-    st.session_state["_last_qp_pg"] = str(page)
+    _real_pg = _clean_pg_title(selected_label)
+    if st.query_params.get("page") != _real_pg: st.query_params["page"] = _real_pg
+    st.session_state["_last_qp_pg"] = _real_pg
     if st.session_state.get("_scroll_sig") != str(page):
         st.session_state["_scroll_sig"] = str(page)
-        st.components.v1.html("<script>try{window.parent.scrollTo(0,0);var c=window.parent.document.querySelector("[data-testid=stAppViewContainer]");if(c)c.scrollTo(0,0);}catch(e){}</script>", height=0)
+        import time as _tm_sc
+        st.components.v1.html("<!-- " + str(_tm_sc.time_ns()) + " -->" + '''<script>try{var p=window.parent;function up(){p.scrollTo(0,0);var ta=p.document.querySelector("[data-testid=stChatInputTextArea]");if(ta)ta.blur();p.document.querySelectorAll("div,section,main").forEach(function(e){if(!e.closest("[data-testid=stSidebar]")&&e.scrollTop>0)e.scrollTop=0;});}[0,80,250,600].forEach(function(t){setTimeout(up,t);});if(!p._btaqPop){p._btaqPop=true;p.addEventListener("popstate",function(){p.location.reload();});}if(p.location.href!==p._btaqLastUrl){if(p._btaqLastUrl){p.history.pushState({},"",p.location.href);}p._btaqLastUrl=p.location.href;}}catch(e){}</script>''', height=0)
     st.divider()
 
 @st.cache_data(ttl=900)
@@ -2178,25 +2190,14 @@ elif page == "IA Prévisionnelle":
 
 
 
-elif page == "Admin_Clients" and str((current_user or {}).get("role", "")).lower() == "admin":
-    import institutional_org as _inst_adm
-    _inst_adm.render_admin_org_billing(DB_PATH if "DB_PATH" in globals() else "data/bvmt.db")
-    import importlib as _imp_asa, account_subscription_admin as _asa_mod
-    _imp_asa.reload(_asa_mod)
-    st.subheader("👥 Gestion Équipe & Clients (10 000 abonnés)")
-    _asa_mod.render_accounts_and_subscriptions_admin(current_user.get("full_name") or current_user.get("username") or "admin")
-
-elif page == "Admin_Paiements" and str((current_user or {}).get("role", "")).lower() == "admin":
-    import importlib as _imp_asa2, account_subscription_admin as _asa_mod2
-    _imp_asa2.reload(_asa_mod2)
-    st.subheader("⚙️ Validation Paiements & Paramétrage des 5 Moyens de Règlement")
-    _asa_mod2.render_accounts_and_subscriptions_admin(current_user.get("full_name") or current_user.get("username") or "admin")
-
-elif page == "Admin_Visiteurs" and str((current_user or {}).get("role", "")).lower() == "admin":
-    import importlib as _imp_va, visitor_analytics as _va_mod
-    _imp_va.reload(_va_mod)
-    _va_mod.render_audience_dashboard()
-
+elif page in ("Admin_Clients", "Admin_Paiements", "Admin_Visiteurs", "Admin_Data", "Admin_Backup", "Admin_Securite") and str((current_user or {}).get("role", "")).lower() == "admin":
+    import importlib as _imp_bo, admin_backoffice as _bo_mod
+    _imp_bo.reload(_bo_mod)
+    _bo_map = {"Admin_Clients": "👥 Gestion Équipe & Clients", "Admin_Paiements": "💳 Abonnements & Messagerie", "Admin_Visiteurs": "📊 Suivi des Internautes", "Admin_Data": "⚙️ Administration & Importation des Données", "Admin_Backup": "💾 Sauvegardes (PC / Cloud / USB)", "Admin_Securite": "🛡️ Sécurité & Anti-Brute Force"}
+    _bo_mod.render_embedded_backoffice(_bo_map[page], current_user)
+    if page == "Admin_Clients":
+        st.markdown("---")
+        _inst_adm.render_admin_org_billing(DB_PATH if "DB_PATH" in globals() else "data/bvmt.db")
 elif page == "Abonnement":
     if current_user and (str(current_user.get("role", "")).lower() in ("institutionnel", "admin") or str(current_user.get("username", "")).lower() == "instit.test@btaq.tn" or bool(current_user.get("org_id"))):
         import institutional_org as _inst_sub
