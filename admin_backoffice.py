@@ -124,6 +124,11 @@ st.sidebar.markdown(f"""
 </div>
 """, unsafe_allow_html=True)
 
+_bo_space = st.sidebar.radio("Espace :", ["🛡️ Console Administration", "📊 Espace Marché"], horizontal=True, label_visibility="collapsed", key="bo_space_switch")
+if _bo_space == "📊 Espace Marché":
+    st.sidebar.info("Basculer vers l'Espace Marché & Analyse BVMT :")
+    st.sidebar.link_button("📊 Ouvrir l'Espace Marché (8501)", "http://localhost:8501/?page=Accueil", width="stretch")
+    st.stop()
 _bo_menus = (
     ["👥 Gestion Équipe & Clients", "💳 Abonnements & Messagerie", "📊 Suivi des Internautes", "⚙️ Administration & Importation des Données", "💾 Sauvegardes (PC / Cloud / USB)", "🛡️ Sécurité & Anti-Brute Force"]
     if user_role == "admin" else
@@ -141,6 +146,7 @@ if st.sidebar.button("🚪 Déconnexion Back-Office", width='stretch'):
     st.rerun()
 
 def render_embedded_backoffice(bo_tab, current_user):
+    import sqlite3
     user_role = str((current_user or {}).get("role", "")).lower()
     bo_user = current_user or {}
     # Compatibilite avec les variables attendues par les blocs extraits
