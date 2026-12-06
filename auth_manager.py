@@ -391,3 +391,45 @@ def delete_user_account(user_id: int, db_path: str = "data/bvmt.db") -> tuple:
         conn.close()
 
 
+
+
+def get_client_profile(user_id: int, db_path: str = "data/bvmt.db") -> dict:
+    ensure_kyc_columns(db_path)
+    conn = sqlite3.connect(db_path)
+    conn.row_factory = sqlite3.Row
+    try:
+        row = conn.execute("SELECT * FROM users WHERE id = ?", (int(user_id),)).fetchone()
+        return dict(row) if row else {}
+    finally:
+        conn.close()
+
+
+def update_client_profile(
+    user_id: int, full_name: str, account_type: str, email: str, phone: str,
+    address: str, company_name: str = "", tax_id: str = "", hq_address: str = "",
+    target_profile: str = "", db_path: str = "data/bvmt.db"
+) -> tuple:
+    ensure_kyc_columns(db_path)
+    if not full_name.strip() or not email.strip() or not phone.strip() or not address.strip():
+        return False, "Veuillez renseigner le nom, l'email, le téléphone et l'adresse."
+    if account_type == "Société" and (not company_name.strip() or not tax_id.strip() or not hq_address.strip()):
+        return False, "Pour une société, veuillez renseigner la raison sociale, le MF / RNE et le siège social."
+    conn = sqlite3.connect(db_path)
+    try:
+        conn.execute(
+            """UPDATE users SET full_name=?, account_type=?, email=?, phone=?, address=?,
+               company_name=?, tax_id=?, hq_address=?, target_profile=? WHERE id=?""",
+            (full_name.strip(), account_type, email.strip().lower(), phone.strip(), address.strip(),
+             company_name.strip(), tax_id.strip().upper(), hq_address.strip(), target_profile, int(user_id))
+        )
+        conn.commit()
+        return True, "Vos informations de profil ont été mises à jour."
+    except sqlite3.IntegrityError as ie:
+        el = str(ie).lower()
+        if "email" in el:
+            return False, "Cette adresse e-mail est déjà utilisée par un autre compte."
+        if "phone" in el:
+            return False, "Ce numéro de téléphone est déjà utilisé par un autre compte."
+        return False, f"Conflit de données ({ie})."
+    finally:
+        conn.close()
