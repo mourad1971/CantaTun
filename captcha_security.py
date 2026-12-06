@@ -113,6 +113,8 @@ def send_signup_otp_email(to_email: str) -> tuple[bool, str]:
                         return True, f"Un code à 6 chiffres a été envoyé à {em}."
                 except Exception as e:
                     last_err = str(e)
+    if not last_err and os.name == "nt":
+        return True, f"[Mode Test Local sans SMTP] Code OTP généré : {otp}"
     return False, f"Échec d'envoi SMTP ({last_err or 'vérifiez les Secrets SMTP'})."
 
 def verify_signup_otp(email: str, code_input: str) -> tuple[bool, str]:
