@@ -1,130 +1,143 @@
-import os, sqlite3, uuid, requests
-from datetime import datetime
+﻿import sqlite3, uuid, re
+from datetime import datetime, timezone, timedelta
 import pandas as pd
 import plotly.express as px
 import streamlit as st
 
-DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "bvmt.db")
+DB_PATH = "data/bvmt.db"
+TUNIS_TZ = timezone(timedelta(hours=1))
+
+def _tunis_now():
+    return datetime.now(TUNIS_TZ)
 
 def _init_table():
-    os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
     conn = sqlite3.connect(DB_PATH, timeout=5)
-    conn.execute("PRAGMA journal_mode=WAL;")
-    conn.execute("""
-        CREATE TABLE IF NOT EXISTS visitor_logs (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            ts TEXT NOT NULL,
-            day TEXT NOT NULL,
-            session_id TEXT NOT NULL,
-            country TEXT,
-            country_code TEXT,
-            region TEXT,
-            city TEXT,
-            page TEXT,
-            user_role TEXT
-        )
-    """)
-    conn.execute("CREATE INDEX IF NOT EXISTS idx_vlogs_day ON visitor_logs(day);")
-    conn.execute("CREATE INDEX IF NOT EXISTS idx_vlogs_sid ON visitor_logs(session_id);")
+    conn.execute("""CREATE TABLE IF NOT EXISTS visitor_logs (
+        id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, day TEXT, session_id TEXT,
+        ip_address TEXT, country TEXT, country_code TEXT, region TEXT, city TEXT,
+        page TEXT, user_role TEXT, username TEXT, user_agent TEXT, browser_os TEXT,
+        referrer TEXT, cookie_consent TEXT)""")
+    conn.execute("""CREATE TABLE IF NOT EXISTS cookie_consents (
+        id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, session_id TEXT,
+        ip_address TEXT, username TEXT, choice TEXT, user_agent TEXT)""")
+    existing = {r[1] for r in conn.execute("PRAGMA table_info(visitor_logs)")}
+    for col in ("ip_address", "username", "user_agent", "browser_os", "referrer", "cookie_consent"):
+        if col not in existing:
+            conn.execute(f"ALTER TABLE visitor_logs ADD COLUMN {col} TEXT DEFAULT ''")
     conn.commit()
     conn.close()
 
+def _get_client_ip() -> str:
+    try:
+        ip_ctx = getattr(st.context, "ip_address", None)
+        if ip_ctx and str(ip_ctx).strip() not in ("", "None"):
+            return str(ip_ctx).strip()
+        hdrs = st.context.headers or {}
+        for h in ("CF-Connecting-IP", "True-Client-IP", "X-Forwarded-For", "X-Real-Ip", "x-forwarded-for", "x-real-ip"):
+            val = hdrs.get(h)
+            if val:
+                return str(val).split(",")[0].strip()
+    except Exception:
+        pass
+    return "127.0.0.1 (Local)"
+def _parse_ua(ua: str) -> str:
+    u = (ua or "").lower()
+    os_n = "Windows" if "windows" in u else ("Android" if "android" in u else ("iOS" if ("iphone" in u or "ipad" in u) else ("macOS" if "mac os" in u else ("Linux" if "linux" in u else "Autre OS"))))
+    br_n = "Edge" if "edg/" in u else ("Chrome" if "chrome/" in u else ("Firefox" if "firefox/" in u else ("Safari" if "safari/" in u else "Navigateur")))
+    dev = "Mobile" if any(k in u for k in ("mobile", "android", "iphone")) else "Desktop"
+    return f"{br_n} / {os_n} ({dev})"
+
 @st.cache_data(ttl=86400, show_spinner=False)
 def _geolocate_ip(ip: str) -> dict:
-    if not ip or ip in ("127.0.0.1", "::1", "localhost") or ip.startswith(("10.", "192.168.", "172.")):
-        return {"country": "Tunisie (Local)", "country_code": "TUN", "region": "Tunis", "city": "Tunis"}
+    clean_ip = (ip or "").split(" ")[0].strip()
+    if not clean_ip or clean_ip.startswith(("127.", "10.", "192.168.", "::1")):
+        return {"country": "Tunisie (Local)", "country_code": "TN", "region": "Tunis", "city": "Tunis"}
     try:
-        r = requests.get(f"https://ipwho.is{ip}", timeout=3)
-        if r.status_code == 200:
+        import requests
+        r = requests.get(f"https://ipwho.is{clean_ip}", timeout=3)
+        if r.status_code == 200 and r.json().get("success"):
             d = r.json()
-            if d.get("success"):
-                return {
-                    "country": d.get("country") or "Inconnu",
-                    "country_code": d.get("country_code") or "",
-                    "region": d.get("region") or "Non specifiee",
-                    "city": d.get("city") or "Non specifiee",
-                }
+            return {"country": d.get("country") or "Inconnu", "country_code": d.get("country_code") or "", "region": d.get("region") or "Non specifiee", "city": d.get("city") or "Non specifiee"}
     except Exception:
         pass
     return {"country": "Inconnu", "country_code": "", "region": "Non specifiee", "city": "Non specifiee"}
 
-def _get_client_ip() -> str:
+def get_cookie_choice() -> str:
+    if "btaq_cookie_choice" in st.session_state:
+        return st.session_state["btaq_cookie_choice"]
     try:
-        hdrs = st.context.headers
-        xff = hdrs.get("X-Forwarded-For") or hdrs.get("x-forwarded-for") or ""
-        if xff:
-            return xff.split(",")[0].strip()
-        xri = hdrs.get("X-Real-Ip") or hdrs.get("x-real-ip") or ""
-        if xri:
-            return xri.strip()
+        ck = st.context.cookies or {}
+        if ck.get("btaq_commercial_cookie") in ("accepted", "essential_only"):
+            st.session_state["btaq_cookie_choice"] = ck["btaq_commercial_cookie"]
+            return ck["btaq_commercial_cookie"]
     except Exception:
         pass
-    return ""
+    return "pending"
+def _save_cookie_choice(choice: str):
+    _init_table()
+    st.session_state["btaq_cookie_choice"] = choice
+    ip = _get_client_ip()
+    ua = (st.context.headers or {}).get("User-Agent", "") if hasattr(st, "context") else ""
+    sid = st.session_state.get("visitor_sid", uuid.uuid4().hex[:16])
+    uname = (st.session_state.get("auth_user") or {}).get("username", "anonyme")
+    conn = sqlite3.connect(DB_PATH, timeout=5)
+    conn.execute("INSERT INTO cookie_consents (ts, session_id, ip_address, username, choice, user_agent) VALUES (?, ?, ?, ?, ?, ?)", (_tunis_now().strftime("%Y-%m-%d %H:%M:%S"), sid, ip, uname, choice, ua))
+    conn.commit(); conn.close()
+    st.components.v1.html(f"<script>try{{window.parent.document.cookie='btaq_commercial_cookie={choice}; path=/; max-age=15552000; SameSite=Lax';}}catch(e){{}}</script>", height=0)
 
+def render_cookie_banner():
+    if get_cookie_choice() != "pending":
+        return
+    with st.container(border=True):
+        c_txt, c_ok, c_min = st.columns([6.2, 1.9, 1.9])
+        c_txt.markdown("🍪 **Gestion des Cookies & Traçabilité Réglementaire (βTAQ.AI)** — Nous utilisons des journaux techniques obligatoires (sécurité & conformité INPDP/CMF) et un cookie facultatif à **titre indicatif et commercial** pour améliorer nos analyses.")
+        if c_ok.button("✅ Accepter (Commercial)", key="ck_accept_btn", use_container_width=True):
+            _save_cookie_choice("accepted"); st.rerun()
+        if c_min.button("🔒 Essentiels uniquement", key="ck_ess_btn", use_container_width=True):
+            _save_cookie_choice("essential_only"); st.rerun()
 def track_visit(page_name: str = "Accueil", user_role: str = "visiteur"):
     try:
         _init_table()
         if "visitor_sid" not in st.session_state:
             st.session_state["visitor_sid"] = uuid.uuid4().hex[:16]
         sid = st.session_state["visitor_sid"]
-        last_tracked = st.session_state.get("_last_tracked_page")
-        if last_tracked == page_name:
+        if st.session_state.get("_last_tracked_page") == page_name:
             return
         st.session_state["_last_tracked_page"] = page_name
-        geo = _geolocate_ip(_get_client_ip())
-        now = datetime.now()
+        ip = _get_client_ip()
+        geo = _geolocate_ip(ip)
+        hdrs = (st.context.headers or {}) if hasattr(st, "context") else {}
+        ua = str(hdrs.get("User-Agent") or hdrs.get("user-agent") or "")
+        ref = str(hdrs.get("Referer") or hdrs.get("referer") or "Direct")
+        uname = (st.session_state.get("auth_user") or {}).get("username") or "anonyme"
+        now = _tunis_now()
         conn = sqlite3.connect(DB_PATH, timeout=5)
-        conn.execute(
-            "INSERT INTO visitor_logs (ts, day, session_id, country, country_code, region, city, page, user_role) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            (now.strftime("%Y-%m-%d %H:%M:%S"), now.strftime("%Y-%m-%d"), sid, geo["country"], geo["country_code"], geo["region"], geo["city"], page_name, user_role),
-        )
-        conn.commit()
-        conn.close()
+        conn.execute("INSERT INTO visitor_logs (ts, day, session_id, ip_address, country, country_code, region, city, page, user_role, username, user_agent, browser_os, referrer, cookie_consent) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            (now.strftime("%Y-%m-%d %H:%M:%S"), now.strftime("%Y-%m-%d"), sid, ip, geo["country"], geo["country_code"], geo["region"], geo["city"], page_name, user_role, uname, ua, _parse_ua(ua), ref, get_cookie_choice()))
+        conn.commit(); conn.close()
     except Exception:
         pass
-
 def render_audience_dashboard():
     _init_table()
-    st.markdown("""<div style="background:linear-gradient(135deg,#0f294a,#1a4b84);padding:1.4rem 1.6rem;border-radius:12px;color:white;margin-top:0.5rem;margin-bottom:1rem;">
-    <div style="font-size:24px;font-weight:800;color:#ffffff !important;-webkit-text-fill-color:#ffffff !important;margin:0 0 6px 0;">🌍 Audience & Régions des Internautes</div>
-    <div style="opacity:0.92;font-size:0.9rem;color:#ffffff !important;">Suivi en direct des visiteurs uniques, pages consultées et répartition géographique (Pays, Régions / Gouvernorats et Villes).</div></div>""", unsafe_allow_html=True)
-
+    st.markdown("<div style='background:linear-gradient(135deg,#0f294a,#1a4b84);padding:1.2rem 1.5rem;border-radius:12px;color:#fff;margin-bottom:1rem;'><h3 style='margin:0;color:#fff;'>🛡️ Suivi Réglementaire & Audience des Internautes</h3><div style='opacity:0.9;font-size:0.88rem;'>Traçabilité IP exacte, empreinte navigateur/OS, consentements cookies (INPDP) & géolocalisation</div></div>", unsafe_allow_html=True)
     conn = sqlite3.connect(DB_PATH, timeout=5)
-    df = pd.read_sql_query("SELECT * FROM visitor_logs ORDER BY id DESC", conn)
+    df = pd.read_sql_query("SELECT * FROM visitor_logs ORDER BY id DESC LIMIT 2000", conn)
     conn.close()
-
     if df.empty:
         st.info("Aucune visite enregistrée pour le moment.")
         return
-
-    today_str = datetime.now().strftime("%Y-%m-%d")
-    df_today = df[df["day"] == today_str]
-
     k1, k2, k3, k4 = st.columns(4)
-    k1.metric("👥 Visiteurs Uniques (Total)", f"{df['session_id'].nunique():,}".replace(",", " "), f"+{df_today['session_id'].nunique()} aujourd'hui")
-    k2.metric("📄 Pages Vues (Total)", f"{len(df):,}".replace(",", " "), f"+{len(df_today)} aujourd'hui")
-    k3.metric("🌐 Pays Représentés", f"{df['country'].nunique()}")
-    top_reg = df["region"].value_counts().index[0] if not df["region"].empty else "N/A"
-    k4.metric("📍 Région Principale", top_reg)
-
+    k1.metric("Visiteurs Uniques", df["session_id"].nunique())
+    k2.metric("Adresses IP Distinctes", df[df["ip_address"] != ""]["ip_address"].nunique())
+    k3.metric("Pages Consultées", len(df))
+    acc = int((df["cookie_consent"] == "accepted").sum())
+    k4.metric("Cookies Commerciaux Acceptés", f"{acc} ({round(acc*100/max(len(df),1))}%)")
     c1, c2 = st.columns(2)
-    by_country = df.groupby("country", as_index=False)["session_id"].nunique().rename(columns={"country": "Pays", "session_id": "Visiteurs"}).sort_values("Visiteurs", ascending=False)
-    fig_map = px.choropleth(by_country, locations="Pays", locationmode="country names", color="Visiteurs", color_continuous_scale="Blues", title="Carte Mondiale des Visiteurs")
-    fig_map.update_layout(height=360, margin=dict(l=0, r=0, t=35, b=0))
-    c1.plotly_chart(fig_map, width="stretch")
-
-    by_reg = df.groupby(["country", "region", "city"], as_index=False)["session_id"].nunique().rename(columns={"country": "Pays", "region": "Région / Gouvernorat", "city": "Ville", "session_id": "Visiteurs"}).sort_values("Visiteurs", ascending=False)
-    fig_reg = px.bar(by_reg.head(12), x="Visiteurs", y="Région / Gouvernorat", color="Pays", orientation="h", title="Top Régions & Gouvernorats")
-    fig_reg.update_layout(height=360, yaxis={"categoryorder": "total ascending"}, margin=dict(l=0, r=10, t=35, b=0))
-    c2.plotly_chart(fig_reg, width="stretch")
-
-    c3, c4 = st.columns(2)
-    by_day = df.groupby("day", as_index=False).agg(Visiteurs=("session_id", "nunique"), Pages_Vues=("id", "count"))
-    c3.plotly_chart(px.area(by_day, x="day", y=["Visiteurs", "Pages_Vues"], title="Évolution Quotidienne du Trafic"), width="stretch")
-
-    by_page = df.groupby("page", as_index=False)["id"].count().rename(columns={"page": "Page", "id": "Vues"}).sort_values("Vues", ascending=False)
-    c4.plotly_chart(px.bar(by_page, x="Page", y="Vues", title="Pages les Plus Consultées"), width="stretch")
-
-    st.markdown("### 📋 Détail Géographique & Export")
-    st.download_button("⬇️ Exporter les statistiques (CSV)", by_reg.to_csv(index=False).encode("utf-8-sig"), "btaq_ai_audience_regions.csv", "text/csv", key="dl_aud_csv")
-    st.dataframe(by_reg, width="stretch", hide_index=True)
+    by_c = df.groupby("country", as_index=False)["session_id"].nunique().rename(columns={"country": "Pays", "session_id": "Visiteurs"})
+    c1.plotly_chart(px.choropleth(by_c, locations="Pays", locationmode="country names", color="Visiteurs", title="Carte Mondiale"), use_container_width=True)
+    by_p = df.groupby("page", as_index=False)["id"].count().rename(columns={"page": "Page", "id": "Vues"}).sort_values("Vues", ascending=False)
+    c2.plotly_chart(px.bar(by_p.head(10), x="Page", y="Vues", title="Pages les Plus Consultées"), use_container_width=True)
+    st.markdown("### 📋 Journal Réglementaire Complet (IP, Navigateur, Compte, Cookie)")
+    cols_show = [c for c in ["ts", "ip_address", "country", "city", "username", "user_role", "browser_os", "page", "cookie_consent", "referrer"] if c in df.columns]
+    st.download_button("⬇️ Exporter le Journal d'Audit Légal (CSV)", df[cols_show].to_csv(index=False).encode("utf-8-sig"), "btaq_audit_internautes.csv", "text/csv", key="dl_audit_ip")
+    st.dataframe(df[cols_show], use_container_width=True, hide_index=True)
