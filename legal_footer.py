@@ -1,3 +1,4 @@
+import sqlite3
 from datetime import datetime, timezone
 CHARTERS_VERSION = "v2.0 - 2026"
 import streamlit as st
