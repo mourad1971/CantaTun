@@ -580,6 +580,7 @@ def render_ai_agent_page(db_path: str = "data/bvmt.db"):
 
     with st.expander("⚡ Passerelle Rapide : Exécuter une idée ou rééquilibrer mon Compte Virtuel", expanded=True):
         reb_plan = st.session_state.get("ia_rebalance_plan")
+        avail_tickers = sorted(df_kb["ticker"].dropna().astype(str).unique().tolist()) if ("df_kb" in locals() and not df_kb.empty) else ["BIAT", "SFBT", "ATTIJARI", "DH"]
         def_tk = reb_plan["sell_ticker"] if reb_plan else ("BIAT" if "BIAT" in avail_tickers else (avail_tickers[0] if avail_tickers else "BIAT"))
         def_md_idx = 1 if reb_plan else 0
         def_qty = int(reb_plan["sell_qty"]) if reb_plan else 10
