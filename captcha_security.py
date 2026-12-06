@@ -19,25 +19,33 @@ def _new_code(n: int = 6) -> str:
     return "".join(random.SystemRandom().choice(_CHARS) for _ in range(n))
 
 def _render_captcha_png(code: str) -> bytes:
-    w, h = 145, 40
+    w, h = 165, 44
     img = Image.new("RGB", (w, h), (11, 25, 44))
     draw = ImageDraw.Draw(img)
     rng = random.SystemRandom()
-    for _ in range(18):
-        draw.line([(rng.randint(0, w), rng.randint(0, h)), (rng.randint(0, w), rng.randint(0, h))], fill=(60, 95, 135), width=1)
-    for _ in range(260):
-        draw.point((rng.randint(0, w - 1), rng.randint(0, h - 1)), fill=(212, 175, 55))
-    try:
-        font = ImageFont.truetype("arialbd.ttf", 20)
-    except Exception:
-        font = ImageFont.load_default()
+    for _ in range(5):
+        draw.line([(rng.randint(0, w), rng.randint(0, h)), (rng.randint(0, w), rng.randint(0, h))], fill=(45, 75, 115), width=1)
+    for _ in range(65):
+        draw.point((rng.randint(0, w - 1), rng.randint(0, h - 1)), fill=(160, 135, 50))
+    font = None
+    for fp in ("arialbd.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"):
+        try:
+            font = ImageFont.truetype(fp, 24)
+            break
+        except Exception:
+            continue
+    if font is None:
+        try:
+            font = ImageFont.load_default(size=24)
+        except Exception:
+            font = ImageFont.load_default()
     for i, ch in enumerate(code):
-        ch_img = Image.new("RGBA", (24, 32), (0, 0, 0, 0))
-        ImageDraw.Draw(ch_img).text((6, 6), ch, font=font, fill=(212, 175, 55) if i % 2 == 0 else (255, 255, 255))
-        ch_rot = ch_img.rotate(rng.randint(-18, 18), expand=1)
-        img.paste(ch_rot, (8 + i * 21, rng.randint(3, 8)), ch_rot)
+        ch_img = Image.new("RGBA", (28, 36), (0, 0, 0, 0))
+        ImageDraw.Draw(ch_img).text((4, 3), ch, font=font, fill=(245, 200, 66) if i % 2 == 0 else (255, 255, 255))
+        ch_rot = ch_img.rotate(rng.randint(-12, 12), expand=1)
+        img.paste(ch_rot, (8 + i * 25, rng.randint(3, 7)), ch_rot)
     buf = io.BytesIO()
-    img.filter(ImageFilter.SMOOTH).save(buf, format="PNG")
+    img.save(buf, format="PNG")
     return buf.getvalue()
 
 def render_visual_captcha_widget() -> tuple[str, str]:
