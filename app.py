@@ -950,15 +950,19 @@ if "auth_user" not in st.session_state or st.session_state["auth_user"] is None:
                         if not _otp_ok:
                             st.error(f"📧 {_otp_msg}")
                         else:
+                            legal_footer.save_signup_consent_to_db(reg_email, _consent)
                             ok_r, msg_r = auth_manager.register_client_profile(
                                 reg_u, reg_fn, reg_pw, acc_type, reg_email, reg_phone, reg_addr, reg_comp, reg_tax, reg_hq, target_prof
                             )
                             if ok_r:
-                                legal_footer.save_signup_consent_to_db(reg_email, _consent)
-                                st.success("Compte sécurisé créé avec succès ! Connexion en cours...")
-                                st.session_state["auth_user"] = auth_manager.authenticate_user(reg_u, reg_pw)
-                                _create_persistent_session(st.session_state["auth_user"])
-                                st.rerun()
+                                _u_obj = auth_manager.authenticate_user(reg_u, reg_pw)
+                                if _u_obj:
+                                    st.success("Compte sécurisé créé avec succès ! Connexion en cours...")
+                                    st.session_state["auth_user"] = _u_obj
+                                    _create_persistent_session(_u_obj)
+                                    st.rerun()
+                                else:
+                                    st.warning("Compte créé. Veuillez vous connecter via l'onglet Connexion.")
                             else:
                                 st.error(msg_r)
         legal_footer.render_legal_footer()
