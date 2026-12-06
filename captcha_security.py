@@ -99,7 +99,7 @@ def send_signup_otp_email(to_email: str) -> tuple[bool, str]:
     for pfx in ("", "BACKUP_"):
         h = str(_get_secret(f"{pfx}SMTP_HOST")).strip().replace("https://", "").replace("http://", "")
         if h == "gmail.com":
-            h = "https://gmail.com"
+            h = "smtp.gmail.com"
         u = str(_get_secret(f"{pfx}SMTP_USER")).strip()
         pw = str(_get_secret(f"{pfx}SMTP_PASS")).replace(" ", "").strip()
         p_cfg = int(_get_secret(f"{pfx}SMTP_PORT", 465))
