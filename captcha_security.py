@@ -117,6 +117,8 @@ def send_signup_otp_email(to_email: str) -> tuple[bool, str]:
 
 def verify_signup_otp(email: str, code_input: str) -> tuple[bool, str]:
     if time.time() > float(st.session_state.get("otp_exp", 0)):
+        for k in ("otp_hash", "otp_email", "otp_exp", "otp_tries"):
+            st.session_state.pop(k, None)
         return False, "Le code OTP a expiré (10 min). Cliquez à nouveau pour en recevoir un."
     if (email or "").strip().lower() != st.session_state.get("otp_email", ""):
         return False, "L'adresse e-mail a été modifiée depuis l'envoi du code."
