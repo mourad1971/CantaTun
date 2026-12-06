@@ -92,7 +92,7 @@ def authenticate_user(username: str, password: str, db_path: str = "data/bvmt.db
         conn.close()
         return None
 
-    cur.execute("SELECT id, username, full_name, role, password_hash, is_active FROM users WHERE LOWER(username) = ? OR LOWER(email) = ?", (uname, uname))
+    cur.execute("SELECT id, username, full_name, role, password_hash, is_active FROM users WHERE LOWER(username) = ? OR LOWER(COALESCE(email, '')) = ?", (uname, uname))
     row = cur.fetchone()
     if row:
         uid, u_name, f_name, u_role, p_hash, is_act = row
