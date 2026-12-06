@@ -95,18 +95,25 @@ def send_signup_otp_email(to_email: str) -> tuple[bool, str]:
     otp = "".join(random.SystemRandom().choice("0123456789") for _ in range(6))
     st.session_state["otp_hash"] = hashlib.sha256(otp.encode()).hexdigest()
     st.session_state["otp_email"], st.session_state["otp_exp"], st.session_state["otp_tries"] = em, time.time() + 600, 0
+    last_err = ""
     for pfx in ("", "BACKUP_"):
-        h, p, u, pw = _get_secret(f"{pfx}SMTP_HOST"), int(_get_secret(f"{pfx}SMTP_PORT", 465)), _get_secret(f"{pfx}SMTP_USER"), _get_secret(f"{pfx}SMTP_PASS")
+        h = str(_get_secret(f"{pfx}SMTP_HOST")).strip().replace("https://", "").replace("http://", "")
+        if h == "gmail.com":
+            h = "https://gmail.com"
+        u = str(_get_secret(f"{pfx}SMTP_USER")).strip()
+        pw = str(_get_secret(f"{pfx}SMTP_PASS")).replace(" ", "").strip()
+        p_cfg = int(_get_secret(f"{pfx}SMTP_PORT", 465))
         if h and u and pw:
-            try:
-                msg = EmailMessage()
-                msg["Subject"], msg["From"], msg["To"] = "βTAQ.AI — Code de vérification", u, em
-                msg.set_content(f"Votre code de vérification βTAQ.AI est : {otp} (valable 10 minutes).\nÉquipe βTAQ.AI (www.btaq.tn)")
-                if _smtp_send(h, p, u, pw, msg):
-                    return True, f"Un code à 6 chiffres a été envoyé à {em}."
-            except Exception:
-                continue
-    return False, "Service d'envoi d'e-mail SMTP indisponible. Vérifiez la configuration SMTP (OVH / Gmail)."
+            for p_try in (p_cfg, 587 if p_cfg == 465 else 465):
+                try:
+                    msg = EmailMessage()
+                    msg["Subject"], msg["From"], msg["To"] = "βTAQ.AI — Code de vérification", u, em
+                    msg.set_content(f"Votre code de vérification βTAQ.AI est : {otp} (valable 10 minutes).\nÉquipe βTAQ.AI (www.btaq.tn)")
+                    if _smtp_send(h, p_try, u, pw, msg):
+                        return True, f"Un code à 6 chiffres a été envoyé à {em}."
+                except Exception as e:
+                    last_err = str(e)
+    return False, f"Échec d'envoi SMTP ({last_err or 'vérifiez les Secrets SMTP'})."
 
 def verify_signup_otp(email: str, code_input: str) -> tuple[bool, str]:
     if time.time() > float(st.session_state.get("otp_exp", 0)):
