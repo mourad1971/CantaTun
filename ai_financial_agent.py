@@ -21,7 +21,7 @@ def _message_donnees_bloquant(tk):
         return "### ℹ️ Analyse impossible pour " + str(tk) + chr(10) + chr(10) + str(d.get("message", ""))
     return None
 
-def _bloc_donnees(tk):
+def _bloc_donnees(tk, r=None):
     if _rb is None:
         return ""
     try:
@@ -30,7 +30,49 @@ def _bloc_donnees(tk):
         return ""
     if not d.get("message"):
         return ""
-    return chr(10) + "- **Fiabilité des données :** " + str(d["message"])
+    out = chr(10) + "- **Fiabilité des données :** " + str(d["message"])
+    if r is not None:
+        px = float(r.get("close") or 0.0)
+        vol_ann = float(r.get("volatility") or 0.0)
+        p1m = float(r.get("perf_1m") or 0.0)
+        mm_tnd = float(d.get("montant_moyen_tnd") or 0.0)
+        pmax_tnd = float(d.get("position_max_tnd") or 0.0)
+        nb_j = int(d.get("nb_jours") or 0)
+        if px > 0:
+            sig_m = max(0.015, (vol_ann / 100.0) / (12.0 ** 0.5))
+            if p1m < 0 or nb_j < 40:
+                p2, p3 = px * (1.0 - 0.5 * sig_m), px * (1.0 - 1.0 * sig_m)
+                dca_txt = f"Entrée progressive (3 tranches, ordre limité) : **40 %** à `{px:.3f}` TND, **35 %** sur repli à `{p2:.3f}` TND (-{0.5*sig_m*100:.1f}%), **25 %** à `{p3:.3f}` TND (-{sig_m*100:.1f}%)."
+            else:
+                p2, p3 = px * (1.0 - 0.4 * sig_m), px * (1.0 + 0.5 * sig_m)
+                dca_txt = f"Achat évolutif / Pyramidage : **50 %** à `{px:.3f}` TND, **30 %** sur respiration à `{p2:.3f}` TND, **20 %** sur cassure haussière à `{p3:.3f}` TND."
+            pct_vol_10k = (10000.0 / mm_tnd * 100.0) if mm_tnd > 0 else 100.0
+            pct_tranche_vol = (2000.0 / mm_tnd * 100.0) if mm_tnd > 0 else 100.0
+            nb_seances = max(1, int(-(-10000.0 // pmax_tnd))) if pmax_tnd > 0 else 1
+            twap_txt = (
+                f"Tranches de **20 % de la ligne** (**2 000 TND** = **{pct_tranche_vol:.2f}%** de la valeur moyenne/j du titre) ; "
+                f"ligne de 10 000 TND = **{pct_vol_10k:.2f}%** de la valeur moyenne/j (plafond marché **20 %** = `{pmax_tnd:,.0f}` TND/j → **{nb_seances} séance(s)**)."
+            )
+            stop_pct = min(0.12, max(0.025, 1.5 * sig_m))
+            stop_px, stop_lim_px = px * (1.0 - stop_pct), px * (1.0 - stop_pct) * 0.985
+            be_px = px * (1.0 + max(0.015, 0.8 * sig_m))
+            stop_txt = (
+                f"Stop à **-{stop_pct*100:.1f}%** (`{stop_px:.3f}` TND, **Stop-Limit** plancher `{stop_lim_px:.3f}` TND) ; "
+                f"**Trailing Stop** (-{stop_pct*100:.1f}%) activé dès `{be_px:.3f}` TND (couvre 1,20 % frais A/R)."
+            )
+            slip_max = 0.3 if d.get("niveau") == "liquide" else 0.5
+            carnet_txt = (
+                f"Vérifier au **jour J** que le carnet couvre au moins **{pct_tranche_vol:.2f}%** de la valeur moyenne/j par tranche ; "
+                f"**cours limité uniquement** (glissement max **+{slip_max:.1f}%**, 0 % ordre *Au Marché*) et **hors fixing de clôture**."
+            )
+            out += (
+                f"\n\n#### ⚙️ Plan d'Exécution & Gestion du Risque ({tk})\n"
+                f"- **Achat Évolutif (DCA) :** {dca_txt}\n"
+                f"- **Exécution Fractionnée (TWAP) :** {twap_txt}\n"
+                f"- **Trailing Stop & Protection :** {stop_txt}\n"
+                f"- **Carnet d'Ordres (Jour J) & Fixing :** {carnet_txt}"
+            )
+    return out
 
 
 def _current_user_id():
@@ -435,7 +477,7 @@ def _generate_ai_answer_core(prompt: str, df_kb: pd.DataFrame, macros: dict) -> 
             f"- **Force Relative Sectorielle :** `{rel_sec:+.2f}%` par rapport à la moyenne de son secteur (`{sec_perf_3m:+.2f}%`)\n"
             f"- **Profil de Risque :** **{profil_risque}** (Volatilité annualisée : `{r['volatility']:.1f}%` | Volume moyen : `{r['avg_cap']:,.0f} titres/jour`)\n"
             f"- **Contexte Macro 2026 :** Avec un taux directeur BCT à **{bct_val}** et une inflation à **{inf_val}**, privilégiez une entrée fractionnée en intégrant les frais d'intermédiation (`0,6 %`) et le plafond réglementaire UCITS (`10 %` max par ligne)."
-        ) + _bloc_donnees(tk)
+        ) + _bloc_donnees(tk, r)
 
     # Cas 3 : Recommandation sectorielle / macro
     if any(k in q_low for k in ["secteur", "macro", "bct", "taux", "investir", "allocation"]):

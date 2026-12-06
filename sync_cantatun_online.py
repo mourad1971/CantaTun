@@ -48,6 +48,7 @@ if __name__ == "__main__":
     (os.path.join(BASE_DIR, "ai_financial_agent.py"), "ai_financial_agent.py"),
     (os.path.join(BASE_DIR, "ai_engine.py"), "ai_engine.py"),
     (os.path.join(BASE_DIR, "order_engine.py"), "order_engine.py"),
+    (os.path.join(BASE_DIR, "user_account.py"), "user_account.py"),
     (os.path.join(BASE_DIR, "messaging.py"), "messaging.py"),
     (os.path.join(BASE_DIR, "daily_sync.py"), "daily_sync.py"),
         (os.path.join(BASE_DIR, "market_sync.py"), "market_sync.py"),
@@ -91,3 +92,4 @@ push_file("cea_simulator.py", "cea_simulator.py")
 push_file("compliance_footer.py", "compliance_footer.py")
 push_file("captcha_security.py", "captcha_security.py")
 push_file("auth_manager.py", "auth_manager.py")
+push_file("user_account.py", "user_account.py")
