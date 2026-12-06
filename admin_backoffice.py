@@ -85,65 +85,73 @@ button[kind="secondary"], div[data-testid="stDownloadButton"] button {
 
 auth_manager.init_auth_db()
 
-if "bo_user" not in st.session_state:
-    st.session_state["bo_user"] = None
+if __name__ == "__main__":
+    if "bo_user" not in st.session_state:
+        st.session_state["bo_user"] = None
 
-if not st.session_state["bo_user"]:
-    st.markdown("""
-    <div style="max-width:460px;margin:40px auto 20px auto;background:linear-gradient(135deg,#0f172a,#1e3a8a);color:#fff;padding:22px 26px;border-radius:12px;text-align:center;">
-      <div style="font-size:20px;font-weight:800;">🛡️ BACK-OFFICE ADMINISTRATEUR ISOLÉ</div>
-      <div style="font-size:12.5px;opacity:0.88;margin-top:4px;">Accès strictement réservé à l'Administrateur et aux Modérateurs</div>
+    if not st.session_state["bo_user"]:
+        st.markdown("""
+        <div style="max-width:460px;margin:40px auto 20px auto;background:linear-gradient(135deg,#0f172a,#1e3a8a);color:#fff;padding:22px 26px;border-radius:12px;text-align:center;">
+          <div style="font-size:20px;font-weight:800;">🛡️ BACK-OFFICE ADMINISTRATEUR ISOLÉ</div>
+          <div style="font-size:12.5px;opacity:0.88;margin-top:4px;">Accès strictement réservé à l'Administrateur et aux Modérateurs</div>
+        </div>
+        """, unsafe_allow_html=True)
+        _restored_bo = _bo_restore_session()
+        if _restored_bo and _restored_bo.get("role") in ("admin", "moderator"):
+            st.session_state["bo_user"] = _restored_bo
+            st.rerun()
+        _, col_c, _ = st.columns([1, 1.3, 1])
+        with col_c:
+            with st.form("bo_login_form"):
+                u_in = st.text_input("Identifiant Administrateur / Modérateur")
+                p_in = st.text_input("Mot de passe", type="password")
+                sub = st.form_submit_button("🔐 Connexion Sécurisée Back-Office", type="primary", width='stretch')
+                if sub:
+                    usr = auth_manager.authenticate_user(u_in, p_in)
+                    if usr and usr.get("role") in ("admin", "moderator"):
+                        st.session_state["bo_user"] = usr
+                        st.rerun()
+                    else:
+                        st.error("Accès refusé : identifiants invalides, compte verrouillé (anti-brute force) ou privilèges insuffisants.")
+        st.stop()
+
+    user = st.session_state["bo_user"]
+    user_role = user.get("role", "moderator")
+
+    st.sidebar.markdown(f"""
+    <div style="background:linear-gradient(135deg,#1e3a8a,#1d4ed8);color:#fff;padding:14px;border-radius:10px;margin-bottom:12px;">
+      <div style="font-weight:800;font-size:14px;">🛡️ BACK-OFFICE PRIVÉ</div>
+      <div style="font-size:12px;margin-top:4px;">Connecté : <b>{user.get("full_name") or user.get("username")}</b> ({user_role.upper()})</div>
     </div>
     """, unsafe_allow_html=True)
-    _restored_bo = _bo_restore_session()
-    if _restored_bo and _restored_bo.get("role") in ("admin", "moderator"):
-        st.session_state["bo_user"] = _restored_bo
+
+    _bo_space = st.sidebar.radio("Espace :", ["🛡️ Console Administration", "📊 Espace Marché"], horizontal=True, label_visibility="collapsed", key="bo_space_switch")
+    if _bo_space == "📊 Espace Marché":
+        st.session_state["auth_user"] = user
+        st.session_state["admin_space_switch"] = "📊 Espace Marché"
+        _orig_spc = st.set_page_config
+        st.set_page_config = lambda *a, **kw: None
+        try:
+            with open("app.py", encoding="utf-8") as _f_app:
+                exec(compile(_f_app.read(), "app.py", "exec"), {"__name__": "__embedded_market__"})
+        finally:
+            st.set_page_config = _orig_spc
+        st.stop()
+    _bo_menus = (
+        ["👥 Gestion Équipe & Clients", "💳 Abonnements & Messagerie", "📊 Suivi des Internautes", "⚙️ Administration & Importation des Données", "💾 Sauvegardes (PC / Cloud / USB)", "🛡️ Sécurité & Anti-Brute Force"]
+        if user_role == "admin" else
+        ["👥 Gestion Équipe & Clients", "💳 Abonnements & Messagerie", "📊 Suivi des Internautes", "⚙️ Administration & Importation des Données"]
+    )
+    bo_tab = st.sidebar.radio(
+        "Console d'Administration :",
+        _bo_menus,
+        key="bo_nav_radio"
+    )
+
+    st.sidebar.link_button("🌐 Ouvrir le Site Public (8501)", "http://localhost:8501", width='stretch')
+    if st.sidebar.button("🚪 Déconnexion Back-Office", width='stretch'):
+        st.session_state["bo_user"] = None
         st.rerun()
-    _, col_c, _ = st.columns([1, 1.3, 1])
-    with col_c:
-        with st.form("bo_login_form"):
-            u_in = st.text_input("Identifiant Administrateur / Modérateur")
-            p_in = st.text_input("Mot de passe", type="password")
-            sub = st.form_submit_button("🔐 Connexion Sécurisée Back-Office", type="primary", width='stretch')
-            if sub:
-                usr = auth_manager.authenticate_user(u_in, p_in)
-                if usr and usr.get("role") in ("admin", "moderator"):
-                    st.session_state["bo_user"] = usr
-                    st.rerun()
-                else:
-                    st.error("Accès refusé : identifiants invalides, compte verrouillé (anti-brute force) ou privilèges insuffisants.")
-    st.stop()
-
-user = st.session_state["bo_user"]
-user_role = user.get("role", "moderator")
-
-st.sidebar.markdown(f"""
-<div style="background:linear-gradient(135deg,#1e3a8a,#1d4ed8);color:#fff;padding:14px;border-radius:10px;margin-bottom:12px;">
-  <div style="font-weight:800;font-size:14px;">🛡️ BACK-OFFICE PRIVÉ</div>
-  <div style="font-size:12px;margin-top:4px;">Connecté : <b>{user.get("full_name") or user.get("username")}</b> ({user_role.upper()})</div>
-</div>
-""", unsafe_allow_html=True)
-
-_bo_space = st.sidebar.radio("Espace :", ["🛡️ Console Administration", "📊 Espace Marché"], horizontal=True, label_visibility="collapsed", key="bo_space_switch")
-if _bo_space == "📊 Espace Marché":
-    st.sidebar.info("Basculer vers l'Espace Marché & Analyse BVMT :")
-    st.sidebar.link_button("📊 Ouvrir l'Espace Marché (8501)", "http://localhost:8501/?page=Accueil", width="stretch")
-    st.stop()
-_bo_menus = (
-    ["👥 Gestion Équipe & Clients", "💳 Abonnements & Messagerie", "📊 Suivi des Internautes", "⚙️ Administration & Importation des Données", "💾 Sauvegardes (PC / Cloud / USB)", "🛡️ Sécurité & Anti-Brute Force"]
-    if user_role == "admin" else
-    ["👥 Gestion Équipe & Clients", "💳 Abonnements & Messagerie", "📊 Suivi des Internautes", "⚙️ Administration & Importation des Données"]
-)
-bo_tab = st.sidebar.radio(
-    "Console d'Administration :",
-    _bo_menus,
-    key="bo_nav_radio"
-)
-
-st.sidebar.link_button("🌐 Ouvrir le Site Public (8501)", "http://localhost:8501", width='stretch')
-if st.sidebar.button("🚪 Déconnexion Back-Office", width='stretch'):
-    st.session_state["bo_user"] = None
-    st.rerun()
 
 def render_embedded_backoffice(bo_tab, current_user):
     import sqlite3
@@ -562,5 +570,5 @@ def render_embedded_backoffice(bo_tab, current_user):
 
 
 
-if "bo_tab" in globals():
+if __name__ == "__main__":
     render_embedded_backoffice(bo_tab, st.session_state.get("bo_user", {}))
