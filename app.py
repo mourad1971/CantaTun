@@ -955,14 +955,20 @@ if "auth_user" not in st.session_state or st.session_state["auth_user"] is None:
                                 reg_u, reg_fn, reg_pw, acc_type, reg_email, reg_phone, reg_addr, reg_comp, reg_tax, reg_hq, target_prof
                             )
                             if ok_r:
-                                _ok_a, _msg_a, _u_obj = auth_manager.authenticate_user(reg_u, reg_pw)
-                                if _u_obj:
-                                    st.success("Compte sécurisé créé avec succès ! Connexion en cours...")
+                                _u_obj = auth_manager.authenticate_user(reg_u.strip().lower(), reg_pw)
+                                for _k in list(st.session_state.keys()):
+                                    if _k.startswith(("reg_", "otp_", "captcha_", "FormSubmitter:")):
+                                        del st.session_state[_k]
+                                st.session_state["public_view"] = "landing"
+                                if "page" in st.query_params:
+                                    del st.query_params["page"]
+                                if isinstance(_u_obj, dict) and _u_obj:
                                     st.session_state["auth_user"] = _u_obj
                                     _create_persistent_session(_u_obj)
                                     st.rerun()
                                 else:
-                                    st.warning("Compte créé. Veuillez vous connecter via l'onglet Connexion.")
+                                    st.success("Compte créé avec succès. Veuillez vous connecter.")
+                                    st.rerun()
                             else:
                                 st.error(msg_r)
         legal_footer.render_legal_footer()
