@@ -104,6 +104,9 @@ def simulate_bvmt_trade(prix_achat: float, quantite: int, prix_vente_cible: floa
     }
 
 st.markdown("""<link rel="manifest" href="/app/static/mobile/manifest.json"><meta name="theme-color" content="#0f172a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="BVMT Pro">""", unsafe_allow_html=True)
+st.markdown("<style>[data-testid=\"InputInstructions\"]{display:none !important;}</style>", unsafe_allow_html=True)
+import streamlit.components.v1 as _stc_af
+_stc_af.html("""<script>(function(){const d=window.parent.document;function cl(){d.querySelectorAll('form').forEach(f=>f.setAttribute('autocomplete','off'));d.querySelectorAll('input').forEach(i=>{if(!i.dataset.noaf){i.dataset.noaf='1';i.setAttribute('autocomplete','new-password');i.setAttribute('autocorrect','off');i.setAttribute('spellcheck','false');}});}cl();new MutationObserver(cl).observe(d.body,{childList:true,subtree:true});})();</script>""", height=0, width=0)
 st.set_page_config(
     page_title="βTAQ.AI | Bourse, Technologie & Analyse Quantitative",
     page_icon="📈",
@@ -889,7 +892,16 @@ if "auth_user" not in st.session_state or st.session_state["auth_user"] is None:
                 reg_u = rc1.text_input("Identifiant souhaité *", placeholder="ex: karim_invest")
                 reg_fn = rc2.text_input("Nom complet / Représentant *", placeholder="ex: Karim Ben Salem")
                 reg_email = rc1.text_input("Adresse Email *", placeholder="ex: contact@domaine.tn")
-                reg_phone = rc2.text_input("Numéro de téléphone *", placeholder="ex: +216 98 000 000")
+                import importlib, captcha_security as _cap_geo; importlib.reload(_cap_geo)
+                _ip_cc, _ip_dial = _cap_geo.detect_ip_country_dial()
+                _p1, _p2 = rc2.columns([0.38, 0.62])
+                _p1.text_input("Indicatif IP", value=f"{_ip_cc} ({_ip_dial})", disabled=True, key="reg_dial_locked")
+                _is_tn = (_ip_dial == "+216")
+                _raw_tel = _p2.text_input("Numéro local *", max_chars=10 if _is_tn else 15, placeholder="ex: 98 000 000" if _is_tn else "Numéro local", key="reg_tel_local").strip()
+                import re as _re_tel
+                _digits_tel = _re_tel.sub(r"\D", "", _raw_tel)
+                _fmt_tel = f"{_digits_tel[:2]} {_digits_tel[2:5]} {_digits_tel[5:8]}".strip() if (_is_tn and len(_digits_tel) == 8) else _digits_tel
+                reg_phone = f"{_ip_dial} {_fmt_tel}".strip() if _digits_tel else ""
                 reg_addr = st.text_input("Adresse complète (Rue, Code postal, Ville) *", placeholder="ex: 14 Avenue Habib Bourguiba, 1001 Tunis")
 
                 reg_comp, reg_tax, reg_hq = "", "", ""
@@ -906,32 +918,45 @@ if "auth_user" not in st.session_state or st.session_state["auth_user"] is None:
                 reg_pw2 = pc2.text_input("Confirmer le mot de passe *", type="password")
                 st.caption("🔒 Exigence de sécurité : minimum **10 caractères**, incluant **1 majuscule**, **1 minuscule**, **1 chiffre** et **1 caractère spécial** (ex: `@`, `#`, `!`, `$`).")
 
-        import captcha_security as _cap_sec
-        _cap_user = _cap_sec.render_visual_captcha_widget()
-        _otp_code_in = st.text_input("📧 Code OTP reçu par e-mail (6 chiffres — requis après 1er clic)", max_chars=6, key="reg_otp_in")
-        _consent = legal_footer.render_signup_consent()
-
-        if st.form_submit_button("Créer mon compte sécurisé", type="primary", width='stretch'):
-            _cap_ok, _cap_msg = _cap_sec.verify_visual_captcha(_cap_user)
-            if not _consent.get("accepted"):
-                st.error("⚠️ Acceptez les 6 Chartes de Gouvernance βTAQ.AI (v2.0 - 2026).")
-            elif not _cap_ok:
-                st.error(f"🛡️ {_cap_msg}")
+                import importlib, captcha_security as _cap_sec; importlib.reload(_cap_sec)
+                _cap_user, _otp_code_in = _cap_sec.render_visual_captcha_widget()
+                import legal_footer; importlib.reload(legal_footer)
+                _consent = legal_footer.render_signup_consent()
+                if st.form_submit_button("Créer mon compte sécurisé", type="primary", width='stretch'):
+                    _cap_ok, _cap_msg = _cap_sec.verify_visual_captcha(_cap_user)
+                    if not _consent.get("accepted"):
+                        st.error("⚠️ Acceptez les 6 Chartes de Gouvernance βTAQ.AI (v2.0 - 2026).")
+                    elif not _cap_ok:
+                        st.error(f"🛡️ {_cap_msg}")
+                    elif _ip_dial == "+216" and (len(_digits_tel) != 8 or _digits_tel[0] not in "2345789" or len(set(_digits_tel)) == 1):
+                        st.error("📱 Numéro tunisien invalide : saisissez exactement 8 chiffres commençant par 2, 3, 4, 5, 7, 8 ou 9 (ex: 98 123 456).")
+                    elif _ip_dial != "+216" and not (6 <= len(_digits_tel) <= 15):
+                        st.error("📱 Numéro de téléphone invalide (6 à 15 chiffres requis).")
                     elif reg_pw != reg_pw2:
                         st.error("Les deux mots de passe ne correspondent pas.")
-                    else:
-                        ok_r, msg_r = auth_manager.register_client_profile(
-                            reg_u, reg_fn, reg_pw, acc_type, reg_email, reg_phone, reg_addr, reg_comp, reg_tax, reg_hq, target_prof
-                        )
-                        if ok_r:
-                            st.session_state.pop("captcha_a", None)
-                            st.session_state.pop("captcha_b", None)
-                            st.success("Compte sécurisé créé avec succès ! Connexion en cours...")
-                            st.session_state["auth_user"] = auth_manager.authenticate_user(reg_u, reg_pw)
-                            _create_persistent_session(st.session_state["auth_user"])
-                            st.rerun()
+                    elif not st.session_state.get("otp_hash") or st.session_state.get("otp_email") != reg_email.strip().lower():
+                        _sent, _smsg = _cap_sec.send_signup_otp_email(reg_email)
+                        if _sent:
+                            st.info(f"📩 {_smsg}")
                         else:
-                            st.error(msg_r)
+                            st.error(f"❌ {_smsg}")
+                    else:
+                        _otp_ok, _otp_msg = _cap_sec.verify_signup_otp(reg_email, _otp_code_in)
+                        if not _otp_ok:
+                            st.error(f"📧 {_otp_msg}")
+                        else:
+                            ok_r, msg_r = auth_manager.register_client_profile(
+                                reg_u, reg_fn, reg_pw, acc_type, reg_email, reg_phone, reg_addr, reg_comp, reg_tax, reg_hq, target_prof
+                            )
+                            if ok_r:
+                                legal_footer.save_signup_consent_to_db(reg_email, _consent)
+                                st.success("Compte sécurisé créé avec succès ! Connexion en cours...")
+                                st.session_state["auth_user"] = auth_manager.authenticate_user(reg_u, reg_pw)
+                                _create_persistent_session(st.session_state["auth_user"])
+                                st.rerun()
+                            else:
+                                st.error(msg_r)
+        legal_footer.render_legal_footer()
         st.stop()
 
     else:
