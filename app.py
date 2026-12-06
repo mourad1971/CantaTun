@@ -1128,13 +1128,14 @@ with st.sidebar:
     _msg_label: "Messagerie",
         "🤖 IA Analytique & Prévisionnelle": "IA Prévisionnelle",
         "💳 Abonnement & Paiement": "Abonnement",
+    "👤 Mon Compte": "Mon Compte",
     **({"👥 Gestion Équipe & Clients": "Admin_Clients", "💳 Abonnements & Messagerie": "Admin_Paiements", "📊 Suivi des Internautes": "Admin_Visiteurs", "⚙️ Administration & Données": "Admin_Data", "💾 Sauvegardes (PC / Cloud / USB)": "Admin_Backup", "🛡️ Sécurité & Anti-Brute Force": "Admin_Securite"} if str((current_user or {}).get("role", "")).lower() == "admin" else {})
     }
     _ROLE_ALLOWED = {
         'admin': None,
-        'moderator': ['Accueil', 'Marché & risque', 'Statistiques Sectorielles', 'OPCVM & SICAV', 'Point de Presse & Actualité', 'Alertes & Exports PDF/Excel', 'Agent IA Financier', 'Alertes & Exports PDF/Excel', 'Agent IA Financier', 'Académie Finance CFA', 'Analyse technique', 'Comparaison', 'Analyse fondamentale', 'Screening', 'Portefeuille', 'IA Prévisionnelle', 'Import des données', 'Compte Virtuel', 'Messagerie', 'Abonnement'],
-        'pro': ['Accueil', 'Marché & risque', 'Statistiques Sectorielles', 'OPCVM & SICAV', 'Point de Presse & Actualité', 'Alertes & Exports PDF/Excel', 'Agent IA Financier', 'Académie Finance CFA', 'Analyse technique', 'Comparaison', 'Analyse fondamentale', 'Screening', 'Portefeuille', 'IA Prévisionnelle', 'Compte Virtuel', 'Messagerie', 'Abonnement'],
-        'free': ['Accueil', 'Marché & risque', 'Statistiques Sectorielles', 'OPCVM & SICAV', 'Point de Presse & Actualité', 'Académie Finance CFA', 'Compte Virtuel', 'Messagerie', 'Abonnement']
+        'moderator': ['Accueil', 'Marché & risque', 'Statistiques Sectorielles', 'OPCVM & SICAV', 'Point de Presse & Actualité', 'Alertes & Exports PDF/Excel', 'Agent IA Financier', 'Alertes & Exports PDF/Excel', 'Agent IA Financier', 'Académie Finance CFA', 'Analyse technique', 'Comparaison', 'Analyse fondamentale', 'Screening', 'Portefeuille', 'IA Prévisionnelle', 'Import des données', 'Compte Virtuel', 'Messagerie', 'Abonnement', 'Mon Compte'],
+        'pro': ['Accueil', 'Marché & risque', 'Statistiques Sectorielles', 'OPCVM & SICAV', 'Point de Presse & Actualité', 'Alertes & Exports PDF/Excel', 'Agent IA Financier', 'Académie Finance CFA', 'Analyse technique', 'Comparaison', 'Analyse fondamentale', 'Screening', 'Portefeuille', 'IA Prévisionnelle', 'Compte Virtuel', 'Messagerie', 'Abonnement', 'Mon Compte'],
+        'free': ['Accueil', 'Marché & risque', 'Statistiques Sectorielles', 'OPCVM & SICAV', 'Point de Presse & Actualité', 'Académie Finance CFA', 'Compte Virtuel', 'Messagerie', 'Abonnement', 'Mon Compte']
     }
     _allow = _ROLE_ALLOWED.get(user_role)
     if _allow is not None:
@@ -1145,7 +1146,10 @@ with st.sidebar:
     if user_role == "admin":
         _adm_codes = {"Admin_Clients", "Admin_Paiements", "Admin_Visiteurs", "Admin_Data", "Admin_Backup", "Admin_Securite"}
         _qp_raw = st.query_params.get("page", "")
-        _in_mkt = any((_clean_pg_title(k) == _clean_pg_title(_qp_raw) or v == _qp_raw) and v not in _adm_codes for k, v in pages_map.items()) if _qp_raw else False
+        _is_home = _clean_pg_title(_qp_raw) in ("", "Accueil", "Accueil & Vue d'ensemble", "Connexion")
+        _in_mkt = any((_clean_pg_title(k) == _clean_pg_title(_qp_raw) or v == _qp_raw) and v not in _adm_codes for k, v in pages_map.items()) if not _is_home else False
+        if _is_home and "admin_space_switch" not in st.session_state:
+            st.session_state["admin_space_switch"] = "🛡️ Console Administration"
         _adm_mode = st.radio("Espace :", ["🛡️ Console Administration", "📊 Espace Marché"], index=(1 if _in_mkt else 0), horizontal=True, label_visibility="collapsed", key="admin_space_switch")
         if _adm_mode == "🛡️ Console Administration":
             pages_map = {k: v for k, v in pages_map.items() if v in _adm_codes}
@@ -2224,6 +2228,21 @@ elif page in ("Admin_Clients", "Admin_Paiements", "Admin_Visiteurs", "Admin_Data
     if page == "Admin_Clients":
         st.markdown("---")
         _inst_adm.render_admin_org_billing(DB_PATH if "DB_PATH" in globals() else "data/bvmt.db")
+elif page == "Mon Compte":
+    import importlib as _imp_ua, user_account as _ua_mod
+    _imp_ua.reload(_ua_mod)
+    def _after_self_delete():
+        _clear_persistent_session()
+        st.session_state["auth_user"] = None
+        st.session_state["public_view"] = "landing"
+        try:
+            st.query_params.clear()
+            st.query_params["page"] = "Accueil"
+        except Exception:
+            pass
+        st.rerun()
+    _ua_mod.render_mon_compte(current_user, globals().get("db_path", "data/bvmt.db"), on_deleted=_after_self_delete)
+
 elif page == "Abonnement":
     if current_user and (str(current_user.get("role", "")).lower() in ("institutionnel", "admin") or str(current_user.get("username", "")).lower() == "instit.test@btaq.tn" or bool(current_user.get("org_id"))):
         import institutional_org as _inst_sub
