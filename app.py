@@ -612,7 +612,9 @@ def _restore_persistent_session():
         _c = _sq_s.connect('data/bvmt.db')
         _c.row_factory = _sq_s.Row
         srow = _c.execute('SELECT user_id, created_at FROM user_sessions WHERE token = ?', (_hash_session_token(str(tok)),)).fetchone()
-        if srow and (_tm.time() - float(srow['created_at'])) < 86400:
+        if srow and (_tm.time() - float(srow["created_at"])) < 1800:
+            _c.execute("UPDATE user_sessions SET created_at = ? WHERE token = ?", (_tm.time(), _hash_session_token(str(tok))))
+            _c.commit()
             urow = _c.execute('SELECT * FROM users WHERE id = ? AND is_active = 1', (int(srow['user_id']),)).fetchone()
             if urow:
                 ud = dict(urow)
@@ -1122,9 +1124,16 @@ with st.sidebar:
     _qp_pg = st.query_params.get("page", "")
     _opts_pg = list(pages_map.keys())
     _def_idx = next((idx for idx, k in enumerate(_opts_pg) if pages_map.get(k) == _qp_pg), 0)
+    if _qp_pg and st.session_state.get("_last_qp_pg") != _qp_pg:
+        _lbl_u = next((k for k, v in pages_map.items() if v == _qp_pg), None)
+        if _lbl_u: st.session_state["main_mod_radio"] = _lbl_u
     selected_label = st.radio("Choisir un module :", _opts_pg, index=_def_idx, label_visibility="collapsed", key="main_mod_radio")
     page = pages_map[selected_label]
-    st.query_params["page"] = str(page)
+    if st.query_params.get("page") != str(page): st.query_params["page"] = str(page)
+    st.session_state["_last_qp_pg"] = str(page)
+    if st.session_state.get("_scroll_sig") != str(page):
+        st.session_state["_scroll_sig"] = str(page)
+        st.components.v1.html("<script>try{window.parent.scrollTo(0,0);var c=window.parent.document.querySelector('[data-testid="stAppViewContainer"]');if(c)c.scrollTo(0,0);}catch(e){}</script>", height=0)
     st.divider()
 
 @st.cache_data(ttl=900)
