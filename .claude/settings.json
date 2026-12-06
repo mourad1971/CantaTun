@@ -1,0 +1,1 @@
+{"permissions":{"deny":["Read(./.github_token)","Read(./.env)","Read(./.streamlit/secrets.toml)","Read(./data/**)"]}}

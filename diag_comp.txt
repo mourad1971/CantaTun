@@ -1,0 +1,42 @@
+﻿
+  app.py:1551:        st.stop()
+  app.py:1552:    px = an.load_close_matrix(sel).dropna(how="all")
+  app.py:1553:    px = pick_range(px.dropna(how="all"))  # période commune
+  app.py:1554:    if px is None or px.empty:
+  app.py:1555:        st.info("Donn\u00e9es historiques insuffisantes pour comparer ces valeurs sur une p\u00e9riode commune.")
+  app.py:1556:    else:
+  app.py:1557:        base100 = px / px.iloc[0] * 100
+  app.py:1558:        st.plotly_chart(go.Figure([go.Scatter(x=base100.index, y=base100[c], name=c) for c in base100]).update_layout(
+> app.py:1559:            title="Performance relative (base 100)", height=420), width='stretch')
+  app.py:1560:        corr = px.pct_change().dropna().corr()
+  app.py:1561:        st.plotly_chart(go.Figure(go.Heatmap(z=corr.values, x=corr.columns, y=corr.index, zmin=-1, zmax=1,
+  app.py:1562:                                             colorscale="RdBu", text=corr.round(2).values, texttemplate="%{text}"))
+> app.py:1563:                        .update_layout(title="Corrélation des rendements quotidiens", height=450), width='stretch')
+  app.py:1564:
+  app.py:1565:# ---------------------------------------------------------------- Fondamental
+  app.py:1566:elif page == "Analyse fondamentale":
+  app.py:1567:    fin = an.load_financials()
+  app.py:1568:    if fin.empty:
+  app.py:1569:        st.warning("Aucun état financier. Importez-les d'abord.")
+  app.py:1570:        st.stop()
+  app.py:1571:    last = {tk: float(_dfp["close"].iloc[-1]) for tk in tickers for _dfp in [an.load_prices(tk)] if not _dfp.empty 
+and "close" in _dfp.columns}
+  app.py:1572:    ratios = an.fundamental_ratios(fin, last)
+  app.py:1573:    latest = ratios.sort_values("year").groupby("ticker").tail(1).set_index("ticker")
+  app.py:1574:    show = ["year", "EPS", "PER", "PBR", "Rendement div. %", "ROE %", "ROA %", "Marge nette %",
+  app.py:1575:            "Dette/Fonds propres", "Croissance CA %", "Croissance RN %"]
+  app.py:1576:    st.subheader("📊 Derniers ratios fondamentaux par valeur")
+  app.py:1577:    st.caption("PER, PBR et rendement calculés sur la base du dernier cours enregistré.")
+  app.py:1578:    _df_disp = latest[show].round(2).astype(object).where(latest[show].notna(), "—")
+  app.py:1579:    st.dataframe(_df_disp, width='stretch')
+  app.py:1580:
+  app.py:1581:    with st.container(border=True):
+  app.py:1582:        t = st.selectbox("Valeur", sorted(ratios.ticker.unique()))
+  app.py:1583:    d = ratios[ratios.ticker == t].set_index("year")
+  app.py:1584:
+  app.py:1585:    if user_role in ("admin", "moderator"):
+  app.py:1586:        with st.expander(f"✏️ Compléter / Modifier les données du bilan ({t})", expanded=False):
+  app.py:1587:            _yrs_avail = sorted(list(set(d.index.tolist() + [2023, 2024, 2025])), reverse=True)
+  app.py:1588:            _b_col1, _b_col2, _b_col3, _b_col4, _b_col5 = st.columns([1, 1.5, 1.5, 1.5, 1.5])
+
+

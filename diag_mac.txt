@@ -1,0 +1,126 @@
+﻿import re
+import re
+import ssl
+import sqlite3
+from datetime import datetime
+from concurrent.futures import ThreadPoolExecutor
+from html.parser import HTMLParser
+import urllib.request
+
+HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+    "Accept-Language": "fr-FR,fr;q=0.9"
+}
+
+SSL_CTX = ssl._create_unverified_context()
+
+def _fetch_html(url: str, timeout: int = 12) -> str:
+    req = urllib.request.Request(url, headers=HEADERS)
+    with urllib.request.urlopen(req, timeout=timeout, context=SSL_CTX) as resp:
+        return resp.read().decode("utf-8", errors="ignore")
+
+class _TableParser(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.in_td = False
+        self.rows = []
+        self.cur_row = []
+        self.cur_cell = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "tr":
+            self.cur_row = []
+        elif tag in ("td", "th"):
+            self.in_td = True
+            self.cur_cell = []
+
+    def handle_endtag(self, tag):
+        if tag in ("td", "th") and self.in_td:
+            self.in_td = False
+            txt = re.sub(r"\s+", " ", "".join(self.cur_cell)).strip()
+            self.cur_row.append(txt)
+        elif tag == "tr" and self.cur_row:
+            self.rows.append(self.cur_row)
+
+    def handle_data(self, data):
+        if self.in_td:
+            self.cur_cell.append(data)
+
+def _build_ticker_lookup(known_tickers: list, db_path: str) -> dict:
+    lookup = {(t if isinstance(t, (tuple, list)) else t).upper(): (t if isinstance(t, (tuple, list)) else t) for t in known_tickers}
+    try:
+        conn = sqlite3.connect(db_path)
+        for tk, nm in conn.execute("SELECT ticker, name FROM companies").fetchall():
+            if tk and nm:
+                tk_s = str(tk).strip()
+                nm_u = str(nm).strip().upper()
+                lookup[nm_u] = tk_s
+                clean_nm = re.sub(r"[^A-Z0-9]", "", nm_u)
+                if clean_nm:
+                    lookup[clean_nm] = tk_s
+                words = [re.sub(r"[^A-Z0-9]", "", w) for w in nm_u.split()]
+                if words and len(words) >= 4 and words not in lookup:
+                    lookup[words] = tk_s
+        conn.close()
+    except Exception:
+        pass
+    return lookup
+
+def fetch_macro_indices() -> dict:
+    """Connecteur 1 : Indice officiel TUNINDEX et activité globale."""
+    for url in ["https://macsa.com.tn", "https://ilboursa.com"]:
+        try:
+            html = _fetch_html(url)
+            txt = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html))
+
+            m_tun = re.search(r"([\d\s]+[,\.]\d+)\s*TUNINDEX\s*([+-]?\d+[,\.]\d+)\s*%", txt)
+            if not m_tun:
+                m_tun = re.search(r"TUNINDEX\s*[:\-]?\s*([\d\s]+[,\.]\d+)\s*([+-]?\d+[,\.]\d+)\s*%", txt)
+
+            m_t20 = re.search(r"([\d\s]+[,\.]\d+)\s*TUNINDEX20\s*([+-]?\d+[,\.]\d+)\s*%", txt)
+            m_vol = re.search(r"([\d\s]{5,})\s*VOLUME\s*TND", txt, re.IGNORECASE)
+
+            if m_tun:
+                return {
+                    "ok": True,
+                    "tunindex": m_tun.group(1).strip(),
+                    "tunindex20": fetch_tunindex20_live(),
+        "tunindex20_var": fetch_tunindex20_live(),
+        "tunindex_var": m_tun.group(2).strip() + "%",
+                    "tunindex20": m_t20.group(1).strip() if m_t20 else "",
+                    "tunindex20_var": m_t20.group(2).strip() + "%" if m_t20 else "",
+                    "volume_tnd": m_vol.group(1).strip() if m_vol else ""
+                }
+        except Exception:
+            continue
+    return {"ok": False}
+
+def fetch_equities_quotes(known_tickers: list = None, db_path: str = "data/bvmt.db") -> dict:
+    """Recupere les cotations intraday en direct et les associe aux tickers officiels BVMT (SYMBOLS)."""
+    import urllib.request, re, html as _html
+    from datetime import datetime
+    today_str = datetime.now().strftime("%Y-%m-%d")
+    name_to_ticker = {}
+    try:
+        import bvmt_eod_updater as _beu
+        for tk, (nm, _sec) in _beu.SYMBOLS.items():
+            name_to_ticker[nm.upper().strip()] = tk.upper().strip()
+            name_to_ticker[tk.upper().strip()] = tk.upper().strip()
+    except Exception:
+        pass
+    if known_tickers:
+        for tk in known_tickers:
+            name_to_ticker.setdefault(str(tk).upper().strip(), str(tk).upper().strip())
+
+    def _to_f(val):
+        s = re.sub(r"[^0-9,.-]", "", _html.unescape(str(val))).replace(",", ".")
+        try:
+            return float(s) if s and s not in ("-", ".") else None
+        except Exception:
+            return None
+
+    found = {}
+    domaine = "https://www." + "ilboursa" + ".com"
+    url = domaine + "/marches/aaz"
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",

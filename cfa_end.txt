@@ -1,0 +1,70 @@
+﻿    st.markdown("###### 📖 Bibliothèque Académique Ciblée par Niveau CFA (Cours Approfondis & Bibliographie)")
+    st.caption("Supports de révision structurés, références académiques internationales et textes réglementaires tunisiens (CMF / BCT / BVMT).")
+    sel_lib_lvl = st.radio("Choisissez le niveau de la bibliothèque :", list(range(1, 4)), format_func=lambda x: f"{'🔓' if x <= unlocked_level else '🔒'} Bibliothèque CFA Level {x}", horizontal=True, key="lib_lvl_radio")
+    if sel_lib_lvl > unlocked_level:
+        st.warning(f"🔒 **Bibliothèque Level {sel_lib_lvl} verrouillée :** Validez d'abord l'examen du **CFA Level {sel_lib_lvl - 1}** (seuil 50/60) pour accéder aux supports de cours et références du Level {sel_lib_lvl}.")
+        return
+    lib = LIBRARY_BY_LEVEL[sel_lib_lvl]
+    col_h1, col_h2 = st.columns([3, 1.4])
+    col_h1.markdown(f"##### {lib['titre']}")
+    col_h2.download_button(f"📥 Polycopié PDF Level {sel_lib_lvl}", data=_build_library_polycopie_pdf(sel_lib_lvl), file_name=f"Polycopie_CFA_Level_{sel_lib_lvl}_BVMT.pdf", mime="application/pdf", type="primary", width='stretch')
+    for chap_t, chap_txt in lib["fiches"]:
+        with st.expander(chap_t, expanded=True):
+            st.write(chap_txt)
+    st.divider()
+    st.markdown("##### 📚 Bibliothèque Académique, Réglementaire & PFE (Spécial Étudiants & Chercheurs BVMT)")
+    t_reg, t_cfa, t_quant, t_pfe = st.tabs([
+        "🏛️ Droit & Réglementation BVMT",
+        "🎓 Manuels CFA & Corporate",
+        "📊 Finance Quant & Python",
+        "🚀 Sujets PFE & Formules Clés"
+    ])
+    with t_reg:
+        for b_t, b_d in [
+            ("Loi n° 94-117 du 14 novembre 1994 — Réorganisation du Marché Financier", "Texte fondateur : statut de la BVMT, missions du CMF, intermédiaires en bourse et protection de l'épargne."),
+            ("Règlement Général de la Bourse des Valeurs Mobilières de Tunis (BVMT)", "Admission à la cote (Marché Principal & Alternatif), carnet d'ordres central, fixing vs continu et seuils de réservation."),
+            ("Règlement Général du Conseil du Marché Financier (CMF)", "Obligations d'information financière, franchissements de seuils (5 %, 10 %, 20 %, 33 %, 50 %), OPA et OPR."),
+            ("Régime Fiscal du Compte Épargne en Actions (CEA) — Code IRPP/IS", "Déduction fiscale des versements CEA, règle minimale de 80 % en actions cotées BVMT et blocage de 5 ans."),
+            ("Banque Centrale de Tunisie (BCT) — Rapports Annuels & Statistiques Monétaires", "Séries historiques du TMM, taux directeur, inflation (IPC) et émissions de Bons du Trésor Assimilables (BTA).")
+        ]:
+            with st.container(border=True):
+                st.markdown(f"**{b_t}**")
+                st.caption(b_d)
+    with t_cfa:
+        for b_t, b_d in [
+            ("CFA Institute — Curriculum Officiel (Levels I, II & III)", "Quantitative Methods, Financial Statement Analysis, Equity Valuation, Fixed Income et Portfolio Management."),
+            ("Pierre Vernimmen — Finance d'Entreprise (Dalloz)", "Diagnostic financier, analyse des flux de trésorerie, BFR, rentabilité économique/financière et structure du capital."),
+            ("Brealey, Myers & Allen — Principes de Gestion Financière (Pearson)", "Coût moyen pondéré du capital (WACC), actualisation des flux (DCF), politique de dividende et choix d'investissement."),
+            ("Bodie, Kane & Marcus — Investments (McGraw-Hill)", "Théorie moderne du portefeuille (Markowitz), MEDAF / CAPM, modèle APT et efficience des marchés financiers."),
+            ("John C. Hull — Options, Futures et autres actifs dérivés (Pearson)", "Valorisation des produits dérivés, modèles binomiaux et Black-Scholes, taux d'intérêt et gestion des risques.")
+        ]:
+            with st.container(border=True):
+                st.markdown(f"**{b_t}**")
+                st.caption(b_d)
+    with t_quant:
+        for b_t, b_d in [
+            ("Yves Hilpisch — Python for Finance : Mastering Data-Driven Finance (O'Reilly)", "Calcul des rendements logarithmiques, frontière efficiente de Markowitz, simulation Monte Carlo et backtesting."),
+            ("Ruey S. Tsay — Analysis of Financial Time Series (Wiley)", "Modélisation économétrique des séries boursières : stationnarité, ARIMA, modèles ARCH / GARCH et volatilité."),
+            ("Philippe Jorion — Value at Risk : The New Benchmark for Managing Financial Risk", "Calcul de la VaR (paramétrique, historique, Monte Carlo), Expected Shortfall (CVaR) et stress-testing.")
+        ]:
+            with st.container(border=True):
+                st.markdown(f"**{b_t}**")
+                st.caption(b_d)
+    with t_pfe:
+        st.info("💡 **Astuce Ambassadeur :** Utilisez les données réelles et simulateurs de **βTAQ.AI** pour illustrer la partie empirique de votre PFE !")
+        for p_t, p_d in [
+            ("📌 Sujet PFE 1 : Optimisation de Portefeuille sous Contraintes sur le TUNINDEX", "Comparaison entre portefeuille équipondéré, tangence de Markowitz (Sharpe max) et parité des risques sur la BVMT. → *Onglet Portefeuille.*"),
+            ("📌 Sujet PFE 2 : Sensibilité des Valeurs Bancaires Tunisiennes aux Variations du TMM", "Impact économétrique des décisions de politique monétaire de la BCT sur les marges et cours bancaires. → *Statistiques Sectorielles.*"),
+            ("📌 Sujet PFE 3 : Gestion du Risque Extrême (VaR & CVaR) et Ordres Stop Évolutifs sur la BVMT", "Efficacité des ordres Trailing Stop et du Dollar-Cost Averaging (DCA) face aux cycles du marché tunisien. → *Compte Virtuel.*"),
+            ("📌 Sujet PFE 4 : Politique de Dividendes et Réaction des Cours (Étude d'Événements)", "Mesure des rendements anormaux autour du détachement de dividende (SFBT, BIAT, ATTIJARI, DELICE). → *Analyse Fondamentale.*")
+        ]:
+            with st.container(border=True):
+                st.markdown(f"**{p_t}**")
+                st.markdown(p_d)
+
+    st.markdown("###### 📚 Références Spécifiques au Niveau Sélectionné")
+    for ref_t, ref_d in lib["references"]:
+        with st.container(border=True):
+            st.markdown(f"**{ref_t}**")
+            st.caption(ref_d)
+    render_library_documents_and_glossary(is_admin=(st.session_state.get("auth_user", {}).get("role") == "admin"))

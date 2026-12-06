@@ -1,0 +1,351 @@
+﻿=== FORMULAIRE INSCRIPTION (APP.PY 820-910) ===
+                _row_s = _cs.execute("SELECT MAX(run_at) FROM sync_logs WHERE status='SUCCESS'").fetchone()
+                if _row_s and _row_s[0]:
+                    _sync_dt = _row_s[0]
+        except Exception:
+            pass
+        if _sync_dt:
+            st.caption(f"\u23f1\ufe0f Derni\u00e8re synchronisation : {_sync_dt}  \u2022  \u2139\ufe0f Cotations en synchronisation diff\u00e9r\u00e9e de 10 \u00e0 15 minutes")
+
+        import landing_page
+        landing_page.render_public_vitrine()
+        st.stop()
+
+    elif st.session_state["public_view"] == "sim_cea":
+        import cea_simulator
+        cea_simulator.render_public_cea_simulator()
+        st.stop()
+    elif st.session_state["public_view"] == "register":
+        import random
+        if "captcha_a" not in st.session_state or "captcha_b" not in st.session_state:
+            st.session_state["captcha_a"] = random.randint(4, 19)
+            st.session_state["captcha_b"] = random.randint(3, 15)
+
+        if st.button("⬅️ Retour à la page d'accueil"):
+            st.session_state["public_view"] = "landing"
+            st.rerun()
+        col_r1, col_r2, col_r3 = st.columns([0.5, 2.0, 0.5])
+        with col_r2:
+            st.markdown("#### 📝 Créer un compte client (Particulier ou Société)")
+            st.caption("Renseignez vos coordonnées pour activer votre accès Découverte gratuit et permettre l'édition de vos factures Pro.")
+            acc_type = st.radio("Type de souscripteur", ["Particulier", "Société"], horizontal=True, key="reg_acc_type")
+            with st.form("register_form"):
+                rc1, rc2 = st.columns(2)
+                reg_u = rc1.text_input("Identifiant souhaité *", placeholder="ex: karim_invest")
+                reg_fn = rc2.text_input("Nom complet / Représentant *", placeholder="ex: Karim Ben Salem")
+                reg_email = rc1.text_input("Adresse Email *", placeholder="ex: contact@domaine.tn")
+                reg_phone = rc2.text_input("Numéro de téléphone *", placeholder="ex: +216 98 000 000")
+                reg_addr = st.text_input("Adresse complète (Rue, Code postal, Ville) *", placeholder="ex: 14 Avenue Habib Bourguiba, 1001 Tunis")
+
+                reg_comp, reg_tax, reg_hq = "", "", ""
+                if acc_type == "Société":
+                    st.markdown("##### 🏢 Informations légales de la Société")
+                    sc1, sc2 = st.columns(2)
+                    reg_comp = sc1.text_input("Raison sociale *", placeholder="ex: Carthage Investissement SA")
+                    reg_tax = sc2.text_input("Immatriculation (Matricule Fiscal / RNE) *", placeholder="ex: 1234567/A/M/000")
+                    reg_hq = st.text_input("Adresse du siège social *", placeholder="ex: Rue du Lac Léman, Les Berges du Lac 1, 1053 Tunis")
+
+                st.markdown("##### 🔐 Sécurité du compte & Vérification Anti-Robot")
+                pc1, pc2 = st.columns(2)
+                reg_pw = pc1.text_input("Mot de passe haute sécurité *", type="password", help="Min. 10 caractères : 1 majuscule, 1 minuscule, 1 chiffre et 1 caractère spécial (@, #, !, $...)")
+                reg_pw2 = pc2.text_input("Confirmer le mot de passe *", type="password")
+                st.caption("🔒 Exigence de sécurité : minimum **10 caractères**, incluant **1 majuscule**, **1 minuscule**, **1 chiffre** et **1 caractère spécial** (ex: `@`, `#`, `!`, `$`).")
+
+                ca, cb = st.session_state["captcha_a"], st.session_state["captcha_b"]
+                cap_ans = st.text_input(f"🤖 Vérification anti-robot : Combien font {ca} + {cb} ? *", placeholder="Saisissez le résultat en chiffres")
+
+                if st.form_submit_button("Créer mon compte sécurisé", type="primary", width='stretch'):
+                    if not cap_ans.strip().isdigit() or int(cap_ans.strip()) != (ca + cb):
+                        st.session_state["captcha_a"] = random.randint(4, 19)
+                        st.session_state["captcha_b"] = random.randint(3, 15)
+                        st.error("🤖 Vérification anti-robot échouée : réponse incorrecte. Un nouveau calcul a été généré.")
+                    elif reg_pw != reg_pw2:
+                        st.error("Les deux mots de passe ne correspondent pas.")
+                    else:
+                        ok_r, msg_r = auth_manager.register_client_profile(
+                            reg_u, reg_fn, reg_pw, acc_type, reg_email, reg_phone, reg_addr, reg_comp, reg_tax, reg_hq
+                        )
+                        if ok_r:
+                            st.session_state.pop("captcha_a", None)
+                            st.session_state.pop("captcha_b", None)
+                            st.success("Compte sécurisé créé avec succès ! Connexion en cours...")
+                            st.session_state["auth_user"] = auth_manager.authenticate_user(reg_u, reg_pw)
+                            _create_persistent_session(st.session_state["auth_user"])
+                            st.rerun()
+                        else:
+                            st.error(msg_r)
+        st.stop()
+
+    else:
+        if st.button("⬅️ Retour à la page d'accueil"):
+            st.session_state["public_view"] = "landing"
+            st.rerun()
+        col_l1, col_l2, col_l3 = st.columns([1, 1.4, 1])
+        with col_l2:
+            st.markdown("## 🔐 Connexion à votre espace")
+            with st.form("login_form"):
+                u_in = st.text_input("Identifiant", placeholder="ex: admin ou moderateur")
+                p_in = st.text_input("Mot de passe", type="password")
+                if st.form_submit_button("Se connecter", type="primary", width='stretch'):
+                    user_obj = auth_manager.authenticate_user(u_in, p_in)
+                    if user_obj:
+                        st.session_state["auth_user"] = user_obj
+=== AUTH_MANAGER.PY (REGISTER_CLIENT_PROFILE) ===
+
+> auth_manager.py:307:def register_client_profile(username: str, full_name: str, password: str, account_type: str, email: str, 
+phone: str, address: str, company_name: str = "", tax_id: str = "", hq_address: str = "", db_path: str = "data/bvmt.db"):
+  auth_manager.py:308:    init_auth_db(db_path)
+  auth_manager.py:309:    ensure_kyc_columns(db_path)
+  auth_manager.py:310:    if not username.strip():
+  auth_manager.py:311:        return False, "Identifiant requis."
+  auth_manager.py:312:    ok_pw, msg_pw = validate_strong_password(password)
+  auth_manager.py:313:    if not ok_pw:
+  auth_manager.py:314:        return False, msg_pw
+  auth_manager.py:315:    if not email.strip() or not phone.strip() or not address.strip():
+  auth_manager.py:316:        return False, "Veuillez renseigner votre email, numéro de téléphone et adresse."
+  auth_manager.py:317:    if account_type == "Société" and (not company_name.strip() or not tax_id.strip() or not 
+hq_address.strip()):
+  auth_manager.py:318:        return False, "Pour une société, veuillez renseigner la raison sociale, l'immatriculation (MF / RNE) 
+et l'adresse du siège social."
+  auth_manager.py:319:    try:
+  auth_manager.py:320:        conn = sqlite3.connect(db_path)
+  auth_manager.py:321:        now = datetime.now().strftime("%Y-%m-%d %H:%M")
+  auth_manager.py:322:        conn.execute(
+  auth_manager.py:323:            """INSERT INTO users (username, full_name, role, password_hash, is_active, created_at, 
+account_type, email, phone, address, company_name, tax_id, hq_address)
+  auth_manager.py:324:               VALUES (?, ?, 'free', ?, 1, ?, ?, ?, ?, ?, ?, ?, ?)""",
+  auth_manager.py:325:            (username.strip().lower(), full_name.strip(), _hash_password(password), now, account_type, 
+email.strip(), phone.strip(), address.strip(), company_name.strip(), tax_id.strip(), hq_address.strip())
+  auth_manager.py:326:        )
+  auth_manager.py:327:        conn.commit()
+  auth_manager.py:328:        conn.close()
+  auth_manager.py:329:        return True, "Compte créé avec succès !"
+  auth_manager.py:330:    except sqlite3.IntegrityError:
+  auth_manager.py:331:        return False, "Cet identifiant est déjà utilisé."
+  auth_manager.py:332:    except Exception as e:
+  auth_manager.py:333:        return False, str(e)
+  auth_manager.py:334:
+  auth_manager.py:335:
+  auth_manager.py:336:def validate_strong_password(password: str) -> tuple:
+  auth_manager.py:337:    if len(password) < 10:
+  auth_manager.py:338:        return False, "Sécurité : le mot de passe doit contenir au moins 10 caractères."
+  auth_manager.py:339:    if not any(c.isupper() for c in password):
+  auth_manager.py:340:        return False, "Sécurité : le mot de passe doit contenir au moins une lettre majuscule (A-Z)."
+  auth_manager.py:341:    if not any(c.islower() for c in password):
+  auth_manager.py:342:        return False, "Sécurité : le mot de passe doit contenir au moins une lettre minuscule (a-z)."
+
+4- Check securite db
+"""
+check_securite_db.py - Controle de securite de data/bvmt.db (LECTURE SEULE).
+
+Ne modifie rien : la base est ouverte en mode lecture seule.
+A lancer depuis le dossier qui contient le dossier "data" :
+    python check_securite_db.py
+N'affiche jamais de mot de passe ni de jeton.
+"""
+import hashlib
+import hmac
+import os
+import sqlite3
+import sys
+import time
+from datetime import datetime
+
+try:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+except Exception:
+    pass
+
+DB_PATH = os.path.join("data", "bvmt.db")
+KNOWN_ROLES = {"admin", "moderator", "pro", "free"}
+
+# Mots de passe par defaut ecrits dans auth_manager.py (init_auth_db)
+DEFAULTS = {
+    "admin": "Admin@2026",
+    "moderateur": "Mod@2026",
+    "client_pro": "Pro@2026",
+    "visiteur": "Free@2026",
+}
+
+RESULTS = []
+
+
+def say(level, msg):
+    RESULTS.append(level)
+    print(f"[{level}] {msg}")
+
+
+def pbkdf2_ok(password, stored):
+    try:
+        salt_hex, dk_hex = stored.split(":")
+        dk = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"),
+                                 bytes.fromhex(salt_hex), 120000)
+        return hmac.compare_digest(dk.hex(), dk_hex)
+    except Exception:
+        return False
+
+
+def table_exists(conn, name):
+    return conn.execute(
+        "SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (name,)
+    ).fetchone() is not None
+
+
+def columns(conn, table):
+    return [r[1] for r in conn.execute(f"PRAGMA table_info({table})")]
+
+
+def check(title, fn, conn):
+    print(f"\n--- {title} ---")
+    try:
+        fn(conn)
+    except Exception as e:
+        say("INFO", f"Controle impossible ({type(e).__name__}: {e})")
+
+
+def c_integrity(conn):
+    r = conn.execute("PRAGMA quick_check").fetchone()[0]
+    say("OK" if r == "ok" else "ALERTE", f"Integrite de la base : {r}")
+    jm = conn.execute("PRAGMA journal_mode").fetchone()[0]
+    say("OK" if jm == "wal" else "INFO", f"Mode du journal : {jm}")
+    fk = conn.execute("PRAGMA foreign_keys").fetchone()[0]
+    say("INFO", "Cles etrangeres : " + ("actives" if fk else
+        "DESACTIVEES sur cette connexion (c'est aussi le cas par defaut dans l'application)"))
+    size = os.path.getsize(DB_PATH) / (1024 * 1024)
+    say("INFO", f"Taille du fichier : {size:.1f} Mo")
+
+
+def c_default_accounts(conn):
+    rows = conn.execute("SELECT username, role, password_hash, is_active FROM users").fetchall()
+    found = False
+    for uname, role, p_hash, active in rows:
+        pw = DEFAULTS.get(str(uname).lower())
+        if pw and pbkdf2_ok(pw, p_hash):
+            found = True
+            say("ALERTE", f"Le compte '{uname}' (role={role}, actif={active}) "
+                          f"utilise encore le mot de passe PAR DEFAUT du code source.")
+    if not found:
+        say("OK", "Aucun compte ne garde un mot de passe par defaut du code source.")
+
+
+def c_roles(conn):
+    rows = conn.execute("SELECT role, COUNT(*) FROM users GROUP BY role").fetchall()
+    for role, n in rows:
+        if role in KNOWN_ROLES:
+            say("INFO", f"Role '{role}' : {n} compte(s)")
+        else:
+            say("ALERTE", f"Role INCONNU '{role}' : {n} compte(s) "
+                          f"(l'application leur donne un menu non filtre)")
+    admins = conn.execute("SELECT COUNT(*) FROM users WHERE role='admin' AND is_active=1").fetchone()[0]
+    say("OK" if admins >= 1 else "ALERTE", f"Administrateurs actifs : {admins}")
+
+
+def c_expired_pro(conn):
+    if "subscription_end" not in columns(conn, "users"):
+        say("INFO", "Colonne subscription_end absente (facturation jamais initialisee).")
+        return
+    today = datetime.now().strftime("%Y-%m-%d")
+    rows = conn.execute(
+        "SELECT username, subscription_end FROM users "
+        "WHERE role='pro' AND subscription_end IS NOT NULL AND subscription_end < ?", (today,)
+    ).fetchall()
+    if rows:
+        for u, d in rows:
+            say("ALERTE", f"'{u}' est encore 'pro' alors que l'abonnement a expire le {d}.")
+    else:
+        say("OK", "Aucun abonne Pro avec un abonnement expire.")
+
+
+def c_sessions(conn):
+    if not table_exists(conn, "user_sessions"):
+        say("INFO", "Table user_sessions absente.")
+        return
+    now = time.time()
+    total = conn.execute("SELECT COUNT(*) FROM user_sessions").fetchone()[0]
+    actives = conn.execute("SELECT COUNT(*) FROM user_sessions WHERE created_at >= ?",
+                           (now - 86400,)).fetchone()[0]
+    say("INFO", f"Sessions en base : {total} (valides : {actives}) - jetons stockes en clair")
+    bad = conn.execute(
+        "SELECT u.username FROM user_sessions s JOIN users u ON u.id = s.user_id "
+        "WHERE u.is_active = 0 AND s.created_at >= ?", (now - 86400,)).fetchall()
+    for (u,) in bad:
+        say("ALERTE", f"Le compte SUSPENDU '{u}' a une session encore valide.")
+    if not bad:
+        say("OK", "Aucun compte suspendu avec une session valide.")
+    orphans = conn.execute(
+        "SELECT COUNT(*) FROM user_sessions WHERE user_id NOT IN (SELECT id FROM users)").fetchone()[0]
+    say("OK" if orphans == 0 else "ALERTE", f"Sessions orphelines (compte supprime) : {orphans}")
+
+
+def c_audit(conn):
+    if not table_exists(conn, "security_audit_log"):
+        say("ALERTE", "Table security_audit_log absente : aucun journal d'audit.")
+        return
+    cols = columns(conn, "security_audit_log")
+    say("INFO", "Colonnes du journal d'audit : " + ", ".join(cols))
+    if "event_time" in cols and "actor" in cols:
+        say("ALERTE", "Schema 'event_time/actor' : les ecritures de auth_manager.py "
+                      "(colonnes username/timestamp) echouent en silence.")
+    rows = conn.execute("SELECT action, COUNT(*) FROM security_audit_log GROUP BY action "
+                        "ORDER BY 2 DESC LIMIT 8").fetchall()
+    for a, n in rows:
+        say("INFO", f"Evenement {a} : {n}")
+    names = {a for a, _ in conn.execute("SELECT action, 1 FROM security_audit_log GROUP BY action")}
+    for needed in ("LOGIN_FAILURE", "BRUTEFORCE_LOCK"):
+        if needed not in names:
+            say("ALERTE", f"Aucun evenement {needed} jamais enregistre.")
+
+
+def c_orphans(conn):
+    if table_exists(conn, "payments"):
+        n = conn.execute(
+            "SELECT COUNT(*) FROM payments WHERE user_id NOT IN (SELECT id FROM users)").fetchone()[0]
+        say("OK" if n == 0 else "ALERTE", f"Paiements d'un compte supprime (orphelins) : {n}")
+    if table_exists(conn, "transactions") and "user_id" in columns(conn, "transactions"):
+        n = conn.execute(
+            "SELECT COUNT(*) FROM transactions WHERE user_id NOT IN (SELECT id FROM users)").fetchone()[0]
+        say("OK" if n == 0 else "ALERTE", f"Transactions d'un compte supprime (orphelines) : {n}")
+
+
+def c_triggers(conn):
+    names = [r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='trigger'")]
+    say("INFO", f"Triggers presents : {len(names)} ({', '.join(names) if names else 'aucun'})")
+
+
+def c_proofs(conn):
+    folder = os.path.join("data", "payment_proofs")
+    if os.path.isdir(folder):
+        n = len(os.listdir(folder))
+        say("INFO", f"Dossier des reçus de paiement : {n} fichier(s) (donnees personnelles)")
+        if os.path.isdir("static") or os.path.isdir(os.path.join("data", "static")):
+            say("INFO", "Un dossier 'static' existe : verifier qu'il ne contient pas payment_proofs.")
+    else:
+        say("INFO", "Aucun dossier data/payment_proofs.")
+
+
+def main():
+    if not os.path.exists(DB_PATH):
+        print(f"Base introuvable : {os.path.abspath(DB_PATH)}")
+        print("Lance ce script depuis le dossier qui contient le dossier 'data'.")
+        sys.exit(1)
+    uri = "file:" + os.path.abspath(DB_PATH).replace("\\", "/") + "?mode=ro"
+    conn = sqlite3.connect(uri, uri=True)
+    print(f"Controle (lecture seule) de : {os.path.abspath(DB_PATH)}")
+    check("1. Etat general de la base", c_integrity, conn)
+    check("2. Mots de passe par defaut", c_default_accounts, conn)
+    check("3. Roles", c_roles, conn)
+    check("4. Abonnements Pro expires", c_expired_pro, conn)
+    check("5. Sessions", c_sessions, conn)
+    check("6. Journal d'audit", c_audit, conn)
+    check("7. Donnees orphelines", c_orphans, conn)
+    check("8. Triggers", c_triggers, conn)
+    check("9. Recus de paiement", c_proofs, conn)
+    conn.close()
+    print("\n=== RESUME ===")
+    print(f"ALERTE : {RESULTS.count('ALERTE')} | OK : {RESULTS.count('OK')} | INFO : {RESULTS.count('INFO')}")
+    print("Copie tout ce texte et envoie-le moi.")
+
+
+if __name__ == "__main__":
+    main()
+

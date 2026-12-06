@@ -1,0 +1,690 @@
+﻿=== APP.PY : SESSIONS, ROLE, SYNC PUBLIQUE, PROOF UPLOAD, HARDEN ===
+
+  app.py:1:import threading
+  app.py:2:import db_security
+> app.py:3:db_security.harden_database()
+  app.py:4:import os
+  app.py:5:import sqlite3
+  app.py:6:
+  app.py:7:import numpy as np
+  app.py:8:import pandas as pd
+  app.py:9:import plotly.graph_objects as go
+  app.py:10:import streamlit as st
+  app.py:11:st.components.v1.html('<script>window.parent.document.documentElement.setAttribute("translate", "no"); 
+window.parent.document.documentElement.classList.add("notranslate");</script>', height=0)
+  app.py:12:from plotly.subplots import make_subplots
+  app.py:13:
+  app.py:14:import importlib
+  app.py:15:
+  app.py:108:    page_title="βTAQ.AI | Bourse, Technologie & Analyse Quantitative",
+  app.py:109:    page_icon="📈",
+  app.py:110:    layout="wide",
+> app.py:111:    initial_sidebar_state="auto"
+  app.py:112:)
+  app.py:113:st.markdown('<style>[data-testid="stHeader"] { display: none !important; height: 0 !important; 
+}[data-testid="stAppViewContainer"] > .main { padding-top: 0 !important; }[data-testid="stDownloadButton"] button { 
+background-color: #0B192C !important; color: #FFFFFF !important; border: 1.5px solid #D4AF37 !important; opacity: 1 !important; } 
+[data-testid="stDownloadButton"] button * { color: #FFFFFF !important; opacity: 1 !important; font-weight: 700 !important; } 
+[data-testid="stMainBlockContainer"], .block-container { padding-top: 1.85rem !important; margin-top: 0 !important; max-width: 100% 
+!important; }[data-testid="stHorizontalBlock"] > [data-testid="stColumn"] [data-testid="stVerticalBlockBorderWrapper"] { 
+min-height: 365px !important; height: 100% !important; display: flex !important; flex-direction: column !important; 
+justify-content: space-between !important; }</style>', unsafe_allow_html=True)
+  app.py:114:
+  app.py:115:st.markdown('''
+  app.py:116:<style>
+  app.py:117:/* Masquer bouton Deploy et barres parasites */
+  app.py:118:[data-testid="stToolbar"], .stDeployButton, #MainMenu, footer {
+  app.py:119:    visibility: hidden !important;
+  app.py:120:    display: none !important;
+  app.py:121:}
+  app.py:122:
+  app.py:123:/* Mode Application Mobile Native sur ecran smartphone (< 768px) */
+  app.py:175:</nav>
+  app.py:176:''', unsafe_allow_html=True)
+  app.py:177:
+> app.py:178:# early_sidebar_css_applied
+  app.py:179:st.markdown("""
+  app.py:180:<style>
+  app.py:181:/* Menu lateral stable sans clignotement */
+> app.py:182:section[data-testid="stSidebar"] div[role="radiogroup"] label p {
+  app.py:183:    font-weight: 600 !important;
+  app.py:184:    font-size: 0.92rem !important;
+  app.py:185:    color: #1e293b !important;
+  app.py:186:}
+  app.py:187:
+  app.py:188:/* CHARTE UNIFIEE DE TOUS LES BOUTONS (Secondaires, Exports CSV/PDF/Excel, Liens, Formulaires) */
+  app.py:189:[data-testid="stAppViewContainer"] [data-testid="stDownloadButton"] button,
+  app.py:190:[data-testid="stAppViewContainer"] [data-testid="stDownloadButton"] button *,
+  app.py:191:[data-testid="stAppViewContainer"] button[kind="secondary"],
+  app.py:192:[data-testid="stAppViewContainer"] button[kind="secondary"] *,
+  app.py:193:[data-testid="stAppViewContainer"] [data-testid="stBaseButton-secondary"],
+  app.py:194:[data-testid="stAppViewContainer"] [data-testid="stBaseButton-secondary"] *,
+  app.py:195:[data-testid="stAppViewContainer"] a[data-testid="stLinkButton"],
+  app.py:196:[data-testid="stAppViewContainer"] a[data-testid="stLinkButton"] *,
+> app.py:197:section[data-testid="stSidebar"] button[kind="secondary"],
+> app.py:198:section[data-testid="stSidebar"] button[kind="secondary"] * {
+  app.py:199:    background-color: #ffffff !important;
+  app.py:200:    color: #1e3a8a !important;
+  app.py:201:    -webkit-text-fill-color: #1e3a8a !important;
+  app.py:202:    border-color: #1e3a8a !important;
+  app.py:203:    font-weight: 700 !important;
+  app.py:204:}
+  app.py:205:
+  app.py:206:[data-testid="stAppViewContainer"] [data-testid="stDownloadButton"] button,
+  app.py:207:[data-testid="stAppViewContainer"] button[kind="secondary"],
+  app.py:208:[data-testid="stAppViewContainer"] [data-testid="stBaseButton-secondary"],
+  app.py:209:[data-testid="stAppViewContainer"] a[data-testid="stLinkButton"],
+> app.py:210:section[data-testid="stSidebar"] button[kind="secondary"] {
+  app.py:211:    border: 1.5px solid #1e3a8a !important;
+  app.py:212:    border-radius: 8px !important;
+  app.py:213:    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06) !important;
+  app.py:214:}
+  app.py:215:
+  app.py:216:[data-testid="stAppViewContainer"] [data-testid="stDownloadButton"] button:hover,
+  app.py:217:[data-testid="stAppViewContainer"] button[kind="secondary"]:hover,
+  app.py:218:[data-testid="stAppViewContainer"] [data-testid="stBaseButton-secondary"]:hover,
+  app.py:219:[data-testid="stAppViewContainer"] a[data-testid="stLinkButton"]:hover,
+> app.py:220:section[data-testid="stSidebar"] button[kind="secondary"]:hover {
+  app.py:221:    background-color: #eff6ff !important;
+  app.py:222:}
+  app.py:223:
+  app.py:224:/* CHARTE UNIFIEE DES BOUTONS PRIMAIRES */
+  app.py:225:[data-testid="stAppViewContainer"] button[kind="primary"],
+  app.py:226:[data-testid="stAppViewContainer"] [data-testid="stBaseButton-primary"] {
+  app.py:227:    background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%) !important;
+  app.py:228:    border: none !important;
+  app.py:229:    border-radius: 8px !important;
+  app.py:230:}
+  app.py:231:[data-testid="stAppViewContainer"] button[kind="primary"] *,
+  app.py:232:[data-testid="stAppViewContainer"] [data-testid="stBaseButton-primary"] * {
+  app.py:313:def _start_15min_sync_scheduler():
+  app.py:314:    import threading, time
+  app.py:315:    from datetime import datetime
+> app.py:316:    import daily_sync
+  app.py:317:
+  app.py:318:    def _worker():
+  app.py:319:        while True:
+  app.py:320:            try:
+  app.py:321:                now = datetime.now()
+  app.py:322:                # Lundi (0) a Vendredi (4), pendant la seance et post-cloture BVMT (09h00 - 15h00)
+  app.py:323:                if now.weekday() < 5 and (9 <= now.hour <= 15):
+> app.py:324:                    daily_sync.run_daily_bvmt_sync()
+  app.py:325:                    st.cache_data.clear()
+  app.py:326:            except Exception:
+  app.py:327:                pass
+  app.py:328:            time.sleep(900)  # 900 secondes = 15 minutes exactes
+  app.py:329:
+  app.py:330:    t = threading.Thread(target=_worker, daemon=True)
+  app.py:331:    t.start()
+  app.py:332:    return True
+  app.py:333:
+  app.py:334:_start_15min_sync_scheduler()
+  app.py:335:
+  app.py:336:st.markdown("""
+  app.py:346:header[data-testid="stHeader"] {
+  app.py:347:    background-color: #ffffff !important;
+  app.py:348:}
+> app.py:349:section[data-testid="stSidebar"] {
+  app.py:350:    background-color: #f0fdf4 !important;
+  app.py:351:    border-right: 1px solid #bbf7d0 !important;
+  app.py:352:}
+> app.py:353:section[data-testid="stSidebar"] * {
+  app.py:354:    color: #064e3b !important;
+  app.py:355:}
+  app.py:356:[data-testid="stMetric"] {
+  app.py:357:    background-color: #f0fdf4 !important;
+  app.py:358:    border: 1px solid #a7f3d0 !important;
+  app.py:359:    border-left: 4px solid #059669 !important;
+  app.py:360:    padding: 12px !important;
+  app.py:361:    border-radius: 10px !important;
+  app.py:362:}
+  app.py:363:[data-testid="stMetricLabel"] {
+  app.py:364:    color: #047857 !important;
+  app.py:365:}
+  app.py:516:        (function() {
+  app.py:517:            const doc = window.parent.document;
+  app.py:518:            const selectors = [
+> app.py:519:                '[data-testid="stExpandSidebarButton"]',
+> app.py:520:                '[data-testid="stSidebarCollapsedControl"] button',
+  app.py:521:                '[data-testid="collapsedControl"] button',
+> app.py:522:                '[data-testid="stSidebarCollapseButton"] button',
+  app.py:523:                'button[data-testid="stBaseButton-headerNoPadding"]',
+  app.py:524:                'header[data-testid="stHeader"] button'
+  app.py:525:            ];
+  app.py:526:            for (const sel of selectors) {
+  app.py:527:                const btn = doc.querySelector(sel);
+  app.py:528:                if (btn) { btn.click(); return; }
+  app.py:529:            }
+> app.py:530:            const sb = doc.querySelector('section[data-testid="stSidebar"]');
+  app.py:531:            if (sb) {
+  app.py:532:                const isClosed = sb.getAttribute('aria-expanded') === 'false';
+  app.py:533:                sb.setAttribute('aria-expanded', isClosed ? 'true' : 'false');
+  app.py:534:                sb.style.transform = isClosed ? 'none' : '';
+  app.py:535:                sb.style.marginLeft = isClosed ? '0px' : '';
+  app.py:536:            }
+  app.py:537:        })();
+  app.py:538:        </script>
+  app.py:539:        """,
+  app.py:540:        height=0,
+  app.py:541:    )
+  app.py:542:st.markdown("""
+  app.py:556:    _c.execute('CREATE TABLE IF NOT EXISTS user_sessions (token TEXT PRIMARY KEY, user_id INTEGER NOT NULL, created_at 
+REAL NOT NULL)')
+  app.py:557:    _c.commit(); _c.close()
+  app.py:558:
+> app.py:559:def _create_persistent_session(user_dict):
+  app.py:560:    if not user_dict or 'id' not in user_dict: return
+  app.py:561:    try:
+  app.py:562:        import secrets as _sec, time as _tm, sqlite3 as _sq_s
+  app.py:563:        _init_session_store()
+  app.py:564:        tok = _sec.token_urlsafe(24)
+  app.py:565:        _c = _sq_s.connect('data/bvmt.db')
+  app.py:566:        _c.execute('DELETE FROM user_sessions WHERE created_at < ?', (_tm.time() - 86400,))
+  app.py:567:        _c.execute('INSERT INTO user_sessions (token, user_id, created_at) VALUES (?, ?, ?)', (tok, 
+int(user_dict['id']), _tm.time()))
+  app.py:568:        _c.commit(); _c.close()
+> app.py:569:        st.query_params['sid'] = tok
+  app.py:570:    except Exception: pass
+  app.py:571:
+  app.py:572:def _restore_persistent_session():
+  app.py:573:    if st.session_state.get('auth_user') is not None: return
+  app.py:574:    try:
+> app.py:575:        tok = st.query_params.get('sid')
+  app.py:576:        if not tok: return
+  app.py:577:        import time as _tm, sqlite3 as _sq_s
+  app.py:578:        _init_session_store()
+  app.py:579:        _c = _sq_s.connect('data/bvmt.db')
+  app.py:580:        _c.row_factory = _sq_s.Row
+  app.py:581:        srow = _c.execute('SELECT user_id, created_at FROM user_sessions WHERE token = ?', (str(tok),)).fetchone()
+  app.py:582:        if srow and (_tm.time() - float(srow['created_at'])) < 86400:
+  app.py:583:            urow = _c.execute('SELECT * FROM users WHERE id = ?', (int(srow['user_id']),)).fetchone()
+  app.py:584:            if urow:
+  app.py:585:                ud = dict(urow)
+  app.py:586:                ud.pop('password_hash', None); ud.pop('password', None)
+  app.py:587:                st.session_state['auth_user'] = ud
+  app.py:590:
+  app.py:591:def _clear_persistent_session():
+  app.py:592:    try:
+> app.py:593:        tok = st.query_params.get('sid')
+  app.py:594:        if tok:
+  app.py:595:            import sqlite3 as _sq_s
+  app.py:596:            _c = _sq_s.connect('data/bvmt.db')
+  app.py:597:            _c.execute('DELETE FROM user_sessions WHERE token = ?', (str(tok),))
+  app.py:598:            _c.commit(); _c.close()
+> app.py:599:        if 'sid' in st.query_params: del st.query_params['sid']
+  app.py:600:    except Exception: pass
+  app.py:601:
+  app.py:602:_restore_persistent_session()
+  app.py:603:
+  app.py:604:if "auth_user" not in st.session_state or st.session_state["auth_user"] is None:
+  app.py:605:    if "public_view" not in st.session_state:
+  app.py:606:        st.session_state["public_view"] = "landing"
+  app.py:607:
+  app.py:608:    # Barre supérieure publique
+  app.py:609:    top_c1, top_c2, top_c3 = st.columns([3, 1, 1])
+  app.py:610:    with top_c1:
+  app.py:611:        import datetime as _dt_hdr
+  app.py:658:                if (_now_s - _last_dt).total_seconds() < 600:
+  app.py:659:                    _need_sync = False
+  app.py:660:            if _need_sync and (_now_s.weekday() < 5) and (9 <= _now_s.hour <= 15):
+> app.py:661:                _sub_s.Popen([_sys_s.executable, "daily_sync.py"], stdout=_sub_s.DEVNULL, stderr=_sub_s.DEVNULL)
+  app.py:662:        except Exception:
+  app.py:663:            pass
+  app.py:664:
+  app.py:665:        # 2. Construction du ruban defilant des cours (Ticker Tape)
+  app.py:666:        _ticker_items_html = ""
+  app.py:667:        try:
+  app.py:668:            import sqlite3 as _sq_t
+  app.py:669:            _ct = _sq_t.connect("data/bvmt.db")
+  app.py:670:            _rl = _ct.execute("SELECT MAX(date) FROM prices").fetchone()
+  app.py:671:            _ld = next(iter(_rl)) if _rl else None
+  app.py:672:            _rp = _ct.execute("SELECT MAX(date) FROM prices WHERE date < ?", (_ld,)).fetchone() if _ld else None
+  app.py:673:            _pd = next(iter(_rp)) if _rp else None
+  app.py:780:                if (_dt_auto.now() - _last_dt).total_seconds() < 900:
+  app.py:781:                    _need_sync = False
+  app.py:782:            if _need_sync:
+> app.py:783:                import daily_sync as _ds_auto
+  app.py:784:                _ds_auto.run_daily_bvmt_sync()
+  app.py:785:                st.cache_data.clear()
+  app.py:786:        except Exception:
+  app.py:787:            pass
+  app.py:788:
+  app.py:789:        @st.cache_data(ttl=60, show_spinner=False)
+  app.py:790:        def _get_official_central_book():
+  app.py:791:            import importlib, market_sync
+  app.py:792:            importlib.reload(market_sync)
+  app.py:793:            return market_sync.fetch_bvmt_central_book()
+  app.py:794:
+  app.py:795:        _off_book = _get_official_central_book()
+  app.py:896:                            st.session_state.pop("captcha_b", None)
+  app.py:897:                            st.success("Compte sécurisé créé avec succès ! Connexion en cours...")
+  app.py:898:                            st.session_state["auth_user"] = auth_manager.authenticate_user(reg_u, reg_pw)
+> app.py:899:                            _create_persistent_session(st.session_state["auth_user"])
+  app.py:900:                            st.rerun()
+  app.py:901:                        else:
+  app.py:902:                            st.error(msg_r)
+  app.py:903:        st.stop()
+  app.py:904:
+  app.py:905:    else:
+  app.py:906:        if st.button("⬅️ Retour à la page d'accueil"):
+  app.py:907:            st.session_state["public_view"] = "landing"
+  app.py:908:            st.rerun()
+  app.py:909:        col_l1, col_l2, col_l3 = st.columns([1, 1.4, 1])
+  app.py:910:        with col_l2:
+  app.py:911:            st.markdown("## 🔐 Connexion à votre espace")
+  app.py:916:                    user_obj = auth_manager.authenticate_user(u_in, p_in)
+  app.py:917:                    if user_obj:
+  app.py:918:                        st.session_state["auth_user"] = user_obj
+> app.py:919:                        _create_persistent_session(user_obj)
+  app.py:920:                        db_security.log_security_event(str(user_obj.get("username", "user")), "LOGIN_SUCCESS", 
+f"Role={user_obj.get('role')}")
+  app.py:921:                        st.rerun()
+  app.py:922:                    else:
+  app.py:923:                        st.error("Identifiant ou mot de passe incorrect (ou compte suspendu).")
+  app.py:924:        st.stop()
+  app.py:925:
+  app.py:926:current_user = st.session_state["auth_user"]
+  app.py:927:user_role = current_user["role"]
+  app.py:928:ROLE_BADGES = {"admin": "🛡️ Administrateur", "moderator": "🛠️ Modérateur", "pro": "⭐ Abonné Pro", "free": "👤 
+Visiteur"}
+> app.py:929:st.sidebar.success(f"**{current_user['full_name']}**\n\nRôle : {ROLE_BADGES.get(user_role, user_role)}")
+> app.py:930:if st.sidebar.button("🚪 Déconnexion", width='stretch'):
+  app.py:931:    _clear_persistent_session()
+  app.py:932:    st.session_state["auth_user"] = None
+  app.py:933:    st.rerun()
+> app.py:934:st.sidebar.markdown("---")
+  app.py:935:
+  app.py:936:def _is_bvmt_session_open() -> tuple[bool, str]:
+  app.py:937:    from datetime import datetime
+  app.py:938:    try:
+  app.py:939:        from zoneinfo import ZoneInfo
+  app.py:940:        now = datetime.now(ZoneInfo("Africa/Tunis"))
+  app.py:941:    except Exception:
+  app.py:942:        now = datetime.now()
+  app.py:943:    t_str = now.strftime("%H:%M:%S")
+  app.py:944:    is_open = now.weekday() < 5 and (8, 55) <= (now.hour, now.minute) <= (14, 25)
+  app.py:945:    return is_open, t_str
+  app.py:946:
+  app.py:947:_bvmt_open, _tunis_time = _is_bvmt_session_open()
+  app.py:948:if _bvmt_open:
+> app.py:949:    _auto_live = st.sidebar.toggle("🟢 Séance BVMT · Auto-refresh 30s", value=True, key="bvmt_auto_refresh_30s")
+> app.py:950:    st.sidebar.caption(f"Heure Tunis : `{_tunis_time}` · Flux direct actif")
+  app.py:951:
+  app.py:952:    @st.fragment(run_every=30)
+  app.py:953:    def _bvmt_live_ticker_pulse():
+  app.py:954:        import time, market_sync
+  app.py:955:        if not st.session_state.get("bvmt_auto_refresh_30s", True):
+  app.py:956:            return
+  app.py:957:        open_now, _ = _is_bvmt_session_open()
+  app.py:958:        if not open_now:
+  app.py:959:            return
+  app.py:960:        last_pulse = st.session_state.get("_bvmt_last_pulse", 0.0)
+  app.py:961:        now_p = time.time()
+  app.py:962:        if last_pulse == 0.0:
+  app.py:970:    if _auto_live:
+  app.py:971:        _bvmt_live_ticker_pulse()
+  app.py:972:else:
+> app.py:973:    st.sidebar.caption(f"⚪ Séance BVMT clôturée (`{_tunis_time}` Tunis)")
+  app.py:974:if user_role != "admin":
+> app.py:975:    with st.sidebar.expander("🔐 Changer mon mot de passe"):
+  app.py:976:        old_p = st.text_input("Mot de passe actuel", type="password", key="self_old_p")
+  app.py:977:        new_p = st.text_input("Nouveau mot de passe", type="password", key="self_new_p")
+  app.py:978:        if st.button("Valider le changement", key="btn_self_pwd", width='stretch'):
+  app.py:979:            if not auth_manager.authenticate_user(current_user["username"], old_p):
+  app.py:980:                st.error("Mot de passe actuel incorrect.")
+  app.py:981:            else:
+  app.py:982:                ok_c, msg_c = auth_manager.change_user_password(int(current_user["id"]), new_p)
+  app.py:983:                if ok_c:
+  app.py:984:                    st.success(msg_c)
+  app.py:985:                else:
+  app.py:986:                    st.error(msg_c)
+  app.py:987:
+> app.py:988:with st.sidebar:
+  app.py:989:    st.markdown("### 🧭 Navigation")
+  app.py:990:    import messaging as _msg_mod
+  app.py:991:    _unread_msg = _msg_mod.get_unread_count(int(current_user["id"]), user_role)
+  app.py:992:    _msg_label = f"\U0001f4e9 Messagerie ({_unread_msg})" if _unread_msg > 0 else "\U0001f4e9 Messagerie"
+  app.py:993:    pages_map = {
+  app.py:994:        "🏠 Accueil & Vue d'ensemble": "Accueil",
+  app.py:995:        "📈 Marché & risque": "Marché & risque",
+  app.py:996:        "🏛️ Statistiques Sectorielles": "Statistiques Sectorielles",
+  app.py:997:        "📰 Point de Presse & Actualité": "Point de Presse & Actualité",
+  app.py:998:        "🔔 Alertes & Exports PDF/Excel": "Alertes & Exports PDF/Excel",
+  app.py:999:        "🤖 Agent IA Financier": "Agent IA Financier",
+  app.py:1000:        "🎓 Académie Finance CFA": "Académie Finance CFA",
+  app.py:1009:        "💳 Abonnement & Paiement": "Abonnement",
+  app.py:1010:    **({"👥 Gestion Comptes & Clients (10k)": "Admin_Clients", "⚙️ Paiements & 5 Moyens": "Admin_Paiements", "📊 
+Suivi des Internautes": "Admin_Visiteurs"} if str((current_user or {}).get("role", "")).lower() == "admin" else {})
+  app.py:1011:    }
+> app.py:1012:    _ROLE_ALLOWED = {
+  app.py:1013:        'admin': None,
+  app.py:1014:        'moderator': ['Accueil', 'Marché & risque', 'Statistiques Sectorielles', 'Point de Presse & Actualité', 
+'Alertes & Exports PDF/Excel', 'Agent IA Financier', 'Alertes & Exports PDF/Excel', 'Agent IA Financier', 'Académie Finance CFA', 
+'Analyse technique', 'Comparaison', 'Analyse fondamentale', 'Screening', 'Portefeuille', 'IA Prévisionnelle', 'Import des données', 
+'Compte Virtuel', 'Messagerie', 'Abonnement'],
+  app.py:1015:        'pro': ['Accueil', 'Marché & risque', 'Statistiques Sectorielles', 'Point de Presse & Actualité', 'Alertes & 
+Exports PDF/Excel', 'Agent IA Financier', 'Académie Finance CFA', 'Analyse technique', 'Comparaison', 'Analyse fondamentale', 
+'Screening', 'Portefeuille', 'IA Prévisionnelle', 'Compte Virtuel', 'Messagerie', 'Abonnement'],
+  app.py:1016:        'free': ['Accueil', 'Marché & risque', 'Statistiques Sectorielles', 'Point de Presse & Actualité', 'Académie 
+Finance CFA', 'Compte Virtuel', 'Messagerie', 'Abonnement']
+  app.py:1017:    }
+> app.py:1018:    _allow = _ROLE_ALLOWED.get(user_role)
+  app.py:1019:    if _allow is not None:
+  app.py:1020:        import messaging as _msg_mod
+  app.py:1021:        _unread_msg = _msg_mod.get_unread_count(int(current_user["id"]), user_role)
+  app.py:1022:        _msg_label = f"\U0001f4e9 Messagerie ({_unread_msg})" if _unread_msg > 0 else "\U0001f4e9 Messagerie"
+  app.py:1023:        pages_map = {k: v for k, v in pages_map.items() if v in _allow}
+  app.py:1024:    _qp_pg = st.query_params.get("page", "")
+  app.py:1025:    _opts_pg = list(pages_map.keys())
+  app.py:1026:    _def_idx = next((idx for idx, k in enumerate(_opts_pg) if pages_map.get(k) == _qp_pg), 0)
+  app.py:1027:    selected_label = st.radio("Choisir un module :", _opts_pg, index=_def_idx, label_visibility="collapsed", 
+key="main_mod_radio")
+  app.py:1028:    page = pages_map[selected_label]
+  app.py:1029:    st.query_params["page"] = str(page)
+  app.py:1030:    st.divider()
+  app.py:1090:
+  app.py:1091:# ---------------------------------------------------------------- Import
+  app.py:1092:
+> app.py:1093:st.sidebar.markdown("---")
+  app.py:1094:if user_role in ("admin", "moderator"):
+> app.py:1095:    st.sidebar.markdown("### 🌐 Données de Marché")
+> app.py:1096:    if st.sidebar.button("🔄 Actualiser les données", width='stretch', help="Met à jour les indices et les cotations 
+de la base de données."):
+  app.py:1097:        import market_sync
+> app.py:1098:        with st.sidebar.status("Mise à jour en cours...", expanded=True) as status:
+  app.py:1099:            res_sync = market_sync.sync_all_sources(tickers)
+  app.py:1100:            st.session_state["last_sync_info"] = res_sync
+  app.py:1101:            st.cache_data.clear()
+  app.py:1102:            status.update(label=f"✅ {res_sync['updated_count']} valeurs mises à jour", state="complete")
+  app.py:1103:
+  app.py:1104:    if "last_sync_info" in st.session_state:
+  app.py:1105:        si = st.session_state["last_sync_info"]
+  app.py:1106:        mac = si.get("macro", {})
+  app.py:1107:        if mac.get("ok"):
+> app.py:1108:            # st.sidebar.success(f"🏛️ **TUNINDEX :** {mac['tunindex']} ({mac['tunindex_var']})")
+  app.py:1109:            _m_dict = (locals().get("sync_res") or locals().get("res") or {}).get("macro", {})
+  app.py:1110:            if isinstance(_m_dict, dict) and _m_dict.get("tunindex20"):
+> app.py:1111:                st.sidebar.info(f"TN **TUNINDEX20 : {_m_dict['tunindex20']}** ({_m_dict.get('tunindex20_var', 0)}%)")
+  app.py:1112:        if si.get("updated_count", 0) > 0:
+> app.py:1113:            st.sidebar.caption(f"📈 {si['updated_count']} cotations synchronisées")
+  app.py:1114:
+  app.py:1115:
+  app.py:1116:
+> app.py:1117:st.sidebar.markdown("### 🏛️ Indices Phares BVMT")
+  app.py:1118:import market_sync as _ms_idx
+  app.py:1119:import db_manager
+  app.py:1120:
+  app.py:1121:@st.cache_data(ttl=900, show_spinner=False)
+  app.py:1122:def get_cached_market_indices():
+  app.py:1123:    try:
+  app.py:1124:        with db_manager.get_db_connection() as conn:
+  app.py:1125:            conn.execute("CREATE TABLE IF NOT EXISTS app_settings (key TEXT PRIMARY KEY, value TEXT)")
+  app.py:1126:            conn.executemany(
+  app.py:1127:                "INSERT OR IGNORE INTO app_settings (key, value) VALUES (?, ?)",
+  app.py:1128:                [
+  app.py:1129:                    ("last_tunindex", "19933,51"),
+  app.py:1165:    _p20_s = str(_live_sb.get("tunindex20_var", "0,00 %")).replace("%", "").strip()
+  app.py:1166:else:
+  app.py:1167:    _t1_v, _t1_p, _v20_s, _p20_s = get_cached_market_indices()
+> app.py:1168:st.sidebar.success(f"📈 **TUNINDEX : {_t1_v}** ({_t1_p}%)")
+> app.py:1169:st.sidebar.info(f"📊 **TUNINDEX20 : {_v20_s}** ({_p20_s}%)")
+  app.py:1170:
+  app.py:1171:
+  app.py:1172:
+  app.py:1173:if st.session_state.get("_prev_nav_page") != page:
+  app.py:1174:    st.session_state["_prev_nav_page"] = page
+  app.py:1175:    import streamlit.components.v1 as _stc_nav
+  app.py:1176:    _stc_nav.html(
+  app.py:1177:        f"<script>/* {page} */try{{const d=window.parent.document;const m=d.querySelector('section[data-testid=\"stMai
+n\"]')||d.querySelector('section.main');if(m)m.scrollTo({{top:0,behavior:'instant'}});window.parent.scrollTo(0,0);}}catch(e){{}}</sc
+ript>",
+  app.py:1178:        height=0,
+  app.py:1179:    )
+  app.py:1180:
+  app.py:1181:if page == "Messagerie":
+  app.py:1648:            c = st.columns(6)
+  app.py:1649:            d = c[0].date_input("Date")
+  app.py:1650:            tk = c[1].selectbox("Valeur", tickers)
+> app.py:1651:            side = c[2].selectbox("Sens", ["ACHAT", "VENTE"])
+  app.py:1652:            q = c[3].number_input("Quantité", min_value=0.0, step=1.0)
+  app.py:1653:            px = c[4].number_input("Prix", min_value=0.0, step=0.001, format="%.3f")
+  app.py:1654:            fees = next(reversed(c)).number_input("Frais (0 = auto 0,6%)", min_value=0.0, step=0.001, format="%.3f")
+  app.py:1655:            if st.form_submit_button("Enregistrer"):
+  app.py:1656:                if q <= 0 or px <= 0:
+  app.py:1657:                    st.error("Quantité et prix doivent être positifs.")
+> app.py:1658:                elif side == "VENTE" and q > pf.holding_qty(tx, tk):
+  app.py:1659:                    st.error(f"Vente supérieure à la quantité détenue ({pf.holding_qty(tx, tk):g}).")
+  app.py:1660:                else:
+  app.py:1661:                    final_fees = round(q * px * 0.006, 3) if fees == 0.0 else fees
+> app.py:1662:                    pf.add_transaction(d, tk, side, q, px, final_fees)
+  app.py:1663:                    st.rerun()
+  app.py:1664:        f = st.file_uploader("Ou importer un fichier (date, valeur, sens, quantité, prix, frais)",
+  app.py:1665:                             type=["csv", "xlsx", "xls"], key="tx_file")
+  app.py:1666:        if f and st.button("Importer les transactions"):
+  app.py:1667:            try:
+  app.py:1668:                st.success(f"{imp.import_transactions(f)} transactions importées.")
+  app.py:1669:                st.rerun()
+  app.py:1670:            except Exception as e:
+  app.py:1671:                st.error(e)
+  app.py:1672:        st.dataframe(tx, width='stretch')
+  app.py:1673:        if not tx.empty:
+  app.py:1674:            rid = st.selectbox("Supprimer la transaction n°", tx["id"])
+  app.py:1684:        with st.expander("Simulateur d'ordre d'Achat / Vente avant execution (Frais 0,6 % & Cible +7 %)", 
+expanded=True):
+  app.py:1685:            _sc1, _sc2, _sc3, _sc4 = st.columns([1.2, 1, 1.2, 1.2])
+  app.py:1686:            _sim_tk = _sc1.selectbox("Titre BVMT", sorted(tickers), key="sim_ord_tk")
+> app.py:1687:            _sim_side = _sc2.radio("Sens de l'ordre", ["ACHAT", "VENTE"], horizontal=True, key="sim_ord_side")
+  app.py:1688:
+  app.py:1689:            pos_strat = pos_strat if "pos_strat" in locals() else 
+pd.DataFrame(columns=["Valeur","Quantité","PRU","Dernier cours"])
+  app.py:1690:            _cur_row = pos_strat[pos_strat["Valeur"] == _sim_tk] if not pos_strat.empty else None
+  app.py:1691:            _cur_qty = float(_cur_row["Quantité"].iloc[0]) if (_cur_row is not None and not _cur_row.empty) else 0.0
+  app.py:1692:            _cur_pru = float(_cur_row["PRU"].iloc[0]) if (_cur_row is not None and not _cur_row.empty and 
+pd.notna(_cur_row["PRU"].iloc[0])) else 0.0
+  app.py:1693:            _mkt_df = an.load_prices(_sim_tk)
+  app.py:1694:            _mkt_px = float(_mkt_df["close"].iloc[-1]) if (not _mkt_df.empty and "close" in _mkt_df.columns and 
+float(_mkt_df["close"].iloc[-1]) > 0) else 10.0
+  app.py:1695:            _def_px = float(_cur_row["Dernier cours"].iloc[0]) if (_cur_row is not None and not _cur_row.empty and 
+pd.notna(_cur_row["Dernier cours"].iloc[0]) and _cur_row["Dernier cours"].iloc[0] > 0) else _mkt_px
+  app.py:1696:
+  app.py:1697:            _sim_px = _sc3.number_input(f"Cours limite envisage (Marche : {_mkt_px:.3f} DT)", min_value=0.001, 
+value=round(_def_px, 3), step=0.010, format="%.3f", key=f"sim_ord_px_{_sim_tk}")
+> app.py:1698:            _def_qty = float(max(1, round(1000.0 / _sim_px))) if _sim_side == "ACHAT" else max(1.0, _cur_qty)
+  app.py:1699:            _sim_qty = _sc4.number_input("Quantite d'actions", min_value=1.0, value=_def_qty, step=1.0, 
+format="%.0f", key="sim_ord_qty")
+  app.py:1700:
+  app.py:1701:            _brut = _sim_qty * _sim_px
+  app.py:1702:            _frais = round(_brut * 0.006, 3)
+  app.py:1703:
+> app.py:1704:            if _sim_side == "ACHAT":
+  app.py:1705:                _total_debit = _brut + _frais
+  app.py:1706:                _new_qty = _cur_qty + _sim_qty
+  app.py:1707:                _new_cost = (_cur_qty * _cur_pru) + _total_debit
+  app.py:1708:                _new_pru = _new_cost / _new_qty if _new_qty > 0 else 0.0
+  app.py:1709:                _target_sell_px = (_new_pru * 1.07) / 0.994
+  app.py:1710:
+  app.py:1711:                _m1, _m2, _m3, _m4 = st.columns(4)
+  app.py:1712:                _m1.metric("Montant brut (DT)", f"{_brut:,.2f}")
+  app.py:1713:                _m2.metric("Frais courtage 0,6 %", f"{_frais:,.3f} DT")
+  app.py:1714:                _m3.metric("Nouveau PRU net", f"{_new_pru:,.3f} DT", f"Actuel : {_cur_pru:,.3f}" if _cur_qty > 0 else 
+"Nouvelle ligne")
+  app.py:1715:                _m4.metric("Objectif vente (+7 % net)", f"{_target_sell_px:,.3f} DT", 
+f"+{((_target_sell_px/_sim_px)-1)*100:.2f} % vs cours")
+  app.py:1716:
+  app.py:1748:                    st.warning(f"Rendement net actuel de {_pnl_pct:+.2f} % (inferieur a votre seuil de +7 % net).")
+  app.py:1749:
+  app.py:1750:            if st.button("Valider et enregistrer cette simulation d'ordre", type="primary", 
+key="btn_valider_sim_ordre"):
+> app.py:1751:                st.success(f"Simulation enregistree : {_sim_side} de {_sim_qty:.0f} {_sim_tk} a {_sim_px:.3f} DT 
+(Total : {_brut:,.2f} DT).")
+  app.py:1752:
+  app.py:1753:        with tab_perf:
+  app.py:1754:            st.info("Aucune transaction.")
+  app.py:1755:    else:
+  app.py:1756:        last = {t: float(df_p["close"].iloc[-1]) for t in tickers for df_p in [an.load_prices(t)] if not df_p.empty 
+and "close" in df_p.columns}
+  app.py:1757:        pos = pf.positions(tx, last)
+  app.py:1758:        with tab_pos:
+  app.py:1759:            held = pos.loc[pos["Quantité"] > 0].copy()
+  app.py:1760:            pos_strat = pos.copy()
+  app.py:1761:            pos_strat["Cible +7% net"] = np.where(pos_strat["Quantité"] > 0, pos_strat["PRU"] * 1.07 / 0.994, np.nan)
+  app.py:1762:            pos_strat["Gain net %"] = np.where(pos_strat["Quantité"] > 0, ((pos_strat["Dernier cours"] * 0.994) - 
+pos_strat["PRU"]) / pos_strat["PRU"], np.nan)
+  app.py:1763:            def _sig(r):
+  app.py:2135:                _proof_tag = ""
+  app.py:2136:                if proof_file is not None:
+  app.py:2137:                    os.makedirs("data/payment_proofs", exist_ok=True)
+> app.py:2138:                    _ext = os.path.splitext(proof_file.name).lower() or ".png"
+  app.py:2139:                    _fname = f"proof_{current_user['username']}_{datetime.now().strftime('%Y%m%d_%H%M%S')}{_ext}"
+  app.py:2140:                    with open(os.path.join("data/payment_proofs", _fname), "wb") as _fp:
+  app.py:2141:                        _fp.write(proof_file.getbuffer())
+  app.py:2142:                    _proof_tag = f" [Reçu: {_fname}]"
+  app.py:2143:                ok_p, msg_p = auth_manager.submit_payment_request(current_user["id"], current_user["username"], 
+sel_plan, amt, sel_method, (ref_in or "").strip() + _proof_tag)
+  app.py:2144:                if ok_p:
+  app.py:2145:                    st.success(msg_p)
+  app.py:2146:                else:
+  app.py:2147:                    st.error(msg_p)
+  app.py:2148:
+  app.py:2149:        st.markdown("#### 📜 Historique de mes paiements")
+  app.py:2150:        df_my_pay = auth_manager.list_payments(username=current_user["username"])
+  app.py:2164:        <span>Données de marché &amp; indices officiels (TUNINDEX / TUNINDEX20) · Outil d'aide à la décision, gestion 
+de portefeuille &amp; recherche quantitative</span><br/>
+  app.py:2165:    <style>
+  app.py:2166:        header[data-testid="stHeader"] { background: transparent !important; visibility: visible !important; }
+> app.py:2167:        [data-testid="stExpandSidebarButton"], [data-testid="collapsedControl"] {
+  app.py:2168:            visibility: visible !important;
+  app.py:2169:            opacity: 1 !important;
+  app.py:2170:            color: #0f294a !important;
+  app.py:2171:        }
+> app.py:2172:        [data-testid="stExpandSidebarButton"] svg, [data-testid="collapsedControl"] svg {
+  app.py:2173:            fill: #0f294a !important;
+  app.py:2174:            color: #0f294a !important;
+  app.py:2175:        }
+  app.py:2176:    </style>
+  app.py:2177:    """,
+  app.py:2178:    unsafe_allow_html=True,
+  app.py:2179:)
+  app.py:2180:
+  app.py:2181:
+  app.py:2182:
+  app.py:2183:
+  app.py:2184:
+=== AUTH_MANAGER.PY : AUTHENTICATE, UPDATE_ROLE, DELETE_USER ===
+> auth_manager.py:76:def authenticate_user(username: str, password: str, db_path: str = "data/bvmt.db"):
+  auth_manager.py:77:    _ok_rl, _wait_m = _check_rate_limit(username)
+  auth_manager.py:78:    if not _ok_rl:
+  auth_manager.py:79:        return False, f'Compte temporairement verrouillé (5 échecs). Réessayez dans {_wait_m} min.', None
+  auth_manager.py:80:    import time
+  auth_manager.py:81:    init_auth_db(db_path)
+  auth_manager.py:82:    uname = (username or "").strip().lower()
+  auth_manager.py:83:    if not uname or not password:
+  auth_manager.py:84:        return None
+  auth_manager.py:85:    conn = sqlite3.connect(db_path)
+  auth_manager.py:86:    cur = conn.cursor()
+  auth_manager.py:87:    cur.execute("CREATE TABLE IF NOT EXISTS login_attempts (username TEXT PRIMARY KEY, fail_count INTEGER 
+DEFAULT 0, locked_until REAL DEFAULT 0)")
+  auth_manager.py:88:    now_ts = time.time()
+  auth_manager.py:89:    att = cur.execute("SELECT fail_count, locked_until FROM login_attempts WHERE username = ?", 
+(uname,)).fetchone()
+  auth_manager.py:90:    att_fails, att_lock = (int(att[0] or 0), float(att[1] or 0.0)) if att else (0, 0.0)
+  auth_manager.py:91:    if att_lock > now_ts:
+  auth_manager.py:92:        conn.close()
+  auth_manager.py:93:        return None
+  auth_manager.py:94:
+  auth_manager.py:95:    cur.execute("SELECT id, username, full_name, role, password_hash, is_active FROM users WHERE 
+LOWER(username) = ?", (uname,))
+  auth_manager.py:96:    row = cur.fetchone()
+  auth_manager.py:97:    if row:
+  auth_manager.py:98:        uid, u_name, f_name, u_role, p_hash, is_act = row
+  auth_manager.py:99:        if is_act == 1 and verify_password(password, p_hash):
+  auth_manager.py:100:            now_str = datetime.now().strftime("%Y-%m-%d %H:%M")
+  auth_manager.py:101:            cur.execute("UPDATE users SET last_login = ? WHERE id = ?", (now_str, uid))
+  auth_manager.py:102:            cur.execute("DELETE FROM login_attempts WHERE username = ?", (uname,))
+  auth_manager.py:103:            conn.commit()
+  auth_manager.py:104:            conn.close()
+  auth_manager.py:105:            return {"id": uid, "username": u_name, "full_name": f_name, "role": u_role}
+  auth_manager.py:106:
+> auth_manager.py:143:def update_user_role_status(user_id: int, new_role: str, is_active: int, db_path: str = "data/bvmt.db"):
+  auth_manager.py:144:    conn = sqlite3.connect(db_path)
+  auth_manager.py:145:    conn.execute("UPDATE users SET role = ?, is_active = ? WHERE id = ?", (new_role, is_active, user_id))
+  auth_manager.py:146:    conn.commit()
+  auth_manager.py:147:    conn.close()
+  auth_manager.py:148:
+  auth_manager.py:149:
+  auth_manager.py:150:def init_billing_db(db_path: str = "data/bvmt.db"):
+  auth_manager.py:151:    conn = sqlite3.connect(db_path)
+  auth_manager.py:152:    cur = conn.cursor()
+  auth_manager.py:153:    try:
+  auth_manager.py:154:        cur.execute("ALTER TABLE users ADD COLUMN subscription_end TEXT")
+  auth_manager.py:155:    except Exception:
+  auth_manager.py:156:        pass
+  auth_manager.py:157:    cur.execute("""
+  auth_manager.py:158:        CREATE TABLE IF NOT EXISTS payments (
+  auth_manager.py:159:            id INTEGER PRIMARY KEY AUTOINCREMENT,
+  auth_manager.py:160:            user_id INTEGER NOT NULL,
+  auth_manager.py:161:            username TEXT NOT NULL,
+  auth_manager.py:162:            plan TEXT NOT NULL,
+  auth_manager.py:163:            amount_tnd REAL NOT NULL,
+  auth_manager.py:164:            method TEXT NOT NULL,
+  auth_manager.py:165:            reference TEXT NOT NULL,
+  auth_manager.py:166:            status TEXT NOT NULL DEFAULT 'pending',
+  auth_manager.py:167:            created_at TEXT NOT NULL,
+  auth_manager.py:168:            validated_by TEXT
+  auth_manager.py:169:        )
+  auth_manager.py:170:    """)
+  auth_manager.py:171:    conn.commit()
+  auth_manager.py:172:    conn.close()
+  auth_manager.py:173:
+> auth_manager.py:278:def update_payment_details(details: dict, db_path: str = "data/bvmt.db"):
+  auth_manager.py:279:    get_payment_details(db_path)
+  auth_manager.py:280:    conn = sqlite3.connect(db_path)
+  auth_manager.py:281:    for k, v in details.items():
+  auth_manager.py:282:        conn.execute("UPDATE app_settings SET value = ? WHERE key = ?", (str(v).strip(), k))
+  auth_manager.py:283:    conn.commit()
+  auth_manager.py:284:    conn.close()
+  auth_manager.py:285:
+  auth_manager.py:286:
+  auth_manager.py:287:def ensure_kyc_columns(db_path: str = "data/bvmt.db"):
+  auth_manager.py:288:    try:
+  auth_manager.py:289:        _c = sqlite3.connect(db_path); _c.execute("ALTER TABLE users ADD COLUMN target_profile TEXT DEFAULT 
+'Salari? / Investisseur'"); _c.commit(); _c.close()
+  auth_manager.py:290:    except Exception:
+  auth_manager.py:291:        pass
+  auth_manager.py:292:    conn = sqlite3.connect(db_path)
+  auth_manager.py:293:    cur = conn.cursor()
+  auth_manager.py:294:    cols = [
+  auth_manager.py:295:        ("account_type", "TEXT DEFAULT 'Particulier'"),
+  auth_manager.py:296:        ("email", "TEXT"),
+  auth_manager.py:297:        ("phone", "TEXT"),
+  auth_manager.py:298:        ("address", "TEXT"),
+  auth_manager.py:299:        ("company_name", "TEXT"),
+  auth_manager.py:300:        ("tax_id", "TEXT"),
+  auth_manager.py:301:        ("hq_address", "TEXT")
+  auth_manager.py:302:    ]
+  auth_manager.py:303:    for col_name, col_def in cols:
+  auth_manager.py:304:        try:
+  auth_manager.py:305:            cur.execute(f"ALTER TABLE users ADD COLUMN {col_name} {col_def}")
+  auth_manager.py:306:        except Exception:
+  auth_manager.py:307:            pass
+  auth_manager.py:308:    conn.commit()
+> auth_manager.py:368:def delete_user_account(user_id: int, db_path: str = "data/bvmt.db") -> tuple:
+  auth_manager.py:369:    conn = sqlite3.connect(db_path)
+  auth_manager.py:370:    try:
+  auth_manager.py:371:        row = conn.execute("SELECT username FROM users WHERE id = ?", (int(user_id),)).fetchone()
+  auth_manager.py:372:        if not row:
+  auth_manager.py:373:            return False, "Compte introuvable."
+  auth_manager.py:374:        if str(row).lower() == "admin":
+  auth_manager.py:375:            return False, "Le compte admin principal est protégé et ne peut pas être supprimé."
+  auth_manager.py:376:        conn.execute("DELETE FROM users WHERE id = ?", (int(user_id),))
+  auth_manager.py:377:        conn.commit()
+  auth_manager.py:378:        return True, f"Compte '{row}' supprimé définitivement."
+  auth_manager.py:379:    except sqlite3.IntegrityError:
+  auth_manager.py:380:        return False, "Action bloquée : le compte Administrateur principal est protégé par la base de 
+données."
+  auth_manager.py:381:    finally:
+  auth_manager.py:382:        conn.close()
+  auth_manager.py:383:
+  auth_manager.py:384:
+
+

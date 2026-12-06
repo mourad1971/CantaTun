@@ -1,0 +1,28 @@
+﻿
+landing_page.py:154:        ("🎓 ÉTUDIANT (-50 %)", "Pack Étudiant", "24,5 TND", "/ mois", ["Accès complet Pro + CFA", "Carte 
+d'étudiant valide requise", "Idéal étudiants & chercheurs"], "Offre Étudiant", False),
+app.py:510:st.markdown('<div style="background:linear-gradient(135deg, #0B192C 0%, #162E4D 55%, #0B192C 100%); border:2px solid 
+#D4AF37; border-radius:14px; padding:38px 36px; min-height:220px; display:flex; align-items:center; justify-content:space-between; 
+flex-wrap:wrap; gap:20px; box-shadow:0 8px 24px rgba(11,25,44,0.22); margin-bottom:14px;"><div style="display:flex; 
+align-items:center; gap:22px; flex:1; min-width:320px;"><div style="background:rgba(212,175,55,0.18); border:2px solid #D4AF37; 
+color:#D4AF37; font-size:13px; font-weight:900; padding:12px 18px; border-radius:10px; letter-spacing:1px; 
+text-transform:uppercase; text-align:center;">&#127891;<br>CAMPUS<br>2026</div><div><div style="color:#D4AF37; font-size:12px; 
+font-weight:800; letter-spacing:1px; text-transform:uppercase; margin-bottom:6px;">COMP&Eacute;TITION NATIONALE DE GESTION DE 
+PORTEFEUILLE</div><div style="color:#FFFFFF; font-size:24px; font-weight:900; letter-spacing:0.3px; line-height:1.25; 
+margin-bottom:8px;">Challenge Boursier <span style="color:#D4AF37;">&#946;</span>TAQ<span style="color:#10B981;">.AI</span> &mdash; 
+10 000 TND Virtuels</div><div style="color:#E2E8F0; font-size:14.5px; line-height:1.5;">Sp&eacute;cial &Eacute;tudiants Finance, 
+Gestion, Commerce &amp; &Eacute;conomie &bull; Cotations BVMT &amp; 14 OPCVM en temps r&eacute;el &bull; Optimiseur Markowitz &amp; 
+Certificat PFE</div></div></div><div style="background:#10B981; color:#FFFFFF; font-size:15px; font-weight:800; padding:14px 24px; 
+border-radius:10px; letter-spacing:0.4px; white-space:nowrap; box-shadow:0 4px 12px rgba(16,185,129,0.35);">Inscription Gratuite 
+&bull; www.btaq.tn</div></div>', unsafe_allow_html=True)
+app.py:883:                        ok_r, msg_r = auth_manager.register_client_profile(
+app.py:2104:                    "Pack Étudiant -50 % (24.5 TND / 30 jours — Carte étudiant requise)",
+app.py:2121:            proof_file = st.file_uploader("📎 Joindre votre reçu de paiement (et votre Carte d'Étudiant pour le Pack 
+Étudiant -50 %) [JPG, PNG, PDF]", type=["png", "jpg", "jpeg", "pdf"])
+app.py:2123:                amt = 450.0 if "Annuel" in sel_plan else (390.0 if ("Institutionnel" in sel_plan or "Trimestriel" in 
+sel_plan) else (24.5 if "Étudiant" in sel_plan else 49.0))
+app.py:2124:                if "Étudiant" in sel_plan and proof_file is None:
+app.py:2125:                    st.error("🎓 Pour bénéficier du Pack Étudiant à moitié prix (-50 %), veuillez obligatoirement 
+joindre une copie lisible de votre carte d'étudiant en cours de validité.")
+
+

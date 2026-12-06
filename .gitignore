@@ -1,0 +1,12 @@
+.streamlit/secrets.toml
+.env
+__pycache__/
+*.pyc
+venv/
+.venv/
+.github_token
+*.db
+*.sqlite
+*.sqlite3
+Je veux*
+.claude/settings.local.json

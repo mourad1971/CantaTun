@@ -1,0 +1,109 @@
+﻿=== ROLE_ALLOWED (915-975) ===
+                if st.form_submit_button("Se connecter", type="primary", width='stretch'):
+                    user_obj = auth_manager.authenticate_user(u_in, p_in)
+                    if user_obj:
+                        st.session_state["auth_user"] = user_obj
+                        _create_persistent_session(user_obj)
+                        db_security.log_security_event(str(user_obj.get("username", "user")), "LOGIN_SUCCESS", f"Role={user_obj.get('role')}")
+                        st.rerun()
+                    else:
+                        st.error("Identifiant ou mot de passe incorrect (ou compte suspendu).")
+        st.stop()
+
+current_user = st.session_state["auth_user"]
+user_role = current_user["role"]
+ROLE_BADGES = {"admin": "🛡️ Administrateur", "moderator": "🛠️ Modérateur", "pro": "⭐ Abonné Pro", "free": "👤 Visiteur"}
+st.sidebar.success(f"**{current_user['full_name']}**\n\nRôle : {ROLE_BADGES.get(user_role, user_role)}")
+if st.sidebar.button("🚪 Déconnexion", width='stretch'):
+    _clear_persistent_session()
+    st.session_state["auth_user"] = None
+    st.rerun()
+st.sidebar.markdown("---")
+
+def _is_bvmt_session_open() -> tuple[bool, str]:
+    from datetime import datetime
+    try:
+        from zoneinfo import ZoneInfo
+        now = datetime.now(ZoneInfo("Africa/Tunis"))
+    except Exception:
+        now = datetime.now()
+    t_str = now.strftime("%H:%M:%S")
+    is_open = now.weekday() < 5 and (8, 55) <= (now.hour, now.minute) <= (14, 25)
+    return is_open, t_str
+
+_bvmt_open, _tunis_time = _is_bvmt_session_open()
+if _bvmt_open:
+    _auto_live = st.sidebar.toggle("🟢 Séance BVMT · Auto-refresh 30s", value=True, key="bvmt_auto_refresh_30s")
+    st.sidebar.caption(f"Heure Tunis : `{_tunis_time}` · Flux direct actif")
+
+    @st.fragment(run_every=30)
+    def _bvmt_live_ticker_pulse():
+        import time, market_sync
+        if not st.session_state.get("bvmt_auto_refresh_30s", True):
+            return
+        open_now, _ = _is_bvmt_session_open()
+        if not open_now:
+            return
+        last_pulse = st.session_state.get("_bvmt_last_pulse", 0.0)
+        now_p = time.time()
+        if last_pulse == 0.0:
+            st.session_state["_bvmt_last_pulse"] = now_p
+            return
+        if (now_p - last_pulse) >= 28.0:
+            st.session_state["_bvmt_last_pulse"] = now_p
+            market_sync.fetch_optiq_market_snapshot(force_refresh=True)
+            st.rerun()
+
+    if _auto_live:
+        _bvmt_live_ticker_pulse()
+else:
+    st.sidebar.caption(f"⚪ Séance BVMT clôturée (`{_tunis_time}` Tunis)")
+if user_role != "admin":
+    with st.sidebar.expander("🔐 Changer mon mot de passe"):
+=== UPLOAD RECU (2105-2150) ===
+- **Titulaire :** {pay_info['beneficiary']}""")
+
+        st.markdown("#### 🧾 Souscrire ou renouveler mon abonnement")
+        with st.form("payment_sub_form"):
+            sel_plan = st.selectbox(
+                "Formule choisie",
+                [
+                    "Pack Étudiant -50 % (24.5 TND / 30 jours — Carte étudiant requise)",
+                    "Mensuel Pro (49 TND / 30 jours)",
+                    "Annuel Pro (450 TND / 365 jours)",
+                    "Pack Institutionnel / Trimestriel (390 TND / 90 jours)"
+                ]
+            )
+            sel_method = st.selectbox(
+                "Moyen de règlement (Cartes bancaires acceptées via Flouci & D17)",
+                [
+                    "Flouci (Portefeuille Mobile / Carte Bancaire CIB)",
+                    "D17 (La Poste Tunisienne / e-Dinar / Carte Bancaire)",
+                    "Virement Bancaire (RIB)",
+                "Virement sur carte en devise (EUR / USD)",
+                "Paiement par carte bancaire (CIB / Visa / Mastercard)"
+                ]
+            )
+            ref_in = st.text_input("Référence de transaction / N° de reçu", placeholder="ex: FLOUCI-94821 ou D17-849201")
+            proof_file = st.file_uploader("📎 Joindre votre reçu de paiement (et votre Carte d'Étudiant pour le Pack Étudiant -50 %) [JPG, PNG, PDF]", type=["png", "jpg", "jpeg", "pdf"])
+            if st.form_submit_button("Confirmer ma demande d'activation", type="primary", width='stretch'):
+                amt = 450.0 if "Annuel" in sel_plan else (390.0 if ("Institutionnel" in sel_plan or "Trimestriel" in sel_plan) else (24.5 if "Étudiant" in sel_plan else 49.0))
+                if "Étudiant" in sel_plan and proof_file is None:
+                    st.error("🎓 Pour bénéficier du Pack Étudiant à moitié prix (-50 %), veuillez obligatoirement joindre une copie lisible de votre carte d'étudiant en cours de validité.")
+                    st.stop()
+                _proof_tag = ""
+                if proof_file is not None:
+                    os.makedirs("data/payment_proofs", exist_ok=True)
+                    _ext = os.path.splitext(proof_file.name).lower() or ".png"
+                    _fname = f"proof_{current_user['username']}_{datetime.now().strftime('%Y%m%d_%H%M%S')}{_ext}"
+                    with open(os.path.join("data/payment_proofs", _fname), "wb") as _fp:
+                        _fp.write(proof_file.getbuffer())
+                    _proof_tag = f" [Reçu: {_fname}]"
+                ok_p, msg_p = auth_manager.submit_payment_request(current_user["id"], current_user["username"], sel_plan, amt, sel_method, (ref_in or "").strip() + _proof_tag)
+                if ok_p:
+                    st.success(msg_p)
+                else:
+                    st.error(msg_p)
+
+        st.markdown("#### 📜 Historique de mes paiements")
+        df_my_pay = auth_manager.list_payments(username=current_user["username"])

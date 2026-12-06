@@ -1,0 +1,319 @@
+﻿=== SESSIONS & ROLES (550-820) ===
+pass # auth_manager deja charge
+auth_manager.init_auth_db()
+
+def _init_session_store():
+    import sqlite3 as _sq_s
+    _c = _sq_s.connect('data/bvmt.db')
+    _c.execute('CREATE TABLE IF NOT EXISTS user_sessions (token TEXT PRIMARY KEY, user_id INTEGER NOT NULL, created_at REAL NOT NULL)')
+    _c.commit(); _c.close()
+
+def _create_persistent_session(user_dict):
+    if not user_dict or 'id' not in user_dict: return
+    try:
+        import secrets as _sec, time as _tm, sqlite3 as _sq_s
+        _init_session_store()
+        tok = _sec.token_urlsafe(24)
+        _c = _sq_s.connect('data/bvmt.db')
+        _c.execute('DELETE FROM user_sessions WHERE created_at < ?', (_tm.time() - 86400,))
+        _c.execute('INSERT INTO user_sessions (token, user_id, created_at) VALUES (?, ?, ?)', (tok, int(user_dict['id']), _tm.time()))
+        _c.commit(); _c.close()
+        st.query_params['sid'] = tok
+    except Exception: pass
+
+def _restore_persistent_session():
+    if st.session_state.get('auth_user') is not None: return
+    try:
+        tok = st.query_params.get('sid')
+        if not tok: return
+        import time as _tm, sqlite3 as _sq_s
+        _init_session_store()
+        _c = _sq_s.connect('data/bvmt.db')
+        _c.row_factory = _sq_s.Row
+        srow = _c.execute('SELECT user_id, created_at FROM user_sessions WHERE token = ?', (str(tok),)).fetchone()
+        if srow and (_tm.time() - float(srow['created_at'])) < 86400:
+            urow = _c.execute('SELECT * FROM users WHERE id = ?', (int(srow['user_id']),)).fetchone()
+            if urow:
+                ud = dict(urow)
+                ud.pop('password_hash', None); ud.pop('password', None)
+                st.session_state['auth_user'] = ud
+        _c.close()
+    except Exception: pass
+
+def _clear_persistent_session():
+    try:
+        tok = st.query_params.get('sid')
+        if tok:
+            import sqlite3 as _sq_s
+            _c = _sq_s.connect('data/bvmt.db')
+            _c.execute('DELETE FROM user_sessions WHERE token = ?', (str(tok),))
+            _c.commit(); _c.close()
+        if 'sid' in st.query_params: del st.query_params['sid']
+    except Exception: pass
+
+_restore_persistent_session()
+
+if "auth_user" not in st.session_state or st.session_state["auth_user"] is None:
+    if "public_view" not in st.session_state:
+        st.session_state["public_view"] = "landing"
+
+    # Barre supérieure publique
+    top_c1, top_c2, top_c3 = st.columns([3, 1, 1])
+    with top_c1:
+        import datetime as _dt_hdr
+        _now_tn = _dt_hdr.datetime.now()
+        _is_open = (_now_tn.weekday() < 5) and ((9, 0) <= (_now_tn.hour, _now_tn.minute) <= (14, 10))
+        _badge_bg = "#DCFCE7" if _is_open else "#F1F5F9"
+        _badge_col = "#15803D" if _is_open else "#475569"
+        _badge_dot = "#16A34A" if _is_open else "#94A3B8"
+        _badge_txt = "Séance BVMT ouverte" if _is_open else "Séance BVMT clôturée"
+        st.markdown(f'''
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding-top:2px;">
+            <span style="font-size:1.9rem; font-weight:800; color:#0F172A; letter-spacing:-0.02em;">📊 βTAQ.AI</span>
+            <span style="display:inline-flex; align-items:center; gap:6px; background:{_badge_bg}; color:{_badge_col}; border:1px solid #CBD5E1; border-radius:999px; padding:3px 10px; font-size:11.5px; font-weight:700;">
+                <span style="width:7px; height:7px; border-radius:50%; background:{_badge_dot}; display:inline-block;"></span>
+                {_badge_txt}
+            </span>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; font-size:11.5px; font-weight:600; color:#334155;">
+            <span style="background:#EFF6FF; color:#1D4ED8; border:1px solid #BFDBFE; padding:2px 9px; border-radius:6px;">🤖 IA Prévisionnelle</span>
+            <span style="background:#F0FDF4; color:#15803D; border:1px solid #BBF7D0; padding:2px 9px; border-radius:6px;">💼 Simulateur CTO / CEA</span>
+            <span style="background:#F8FAFC; color:#334155; border:1px solid #CBD5E1; padding:2px 9px; border-radius:6px;">🎓 Académie CFA</span>
+        </div>
+        ''', unsafe_allow_html=True)
+    with top_c2:
+        if st.session_state.get("public_view", "landing") != "landing":
+            if st.button("📊 Afficher la Vitrine BVMT", type="primary", width='stretch'):
+                st.session_state["public_view"] = "landing"
+                st.rerun()
+        else:
+            st.link_button("🏛️ Bourse de Tunis (Live)", "https://tunis-stockexchange.com/market-watch", type="primary", width='stretch')
+    with top_c3:
+        if st.button("🧮 Simulateur CTO / CEA", type="primary", width='stretch'):
+            st.session_state["public_view"] = "sim_cea"
+            st.rerun()
+
+    st.markdown("---")
+
+    if st.session_state["public_view"] == "landing":
+        # 1. Verification de l'age de la derniere synchronisation en base (cycle 10 min en seance)
+        try:
+            import sqlite3 as _sq_chk, subprocess as _sub_s, sys as _sys_s
+            from datetime import datetime as _dt_s
+            _now_s = _dt_s.now()
+            _c_chk = _sq_chk.connect("data/bvmt.db")
+            _row_ts = _c_chk.execute("SELECT value FROM app_settings WHERE key = 'last_sync_at'").fetchone()
+            _c_chk.close()
+            _need_sync = True
+            if _row_ts:
+                _last_dt = _dt_s.strptime(str(next(iter(_row_ts)))[:19], "%Y-%m-%d %H:%M:%S")
+                if (_now_s - _last_dt).total_seconds() < 600:
+                    _need_sync = False
+            if _need_sync and (_now_s.weekday() < 5) and (9 <= _now_s.hour <= 15):
+                _sub_s.Popen([_sys_s.executable, "daily_sync.py"], stdout=_sub_s.DEVNULL, stderr=_sub_s.DEVNULL)
+        except Exception:
+            pass
+
+        # 2. Construction du ruban defilant des cours (Ticker Tape)
+        _ticker_items_html = ""
+        try:
+            import sqlite3 as _sq_t
+            _ct = _sq_t.connect("data/bvmt.db")
+            _rl = _ct.execute("SELECT MAX(date) FROM prices").fetchone()
+            _ld = next(iter(_rl)) if _rl else None
+            _rp = _ct.execute("SELECT MAX(date) FROM prices WHERE date < ?", (_ld,)).fetchone() if _ld else None
+            _pd = next(iter(_rp)) if _rp else None
+            if _ld:
+                _trows = _ct.execute("""
+                    SELECT p1.ticker, p1.close, p2.close
+                    FROM prices p1
+                    LEFT JOIN prices p2 ON p1.ticker = p2.ticker AND p2.date = ?
+                    WHERE p1.date = ? AND p1.close IS NOT NULL
+                    ORDER BY p1.ticker ASC
+                """, (_pd, _ld)).fetchall()
+                _spans = []
+                for _tk, _c1, _c2 in _trows:
+                    _pct = ((_c1 - _c2) / _c2 * 100.0) if (_c2 and _c2 > 0) else 0.0
+                    if _pct > 0.001:
+                        _col, _arr = "#4ade80", "&#9650;"
+                    elif _pct < -0.001:
+                        _col, _arr = "#f87171", "&#9660;"
+                    else:
+                        _col, _arr = "#cbd5e1", "&#9644;"
+                    _spans.append(
+                        f'<span style="margin-right:28px; white-space:nowrap;">'
+                        f'<strong style="color:#ffffff;">{_tk}</strong> '
+                        f'<span style="color:#f1f5f9;">{_c1:,.3f}</span> '
+                        f'<span style="color:{_col}; font-weight:600;">{_arr} ({_pct:+.2f}%)</span>'
+                        f'</span>'
+                    )
+                if _spans:
+                    _joined = "".join(_spans)
+                    _ticker_items_html = _joined + _joined
+            _ct.close()
+        except Exception:
+            _ticker_items_html = ""
+
+        if _ticker_items_html:
+            st.markdown(f"""
+            <style>
+            @keyframes bvmtTickerScroll {{
+                0% {{ transform: translateX(0); }}
+                100% {{ transform: translateX(-50%); }}
+            }}
+            .bvmt-ticker-wrap {{
+                width: 100%;
+                overflow: hidden;
+                background: #0b132b;
+                border-bottom: 2px solid #1e3a8a;
+                padding: 8px 0;
+                margin-bottom: 12px;
+                border-radius: 6px;
+                font-family: 'Segoe UI', sans-serif;
+                font-size: 0.86rem;
+            }}
+            .bvmt-ticker-track {{
+                display: inline-block;
+                white-space: nowrap;
+                animation: bvmtTickerScroll 160s linear infinite;
+            }}
+            .bvmt-ticker-wrap:hover .bvmt-ticker-track {{
+                animation-play-state: paused;
+            }}
+            </style>
+            <div class="bvmt-ticker-wrap" title="Survolez pour mettre en pause le defilement">
+                <div class="bvmt-ticker-track">{_ticker_items_html}</div>
+            </div>
+            """, unsafe_allow_html=True)
+
+        try:
+            import sqlite3 as _sq_m
+            _cm = _sq_m.connect("data/bvmt.db")
+            _settings = dict(_cm.execute("SELECT key, value FROM app_settings").fetchall())
+            _tun_val = _settings.get("last_tunindex", "20 021,56")
+            _tun_var = _settings.get("last_tunindex_var", "+0,44 %")
+            _sync_dt = _settings.get("last_sync_at", "")
+            _r_last = _cm.execute("SELECT MAX(date) FROM prices").fetchone()
+            _last_d = _r_last[0] if (_r_last and _r_last[0]) else None
+            _r_prev = _cm.execute("SELECT MAX(date) FROM prices WHERE date < ?", (_last_d,)).fetchone() if _last_d else None
+            _prev_d = _r_prev[0] if (_r_prev and _r_prev[0]) else None
+            _vol_tot, _up_cnt, _dn_cnt, _tot_cnt = 0.0, 0, 0, 58
+            if _last_d:
+                _rows_m = _cm.execute("""
+                    SELECT p1.ticker, p1.close, p1.volume, p2.close
+                    FROM prices p1
+                    LEFT JOIN prices p2 ON p1.ticker = p2.ticker AND p2.date = ?
+                    WHERE p1.date = ?
+                """, (_prev_d, _last_d)).fetchall()
+                if _rows_m:
+                    _tot_cnt = len(_rows_m)
+                for _tk, _c1, _v1, _c2 in _rows_m:
+                    if _v1 and _c1:
+                        _vol_tot += float(_v1) * float(_c1)
+                    if _c1 and _c2 and _c2 > 0:
+                        if _c1 > _c2:
+                            _up_cnt += 1
+                        elif _c1 < _c2:
+                            _dn_cnt += 1
+            _cm.close()
+        except Exception:
+            _tun_val, _tun_var, _sync_dt = "20 021,56", "+0,44 %", ""
+            _vol_tot, _up_cnt, _dn_cnt, _tot_cnt = 0.0, 0, 0, 58
+
+        # Auto-synchronisation automatique toutes les 15 minutes
+        try:
+            import sqlite3 as _sq_auto
+            from datetime import datetime as _dt_auto
+            with _sq_auto.connect("data/bvmt.db") as _ca:
+                _last_r = _ca.execute("SELECT MAX(run_at) FROM sync_logs WHERE status='SUCCESS'").fetchone()
+            _need_sync = True
+            if _last_r and _last_r:
+                _last_dt = _dt_auto.strptime(str(_last_r)[:19], "%Y-%m-%d %H:%M:%S")
+                if (_dt_auto.now() - _last_dt).total_seconds() < 900:
+                    _need_sync = False
+            if _need_sync:
+                import daily_sync as _ds_auto
+                _ds_auto.run_daily_bvmt_sync()
+                st.cache_data.clear()
+        except Exception:
+            pass
+
+        @st.cache_data(ttl=60, show_spinner=False)
+        def _get_official_central_book():
+            import importlib, market_sync
+            importlib.reload(market_sync)
+            return market_sync.fetch_bvmt_central_book()
+
+        _off_book = _get_official_central_book()
+        _actives_str = f"{_tot_cnt} / 75"
+        if _off_book.get("ok"):
+            if _off_book.get("tunindex"):
+                _tun_val = str(_off_book["tunindex"])
+            if _off_book.get("tunindex_var"):
+                _tun_var = str(_off_book["tunindex_var"])
+            if _off_book.get("capitaux"):
+                _vol_tot = _off_book["capitaux"]
+            if _off_book.get("hausses") is not None:
+                _up_cnt = _off_book["hausses"]
+            if _off_book.get("baisses") is not None:
+                _dn_cnt = _off_book["baisses"]
+            if _off_book.get("actives"):
+                _actives_str = _off_book["actives"].replace("/", " / ")
+
+        _mc1, _mc2, _mc3, _mc4, _mc5 = st.columns(5)
+        _mc1.metric("\U0001f4c8 TUNINDEX", f"{_tun_val}", f"{_tun_var}")
+        _mc2.metric("\U0001f4b0 Volume S\u00e9ance (MDT)", (f"{_vol_tot / 1_000_000:,.2f}" if _vol_tot > 100000 else (f"{_vol_tot / 1000:,.2f}" if _vol_tot > 200 else f"{_vol_tot:,.2f}")).replace(",", " ").replace(".", ",") + " MDT" if _vol_tot > 0 else "Cl\u00f4ture EOD")
+        _mc3.metric("\U0001f7e2 Hausses", f"{_up_cnt}")
+        _mc4.metric("\U0001f534 Baisses", f"{_dn_cnt}")
+        _mc5.metric("\U0001f3db\ufe0f Valeurs Suivies / BVMT", _actives_str)
+        try:
+            import sqlite3 as _sq_sync
+            with _sq_sync.connect("data/bvmt.db") as _cs:
+                _row_s = _cs.execute("SELECT MAX(run_at) FROM sync_logs WHERE status='SUCCESS'").fetchone()
+=== UPLOAD RECU (2105-2150) ===
+- **Titulaire :** {pay_info['beneficiary']}""")
+
+        st.markdown("#### 🧾 Souscrire ou renouveler mon abonnement")
+        with st.form("payment_sub_form"):
+            sel_plan = st.selectbox(
+                "Formule choisie",
+                [
+                    "Pack Étudiant -50 % (24.5 TND / 30 jours — Carte étudiant requise)",
+                    "Mensuel Pro (49 TND / 30 jours)",
+                    "Annuel Pro (450 TND / 365 jours)",
+                    "Pack Institutionnel / Trimestriel (390 TND / 90 jours)"
+                ]
+            )
+            sel_method = st.selectbox(
+                "Moyen de règlement (Cartes bancaires acceptées via Flouci & D17)",
+                [
+                    "Flouci (Portefeuille Mobile / Carte Bancaire CIB)",
+                    "D17 (La Poste Tunisienne / e-Dinar / Carte Bancaire)",
+                    "Virement Bancaire (RIB)",
+                "Virement sur carte en devise (EUR / USD)",
+                "Paiement par carte bancaire (CIB / Visa / Mastercard)"
+                ]
+            )
+            ref_in = st.text_input("Référence de transaction / N° de reçu", placeholder="ex: FLOUCI-94821 ou D17-849201")
+            proof_file = st.file_uploader("📎 Joindre votre reçu de paiement (et votre Carte d'Étudiant pour le Pack Étudiant -50 %) [JPG, PNG, PDF]", type=["png", "jpg", "jpeg", "pdf"])
+            if st.form_submit_button("Confirmer ma demande d'activation", type="primary", width='stretch'):
+                amt = 450.0 if "Annuel" in sel_plan else (390.0 if ("Institutionnel" in sel_plan or "Trimestriel" in sel_plan) else (24.5 if "Étudiant" in sel_plan else 49.0))
+                if "Étudiant" in sel_plan and proof_file is None:
+                    st.error("🎓 Pour bénéficier du Pack Étudiant à moitié prix (-50 %), veuillez obligatoirement joindre une copie lisible de votre carte d'étudiant en cours de validité.")
+                    st.stop()
+                _proof_tag = ""
+                if proof_file is not None:
+                    os.makedirs("data/payment_proofs", exist_ok=True)
+                    _ext = os.path.splitext(proof_file.name).lower() or ".png"
+                    _fname = f"proof_{current_user['username']}_{datetime.now().strftime('%Y%m%d_%H%M%S')}{_ext}"
+                    with open(os.path.join("data/payment_proofs", _fname), "wb") as _fp:
+                        _fp.write(proof_file.getbuffer())
+                    _proof_tag = f" [Reçu: {_fname}]"
+                ok_p, msg_p = auth_manager.submit_payment_request(current_user["id"], current_user["username"], sel_plan, amt, sel_method, (ref_in or "").strip() + _proof_tag)
+                if ok_p:
+                    st.success(msg_p)
+                else:
+                    st.error(msg_p)
+
+        st.markdown("#### 📜 Historique de mes paiements")
+        df_my_pay = auth_manager.list_payments(username=current_user["username"])

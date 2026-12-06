@@ -1,0 +1,46 @@
+﻿from fpdf import FPDF
+from generate_legal_charters_docx import SECTIONS
+
+def build_legal_pdf(out="Chartes_Legales_B2B_BTAQ_AI_2026.pdf"):
+    pdf = FPDF()
+    pdf.set_auto_page_break(auto=True, margin=16)
+    pdf.add_page()
+    pdf.set_fill_color(11, 25, 44)
+    pdf.rect(0, 0, 210, 34, "F")
+    pdf.set_text_color(212, 175, 55)
+    pdf.set_font("Helvetica", "B", 15)
+    pdf.set_xy(14, 9)
+    pdf.cell(0, 8, "BETAQ.AI - RECUEIL DES CHARTES LEGALES & CONTRACTUELLES B2B")
+    pdf.set_text_color(255, 255, 255)
+    pdf.set_font("Helvetica", "", 9.5)
+    pdf.set_xy(14, 20)
+    pdf.cell(0, 7, "Bourse, Technologie & Analyse Quantitative | www.btaq.tn | 01 Rue 13 Aout 1956, Carthage Byrsa, 2025 Tunis")
+    pdf.set_y(40)
+    for title, articles in SECTIONS:
+        pdf.set_text_color(11, 25, 44)
+        pdf.set_font("Helvetica", "B", 11.5)
+        pdf.set_x(14); pdf.cell(0, 8, title, ln=True)
+        pdf.set_draw_color(212, 175, 55)
+        pdf.line(14, pdf.get_y(), 196, pdf.get_y())
+        pdf.ln(2)
+        for art_t, art_b in articles:
+            pdf.set_x(14)
+            pdf.set_font("Helvetica", "B", 9.5)
+            pdf.set_text_color(11, 25, 44)
+            pdf.multi_cell(182, 5.2, f"{art_t} : ", new_x="LMARGIN", new_y="NEXT")
+            pdf.set_x(14)
+            pdf.set_font("Helvetica", "", 9.2)
+            pdf.set_text_color(45, 45, 45)
+            pdf.multi_cell(182, 5.0, art_b)
+            pdf.ln(1.5)
+        pdf.ln(2)
+    pdf.ln(4)
+    pdf.set_font("Helvetica", "B", 9.5)
+    pdf.set_text_color(11, 25, 44)
+    pdf.set_x(14)
+    pdf.cell(0, 7, "Fait a Tunis, le ____ / ____ / 2026  |  Cachet & Signature betaTAQ.AI  |  Cachet & Signature Partenaire", ln=True)
+    pdf.output(out)
+    print("PDF OFFICIEL GENERE :", out)
+
+if __name__ == "__main__":
+    build_legal_pdf()

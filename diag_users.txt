@@ -1,0 +1,150 @@
+﻿=== ACCOUNT_SUBSCRIPTION_ADMIN.PY (1-55) ===
+import os, sqlite3
+import pandas as pd
+import streamlit as st
+import auth_manager
+
+DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "bvmt.db")
+
+def _col(df: pd.DataFrame, candidates: list, fallback_idx: int = 0):
+    for c in candidates:
+        if c in df.columns:
+            return c
+    return df.columns[fallback_idx] if len(df.columns) > fallback_idx else None
+
+def _purge_proofs(username: str, proof_id: int = None):
+    conn = sqlite3.connect(DB_PATH, timeout=5)
+    if proof_id is not None:
+        conn.execute("DELETE FROM payment_proof_blobs WHERE id=?", (int(proof_id),))
+    else:
+        conn.execute("DELETE FROM payment_proof_blobs WHERE username=?", (str(username),))
+    conn.commit()
+    conn.close()
+
+def render_accounts_and_subscriptions_admin(validator_name: str = "admin"):
+    auth_manager.init_auth_db(DB_PATH)
+    auth_manager.init_billing_db(DB_PATH)
+    auth_manager.ensure_kyc_columns(DB_PATH)
+
+    st.markdown("<style>[data-testid='stAppViewContainer'] div[data-testid='stDownloadButton'] button * { color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }</style>", unsafe_allow_html=True)
+    st.markdown("""<div style="background:linear-gradient(135deg,#0f294a,#1e3a8a);padding:1.4rem 1.6rem;border-radius:12px;color:white;margin-top:0.5rem;margin-bottom:1rem;">
+    <div style="font-size:24px;font-weight:800;color:#ffffff !important;-webkit-text-fill-color:#ffffff !important;margin:0 0 6px 0;">👥 Gestion des Comptes & Validation des Abonnements</div>
+    <div style="opacity:0.92;font-size:0.9rem;color:#ffffff !important;">Contrôle des membres, vérification des justificatifs de paiement (RIB / D17 / Flouci) et activation des accès Pro.</div></div>""", unsafe_allow_html=True)
+
+    df_users = auth_manager.list_users(DB_PATH)
+    df_pay = auth_manager.list_payments(db_path=DB_PATH)
+
+    u_id_col = _col(df_users, ["id", "ID", "Id"], 0)
+    u_name_col = _col(df_users, ["username", "Identifiant", "Utilisateur"], 1)
+    u_full_col = _col(df_users, ["full_name", "Nom complet", "Nom"], 2)
+    u_role_col = _col(df_users, ["role", "Rôle", "Role"], 3)
+    u_act_col = _col(df_users, ["is_active", "Actif", "Statut"], 4)
+
+    p_id_col = _col(df_pay, ["id", "ID", "Id"], 0)
+    p_user_col = _col(df_pay, ["username", "Utilisateur", "Identifiant"], 1)
+    p_plan_col = _col(df_pay, ["plan", "Formule", "Offre"], 2)
+    p_amt_col = _col(df_pay, ["amount_tnd", "Montant", "Montant (TND)"], 3)
+    p_stat_col = _col(df_pay, ["status", "Statut"], 6)
+    p_ref_col = _col(df_pay, ["reference", "Référence", "Reference"], 5)
+
+    pending_cnt = int(df_pay[p_stat_col].astype(str).str.lower().isin(["pending", "en attente"]).sum()) if (not df_pay.empty and p_stat_col) else 0
+    pro_cnt = int((df_users[u_role_col].astype(str).str.lower() == "pro").sum()) if (not df_users.empty and u_role_col) else 0
+    active_cnt = int(df_users[u_act_col].isin([1, True, "1", "Actif", "Oui"]).sum()) if (not df_users.empty and u_act_col) else len(df_users)
+
+    k1, k2, k3, k4 = st.columns(4)
+    k1.metric("👤 Comptes Inscrits", f"{len(df_users)}")
+    k2.metric("✅ Comptes Actifs", f"{active_cnt}")
+=== AUTH_MANAGER.PY (LIST_USERS) ===
+
+> auth_manager.py:60:    cur.execute("SELECT COUNT(*) FROM users")
+  auth_manager.py:61:    if cur.fetchone()[0] == 0:
+  auth_manager.py:62:        now = datetime.now().strftime("%Y-%m-%d %H:%M")
+  auth_manager.py:63:        defaults = [
+  auth_manager.py:64:            ("admin", "Administrateur Principal", "admin", _hash_password("Admin@2026"), 1, now, None),
+  auth_manager.py:65:            ("moderateur", "Equipe Data BVMT", "moderator", _hash_password("Mod@2026"), 1, now, None),
+  auth_manager.py:66:            ("client_pro", "Abonné Investisseur Pro", "pro", _hash_password("Pro@2026"), 1, now, None),
+  auth_manager.py:67:            ("visiteur", "Compte Découverte", "free", _hash_password("Free@2026"), 1, now, None),
+  auth_manager.py:68:        ]
+  auth_manager.py:69:        cur.executemany(
+  auth_manager.py:70:            "INSERT INTO users (username, full_name, role, password_hash, is_active, created_at, last_login) 
+VALUES (?, ?, ?, ?, ?, ?, ?)",
+  auth_manager.py:71:            defaults
+  auth_manager.py:72:        )
+  auth_manager.py:73:    conn.commit()
+  auth_manager.py:74:    conn.close()
+  auth_manager.py:75:
+> auth_manager.py:95:    cur.execute("SELECT id, username, full_name, role, password_hash, is_active FROM users WHERE 
+LOWER(username) = ?", (uname,))
+  auth_manager.py:96:    row = cur.fetchone()
+  auth_manager.py:97:    if row:
+  auth_manager.py:98:        uid, u_name, f_name, u_role, p_hash, is_act = row
+  auth_manager.py:99:        if is_act == 1 and verify_password(password, p_hash):
+  auth_manager.py:100:            now_str = datetime.now().strftime("%Y-%m-%d %H:%M")
+  auth_manager.py:101:            cur.execute("UPDATE users SET last_login = ? WHERE id = ?", (now_str, uid))
+  auth_manager.py:102:            cur.execute("DELETE FROM login_attempts WHERE username = ?", (uname,))
+  auth_manager.py:103:            conn.commit()
+  auth_manager.py:104:            conn.close()
+  auth_manager.py:105:            return {"id": uid, "username": u_name, "full_name": f_name, "role": u_role}
+  auth_manager.py:106:
+  auth_manager.py:107:    new_fails = (att_fails if att_lock <= now_ts else 0) + 1
+  auth_manager.py:108:    lock_until = (now_ts + 900.0) if new_fails >= 5 else 0.0
+  auth_manager.py:109:    cur.execute("INSERT INTO login_attempts(username, fail_count, locked_until) VALUES (?, ?, ?) ON 
+CONFLICT(username) DO UPDATE SET fail_count=excluded.fail_count, locked_until=excluded.locked_until", (uname, new_fails, 
+lock_until))
+  auth_manager.py:110:    if lock_until > 0:
+> auth_manager.py:119:def list_users(db_path: str = "data/bvmt.db") -> pd.DataFrame:
+  auth_manager.py:120:    init_auth_db(db_path)
+  auth_manager.py:121:    ensure_kyc_columns(db_path)
+  auth_manager.py:122:    conn = sqlite3.connect(db_path)
+> auth_manager.py:123:    df = pd.read_sql_query("SELECT id, username AS Identifiant, account_type AS Type, full_name AS 
+Nom_Contact, email AS Email, phone AS Telephone, address AS Adresse, company_name AS Societe, tax_id AS Immatriculation_MF_RNE, 
+hq_address AS Siege_Social, role AS Role, is_active AS Actif, subscription_end AS Expiration_Pro FROM users ORDER BY id", conn)
+  auth_manager.py:124:    conn.close()
+  auth_manager.py:125:    return df
+  auth_manager.py:126:
+  auth_manager.py:127:def create_user(username: str, full_name: str, role: str, password: str, db_path: str = "data/bvmt.db"):
+  auth_manager.py:128:    if not username.strip():
+  auth_manager.py:129:        return False, "Identifiant requis."
+  auth_manager.py:130:    ok_pw, msg_pw = validate_strong_password(password)
+  auth_manager.py:131:    if not ok_pw:
+  auth_manager.py:132:        return False, msg_pw
+  auth_manager.py:133:    try:
+  auth_manager.py:134:        conn = sqlite3.connect(db_path)
+  auth_manager.py:135:        now = datetime.now().strftime("%Y-%m-%d %H:%M")
+  auth_manager.py:136:        conn.execute("INSERT INTO users (username, full_name, role, password_hash, is_active, created_at) 
+VALUES (?, ?, ?, ?, 1, ?)", (username.strip().lower(), full_name.strip(), role, _hash_password(password), now))
+  auth_manager.py:137:        conn.commit()
+  auth_manager.py:138:        conn.close()
+> auth_manager.py:232:    cur.execute("SELECT role, subscription_end FROM users WHERE id = ?", (user_id,))
+  auth_manager.py:233:    row = cur.fetchone()
+  auth_manager.py:234:    if row:
+  auth_manager.py:235:        r_role, r_exp = row
+  auth_manager.py:236:        if r_role == "pro" and r_exp:
+  auth_manager.py:237:            try:
+  auth_manager.py:238:                if datetime.strptime(r_exp, "%Y-%m-%d") < datetime.now():
+  auth_manager.py:239:                    cur.execute("UPDATE users SET role = 'free' WHERE id = ?", (user_id,))
+  auth_manager.py:240:                    conn.commit()
+  auth_manager.py:241:                    conn.close()
+  auth_manager.py:242:                    return "free", r_exp
+  auth_manager.py:243:            except Exception:
+  auth_manager.py:244:                pass
+  auth_manager.py:245:        conn.close()
+  auth_manager.py:246:        return r_role, r_exp
+  auth_manager.py:247:    conn.close()
+> auth_manager.py:371:        row = conn.execute("SELECT username FROM users WHERE id = ?", (int(user_id),)).fetchone()
+  auth_manager.py:372:        if not row:
+  auth_manager.py:373:            return False, "Compte introuvable."
+  auth_manager.py:374:        if str(row).lower() == "admin":
+  auth_manager.py:375:            return False, "Le compte admin principal est protégé et ne peut pas être supprimé."
+  auth_manager.py:376:        conn.execute("DELETE FROM users WHERE id = ?", (int(user_id),))
+  auth_manager.py:377:        conn.commit()
+  auth_manager.py:378:        return True, f"Compte '{row}' supprimé définitivement."
+  auth_manager.py:379:    except sqlite3.IntegrityError:
+  auth_manager.py:380:        return False, "Action bloquée : le compte Administrateur principal est protégé par la base de 
+données."
+  auth_manager.py:381:    finally:
+  auth_manager.py:382:        conn.close()
+  auth_manager.py:383:
+  auth_manager.py:384:
+
+

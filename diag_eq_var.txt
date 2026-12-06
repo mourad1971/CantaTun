@@ -1,0 +1,74 @@
+﻿        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "Accept-Language": "fr-FR,fr;q=0.9",
+        "Referer": domaine + "/"
+    }
+    try:
+        raw = urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=14).read().decode("utf-8", errors="ignore")
+        for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", raw, re.S | re.I):
+            tds = [re.sub(r"\s+", " ", _html.unescape(re.sub(r"<[^>]+>", "", c))).strip() for c in re.findall(r"<td[^>]*>(.*?)</td>", tr, re.S | re.I)]
+            if len(tds) >= 7:
+                nom_raw = tds.pop(0)
+                op_s = tds.pop(0)
+                hi_s = tds.pop(0)
+                lo_s = tds.pop(0)
+                vol_s = tds.pop(0)
+                _vdt = tds.pop(0)
+                cl_s = tds.pop(0)
+                var_s = tds.pop(0) if tds else "0"
+                nom = nom_raw.upper().strip()
+                tk = name_to_ticker.get(nom)
+                if not tk:
+                    for k_nm, v_tk in name_to_ticker.items():
+                        if len(k_nm) >= 4 and (k_nm == nom or nom.startswith(k_nm + " ")):
+                            tk = v_tk
+                            break
+                if tk:
+                    op, hi, lo, vol, cl, var_p = _to_f(op_s), _to_f(hi_s), _to_f(lo_s), _to_f(vol_s) or 0.0, _to_f(cl_s), _to_f(var_s)
+                    if cl and cl > 0:
+                        prev_c = round(cl / (1.0 + var_p / 100.0), 3) if (var_p is not None and var_p != -100) else cl
+                        found[tk] = {
+                            "ticker": tk, "date": today_str,
+                            "open": op or cl, "high": hi or cl, "low": lo or cl,
+                            "close": cl, "prev_close": prev_c, "volume": vol,
+                            "change_pct": var_p or 0.0
+                        }
+    except Exception:
+        pass
+    return {"ok": len(found) > 0, "rows": list(found.values()), "date": today_str}
+
+def sync_all_sources(known_tickers: list, db_path: str = "data/bvmt.db") -> dict:
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        f_macro = pool.submit(fetch_macro_indices)
+        f_eq = pool.submit(fetch_equities_quotes, known_tickers, db_path)
+        res_macro = f_macro.result()
+        res_eq = f_eq.result()
+
+    updated_count = 0
+    if res_eq.get("ok") and res_eq.get("rows"):
+        conn = sqlite3.connect(db_path)
+        cur = conn.cursor()
+        for row in res_eq["rows"]:
+            tk, dt, op, hi, lo, cl, vol = row
+            cur.execute("DELETE FROM prices WHERE UPPER(ticker) = ? AND date = ?", (tk.upper(), dt))
+            cur.execute(
+                "INSERT INTO prices (ticker, date, open, high, low, close, volume) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (tk, dt, op, hi, lo, cl, vol)
+            )
+            updated_count += 1
+        conn.commit()
+        conn.close()
+
+        # Synchronisation OPCVM & v?rification des API payantes (si activ?es)
+    try:
+        from connectors.paid_apis import fetch_paid_bvmt_equities, fetch_paid_cmf_data
+        from connectors.opcvm_connector import sync_opcvm_feeds
+        _ = fetch_paid_bvmt_equities()
+        _ = fetch_paid_cmf_data()
+        opcvm_count = sync_opcvm_feeds(db_path=db_path)
+    except Exception:
+        opcvm_count = 0
+
+    return {"macro": res_macro, "equities": res_eq, "updated_count": updated_count, "opcvm_count": opcvm_count}
+
+

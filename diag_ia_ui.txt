@@ -1,0 +1,95 @@
+﻿        # Calcule le vrai Ratio de Sharpe depuis la table prices (comme l'optimiseur Markowitz)
+        conn_s = sqlite3.connect(db_path, timeout=20.0)
+        df_px = pd.read_sql("SELECT ticker, date, close FROM prices ORDER BY ticker, date", conn_s)
+        conn_s.close()
+        sharpe_map = {}
+        if not df_px.empty:
+            for tk_g, grp in df_px.groupby("ticker"):
+                if len(grp) >= 60:
+                    rets = grp["close"].pct_change().dropna()
+                    if rets.std() > 0:
+                        sharpe_map[tk_g] = float(((rets.mean() * 252) - (tmm_val / 100.0)) / (rets.std() * (252 ** 0.5)))
+
+        candidates = []
+        if not df_kb.empty and "ticker" in df_kb.columns:
+            for _, r in df_kb.iterrows():
+                c_tk, c_sec = r["ticker"], str(r.get("sector", "Autres"))
+                c_px = float(r.get("last_close", r.get("close", 0)) or 0)
+                # Exclut les penny stocks (< 2 DT) et valeurs sans historique suffisant
+                if c_tk not in held_tickers and c_px >= 2.0 and c_sec != main_sec and c_tk in sharpe_map:
+                    candidates.append((sharpe_map[c_tk], c_tk, c_sec, c_px))
+        candidates.sort(reverse=True); top10_bvmt = candidates[:10]
+        picked, picked_secs = [], set()
+        for _, c_tk, c_sec, c_px in top10_bvmt:
+            if c_sec not in picked_secs:
+                picked.append((c_tk, c_sec, c_px))
+                picked_secs.add(c_sec)
+            if len(picked) == 3:
+                break
+
+        if picked:
+            budget_each = freed_cash / len(picked)
+            report.append(f"2. **Réallouer les {freed_cash:,.3f} DT vers {len(picked)} actions cibles issues du Top 10 BVMT (Ratio de Sharpe & Diversification) :**")
+            for c_tk, c_sec, c_px in picked:
+                buy_q = max(1, int(budget_each // c_px))
+                report.append(f"   - **{c_tk}** *(Secteur : {c_sec}, Cours : {c_px:.3f} DT)* → Acheter **{buy_q} actions** (~**{(buy_q * c_px):,.3f} DT**)")
+    else:
+        st.session_state.pop("ia_rebalance_plan", None)
+        report.append("- **Aucune ligne en excès (> 35 % — norme Markowitz) :** Votre allocation est équilibrée.")
+
+    if acc_type == "CEA" and equity_ratio < 80.0:
+        report.append(f"- **Règle fiscale CEA :** Investissez encore **{((0.80 * total_portfolio) - equity_val):,.0f} DT** en actions pour atteindre le quota des **80 %**.")
+
+    return "\n".join(report)
+
+
+
+
+
+
+def _build_audit_pdf_bytes(markdown_text: str) -> bytes:
+    import re, unicodedata
+    lines = ["QantaTun - Rapport d'Audit Quantitatif & Reequilibrage BVMT", f"Genere le {pd.Timestamp.now().strftime('%d/%m/%Y a %H:%M')} | Norme Markowitz (Max 35% / titre)", "-" * 72]
+    for raw in markdown_text.splitlines():
+        clean = re.sub(r"[#*`]", "", raw).strip()
+        clean = unicodedata.normalize("NFKD", clean).encode("ascii", "ignore").decode("ascii")
+        if not clean:
+            lines.append("")
+        else:
+            while len(clean) > 85:
+                cut = clean.rfind(" ", 0, 85)
+                cut = cut if cut > 0 else 85
+                lines.append(clean[:cut])
+                clean = clean[cut:].strip()
+            lines.append(clean)
+
+    # Construction d'un fichier PDF 1.4 valide en pur Python (zero dependance)
+    stream_cmds = ["BT", "/F1 10 Tf", "40 795 Td", "14 TL"]
+    for i, ln in enumerate(lines[:50]):
+        esc = ln.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
+        if i == 0:
+            stream_cmds.append(f"/F2 13 Tf ({esc}) Tj /F1 10 Tf T*")
+        else:
+            stream_cmds.append(f"({esc}) Tj T*")
+    stream_cmds.append("ET")
+    stream_data = "\n".join(stream_cmds).encode("latin-1", "ignore")
+
+    objs = [
+        b"1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n",
+        b"2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n",
+        b"3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> >> endobj\n",
+        f"4 0 obj << /Length {len(stream_data)} >> stream\n".encode("ascii") + stream_data + b"\nendstream\nendobj\n",
+        b"5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj\n",
+        b"6 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >> endobj\n"
+    ]
+    out = bytearray(b"%PDF-1.4\n")
+    offsets = []
+    for o in objs:
+        offsets.append(len(out))
+        out.extend(o)
+    xref_pos = len(out)
+    out.extend(f"xref\n0 {len(objs)+1}\n0000000000 65535 f \n".encode("ascii"))
+    for off in offsets:
+        out.extend(f"{off:010d} 00000 n \n".encode("ascii"))
+    out.extend(f"trailer << /Size {len(objs)+1} /Root 1 0 R >>\nstartxref\n{xref_pos}\n%%EOF".encode("ascii"))
+    return bytes(out)

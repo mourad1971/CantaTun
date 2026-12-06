@@ -1,0 +1,109 @@
+from compliance_footer import render_pedagogical_notice as _render_ped_notice
+import sqlite3, pandas as pd, streamlit as st
+from datetime import datetime
+import portfolio
+
+def render_opcvm_universe(db_path="data/bvmt.db"):
+    st.subheader("🏦 Référentiel Complet des OPCVM Tunisiens (SICAV & FCP)")
+    con = sqlite3.connect(db_path)
+    df = pd.read_sql("SELECT code AS ISIN, name AS Fonds, manager AS Gestionnaire, cmf_category AS [Catégorie CMF], cea_eligible, vl AS [VL (TND)], perf_1y AS [Perf 1 an %], perf_3y AS [Perf 3 ans %], date AS MAJ FROM opcvm WHERE date = (SELECT MAX(date) FROM opcvm) ORDER BY perf_1y DESC", con)
+    con.close()
+    if df.empty:
+        st.info("Aucune donnée OPCVM disponible."); return
+    c1, c2, c3 = st.columns([2, 1.5, 2])
+    cats = ["Toutes"] + sorted(df["Catégorie CMF"].dropna().unique().tolist())
+    sel_cat = c1.selectbox("Classification CMF", cats, key="opcvm_cat_f")
+    only_cea = c2.checkbox("✅ Éligibles CEA (≥ 80 % Actions)", value=False, key="opcvm_cea_f")
+    q_txt = c3.text_input("Rechercher (Nom, ISIN, Gestionnaire)", "", key="opcvm_q_f").strip().lower()
+    sub = df.copy()
+    if sel_cat != "Toutes": sub = sub[sub["Catégorie CMF"] == sel_cat]
+    if only_cea: sub = sub[sub["cea_eligible"] == 1]
+    if q_txt: sub = sub[sub.apply(lambda r: q_txt in f"{r['ISIN']} {r['Fonds']} {r['Gestionnaire']}".lower(), axis=1)]
+    sub["Éligible CEA"] = sub["cea_eligible"].apply(lambda x: "✅ Oui (≥80%)" if x == 1 else "—")
+    disp = sub[["ISIN", "Fonds", "Gestionnaire", "Catégorie CMF", "Éligible CEA", "VL (TND)", "Perf 1 an %", "Perf 3 ans %", "MAJ"]].copy()
+    for c in ["VL (TND)", "Perf 1 an %", "Perf 3 ans %"]:
+        disp[c] = disp[c].apply(lambda v: f"{v:,.3f}" if c == "VL (TND)" and pd.notnull(v) else (f"{v:+.2f}%" if pd.notnull(v) else "—"))
+    st.caption(f"**{len(disp)} fonds affichés** sur {len(df)} | Source : Référentiel OPCVM Tunisie (VL actualisée au {df['MAJ'].iloc[0]})")
+    st.dataframe(disp, width="stretch", hide_index=True)
+    from opcvm_export import build_opcvm_excel
+    from datetime import datetime as _dt
+    c_ex1, c_ex2 = st.columns([1.3, 1.3])
+    c_ex1.download_button("\U0001f4e5 Exporter Tous les OPCVM (.xlsx — CEA / Mixte / Libre)", data=build_opcvm_excel(df, st.session_state.get('cea_sim_export_df')), file_name=f"OPCVM_Tunisie_Complet_{_dt.now().strftime('%Y%m%d')}.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", width="stretch")
+    if not sub.empty and len(sub) < len(df):
+        c_ex2.download_button(f"\U0001f50d Exporter la s\u00e9lection filtr\u00e9e ({len(sub)} fonds)", data=build_opcvm_excel(sub), file_name=f"OPCVM_Tunisie_Filtre_{_dt.now().strftime('%Y%m%d')}.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", width="stretch")
+    _render_cea_fiscal_simulator(df)
+    _render_opcvm_order_box(sub, db_path)
+def _render_opcvm_order_box(sub: pd.DataFrame, db_path: str):
+    valid = sub[sub["VL (TND)"].notna() & (sub["VL (TND)"] > 0)]
+    if valid.empty: return
+    with st.expander("➕ Souscrire un FCP / SICAV (Portefeuille Réel ou Simulateur CTO / CEA)", expanded=False):
+        opts = {f"{r['Fonds']} ({r['ISIN']}) — VL: {r['VL (TND)']:.3f} TND {'[CEA]' if r['cea_eligible']==1 else ''}": r for _, r in valid.iterrows()}
+        pick = st.selectbox("Sélectionner le fonds", list(opts.keys()), key="opc_buy_pick")
+        row = opts[pick]
+        b1, b2, b3 = st.columns([1.4, 1, 1.2])
+        dest = b1.radio("Destination", ["Portefeuille Réel (transactions)", "Portefeuille Virtuel (CTO / CEA)"], horizontal=True, key="opc_dest")
+        parts = b2.number_input("Nombre de parts", min_value=0.01, value=10.0, step=1.0, key="opc_parts")
+        montant = round(float(parts) * float(row["VL (TND)"]), 3)
+        b3.metric("Montant estimé", f"{montant:,.3f} TND")
+        if st.button("✅ Enregistrer la souscription OPCVM", key="opc_exec_btn", type="primary"):
+            today = datetime.now().strftime("%Y-%m-%d")
+            if "Réel" in dest:
+                portfolio.add_transaction(today, row["ISIN"], "ACHAT", float(parts), float(row["VL (TND)"]), fees=0.0)
+                st.success(f"Souscription enregistrée dans votre Portefeuille Réel : {parts} parts de {row['Fonds']} ({montant:,.3f} TND).")
+            else:
+                u = st.session_state.get("auth_user") or {}
+                uid = int(u.get("id", 1))
+                con = sqlite3.connect(db_path)
+                acc = con.execute("SELECT account_type, cash_balance FROM virtual_accounts WHERE user_id=?", (uid,)).fetchone()
+                if not acc:
+                    con.close(); st.warning("Initialisez d'abord votre compte virtuel CTO/CEA dans l'onglet Simulateur."); return
+                if acc[0] == "CEA" and int(row["cea_eligible"]) != 1:
+                    con.close(); st.error("Règle CMF : votre compte virtuel est un **CEA**. Seuls les OPCVM éligibles CEA (≥ 80 % actions) sont autorisés."); return
+                if float(acc[1]) < montant:
+                    con.close(); st.error(f"Solde espèces virtuel insuffisant ({acc[1]:,.3f} TND)."); return
+                con.execute("UPDATE virtual_accounts SET cash_balance = cash_balance - ? WHERE user_id=?", (montant, uid))
+                con.execute("INSERT INTO virtual_transactions(user_id, exec_date, ticker, side, qty, price, gross_amount, total_fees, net_amount) VALUES (?,?,?,?,?,?,?,?,?)", (uid, today, row["ISIN"], "ACHAT", float(parts), float(row["VL (TND)"]), montant, 0.0, montant))
+                con.commit(); con.close()
+                st.success(f"Souscription exécutée sur votre compte virtuel **{acc[0]}** : {parts} parts de {row['Fonds']} ({montant:,.3f} TND).")
+
+
+def _irpp_tn_2026(assiette: float) -> float:
+    tranches = [(5000, 0.0), (10000, 0.15), (20000, 0.25), (30000, 0.30), (40000, 0.33), (50000, 0.36), (70000, 0.38), (1e12, 0.40)]
+    imp, prev = 0.0, 0.0
+    for lim, taux in tranches:
+        if assiette > prev:
+            imp += (min(assiette, lim) - prev) * taux
+            prev = lim
+    return round(imp, 2)
+
+def _render_cea_fiscal_simulator(df_all: pd.DataFrame):
+    with st.expander("🏛️ Simulateur Fiscal IRPP / CEA 2026 & Allocation FCP CEA Éligibles (≥ 80 %)", expanded=False):
+        st.markdown("<div style='background:#0B192C;color:#FFFFFF;padding:12px 16px;border-radius:8px;border-left:4px solid #D4AF37;margin-bottom:12px;'><b style='color:#D4AF37;'>LOI DE FINANCES 2026 — COMPTE ÉPARGNE EN ACTIONS (CEA)</b><br><span style='font-size:0.88rem;'>Déduction jusqu'à <b>100 000 TND/an</b> (plafond d'économie d'impôt : <b>55 % de l'IRPP initial</b> | blocage légal : <b>5 ans</b>).</span></div>", unsafe_allow_html=True)
+        c1, c2, c3 = st.columns(3)
+        rev_net = c1.number_input("Revenu Net Imposable annuel (TND)", min_value=5000.0, max_value=500000.0, value=36000.0, step=1000.0, key="cea_rev_net")
+        vers_cea = c2.number_input("Versement CEA envisagé (TND)", min_value=500.0, max_value=100000.0, value=15000.0, step=500.0, key="cea_vers")
+        irpp_av = _irpp_tn_2026(rev_net)
+        irpp_min_legal = round(irpp_av * 0.45, 2)
+        irpp_ap = max(_irpp_tn_2026(max(0.0, rev_net - min(vers_cea, 100000.0))), irpp_min_legal)
+        eco = round(irpp_av - irpp_ap, 2)
+        eco_max = round(irpp_av - irpp_min_legal, 2)
+        opt_vers = 0.0
+        for cand in range(500, 100500, 500):
+            if _irpp_tn_2026(max(0.0, rev_net - cand)) <= irpp_min_legal:
+                opt_vers = float(cand); break
+        if opt_vers == 0.0 and irpp_av > 0: opt_vers = min(100000.0, rev_net)
+        c3.metric("Versement Optimal CEA", f"{opt_vers:,.0f} TND", f"Gain max : {eco_max:,.2f} TND")
+        m1, m2, m3 = st.columns(3)
+        m1.metric("IRPP sans CEA", f"{irpp_av:,.2f} TND")
+        m2.metric("IRPP avec CEA", f"{irpp_ap:,.2f} TND", f"-{eco:,.2f} TND économisés")
+        rend_imm = (eco / vers_cea * 100.0) if vers_cea > 0 else 0.0
+        m3.metric("Rendement Fiscal Immédiat", f"+{rend_imm:.1f} %", "Dès la 1ère année")
+        cea_df = df_all[df_all["cea_eligible"] == 1].copy()
+        if not cea_df.empty and "Perf 1 an %" in cea_df.columns:
+            top3 = cea_df.sort_values("Perf 1 an %", ascending=False, na_position="last").head(3).copy()
+            top3["Allocation Suggérée (TND)"] = [round(vers_cea * w, 2) for w in ([0.40, 0.35, 0.25][:len(top3)])]
+            st.markdown("**🎯 Sélection Top 3 FCP CEA Éligibles (≥ 80 % Actions BVMT) :**")
+            st.dataframe(top3[["ISIN", "Fonds", "Gestionnaire", "VL (TND)", "Perf 1 an %", "Allocation Suggérée (TND)"]], width="stretch", hide_index=True)
+            st.session_state["cea_sim_export_df"] = top3[["ISIN", "Fonds", "Gestionnaire", "VL (TND)", "Perf 1 an %", "Allocation Suggérée (TND)"]]
+
+    _render_ped_notice()

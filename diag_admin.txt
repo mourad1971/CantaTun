@@ -1,0 +1,94 @@
+﻿
+  account_subscription_admin.py:67:            st.info("Aucune demande de paiement enregistrée pour le moment.")
+  account_subscription_admin.py:68:        else:
+> account_subscription_admin.py:69:            st.dataframe(df_pay, width="stretch", hide_index=True)
+  account_subscription_admin.py:70:            st.markdown("#### ⚡ Traiter une demande & Vérifier le justificatif")
+  account_subscription_admin.py:71:            pay_ids = df_pay[p_id_col].tolist()
+  account_subscription_admin.py:72:            if pay_ids:
+> account_subscription_admin.py:73:                sel_pid = st.selectbox(
+  account_subscription_admin.py:74:                    "Sélectionner l'ID de transaction",
+  account_subscription_admin.py:75:                    pay_ids,
+  account_subscription_admin.py:76:                    format_func=lambda x: f"#{x} — {df_pay.loc[df_pay[p_id_col]==x, 
+p_user_col].values[0]} ({df_pay.loc[df_pay[p_id_col]==x, p_plan_col].values[0]} | {df_pay.loc[df_pay[p_id_col]==x, 
+p_amt_col].values[0]} TND | {df_pay.loc[df_pay[p_id_col]==x, p_stat_col].values[0]})",
+  account_subscription_admin.py:77:                    key="sel_pay_id",
+  account_subscription_admin.py:78:                )
+  account_subscription_admin.py:81:
+  account_subscription_admin.py:82:                conn = sqlite3.connect(DB_PATH, timeout=5)
+> account_subscription_admin.py:83:                proofs = conn.execute("SELECT id, filename, mime, data, created_at FROM 
+payment_proof_blobs WHERE username=? ORDER BY id DESC LIMIT 3", (uname,)).fetchall()
+  account_subscription_admin.py:84:                conn.close()
+  account_subscription_admin.py:85:
+  account_subscription_admin.py:86:                if proofs:
+  account_subscription_admin.py:87:                    st.markdown(f"**📎 Justificatif(s) envoyé(s) par `{uname}` :**")
+  account_subscription_admin.py:88:                    for pr_id, fn, mm, blob, dt_p in proofs:
+  account_subscription_admin.py:113:
+  account_subscription_admin.py:114:    with tab_users:
+> account_subscription_admin.py:115:        st.dataframe(df_users, width="stretch", hide_index=True)
+  account_subscription_admin.py:116:        if not df_users.empty:
+  account_subscription_admin.py:117:            st.markdown("#### 🛠️ Modifier le rôle ou le statut d'un compte")
+  account_subscription_admin.py:118:            u_ids = df_users[u_id_col].tolist()
+> account_subscription_admin.py:119:            sel_uid = st.selectbox(
+  account_subscription_admin.py:120:                "Choisir un utilisateur",
+  account_subscription_admin.py:121:                u_ids,
+  account_subscription_admin.py:122:                format_func=lambda x: f"#{x} — {df_users.loc[df_users[u_id_col]==x, 
+u_name_col].values[0]} ({df_users.loc[df_users[u_id_col]==x, u_full_col].values[0]} | Rôle: {df_users.loc[df_users[u_id_col]==x, 
+u_role_col].values[0]})",
+  account_subscription_admin.py:123:                key="sel_edit_uid",
+  account_subscription_admin.py:124:            )
+  account_subscription_admin.py:129:
+  account_subscription_admin.py:130:            cu1, cu2, cu3 = st.columns([2, 1, 1])
+> account_subscription_admin.py:131:            new_r = cu1.selectbox("Nouveau rôle", roles_list, index=cur_idx, key="sel_new_role")
+  account_subscription_admin.py:132:            is_act_now = cur_u[u_act_col] in [1, True, "1", "Actif", "Oui"]
+  account_subscription_admin.py:133:            new_act = cu2.checkbox("Compte actif", value=bool(is_act_now), key="chk_u_act")
+  account_subscription_admin.py:134:            if cu3.button("💾 Enregistrer", type="primary", width="stretch", key="btn_save_u"):
+  account_subscription_admin.py:135:                auth_manager.update_user_role_status(int(sel_uid), new_r, 1 if new_act else 0, 
+DB_PATH)
+  account_subscription_admin.py:136:                st.success(f"Compte {cur_u[u_name_col]} mis à jour (Rôle : {new_r}, Actif : 
+{new_act}).")
+  account_subscription_admin.py:145:                _new_em = _cu1.text_input("Email *", placeholder="ex: ahmed@exemple.tn")
+  account_subscription_admin.py:146:                _new_pw = _cu2.text_input("Mot de passe initial *", type="password")
+> account_subscription_admin.py:147:                _new_rl = _cu1.selectbox("Rôle du compte", ["free", "pro", "moderator", 
+"admin"], index=1)
+  account_subscription_admin.py:148:                _new_ac = _cu2.checkbox("Compte activé immédiatement", value=True)
+  account_subscription_admin.py:149:                if st.form_submit_button("✅ Créer le compte maintenant", type="primary", 
+use_container_width=True):
+  account_subscription_admin.py:150:                    if not _new_u.strip() or not _new_pw.strip():
+  account_subscription_admin.py:151:                        st.error("Identifiant et mot de passe obligatoires.")
+  account_subscription_admin.py:152:                    else:
+  account_subscription_admin.py:171:        with st.expander("🔑 Modifier / Réinitialiser le mot de passe d'un compte", 
+expanded=True):
+  account_subscription_admin.py:172:            with sqlite3.connect(DB_PATH, timeout=5) as _c_pw:
+> account_subscription_admin.py:173:                _pw_rows = _c_pw.execute("SELECT id, username, full_name, role FROM users ORDER 
+BY id ASC").fetchall()
+  account_subscription_admin.py:174:            _pw_choices = [f"#{r[0]} — {r[1]} ({r[2] or ''}) [{r[3]}]" for r in _pw_rows]
+  account_subscription_admin.py:175:            if _pw_choices:
+  account_subscription_admin.py:176:                _pc1, _pc2 = st.columns(2)
+> account_subscription_admin.py:177:                _sel_pw_u = _pc1.selectbox("Compte utilisateur à modifier", _pw_choices, 
+key="asa_pwd_user_sel")
+  account_subscription_admin.py:178:                _new_pw_val = _pc2.text_input("Nouveau mot de passe *", type="password", 
+key="asa_pwd_new_val")
+  account_subscription_admin.py:179:                if st.button("🔑 Enregistrer le nouveau mot de passe", type="primary", 
+key="asa_pwd_save_btn"):
+  account_subscription_admin.py:180:                    if len(_new_pw_val.strip()) < 4:
+  account_subscription_admin.py:181:                        st.warning("Veuillez saisir un mot de passe d'au moins 4 caractères.")
+  account_subscription_admin.py:182:                    else:
+  account_subscription_admin.py:191:        with st.expander("🗑️ Suppression définitive d'un compte utilisateur", expanded=False):
+  account_subscription_admin.py:192:            with sqlite3.connect(DB_PATH, timeout=5) as _c_du:
+> account_subscription_admin.py:193:                _all_u_rows = _c_du.execute("SELECT id, username, full_name, role FROM users 
+ORDER BY id ASC").fetchall()
+  account_subscription_admin.py:194:            _del_choices = [f"#{r[0]} — {r[1]} ({r[2] or ''}) [{r[3]}]" for r in _all_u_rows if 
+str(r[1]).lower() not in ("admin", str(validator_name).lower())]
+  account_subscription_admin.py:195:            if _del_choices:
+> account_subscription_admin.py:196:                _sel_del = st.selectbox("Sélectionner le compte à supprimer définitivement", 
+_del_choices, key="asa_del_user_sel")
+  account_subscription_admin.py:197:                _chk_del = st.checkbox("⚠️ Je confirme la suppression définitive de ce compte 
+et de ses accès", key="asa_del_user_chk")
+  account_subscription_admin.py:198:                if st.button("🗑️ Supprimer définitivement ce compte", type="secondary", 
+key="asa_del_user_btn"):
+  account_subscription_admin.py:199:                    if not _chk_del:
+  account_subscription_admin.py:200:                        st.warning("Veuillez cocher la case de confirmation avant de 
+supprimer.")
+  account_subscription_admin.py:201:                    else:
+
+

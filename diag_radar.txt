@@ -1,0 +1,175 @@
+﻿
+  messaging.py:153:        if df_p.empty:
+  messaging.py:154:            return {"date": last_date, "tunindex": tun_txt, "top_gainers": [], "top_losers": [], "summary": f"📊 
+Radar BVMT ({last_date}) — Tunindex : {tun_txt}"}
+  messaging.py:155:
+  messaging.py:156:        df_p["prev_close"] = df_p.groupby("ticker")["close"].shift(1)
+  messaging.py:157:        latest = df_p.groupby("ticker").tail(1).copy()
+  messaging.py:158:        latest = latest[latest["prev_close"].notna() & (latest["prev_close"] > 0)].copy()
+  messaging.py:159:        latest["var_pct"] = ((latest["close"] - latest["prev_close"]) / latest["prev_close"]) * 100.0
+  messaging.py:160:        gainers = latest.sort_values("var_pct", ascending=False).head(3)
+  messaging.py:161:        losers = latest.sort_values("var_pct", ascending=True).head(3)
+  messaging.py:162:
+  messaging.py:163:        g_lines = [f"• **{r['ticker']}** ({r['name'] or r['ticker']}) : `{r['close']:.3f} TND` 
+({r['var_pct']:+.2f}%)" for _, r in gainers.iterrows()]
+  messaging.py:164:        l_lines = [f"• **{r['ticker']}** ({r['name'] or r['ticker']}) : `{r['close']:.3f} TND` 
+({r['var_pct']:+.2f}%)" for _, r in losers.iterrows()]
+> messaging.py:165:        summary = f"📊 **Radar Quotidien BVMT — {last_date}**\n**Tunindex :** {tun_txt}\n\n🟢 **Top Hausses 
+:**\n" + ("\n".join(g_lines) if g_lines else "• N/A") + "\n\n🔴 **Top Baisses :**\n" + ("\n".join(l_lines) if l_lines else "• N/A")
+  messaging.py:166:        return {"date": last_date, "tunindex": tun_txt, "top_gainers": gainers.to_dict("records"), "top_losers": 
+losers.to_dict("records"), "summary": summary}
+  messaging.py:167:    except Exception as exc:
+  messaging.py:168:        return {"date": datetime.now().strftime("%Y-%m-%d"), "tunindex": "Indisponible", "top_gainers": [], 
+"top_losers": [], "summary": f"Radar indisponible ({exc})."}
+  messaging.py:169:
+  messaging.py:170:
+  messaging.py:171:def _save_attachment(uploaded_file) -> str:
+  messaging.py:172:    if uploaded_file is None:
+  messaging.py:173:        return ""
+  messaging.py:174:    safe_name = f"{datetime.now().strftime('%Y%m%d_%H%M%S')}_{os.path.basename(uploaded_file.name)}"
+  messaging.py:175:    dest = os.path.join(UPLOAD_DIR, safe_name)
+  messaging.py:176:    with open(dest, "wb") as f:
+  messaging.py:177:        f.write(uploaded_file.getbuffer())
+  messaging.py:178:    return dest
+  messaging.py:179:
+  messaging.py:180:
+  messaging.py:181:def _status_badge(status: str) -> str:
+  messaging.py:182:    return {"Nouveau": "🔵 Nouveau", "En cours": "🟠 En cours", "Résolu": "🟢 Résolu", "Fermé": "⚪ 
+Fermé"}.get(status, status)
+  messaging.py:183:
+  messaging.py:420:                        st.rerun()
+  messaging.py:421:                    if c_d2.button(f"🧹 Purger tout le chat ({target_uname})", use_container_width=True, 
+key=f"btn_purge_dm_{target_uid}"):
+  messaging.py:422:                        with _get_conn() as conn:
+  messaging.py:423:                            conn.execute("DELETE FROM direct_messages WHERE user_id = ?", (int(target_uid),))
+  messaging.py:424:                            conn.commit()
+  messaging.py:425:                        st.success(f"Conversation avec {target_uname} purgée.")
+  messaging.py:426:                        st.rerun()
+  messaging.py:427:
+  messaging.py:428:    with tab_news:
+  messaging.py:429:        if is_staff:
+  messaging.py:430:            with st.expander("📣 Diffuser une note de marché ou le Radar BVMT", expanded=True):
+  messaging.py:431:                c_btn1, c_btn2 = st.columns(2)
+> messaging.py:432:                if c_btn1.button("⚡ Générer le Radar BVMT du jour", use_container_width=True):
+  messaging.py:433:                    radar = generate_daily_recap_and_radar()
+  messaging.py:434:                    st.session_state["draft_ann_title"] = f"Radar BVMT — {radar['date']}"
+  messaging.py:435:                    st.session_state["draft_ann_body"] = radar["summary"]
+  messaging.py:436:                if c_btn2.button("🧹 Vider le brouillon", use_container_width=True):
+  messaging.py:437:                    st.session_state.pop("draft_ann_title", None)
+  messaging.py:438:                    st.session_state.pop("draft_ann_body", None)
+  messaging.py:439:
+  messaging.py:440:                with st.form("publish_announcement_form", clear_on_submit=True):
+  messaging.py:441:                    ca1, ca2, ca3 = st.columns([2, 1, 1])
+  messaging.py:442:                    ann_title = ca1.text_input("Titre", value=st.session_state.get("draft_ann_title", ""))
+> messaging.py:443:                    ann_cat = ca2.selectbox("Rubrique", ["Radar Quotidien", "Marché BVMT", "Dividendes & OST", 
+"Maintenance"])
+  messaging.py:444:                    ann_pin = ca3.checkbox("Épingler en haut", value=True)
+  messaging.py:445:                    ann_body = st.text_area("Contenu (Markdown supporté)", 
+value=st.session_state.get("draft_ann_body", ""), height=150)
+  messaging.py:446:                    if st.form_submit_button("Publier à tous les investisseurs", use_container_width=True) and 
+ann_title.strip() and ann_body.strip():
+  messaging.py:447:                        with _get_conn() as conn:
+  messaging.py:448:                            conn.execute(
+  messaging.py:449:                                "INSERT INTO platform_announcements (title, category, is_pinned, body, 
+created_at) VALUES (?, ?, ?, ?, ?)",
+  messaging.py:450:                                (ann_title.strip(), ann_cat, 1 if ann_pin else 0, ann_body.strip(), _now_str()),
+  messaging.py:451:                            )
+  messaging.py:452:                            conn.commit()
+  messaging.py:453:                        st.session_state.pop("draft_ann_title", None)
+  messaging.py:454:                        st.session_state.pop("draft_ann_body", None)
+  messaging.py:455:                        st.success("Note publiée sur le fil officiel.")
+  messaging.py:456:                        st.rerun()
+  messaging.py:457:
+  messaging.py:458:        with _get_conn() as conn:
+  messaging.py:459:            anns = conn.execute("SELECT * FROM platform_announcements ORDER BY is_pinned DESC, id DESC LIMIT 
+25").fetchall()
+  messaging.py:460:
+  messaging.py:461:        if not anns:
+  messaging_version_stable.py:172:        losers = latest.sort_values("var_pct", ascending=True).head(3)
+  messaging_version_stable.py:173:
+  messaging_version_stable.py:174:        g_lines = [
+  messaging_version_stable.py:175:            f"• **{r['ticker']}** ({r['name'] or r['ticker']}) : `{r['close']:.3f} TND` 
+({r['var_pct']:+.2f}%)"
+  messaging_version_stable.py:176:            for _, r in gainers.iterrows()
+  messaging_version_stable.py:177:        ]
+  messaging_version_stable.py:178:        l_lines = [
+  messaging_version_stable.py:179:            f"• **{r['ticker']}** ({r['name'] or r['ticker']}) : `{r['close']:.3f} TND` 
+({r['var_pct']:+.2f}%)"
+  messaging_version_stable.py:180:            for _, r in losers.iterrows()
+  messaging_version_stable.py:181:        ]
+  messaging_version_stable.py:182:
+  messaging_version_stable.py:183:        summary = (
+> messaging_version_stable.py:184:            f"📊 **Radar Quotidien BVMT — {last_date}**\n"
+  messaging_version_stable.py:185:            f"**Tunindex :** {tun_txt}\n\n"
+> messaging_version_stable.py:186:            f"🟢 **Top Hausses :**\n" + ("\n".join(g_lines) if g_lines else "• N/A") + "\n\n"
+  messaging_version_stable.py:187:            f"🔴 **Top Baisses :**\n" + ("\n".join(l_lines) if l_lines else "• N/A")
+  messaging_version_stable.py:188:        )
+  messaging_version_stable.py:189:        return {
+  messaging_version_stable.py:190:            "date": last_date,
+  messaging_version_stable.py:191:            "tunindex": tun_txt,
+  messaging_version_stable.py:192:            "top_gainers": gainers.to_dict("records"),
+  messaging_version_stable.py:193:            "top_losers": losers.to_dict("records"),
+  messaging_version_stable.py:194:            "summary": summary,
+  messaging_version_stable.py:195:        }
+  messaging_version_stable.py:196:    except Exception as exc:
+  messaging_version_stable.py:197:        return {
+  messaging_version_stable.py:198:            "date": datetime.now().strftime("%Y-%m-%d"),
+  messaging_version_stable.py:199:            "tunindex": "Indisponible",
+  messaging_version_stable.py:200:            "top_gainers": [],
+  messaging_version_stable.py:201:            "top_losers": [],
+  messaging_version_stable.py:202:            "summary": f"Radar marché temporairement indisponible ({exc}).",
+  messaging_version_stable.py:203:        }
+  messaging_version_stable.py:204:
+  messaging_version_stable.py:408:                with _get_conn() as conn:
+  messaging_version_stable.py:409:                    conn.execute(
+  messaging_version_stable.py:410:                        "INSERT INTO direct_messages (user_id, user_name, sender_role, 
+sender_name, body, is_read, created_at) VALUES (?, ?, ?, ?, ?, 0, ?)",
+  messaging_version_stable.py:411:                        (int(target_uid), target_uname, "admin" if is_admin else "user", 
+user_name, prompt.strip(), _now_str()),
+  messaging_version_stable.py:412:                    )
+  messaging_version_stable.py:413:                    conn.commit()
+  messaging_version_stable.py:414:                st.rerun()
+  messaging_version_stable.py:415:
+  messaging_version_stable.py:416:    with tab_news:
+  messaging_version_stable.py:417:        if is_admin:
+  messaging_version_stable.py:418:            with st.expander("📣 Diffuser une note de marché ou le Radar BVMT", expanded=True):
+  messaging_version_stable.py:419:                c_btn1, c_btn2 = st.columns(2)
+> messaging_version_stable.py:420:                if c_btn1.button("⚡ Générer le Radar BVMT du jour", use_container_width=True):
+  messaging_version_stable.py:421:                    radar = generate_daily_recap_and_radar()
+  messaging_version_stable.py:422:                    st.session_state["draft_ann_title"] = f"Radar BVMT — {radar['date']}"
+  messaging_version_stable.py:423:                    st.session_state["draft_ann_body"] = radar["summary"]
+  messaging_version_stable.py:424:                if c_btn2.button("🧹 Vider le brouillon", use_container_width=True):
+  messaging_version_stable.py:425:                    st.session_state.pop("draft_ann_title", None)
+  messaging_version_stable.py:426:                    st.session_state.pop("draft_ann_body", None)
+  messaging_version_stable.py:427:
+  messaging_version_stable.py:428:                with st.form("publish_announcement_form", clear_on_submit=True):
+  messaging_version_stable.py:429:                    ca1, ca2, ca3 = st.columns([2, 1, 1])
+  messaging_version_stable.py:430:                    ann_title = ca1.text_input("Titre", 
+value=st.session_state.get("draft_ann_title", ""))
+> messaging_version_stable.py:431:                    ann_cat = ca2.selectbox("Rubrique", ["Radar Quotidien", "Marché BVMT", 
+"Dividendes & OST", "Maintenance"])
+  messaging_version_stable.py:432:                    ann_pin = ca3.checkbox("Épingler en haut", value=True)
+  messaging_version_stable.py:433:                    ann_body = st.text_area("Contenu (Markdown supporté)", 
+value=st.session_state.get("draft_ann_body", ""), height=150)
+  messaging_version_stable.py:434:                    if st.form_submit_button("Publier à tous les investisseurs", 
+use_container_width=True) and ann_title.strip() and ann_body.strip():
+  messaging_version_stable.py:435:                        with _get_conn() as conn:
+  messaging_version_stable.py:436:                            conn.execute(
+  messaging_version_stable.py:437:                                "INSERT INTO platform_announcements (title, category, is_pinned, 
+body, created_at) VALUES (?, ?, ?, ?, ?)",
+  messaging_version_stable.py:438:                                (ann_title.strip(), ann_cat, 1 if ann_pin else 0, 
+ann_body.strip(), _now_str()),
+  messaging_version_stable.py:439:                            )
+  messaging_version_stable.py:440:                            conn.commit()
+  messaging_version_stable.py:441:                        st.session_state.pop("draft_ann_title", None)
+  messaging_version_stable.py:442:                        st.session_state.pop("draft_ann_body", None)
+  messaging_version_stable.py:443:                        st.success("Note publiée sur le fil officiel.")
+  messaging_version_stable.py:444:                        st.rerun()
+  messaging_version_stable.py:445:
+  messaging_version_stable.py:446:        with _get_conn() as conn:
+  messaging_version_stable.py:447:            anns = conn.execute("SELECT * FROM platform_announcements ORDER BY is_pinned DESC, id 
+DESC LIMIT 25").fetchall()
+  messaging_version_stable.py:448:
+  messaging_version_stable.py:449:        if not anns:
+
+

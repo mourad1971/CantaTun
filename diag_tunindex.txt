@@ -1,0 +1,248 @@
+﻿=== RECHERCHE TUNINDEX DANS LES SCRIPTS ===
+
+  daily_sync.py:20:        conn.close()
+  daily_sync.py:21:
+  daily_sync.py:22:    try:
+> daily_sync.py:23:        # 1. Indices en direct (TUNINDEX / TUNINDEX20)
+  daily_sync.py:24:        macro = market_sync.fetch_macro_indices()
+> daily_sync.py:25:        tun_val = str(macro.get("tunindex_val", "N/A"))
+> daily_sync.py:26:        tun_var = str(macro.get("tunindex_var", "N/A"))
+  daily_sync.py:27:
+  daily_sync.py:28:        # 2. Actions BVMT (en parallele rapide sur les 78 valeurs)
+  daily_sync.py:29:        def _fetch_one(item):
+  daily_sync.py:30:            tk, nm = item
+  daily_sync.py:31:            df = bvmt_eod_updater.fetch_stock_history(tk, nm)
+  daily_sync.py:60:        bvmt_eod_updater.save_all_to_sqlite(prices_df, opcvm_df)
+  daily_sync.py:61:
+  daily_sync.py:62:        status = "SUCCESS" if updated_stocks > 0 else "PARTIAL"
+> daily_sync.py:63:        details = f"{updated_stocks}/{len(tickers)} actions + {updated_opcvm} OPCVM synchronises | 
+TUNINDEX={tun_val} ({tun_var})"
+  daily_sync.py:64:
+  daily_sync.py:65:        conn = sqlite3.connect(db_path)
+  daily_sync.py:66:        conn.execute(
+> daily_sync.py:67:            "INSERT INTO sync_logs (run_at, status, updated_count, total_tickers, tunindex_val, tunindex_var, 
+details) VALUES (?, ?, ?, ?, ?, ?, ?)",
+  daily_sync.py:68:            (start_ts, status, updated_stocks, len(tickers), tun_val, tun_var, details)
+  daily_sync.py:69:        )
+  daily_sync.py:70:        conn.commit()
+  daily_sync.py:71:        conn.close()
+  daily_sync.py:72:
+  daily_sync.py:87:                logging.warning(f"Cloud sync ignore : {ce}")
+  daily_sync.py:88:
+  daily_sync.py:89:        logging.info(f"Termine : {details}")
+> daily_sync.py:90:        return {"status": status, "updated": updated_stocks, "opcvm": updated_opcvm, "total": len(tickers), 
+"tunindex": tun_val, "tunindex_var": tun_var}
+  daily_sync.py:91:
+  daily_sync.py:92:    except Exception as e:
+  daily_sync.py:93:        err_msg = str(e)
+  daily_sync.py:94:        logging.error(f"Erreur synchronisation : {err_msg}")
+  daily_sync.py:95:        conn = sqlite3.connect(db_path)
+  market_sync.py:67:    return lookup
+  market_sync.py:68:
+  market_sync.py:69:def fetch_macro_indices() -> dict:
+> market_sync.py:70:    """Connecteur 1 : Indice officiel TUNINDEX et activité globale."""
+  market_sync.py:71:    for url in ["https://macsa.com.tn", "https://ilboursa.com"]:
+  market_sync.py:72:        try:
+  market_sync.py:73:            html = _fetch_html(url)
+  market_sync.py:74:            txt = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html))
+  market_sync.py:75:
+> market_sync.py:76:            m_tun = re.search(r"([\d\s]+[,\.]\d+)\s*TUNINDEX\s*([+-]?\d+[,\.]\d+)\s*%", txt)
+  market_sync.py:77:            if not m_tun:
+> market_sync.py:78:                m_tun = re.search(r"TUNINDEX\s*[:\-]?\s*([\d\s]+[,\.]\d+)\s*([+-]?\d+[,\.]\d+)\s*%", txt)
+  market_sync.py:79:
+> market_sync.py:80:            m_t20 = re.search(r"([\d\s]+[,\.]\d+)\s*TUNINDEX20\s*([+-]?\d+[,\.]\d+)\s*%", txt)
+  market_sync.py:81:            m_vol = re.search(r"([\d\s]{5,})\s*VOLUME\s*TND", txt, re.IGNORECASE)
+  market_sync.py:82:
+  market_sync.py:83:            if m_tun:
+  market_sync.py:84:                return {
+  market_sync.py:85:                    "ok": True,
+> market_sync.py:86:                    "tunindex": m_tun.group(1).strip(),
+> market_sync.py:87:                    "tunindex20": fetch_tunindex20_live(),
+> market_sync.py:88:        "tunindex20_var": fetch_tunindex20_live(),
+> market_sync.py:89:        "tunindex_var": m_tun.group(2).strip() + "%",
+> market_sync.py:90:                    "tunindex20": m_t20.group(1).strip() if m_t20 else "",
+> market_sync.py:91:                    "tunindex20_var": m_t20.group(2).strip() + "%" if m_t20 else "",
+  market_sync.py:92:                    "volume_tnd": m_vol.group(1).strip() if m_vol else ""
+  market_sync.py:93:                }
+  market_sync.py:94:        except Exception:
+  market_sync.py:95:            continue
+  market_sync.py:96:    return {"ok": False}
+  market_sync.py:198:
+  market_sync.py:199:
+  market_sync.py:200:
+> market_sync.py:201:def fetch_tunindex20_live() -> tuple:
+  market_sync.py:202:    import urllib.request, re, json
+  market_sync.py:203:    headers = {
+  market_sync.py:204:        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) 
+Chrome/124.0 Safari/537.36",
+  market_sync.py:205:        "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.8"
+  market_sync.py:206:    }
+  market_sync.py:210:            req = urllib.request.Request(url, headers=headers)
+  market_sync.py:211:            html = urllib.request.urlopen(req, timeout=8).read().decode("utf-8", errors="ignore")
+  market_sync.py:212:            for pat in [
+> market_sync.py:213:                r"TUNINDEX\s*20[^0-9]{0,150}([0-9]{1,2}[\s\.,]?[0-9]{3}[\.,][0-9]{2})",
+  market_sync.py:214:                r"id=\"cotation\"[^>]*>\s*([0-9\s\.,]+)<"
+  market_sync.py:215:            ]:
+  market_sync.py:216:                m = re.search(pat, html, re.IGNORECASE)
+  market_sync.py:217:                if m:
+  market_sync.py:218:                    raw = m.group(1).replace(" ", "").replace("\xa0", "").replace(",", ".")
+  market_sync.py:275:    sess = _get_optiq_session()
+  market_sync.py:276:    out = {}
+  market_sync.py:277:
+> market_sync.py:278:    for key, isin in [("tunindex", "TN0009050014"), ("tunindex20", "TN0009050287")]:
+  market_sync.py:279:        try:
+  market_sync.py:280:            r = sess.get(f"https://{w3}/sefApi/marketDelayApi/sbe/market/equity/{isin}", headers=hdrs, 
+timeout=5, verify=False)
+  market_sync.py:281:            r.raise_for_status()
+  market_sync.py:282:            md = r.json().get("marketData", [])
+  market_sync.py:283:            if md:
+  app.py:749:            import sqlite3 as _sq_m
+  app.py:750:            _cm = _sq_m.connect("data/bvmt.db")
+  app.py:751:            _settings = dict(_cm.execute("SELECT key, value FROM app_settings").fetchall())
+> app.py:752:            _tun_val = _settings.get("last_tunindex", "20 021,56")
+> app.py:753:            _tun_var = _settings.get("last_tunindex_var", "+0,44 %")
+  app.py:754:            _sync_dt = _settings.get("last_sync_at", "")
+  app.py:755:            _r_last = _cm.execute("SELECT MAX(date) FROM prices").fetchone()
+  app.py:756:            _last_d = _r_last[0] if (_r_last and _r_last[0]) else None
+  app.py:757:            _r_prev = _cm.execute("SELECT MAX(date) FROM prices WHERE date < ?", (_last_d,)).fetchone() if _last_d 
+else None
+  app.py:758:            _prev_d = _r_prev[0] if (_r_prev and _r_prev[0]) else None
+  app.py:806:        _off_book = _get_official_central_book()
+  app.py:807:        _actives_str = f"{_tot_cnt} / 75"
+  app.py:808:        if _off_book.get("ok"):
+> app.py:809:            if _off_book.get("tunindex"):
+> app.py:810:                _tun_val = str(_off_book["tunindex"])
+> app.py:811:            if _off_book.get("tunindex_var"):
+> app.py:812:                _tun_var = str(_off_book["tunindex_var"])
+  app.py:813:            if _off_book.get("capitaux"):
+  app.py:814:                _vol_tot = _off_book["capitaux"]
+  app.py:815:            if _off_book.get("hausses") is not None:
+  app.py:816:                _up_cnt = _off_book["hausses"]
+  app.py:817:            if _off_book.get("baisses") is not None:
+  app.py:820:                _actives_str = _off_book["actives"].replace("/", " / ")
+  app.py:821:
+  app.py:822:        _mc1, _mc2, _mc3, _mc4, _mc5 = st.columns(5)
+> app.py:823:        _mc1.metric("\U0001f4c8 TUNINDEX", f"{_tun_val}", f"{_tun_var}")
+  app.py:824:        _mc2.metric("\U0001f4b0 Volume S\u00e9ance (MDT)", (f"{_vol_tot / 1_000_000:,.2f}" if _vol_tot > 100000 else 
+(f"{_vol_tot / 1000:,.2f}" if _vol_tot > 200 else f"{_vol_tot:,.2f}")).replace(",", " ").replace(".", ",") + " MDT" if _vol_tot > 0 
+else "Cl\u00f4ture EOD")
+  app.py:825:        _mc3.metric("\U0001f7e2 Hausses", f"{_up_cnt}")
+  app.py:826:        _mc4.metric("\U0001f534 Baisses", f"{_dn_cnt}")
+  app.py:827:        _mc5.metric("\U0001f3db\ufe0f Valeurs Suivies / BVMT", _actives_str)
+  app.py:828:        try:
+  app.py:1133:        si = st.session_state["last_sync_info"]
+  app.py:1134:        mac = si.get("macro", {})
+  app.py:1135:        if mac.get("ok"):
+> app.py:1136:            # st.sidebar.success(f"🏛️ **TUNINDEX :** {mac['tunindex']} ({mac['tunindex_var']})")
+  app.py:1137:            _m_dict = (locals().get("sync_res") or locals().get("res") or {}).get("macro", {})
+> app.py:1138:            if isinstance(_m_dict, dict) and _m_dict.get("tunindex20"):
+> app.py:1139:                st.sidebar.info(f"TN **TUNINDEX20 : {_m_dict['tunindex20']}** ({_m_dict.get('tunindex20_var', 0)}%)")
+  app.py:1140:        if si.get("updated_count", 0) > 0:
+  app.py:1141:            st.sidebar.caption(f"📈 {si['updated_count']} cotations synchronisées")
+  app.py:1142:
+  app.py:1143:
+  app.py:1144:
+  app.py:1154:            conn.executemany(
+  app.py:1155:                "INSERT OR IGNORE INTO app_settings (key, value) VALUES (?, ?)",
+  app.py:1156:                [
+> app.py:1157:                    ("last_tunindex", "19933,51"),
+> app.py:1158:                    ("last_tunindex_var", "+0,85"),
+> app.py:1159:                    ("last_tunindex20", "8842,15"),
+> app.py:1160:                    ("last_tunindex20_var", "+0,92"),
+  app.py:1161:                ],
+  app.py:1162:            )
+  app.py:1163:        _s_map = db_manager.get_app_settings()
+  app.py:1164:    except Exception:
+  app.py:1165:        _s_map = {}
+  app.py:1166:
+> app.py:1167:    _t1_v = str(_s_map.get("last_tunindex", "19933,51")).replace("%", "")
+> app.py:1168:    _t1_p = str(_s_map.get("last_tunindex_var", "+0,85")).replace("%", "")
+  app.py:1169:
+  app.py:1170:    try:
+> app.py:1171:        _t20_v, _t20_p = _ms_idx.fetch_tunindex20_live()
+  app.py:1172:    except Exception:
+  app.py:1173:        _t20_v, _t20_p = None, None
+  app.py:1174:
+  app.py:1175:    if _t20_v:
+  app.py:1176:        _v20_s = f"{_t20_v:.2f}".replace(".", ",")
+  app.py:1180:        except Exception:
+  app.py:1181:            pass
+  app.py:1182:    else:
+> app.py:1183:        _v20_s = str(_s_map.get("last_tunindex20", "8842,15")).replace("%", "")
+> app.py:1184:        _p20_s = str(_s_map.get("last_tunindex20_var", "+0,92")).replace("%", "")
+  app.py:1185:
+  app.py:1186:    return _t1_v, _t1_p, _v20_s, _p20_s
+  app.py:1187:
+  app.py:1188:_live_sb = _ms_idx.fetch_bvmt_live_indices()
+> app.py:1189:if _live_sb.get("tunindex") and _live_sb.get("tunindex20"):
+> app.py:1190:    _t1_v = str(_live_sb["tunindex"])
+> app.py:1191:    _t1_p = str(_live_sb.get("tunindex_var", "0,00 %")).replace("%", "").strip()
+> app.py:1192:    _v20_s = str(_live_sb["tunindex20"])
+> app.py:1193:    _p20_s = str(_live_sb.get("tunindex20_var", "0,00 %")).replace("%", "").strip()
+  app.py:1194:else:
+  app.py:1195:    _t1_v, _t1_p, _v20_s, _p20_s = get_cached_market_indices()
+> app.py:1196:st.sidebar.success(f"📈 **TUNINDEX : {_t1_v}** ({_t1_p}%)")
+> app.py:1197:st.sidebar.info(f"📊 **TUNINDEX20 : {_v20_s}** ({_p20_s}%)")
+  app.py:1198:
+  app.py:1199:
+  app.py:1200:
+  app.py:1201:if st.session_state.get("_prev_nav_page") != page:
+  app.py:1202:    st.session_state["_prev_nav_page"] = page
+  app.py:2062:        import ai_engine
+  app.py:2063:        return ai_engine.scan_bvmt_opportunities(list(tks_tuple), horizon_days=hor)
+  app.py:2064:
+> app.py:2065:    df_scan = _cached_ai_scan(tuple(sorted(t for t in tickers if t.upper() not in ('PX1', 'PX2', 'TUNINDEX', 
+'TUNINDEX20'))), ai_hor)
+  app.py:2066:    if not df_scan.empty:
+  app.py:2067:        st.markdown("#### 🟢 Top 10 Meilleurs Scores IA")
+  app.py:2068:        st.dataframe(df_scan.head(10), width='stretch', hide_index=True)
+  app.py:2069:        st.markdown("#### 🔴 Top 5 Sous Pression")
+  app.py:2070:        st.dataframe(
+  app.py:2194:st.markdown(
+  app.py:2195:    """
+  app.py:2196:    <div style="margin-top:26px; padding:18px 20px; background:#F8FAFC; border:1px solid #E2E8F0; 
+border-radius:12px;"><div style="text-align:center; font-size:13px; font-weight:800; color:#0B192C; letter-spacing:0.5px; 
+margin-bottom:12px; text-transform:uppercase;">Espace Partenaires Institutionnels &amp; Sponsors Officiels (4 Emplacements 
+Disponibles)</div><div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:14px; margin-bottom:18px;"><div 
+style="background:#FFFFFF; border:1.5px dashed #CBD5E1; border-radius:10px; padding:16px 10px; text-align:center;"><div 
+style="font-size:11px; font-weight:800; color:#D4AF37;">EMPLACEMENT 01</div><div style="font-size:13px; font-weight:700; 
+color:#0B192C; margin:4px 0;">Banque Partenaire</div><div style="font-size:11px; color:#64748B;">Logo &amp; Lien 
+Direct</div></div><div style="background:#FFFFFF; border:1.5px dashed #CBD5E1; border-radius:10px; padding:16px 10px; 
+text-align:center;"><div style="font-size:11px; font-weight:800; color:#D4AF37;">EMPLACEMENT 02</div><div style="font-size:13px; 
+font-weight:700; color:#0B192C; margin:4px 0;">Soci&eacute;t&eacute; de Gestion OPCVM</div><div style="font-size:11px; 
+color:#64748B;">Mise en avant FCP / CEA</div></div><div style="background:#FFFFFF; border:1.5px dashed #CBD5E1; border-radius:10px; 
+padding:16px 10px; text-align:center;"><div style="font-size:11px; font-weight:800; color:#D4AF37;">EMPLACEMENT 03</div><div 
+style="font-size:13px; font-weight:700; color:#0B192C; margin:4px 0;">Interm&eacute;diaire en Bourse</div><div 
+style="font-size:11px; color:#64748B;">Courtage &amp; Comptes Titres</div></div><div style="background:#FFFFFF; border:1.5px dashed 
+#CBD5E1; border-radius:10px; padding:16px 10px; text-align:center;"><div style="font-size:11px; font-weight:800; 
+color:#D4AF37;">EMPLACEMENT 04</div><div style="font-size:13px; font-weight:700; color:#0B192C; margin:4px 0;">Compagnie 
+d&#39;Assurance</div><div style="font-size:11px; color:#64748B;">&Eacute;pargne &amp; Pr&eacute;voyance</div></div></div><div 
+style="display:flex; justify-content:center; align-items:center; gap:14px; padding:10px 0; border-top:1px solid #E2E8F0;"><span 
+style="font-size:12px; font-weight:700; color:#0B192C;">Suivez <span style="color:#D4AF37;">&#946;</span>TAQ<span 
+style="color:#10B981;">.AI</span> :</span><a href="https://linkedin.com" target="_blank" title="LinkedIn BTAQ.AI" 
+style="display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:50%; 
+background:#0B192C; color:#FFFFFF; text-decoration:none; font-weight:800; font-size:13px;">in</a><a href="https://facebook.com" 
+target="_blank" title="Facebook BTAQ.AI" style="display:inline-flex; align-items:center; justify-content:center; width:34px; 
+height:34px; border-radius:50%; background:#0B192C; color:#FFFFFF; text-decoration:none; font-weight:800; font-size:14px;">f</a><a 
+href="https://instagram.com" target="_blank" title="Instagram BTAQ.AI" style="display:inline-flex; align-items:center; 
+justify-content:center; width:34px; height:34px; border-radius:50%; background:#0B192C; color:#FFFFFF; text-decoration:none; 
+font-weight:700; font-size:11px;">IG</a><a href="https://x.com" target="_blank" title="X BTAQ.AI" style="display:inline-flex; 
+align-items:center; justify-content:center; width:34px; height:34px; border-radius:50%; background:#0B192C; color:#FFFFFF; 
+text-decoration:none; font-weight:800; font-size:13px;">X</a><a href="mailto:contact@btaq.tn" title="Email contact@btaq.tn" 
+style="display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:50%; 
+background:#10B981; color:#FFFFFF; text-decoration:none; font-weight:800; font-size:13px;">@</a></div><div 
+style="text-align:center; padding-top:10px; color:#475569; font-size:0.84rem;"><strong><span 
+style="color:#D4AF37;">&#946;</span>TAQ<span style="color:#10B981;">.AI</span> &mdash; Bourse, Technologie &amp; Analyse 
+Quantitative</strong><br><span style="font-size:0.78rem; color:#64748B;">&copy; 2026 &beta;TAQ.AI &mdash; Tous droits 
+r&eacute;serv&eacute;s &bull; 01 Rue 13 Ao&ucirc;t 1956, Carthage Byrsa, 2025 Tunis &bull; <a href="https://btaq.tn" 
+target="_blank" style="color:#0B192C; font-weight:600; text-decoration:none;">www.btaq.tn</a> &bull; 
+contact@btaq.tn</span></div></div>
+> app.py:2197:        <span>Données de marché &amp; indices officiels (TUNINDEX / TUNINDEX20) · Outil d'aide à la décision, gestion 
+de portefeuille &amp; recherche quantitative</span><br/>
+  app.py:2198:    <style>
+  app.py:2199:        header[data-testid="stHeader"] { background: transparent !important; visibility: visible !important; }
+  app.py:2200:        [data-testid="stExpandSidebarButton"], [data-testid="collapsedControl"] {
+  app.py:2201:            visibility: visible !important;
+  app.py:2202:            opacity: 1 !important;
+
+
