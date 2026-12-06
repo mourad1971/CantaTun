@@ -1133,7 +1133,7 @@ with st.sidebar:
     st.session_state["_last_qp_pg"] = str(page)
     if st.session_state.get("_scroll_sig") != str(page):
         st.session_state["_scroll_sig"] = str(page)
-        st.components.v1.html("<script>try{window.parent.scrollTo(0,0);var c=window.parent.document.querySelector('[data-testid="stAppViewContainer"]');if(c)c.scrollTo(0,0);}catch(e){}</script>", height=0)
+        st.components.v1.html("<script>try{window.parent.scrollTo(0,0);var c=window.parent.document.querySelector("[data-testid=stAppViewContainer]");if(c)c.scrollTo(0,0);}catch(e){}</script>", height=0)
     st.divider()
 
 @st.cache_data(ttl=900)
