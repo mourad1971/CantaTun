@@ -518,8 +518,8 @@ div[data-testid="stDataFrame"] {
 </style>
 """, unsafe_allow_html=True)
 
-def st.markdown('<style>[data-testid="stElementContainer"]:has(style), [data-testid="stElementContainer"]:has(iframe[height="0"]) { display: none !important; margin: 0 !important; padding: 0 !important; } .block-container { padding-top: 0.35rem !important; }</style>', unsafe_allow_html=True)
-_render_btaq_rotating_banner():
+def _render_btaq_rotating_banner():
+    st.markdown('<style>[data-testid="stElementContainer"]:has(style), [data-testid="stElementContainer"]:has(iframe[height="0"]) { display: none !important; margin: 0 !important; padding: 0 !important; } .block-container { padding-top: 0.35rem !important; padding-bottom: 5.5rem !important; }</style>', unsafe_allow_html=True)
     _slides = [
         ("🌐", "VISION<br>2026", "SOUVERAINETÉ ANALYTIQUE & INTELLIGENCE COLLECTIVE", "Décentralisez la décision économique avec <span style='color:#D4AF37;'>&#946;</span>TAQ<span style='color:#10B981;'>.AI</span>", "Donnez à chaque épargnant, PME et institutionnel tunisien les mêmes outils quantitatifs que les salles de marchés : 83 actions BVMT & 108 OPCVM.", "Explorer &#946;TAQ.AI"),
         ("⚖️", "ACCÈS<br>PRO", "INCLUSION FINANCIÈRE & PÉDAGOGIE QUANTITATIVE", "Démocratisez le monde de la finance en Tunisie", "Analyse quantitative, Académie CFA et simulation de portefeuille accessibles à tous sans barrière technique sur www.btaq.tn.", "Démarrer Gratuitement"),
