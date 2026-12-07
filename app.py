@@ -1023,6 +1023,7 @@ if "auth_user" not in st.session_state or st.session_state["auth_user"] is None:
                     else:
                         db_security.log_security_event(str(u_in or "inconnu")[:40], "LOGIN_FAILURE", "Echec authentification")
                         st.error("Identifiant ou mot de passe incorrect (ou compte suspendu).")
+        import account_recovery as _ar_fp; _ar_fp.render_forgot_password_box()
         st.stop()
 
 current_user = st.session_state["auth_user"]
