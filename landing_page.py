@@ -191,6 +191,8 @@ def render_public_vitrine():
     </div>
     <div style="text-align:center;padding-top:10px;border-top:1px solid #E2E8F0;color:#475569;font-size:0.84rem;"><strong><span style="color:#D4AF37;">&#946;</span>TAQ<span style="color:#10B981;">.AI</span> &mdash; Bourse, Technologie &amp; Analyse Quantitative</strong><br><span style="font-size:0.78rem;color:#64748B;">&copy; 2026 &beta;TAQ.AI &mdash; Tous droits r&eacute;serv&eacute;s &bull; 01 Rue 13 Ao&ucirc;t 1956, Carthage Byrsa, 2025 Tunis &bull; <a href="https://btaq.tn" target="_blank" style="color:#0B192C;font-weight:600;text-decoration:none;">www.btaq.tn</a> &bull; contact@btaq.tn</span></div>
     </div>''', unsafe_allow_html=True)
+    from social_bar import get_social_bar_html
+    st.markdown(get_social_bar_html(), unsafe_allow_html=True)
     from legal_footer import render_legal_footer
     render_legal_footer()
     try:
