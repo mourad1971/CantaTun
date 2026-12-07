@@ -60,7 +60,7 @@ def render_public_vitrine():
         st.markdown(
             '<div style="background:#ffffff; border:1px solid #e2e8f0; border-top:3px solid #1e3a8a; border-radius:10px; padding:16px; min-height:142px;">'
             '<div style="color:#0f172a; font-weight:700; font-size:15px; margin-bottom:6px;">💼 Simulateur &amp; Compte Virtuel CTO / CEA</div>'
-            '<p style="color:#475569; font-size:13.5px; line-height:1.5; margin:0;">Exécution réaliste intégrant les <strong>frais réels tunisiens</strong> (courtage 0,60 %, commission BVMT, RUS, TVA 19 %), séparation fiscale CTO/CEA et alertes de <strong>prise de profit à +7 % net</strong>.</p></div>',
+            '<p style="color:#475569; font-size:13.5px; line-height:1.5; margin:0;">Exécution réaliste intégrant les <strong>frais réels tunisiens</strong> (courtage 0,80 % négociable, commission BVMT, RUS, TVA 19 %), séparation fiscale CTO/CEA et alertes de <strong>prise de profit à +7 % net</strong>.</p></div>',
             unsafe_allow_html=True
         )
     with c2:
@@ -172,7 +172,7 @@ def render_public_vitrine():
         '<div style="margin-top:28px; padding:22px 24px; background:#f8fafc; border-top:2px solid #1e3a8a; border-radius:10px; color:#475569; font-size:12.5px; line-height:1.6;">'
         '<div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:20px; padding-bottom:14px; border-bottom:1px solid #e2e8f0;">'
         '<div><div style="font-size:13.5px; font-weight:700; color:#0f172a; margin-bottom:4px;">🏛️ βTAQ.AI</div><div>Terminal d\'analyse quantitative, sectorielle et prévisionnelle dédié à la Bourse des Valeurs Mobilières de Tunis (BVMT) et aux OPCVM.</div></div>'
-        '<div><div style="font-size:13.5px; font-weight:700; color:#0f172a; margin-bottom:4px;">📐 Standards &amp; Méthodologie</div><div>Modélisation hybride calibrée BVMT (1 500 trajectoires, seuils ±6,09 %, backtest historique) • Allocation UCITS (5/10/40) • Fiscalité tunisienne (CTO/CEA, frais 0,60 %).</div></div>'
+        '<div><div style="font-size:13.5px; font-weight:700; color:#0f172a; margin-bottom:4px;">📐 Standards &amp; Méthodologie</div><div>Modélisation hybride calibrée BVMT (1 500 trajectoires, seuils ±6,09 %, backtest historique) • Allocation UCITS (5/10/40) • Fiscalité tunisienne (CTO/CEA, frais 0,80 % négociable).</div></div>'
         '<div><div style="font-size:13.5px; font-weight:700; color:#0f172a; margin-bottom:4px;">🛡️ Sécurité &amp; Gouvernance</div><div>Architecture à isolation de comptes (CTO / CEA), sauvegarde chiffrée des portefeuilles et synchronisation automatisée des données de marché.</div></div>'
         '</div>'
         '<div style="padding-top:12px; font-size:11.5px; color:#64748b;">ℹ️ <b>Avertissement réglementaire :</b> βTAQ.AI est un outil d\'aide à l\'analyse quantitative et financière. Les indicateurs, simulations et projections fournis sont présentés à titre purement informatif et ne constituent pas un conseil en investissement personnalisé.</div>'
