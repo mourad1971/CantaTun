@@ -9,7 +9,7 @@ DB_PATH = "data/bvmt.db"
 
 def _init_virtual_db():
     conn = sqlite3.connect(DB_PATH)
-    conn.execute("CREATE TABLE IF NOT EXISTS virtual_accounts (user_id INTEGER PRIMARY KEY, account_type TEXT DEFAULT 'CTO', initial_cash REAL DEFAULT 50000.0, cash_balance REAL DEFAULT 50000.0, broker_fee_pct REAL DEFAULT 0.60, updated_at TEXT)")
+    conn.execute("CREATE TABLE IF NOT EXISTS virtual_accounts (user_id INTEGER PRIMARY KEY, account_type TEXT DEFAULT 'CTO', initial_cash REAL DEFAULT 50000.0, cash_balance REAL DEFAULT 50000.0, broker_fee_pct REAL DEFAULT 0.80, updated_at TEXT)")
     conn.execute("CREATE TABLE IF NOT EXISTS virtual_transactions (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, exec_date TEXT NOT NULL, ticker TEXT NOT NULL, side TEXT NOT NULL, qty REAL NOT NULL, price REAL NOT NULL, gross_amount REAL NOT NULL, total_fees REAL NOT NULL, net_amount REAL NOT NULL)")
     conn.commit()
     conn.close()
@@ -20,9 +20,9 @@ def _get_or_create_account(user_id: int) -> dict:
     row = conn.execute("SELECT account_type, initial_cash, cash_balance, broker_fee_pct FROM virtual_accounts WHERE user_id = ?", (user_id,)).fetchone()
     if not row:
         now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-        conn.execute("INSERT INTO virtual_accounts (user_id, account_type, initial_cash, cash_balance, broker_fee_pct, updated_at) VALUES (?, 'CTO', 50000.0, 50000.0, 0.60, ?)", (user_id, now))
+        conn.execute("INSERT INTO virtual_accounts (user_id, account_type, initial_cash, cash_balance, broker_fee_pct, updated_at) VALUES (?, 'CTO', 50000.0, 50000.0, 0.80, ?)", (user_id, now))
         conn.commit()
-        row = ("CTO", 50000.0, 50000.0, 0.60)
+        row = ("CTO", 50000.0, 50000.0, 0.80)
     conn.close()
     vals = list(row)
     return {"account_type": vals[0], "initial_cash": float(vals[1]), "cash_balance": float(vals[2]), "broker_fee_pct": float(vals[3])}
