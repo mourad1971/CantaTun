@@ -53,7 +53,7 @@ def show_order_help_modal(order_key: str):
     c2.warning(f"**⚠️ Vigilance :**\n\n{info['risque']}")
     st.info(f"**💡 Exemple BVMT :**\n\n{info['exemple']}")
 
-def compute_tunisian_fees(gross_amount: float, broker_fee_pct: float = 0.60, bvmt_pct: float = 0.15):
+def compute_tunisian_fees(gross_amount: float, broker_fee_pct: float = 0.80, bvmt_pct: float = 0.15):
     fees_ib = round(gross_amount * (broker_fee_pct / 100.0), 3)
     fees_bvmt = round(gross_amount * (bvmt_pct / 100.0), 3)
     tva_19 = round((fees_ib + fees_bvmt) * 0.19, 3)
@@ -131,7 +131,7 @@ def run_auto_execution_engine(db_path: str, current_prices: dict):
         if not price:
             continue
         acc_row = cur.execute("SELECT broker_fee_pct FROM virtual_accounts WHERE user_id = ?", (o.get("user_id") or o.get("account_id") or 1,)).fetchone()
-        broker_pct = float(acc_row[0]) if (acc_row and acc_row[0] is not None) else 0.60
+        broker_pct = float(acc_row[0]) if (acc_row and acc_row[0] is not None) else 0.80
         otype, side, should_exec = o["order_type"], o["side"], False
 
         if otype == "LIMITE" and ((side == "BUY" and price <= o["limit_price"]) or (side == "SELL" and price >= o["limit_price"])):
@@ -177,7 +177,7 @@ def render_advanced_order_ticket(db_path: str, user_id: int, tickers_list: list)
     if not prices:
         prices = {t: 15.0 for t in tickers_list}
     cash_avail = float(acc[0]) if (acc and acc[0] is not None) else 50000.0
-    broker_pct = float(acc[1]) if (acc and len(acc) > 1 and acc[1] is not None) else 0.60
+    broker_pct = float(acc[1]) if (acc and len(acc) > 1 and acc[1] is not None) else 0.80
 
     run_auto_execution_engine(db_path, prices)
     if False:
