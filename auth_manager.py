@@ -96,11 +96,14 @@ def authenticate_user(username: str, password: str, db_path: str = "data/bvmt.db
     if _tel_q.startswith("00216") and len(_tel_q) == 13: _tel_q = _tel_q[5:]
     elif _tel_q.startswith("216") and len(_tel_q) == 11: _tel_q = _tel_q[3:]
     _tel_sql = "REPLACE(REPLACE(REPLACE(REPLACE(COALESCE(phone, ''), ' ', ''), '+216', ''), '00216', ''), '-', '')"
-    if len(_tel_q) >= 8:
-        cur.execute(f"SELECT id, username, full_name, role, password_hash, is_active FROM users WHERE LOWER(username) = ? OR LOWER(COALESCE(email, '')) = ? OR {_tel_sql} = ?", (uname, uname, _tel_q))
-    else:
-        cur.execute("SELECT id, username, full_name, role, password_hash, is_active FROM users WHERE LOWER(username) = ? OR LOWER(COALESCE(email, '')) = ?", (uname, uname))
+    cur.execute("SELECT id, username, full_name, role, password_hash, is_active FROM users WHERE LOWER(username) = ? OR LOWER(COALESCE(email, '')) = ?", (uname, uname))
     row = cur.fetchone()
+    if not row and len(_tel_q) >= 8:
+        for _r in cur.execute("SELECT id, username, full_name, role, password_hash, is_active, COALESCE(phone, '') FROM users WHERE COALESCE(phone, '') <> ''"):
+            _p_dig = "".join(c for c in str(_r[6]) if c.isdigit())
+            if len(_p_dig) >= 8 and _p_dig[-8:] == _tel_q[-8:]:
+                row = _r[:6]
+                break
     if row:
         uid, u_name, f_name, u_role, p_hash, is_act = row
         if is_act == 1 and verify_password(password, p_hash):
