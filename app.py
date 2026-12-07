@@ -2204,10 +2204,10 @@ elif page == "IA Prévisionnelle":
         _mu_a = float(np.clip(0.60 * _mu_l + 0.40 * _mu_s, -0.0035, 0.0035))
         if len(_c_arr) < 40: _mu_a *= (len(_c_arr) / 40.0)
         _sig_d = (r["ann_vol_pct"] / 100.0) / np.sqrt(252.0)
-        _p16_end = r["p16_path"][-1] if r.get("p16_path") else r["target_median"]
-        _p84_end = r["p84_path"][-1] if r.get("p84_path") else r["target_median"]
-        _p05_end = r["p05_path"][-1] if r.get("p05_path") else r["target_median"]
-        _p95_end = r["p95_path"][-1] if r.get("p95_path") else r["target_median"]
+        _p16_end = float(r["p16_path"][-1]) if len(r.get("p16_path", [])) > 0 else r["target_median"]
+        _p84_end = float(r["p84_path"][-1]) if len(r.get("p84_path", [])) > 0 else r["target_median"]
+        _p05_end = float(r["p05_path"][-1]) if len(r.get("p05_path", [])) > 0 else r["target_median"]
+        _p95_end = float(r["p95_path"][-1]) if len(r.get("p95_path", [])) > 0 else r["target_median"]
         with st.expander(f"?? M?thodologie Quantitative & Application Chiffr?e sur {r['ticker']} (J+{ai_hor})", expanded=True):
             st.markdown(
                 "**1. Formule du moteur pr?visionnel ?TAQ.AI (Monte-Carlo MBG contraint BVMT ?6,09 %, 1 500 trajectoires, graine fixe `42`) :**\n"
