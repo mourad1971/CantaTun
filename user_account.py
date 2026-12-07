@@ -69,39 +69,45 @@ def render_mon_compte(current_user: dict, db_path: str = "data/bvmt.db", on_dele
                 else:
                     st.error(msg)
     with t_sec:
-        with st.form("mon_compte_pw_form"):
-            cur_pw = st.text_input("Mot de passe actuel *", type="password")
-            new_pw1 = st.text_input("Nouveau mot de passe fort *", type="password")
-            new_pw2 = st.text_input("Confirmer le nouveau mot de passe *", type="password")
-            if st.form_submit_button("🔑 Mettre à jour le mot de passe", type="primary"):
-                if not auth_manager.authenticate_user(uname, cur_pw, db_path):
-                    st.error("Le mot de passe actuel est incorrect.")
-                elif new_pw1 != new_pw2:
-                    st.error("Les deux nouveaux mots de passe ne correspondent pas.")
+        import account_recovery as _ar
+        st.caption("🔐 Toute modification fondamentale (identifiant, e-mail ou mot de passe) exige votre mot de passe actuel et un code OTP à 6 chiffres.")
+        cur_pw = st.text_input("Mot de passe actuel *", type="password", key="ua_cur_pw")
+        n_un = st.text_input("Identifiant de connexion *", value=uname, key="ua_new_un")
+        n_em = st.text_input("Adresse e-mail (ajouter ou modifier)", value=str(prof.get("email") or ""), key="ua_new_em")
+        n_pw = st.text_input("Nouveau mot de passe (laisser vide si inchangé)", type="password", key="ua_new_pw")
+        n_pw2 = st.text_input("Confirmer le nouveau mot de passe", type="password", key="ua_new_pw2")
+        ch = st.radio("Canal d'envoi du code OTP de confirmation :", ["📧 Ancien E-mail", "💬 WhatsApp"], horizontal=True, key="ua_otp_ch")
+        if st.button("📩 Envoyer mon code OTP (6 chiffres)", key="ua_send_otp", width="stretch"):
+            if not auth_manager.authenticate_user(uname, cur_pw, db_path): st.error("Mot de passe actuel incorrect.")
+            elif n_pw and n_pw != n_pw2: st.error("Les deux nouveaux mots de passe ne correspondent pas.")
+            elif n_pw and not _ar.validate_strong_password(n_pw)[0]: st.error(_ar.validate_strong_password(n_pw)[1])
+            else:
+                ok_o, msg_o, wa_u = _ar.issue_otp("ua_otp", "email" if "E-mail" in ch else "wa", str(prof.get("email") or ""), str(prof.get("phone") or ""))
+                if ok_o: st.session_state["ua_wa"] = wa_u; st.success(msg_o)
+                else: st.error(msg_o)
+        if st.session_state.get("ua_wa"): st.link_button("📲 Ouvrir mon code OTP sur WhatsApp", st.session_state["ua_wa"], width="stretch")
+        if st.session_state.get("ua_otp_hash"):
+            otp_in = st.text_input("Saisir le code OTP reçu (6 chiffres) *", max_chars=6, key="ua_otp_in")
+            if st.button("✅ Confirmer et enregistrer les modifications", type="primary", key="ua_apply", width="stretch"):
+                ok_v, msg_v = _ar.check_otp("ua_otp", otp_in)
+                if not ok_v: st.error(msg_v)
                 else:
-                    ok_p, msg_p = auth_manager.change_user_password(uid, new_pw1, db_path)
-                    st.success(msg_p) if ok_p else st.error(msg_p)
+                    ok_s, msg_s = _ar.apply_verified_account_security_update(uid, n_un, n_em, n_pw, db_path)
+                    if ok_s:
+                        st.session_state.pop("ua_wa", None)
+                        if isinstance(st.session_state.get("auth_user"), dict): st.session_state["auth_user"]["username"] = n_un.strip()
+                        st.success(msg_s); st.rerun()
+                    else: st.error(msg_s)
     with t_del:
-        exp_txt = prof.get("subscription_end") or "Aucune (offre Free)"
-        st.info(f"Statut actuel : **{role}** — Expiration Pro : **{exp_txt}**")
-        st.markdown("#### 🗑️ Suppression définitive de mon compte (Droit à l'effacement — INPDP / Loi n° 2004-63)")
-        st.warning("Attention : la suppression efface définitivement votre profil, vos portefeuilles virtuels, vos sessions et vos demandes. Cette action est irréversible.")
-        if uname.lower() == "admin":
-            st.info("Le compte Administrateur principal est protégé contre la suppression.")
-        else:
-            with st.form("mon_compte_delete_form"):
-                del_pw = st.text_input("Saisissez votre mot de passe actuel pour confirmer *", type="password")
-                confirm_chk = st.checkbox("Je confirme vouloir supprimer définitivement mon compte βTAQ.AI et toutes mes données associées.")
-                if st.form_submit_button("🗑️ Supprimer définitivement mon compte", type="secondary"):
-                    if not confirm_chk:
-                        st.error("Veuillez cocher la case de confirmation irréversible.")
-                    elif not auth_manager.authenticate_user(uname, del_pw, db_path):
-                        st.error("Mot de passe incorrect. Suppression annulée.")
-                    else:
-                        ok_d, msg_d = auth_manager.delete_user_account(uid, db_path)
-                        if ok_d:
-                            _purge_user_related_data(uid, uname, db_path)
-                            if callable(on_deleted):
-                                on_deleted()
-                        else:
-                            st.error(msg_d)
+        st.markdown("#### 🚀 Changer d'offre ou migrer votre abonnement")
+        st.info(f"Offre actuelle : **{role}** — Passez à **Pro**, **Institutionnel** ou **Étudiant** avec activation rapide.")
+        st.link_button("💎 Comparer et migrer vers les autres offres", "?page=Abonnement+%26+Paiement", type="primary", width="stretch")
+        st.divider()
+        st.error("⚠️ **Zone irréversible — Suppression définitive de votre compte**")
+        c1_d = st.checkbox("Je confirme vouloir supprimer définitivement mon compte.", key="ua_del_c1")
+        p_d = st.text_input("Mot de passe actuel *", type="password", key="ua_del_pw")
+        if st.button("🗑️ Supprimer définitivement mon compte", disabled=not c1_d, key="ua_del_btn", width="stretch"):
+            if not auth_manager.authenticate_user(uname, p_d, db_path): st.error("Mot de passe incorrect.")
+            else:
+                delete_user_account_permanently(uid, uname, db_path)
+                if callable(on_deleted): on_deleted()
