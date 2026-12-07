@@ -176,3 +176,16 @@ if __name__ == "__main__":
         scheduler.start()
     except (KeyboardInterrupt, SystemExit):
         print("\nArret.")
+
+
+def fetch_opcvm_data():
+    res = sync_all_opcvm()
+    if isinstance(res, pd.DataFrame):
+        return res
+    try:
+        conn = get_conn()
+        df = pd.read_sql_query("SELECT * FROM opcvm", conn)
+        conn.close()
+        return df
+    except Exception:
+        return pd.DataFrame()
