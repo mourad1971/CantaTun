@@ -24,7 +24,7 @@ QA_TREE = {
 }
 EXTRA_NODES = {
     "Comment fonctionne le simulateur CTO / CEA ?": (
-        "<b>\U0001f3ae Simulateur Boursier R\u00e9aliste (CTO &amp; CEA) :</b><br>\u2022 Frais de courtage BVMT r\u00e9alistes (0,60 %) et valorisation en temps r\u00e9el (cours BVMT + VL OPCVM).<br>\u2022 Contr\u00f4le r\u00e9glementaire CMF automatique sur le compte <b>CEA</b> (seuls les actions tunisiennes et OPCVM \u2265 80 % sont autoris\u00e9s).",
+        "<b>\U0001f3ae Simulateur Boursier R\u00e9aliste (CTO &amp; CEA) :</b><br>\u2022 Frais de courtage BVMT r\u00e9alistes (0,80 % n\u00e9gociable) et valorisation en temps r\u00e9el (cours BVMT + VL OPCVM).<br>\u2022 Contr\u00f4le r\u00e9glementaire CMF automatique sur le compte <b>CEA</b> (seuls les actions tunisiennes et OPCVM \u2265 80 % sont autoris\u00e9s).",
         [("\U0001f3c6 Comment fonctionne le Challenge Boursier ?", "Comment fonctionne le Challenge Boursier ?"), ("\U0001f514 Suivi PRU et alertes sur mes lignes", "Comment fonctionnent les alertes sur actions et FCP ?"), ("\U0001f3e6 Voir les 14 fonds \u00e9ligibles CEA", "Comment fonctionne le r\u00e9f\u00e9rentiel des 108 OPCVM ?"), ("\u2728 Ouvrir mon simulateur 10 000 TND", "Comment m'inscrire gratuitement ?")]
     ),
     "Quels exports PDF et Excel proposez-vous ?": (
