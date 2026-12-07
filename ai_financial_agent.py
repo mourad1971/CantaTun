@@ -514,38 +514,16 @@ def _generate_ai_answer_core(prompt: str, df_kb: pd.DataFrame, macros: dict) -> 
 
     # Cas 4 : Top opportunites / momentum / faible risque
     stocks_only = df_kb[~df_kb["sector"].str.lower().isin(["indice", "indices"])]
-    if any(k in q_low for k in ["stable", "d?fensif", "defensif", "faible risque", "prudent"]):
-        from risque_bvmt import diagnostic_titre, selection_portefeuille
-        ptf = selection_portefeuille(k=5, capital=50000, n_candidats=16, db_path=db_path)
+    if any(k in q_low for k in ["stable", "d\u00e9fensif", "defensif", "faible risque", "prudent"]):
+        from risque_bvmt import selection_portefeuille
+        ptf = selection_portefeuille(k=5, capital=50000, n_candidats=16, db_path="data/bvmt.db")
         retenus = list(ptf["titres"]) if ptf.get("statut") == "ok" else []
-        if len(retenus) < 5:
-            cands = stocks_only[stocks_only["volatility"] > 0].sort_values("volatility", ascending=True)
-            for _, row in cands.iterrows():
-                tk = row["ticker"]
-                if tk in retenus:
-                    continue
-                d = diagnostic_titre(tk, db_path=db_path)
-                if (d.get("statut") == "ok" and d.get("nb_jours", 0) >= 40
-                        and d.get("pct_volume_nul", 100) <= 25 and d.get("pct_rendement_nul", 100) <= 45
-                        and d.get("montant_moyen_tnd", 0) >= 5000):
-                    retenus.append(tk)
-                if len(retenus) >= 5:
-                    break
         sub = stocks_only[stocks_only["ticker"].isin(retenus)].copy()
         sub["_ord"] = sub["ticker"].apply(lambda t: retenus.index(t) if t in retenus else 99)
         sub = sub.sort_values("_ord")
-        note_ptf = f"\n\n?? **Optimisation Variance Minimale (50 000 TND) :** {ptf['message']}" if ptf.get("statut") == "ok" else ""
-        rows_md = "\n".join([
-            f"- **{r['ticker']}** ({r['name']}) ? Cours : `{_safe_num(r.get('close')):.3f} TND` | "
-            f"3M : `{_safe_num(r.get('perf_3m')):+.2f}%` | Volatilit? ann. : `{_safe_num(r.get('volatility')):.1f}%`"
-            for _, r in sub.iterrows()
-        ])
-        return (
-            f"### ??? Top 5 des valeurs liquides les plus stables (Matrice de Covariance & Filtre Liquidit?)\n"
-            f"{rows_md}{note_ptf}\n\n"
-            f"*M?thode : s?lection ? variance minimale parmi les valeurs liquides (? 40 s?ances, ? 25 % jours sans volume, "
-            f"exclusion des indices et titres fig?s type TAIR/SCB).*"
-        )
+        note_ptf = f"\n\n\U0001f4ca **Optimisation Variance Minimale (50 000 TND) :** {ptf['message']}" if ptf.get("statut") == "ok" else ""
+        rows_md = "\n".join([f"- **{r['ticker']}** ({r['name']}) \u2014 Cours : `{_safe_num(r.get('close')):.3f} TND` | 3M : `{_safe_num(r.get('perf_3m')):+.2f}%` | Volatilit\u00e9 ann. : `{_safe_num(r.get('volatility')):.1f}%`" for _, r in sub.iterrows()])
+        return f"### \U0001f6e1\ufe0f Top 5 des valeurs liquides les plus stables (Matrice de Covariance & Filtre Liquidit\u00e9)\n{rows_md}{note_ptf}\n\n*M\u00e9thode : s\u00e9lection \u00e0 variance minimale parmi les valeurs liquides (\u2265 40 s\u00e9ances, \u2264 25 % jours sans volume, exclusion des indices et titres fig\u00e9s type TAIR/SCB).*"
     else:
         sub = stocks_only.sort_values("perf_3m", ascending=False).head(5)
         tit_list = "🚀 Top 5 des valeurs les plus performantes sur 3 mois"
