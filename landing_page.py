@@ -27,7 +27,7 @@ def render_public_vitrine():
         '<div style="font-size:11.5px; color:#475569 !important; -webkit-text-fill-color:#475569 !important;">Rotation &amp; Force Relative</div></div>'
         '<div style="background:rgba(255,255,255,0.14); border:1px solid rgba(255,255,255,0.28); border-radius:8px; padding:10px 14px;">'
         '<div style="font-size:14.5px; font-weight:800; color:#1e3a8a !important; -webkit-text-fill-color:#1e3a8a !important;">CTO &amp; CEA</div>'
-        '<div style="font-size:11.5px; color:#475569 !important; -webkit-text-fill-color:#475569 !important;">Fiscalité &amp; frais (0,60 %) intégrés</div></div>'
+        '<div style="font-size:11.5px; color:#475569 !important; -webkit-text-fill-color:#475569 !important;">Fiscalité &amp; frais (0,80 %) intégrés</div></div>'
         '<div style="background:rgba(255,255,255,0.14); border:1px solid rgba(255,255,255,0.28); border-radius:8px; padding:10px 14px;">'
         '<div style="font-size:14.5px; font-weight:800; color:#d97706 !important; -webkit-text-fill-color:#d97706 !important;">IA Backtestée</div>'
         '<div style="font-size:11.5px; color:#475569 !important; -webkit-text-fill-color:#475569 !important;">1 500 trajectoires calibrées BVMT</div></div>'
@@ -85,8 +85,8 @@ def render_public_vitrine():
         conn_v.close()
         df_top_v = ai_engine.scan_bvmt_opportunities(tks_v, horizon_days=15)
         if not df_top_v.empty:
-            st.markdown("<div style='font-size:18.5px; font-weight:800; color:#1e3a8a; background-color:#f8fafc; border-left:4px solid #1e3a8a; padding:6px 12px; border-radius:0 6px 6px 0; line-height:1.3; margin-top:14px; margin-bottom:4px;'>📡 Aperçu en direct — Top 3 des Opportunités IA BVMT du jour</div>", unsafe_allow_html=True)
-            cols_show = [col for col in ["Valeur BVMT", "Signal IA", "Score IA (/100)", "Dernier Cours (TND)", "Liquidité BVMT"] if col in df_top_v.columns]
+            st.markdown("<div style='font-size:18.5px; font-weight:800; color:#1e3a8a; background-color:#f8fafc; border-left:4px solid #1e3a8a; padding:6px 12px; border-radius:0 6px 6px 0; line-height:1.3; margin-top:14px; margin-bottom:4px;'>📡 Aperçu en direct — Dynamique Quantitative & Liquidité BVMT</div>", unsafe_allow_html=True)
+            cols_show = [col for col in ["Valeur BVMT", "Tendance Quantitative", "Score IA (/100)", "Dernier Cours (TND)", "Liquidité BVMT"] if col in df_top_v.columns]
             st.dataframe(df_top_v[cols_show].head(3), width='stretch', hide_index=True)
     except Exception:
         pass
@@ -103,7 +103,7 @@ def render_public_vitrine():
 
     if opcvm_rows:
         st.markdown("<div style='font-size:18.5px; font-weight:800; color:#1e3a8a; background-color:#f8fafc; border-left:4px solid #1e3a8a; padding:6px 12px; border-radius:0 6px 6px 0; line-height:1.3; margin-top:14px; margin-bottom:4px;'>🏦 Baromètre des OPCVM &amp; Fonds Tunisiens</div>", unsafe_allow_html=True)
-        st.caption("Performances historiques constatées sur les principaux fonds suivis.")
+        st.caption("Performances historiques constatées (les performances passées ne préjugent pas des résultats futurs).")
         ocols = st.columns(len(opcvm_rows))
         for idx_o, (oname, p1y, p3y) in enumerate(opcvm_rows):
             p3_txt = f"{p3y:+.2f} %" if p3y is not None else "?"
@@ -184,9 +184,9 @@ def render_public_vitrine():
     st.markdown('''<div style="margin-top:16px;padding:18px 22px;background:#F8FAFC;border:1px solid #CBD5E1;border-radius:12px;">
     <div style="text-align:center;font-size:12px;font-weight:800;color:#0B192C;letter-spacing:0.6px;margin-bottom:12px;text-transform:uppercase;">Espace Partenaires Institutionnels &amp; Sponsors Officiels (4 Emplacements Disponibles)</div>
     <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:14px;">
-      <div style="background:#FFFFFF;border:1.5px dashed #CBD5E1;border-radius:10px;padding:14px 10px;text-align:center;"><div style="font-size:11px;font-weight:800;color:#D4AF37;">EMPLACEMENT 01</div><div style="font-size:13px;font-weight:700;color:#0B192C;margin:4px 0;">Banque Partenaire</div><div style="font-size:11px;color:#64748B;">Logo &amp; Lien Direct</div></div>
-      <div style="background:#FFFFFF;border:1.5px dashed #CBD5E1;border-radius:10px;padding:14px 10px;text-align:center;"><div style="font-size:11px;font-weight:800;color:#D4AF37;">EMPLACEMENT 02</div><div style="font-size:13px;font-weight:700;color:#0B192C;margin:4px 0;">Soci&eacute;t&eacute; de Gestion OPCVM</div><div style="font-size:11px;color:#64748B;">Mise en avant FCP / CEA</div></div>
-      <div style="background:#FFFFFF;border:1.5px dashed #CBD5E1;border-radius:10px;padding:14px 10px;text-align:center;"><div style="font-size:11px;font-weight:800;color:#D4AF37;">EMPLACEMENT 03</div><div style="font-size:13px;font-weight:700;color:#0B192C;margin:4px 0;">Interm&eacute;diaire en Bourse</div><div style="font-size:11px;color:#64748B;">Courtage &amp; Comptes Titres</div></div>
+      <div style="background:#FFFFFF;border:1.5px dashed #CBD5E1;border-radius:10px;padding:14px 10px;text-align:center;"><div style="font-size:11px;font-weight:800;color:#D4AF37;">EMPLACEMENT 01</div><div style="font-size:13px;font-weight:700;color:#0B192C;margin:4px 0;">Banque Partenaire</div><div style="font-size:11px;color:#64748B;">Présentation institutionnelle</div></div>
+      <div style="background:#FFFFFF;border:1.5px dashed #CBD5E1;border-radius:10px;padding:14px 10px;text-align:center;"><div style="font-size:11px;font-weight:800;color:#D4AF37;">EMPLACEMENT 02</div><div style="font-size:13px;font-weight:700;color:#0B192C;margin:4px 0;">Soci&eacute;t&eacute; de Gestion OPCVM</div><div style="font-size:11px;color:#64748B;">Présentation institutionnelle</div></div>
+      <div style="background:#FFFFFF;border:1.5px dashed #CBD5E1;border-radius:10px;padding:14px 10px;text-align:center;"><div style="font-size:11px;font-weight:800;color:#D4AF37;">EMPLACEMENT 03</div><div style="font-size:13px;font-weight:700;color:#0B192C;margin:4px 0;">Interm&eacute;diaire en Bourse</div><div style="font-size:11px;color:#64748B;">Information institutionnelle</div></div>
       <div style="background:#FFFFFF;border:1.5px dashed #CBD5E1;border-radius:10px;padding:14px 10px;text-align:center;"><div style="font-size:11px;font-weight:800;color:#D4AF37;">EMPLACEMENT 04</div><div style="font-size:13px;font-weight:700;color:#0B192C;margin:4px 0;">Compagnie Assurance</div><div style="font-size:11px;color:#64748B;">&Eacute;pargne &amp; Pr&eacute;voyance</div></div>
     </div>
     <div style="text-align:center;padding-top:10px;border-top:1px solid #E2E8F0;color:#475569;font-size:0.84rem;"><strong><span style="color:#D4AF37;">&#946;</span>TAQ<span style="color:#10B981;">.AI</span> &mdash; Bourse, Technologie &amp; Analyse Quantitative</strong><br><span style="font-size:0.78rem;color:#64748B;">&copy; 2026 &beta;TAQ.AI &mdash; Tous droits r&eacute;serv&eacute;s &bull; 01 Rue 13 Ao&ucirc;t 1956, Carthage Byrsa, 2025 Tunis &bull; <a href="https://btaq.tn" target="_blank" style="color:#0B192C;font-weight:600;text-decoration:none;">www.btaq.ai</a> &bull; contact@btaq.ai</span></div>
