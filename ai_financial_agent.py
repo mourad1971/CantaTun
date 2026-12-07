@@ -216,12 +216,14 @@ def _run_budget_simulator_3_proposals(budget_tnd, capacity_profile, account_type
         f"#### \U0001f947 Proposition 1 : Portefeuille Direct Actions BVMT (Faible Volatilit\u00e9)\n{p1_lines}\n\n"
         f"#### \U0001f948 Proposition 2 : Strat\u00e9gie Hybride (Actions BVMT + OPCVM / FCP)\n{act_hyb_lines}\n{fcp_lines}\n\n"
         f"#### \U0001f949 Proposition 3 : Allocation C\u0153ur / Satellite ({capacity_profile})\n{p3_txt}\n\n"
-        f"*\u26a0\ufe0f Frais d'interm\u00e9diation BVMT estim\u00e9s : ~0,60 % par ordre. Simulation quantitative \u00e0 titre informatif.*"
+        f"*\u26a0\ufe0f Frais d'interm\u00e9diation BVMT estim\u00e9s : ~0,80 % HT négociable (~1,13 % TTC) par ordre. Simulation quantitative \u00e0 titre informatif.*"
     )
 
 def _generate_ai_answer_core(prompt: str, df_kb: pd.DataFrame, macros: dict) -> str:
-    if df_kb.empty:
-        return "La base de données de marché est actuellement vide. Veuillez lancer une synchronisation."
+    from agent_repertoires import route_com_ou_pedago
+    _rep_top = route_com_ou_pedago(prompt, df_kb)
+    if _rep_top:
+        return _rep_top
 
     q = prompt.strip()
     q_up = q.upper()
@@ -231,14 +233,24 @@ def _generate_ai_answer_core(prompt: str, df_kb: pd.DataFrame, macros: dict) -> 
     if any(w in q_low for w in ["plus faible volume", "faible volume d'echange", "faible volume d'échange", "petit flottant", "coup rapide"]):
         return "🛡️ **Garde-fou Risque & Liquidité BVMT :** βTAQ.AI exclut les valeurs à très faible volume (`< 5 000 TND/j` ou `> 25 %` séances sans volume) en raison du risque élevé d'illiquidité et d'écart achat/vente."
     if "retenue" in q_low and "dividende" in q_low:
-        return "### 🏛️ Fiscalité des Dividendes BVMT (Tunisie)\n\n- **Retenue à la source libératoire :** Les dividendes distribués par les sociétés cotées à la BVMT aux personnes physiques résidentes sont soumis à une **retenue à la source de 10 %** (Code de l'IRPP et de l'IS).\n- **Plus-values de cession :** Exonérées d'impôt sur le revenu pour les personnes physiques lorsque les titres sont cotés à la BVMT."
+        return "### 🏛️ Fiscalité des Dividendes BVMT (Tunisie)\n\n- **Retenue à la source libératoire :** Les dividendes distribués par les sociétés cotées à la BVMT aux personnes physiques résidentes sont soumis à une **retenue à la source de 10 %** (Code de l'IRPP et de l'IS).\n- **Plus-values de cession :** **Exonérées** si détention **`> 1 an`** ; imposées à **`20 %`** si détention **`< 1 an`**."
     if "cea" in q_low and any(w in q_low for w in ["2 ans", "avant 5 ans", "retrait", "anticipe", "anticipé", "debloquer", "débloquer"]):
         return "### 🏛️ Régime Fiscal CEA — Retrait Anticipé (< 5 ans)\n\n- **Condition de blocage :** L'avantage fiscal IRPP lié au **Compte Épargne en Actions (CEA)** exige le blocage des sommes investies pendant **5 années civiles** suivant celle du versement.\n- **Sanction en cas de retrait anticipé :** Tout retrait avant l'expiration des 5 ans entraîne le **reversement de l'impôt éludé**, majoré des **pénalités de retard légales** (sauf cas de force majeure prévus par la loi)."
-    if ("frais" in q_low or "aller-retour" in q_low) and ("1,0 %" in q_low or "1.0 %" in q_low or "1%" in q_low or "point mort" in q_low):
-        return "### 💸 Impact des Frais d'Intermédiation BVMT (Aller-Retour)\n\n- **Barème standard intégré :** `~0,60 %` à l'achat + `~0,60 %` à la vente = **`~1,20 %` de frais totaux aller-retour** (commission intermédiaire + RUS BVMT + CMF + TVA).\n- **Verdict sur +1,00 % brut :** Avec **`+1,00 %`** de hausse brute, votre résultat net après frais est **négatif (`-0,20 %`)**. Le point mort se situe autour de **`+1,21 %`**."
+    from agent_repertoires import route_com_ou_pedago, log_ai_query
+    _rep_out = route_com_ou_pedago(prompt, df_kb)
+    if _rep_out:
+        return _rep_out
+    if any(k in q_low for k in ["frais", "courtage", "aller-retour", "point mort", "surperformance", "plafond"]):
+        return ("### 💸 Frais d'Intermédiation, Surperformance & Fiscalité BVMT\n\n"
+                "- **Courtage standard :** **`0,80 % HT`** par ordre (**négociable** à la signature du contrat) + `0,15 %` commission BVMT + `19 %` TVA = **`~1,13 % TTC` / ordre** (**`~2,26 %` aller-retour** au barème plein).\n"
+                "- **Tenue / gestion annuelle :** `~0,20 % HT/an` avec **plafond à `400 DT`** chez certains intermédiaires.\n"
+                "- **Commission de surperformance (mandat) :** **`(Tp - 7 %) × 10 %`** appliquée uniquement si la rentabilité du portefeuille `Tp` dépasse le TMM (`7,00 %`).\n"
+                "- **Fiscalité plus-values (personne physique) :** **Exonérée** si détention **`> 1 an`** ; imposée à **`20 %`** si détention **`< 1 an`**.")
 
     if "obligataire" in q_low and "cea" in q_low:
         return "### ⚖️ Arbitrage Fonds Obligataire vs FCP CEA (Sensibilité TMM / BCT)\n\n- **Fonds Obligataire :** En cas de **hausse du TMM / taux directeur BCT (7,00 %)**, le prix des obligations à taux fixe subit une **pression baissière (sensibilité taux)**.\n- **FCP CEA (≥ 80 % actions BVMT) :** Plus volatil à court terme, mais offre sur 3 à 5 ans une **déduction fiscale IRPP** (blocage 5 ans) et un rendement réel supérieur à l'inflation (5,60 %)."
+    if df_kb.empty:
+        return "La base de données de marché est actuellement vide. Veuillez lancer une synchronisation."
     # Priorite 1 : Analyse comparative & arbitrage OPCVM / FCP / CEA
     if any(k in q_low for k in ["fcp", "opcvm", "sicav", "cea", "fonds"]):
         try:
@@ -327,7 +339,7 @@ def _generate_ai_answer_core(prompt: str, df_kb: pd.DataFrame, macros: dict) -> 
     if len(found_tickers) == 1 and m_ord and any(w in q_low for w in ["acheter", "achat", "frais", "pru", "cible", "revendre", "combien"]):
         tk = found_tickers[0]; r = df_kb[df_kb["ticker"] == tk].iloc[0]; qte = int(m_ord.group(1)); px = float(r["close"])
         brut = qte * px; frais_a = brut * 0.006; total_a = brut + frais_a; pru_net = total_a / qte; cible_7 = (pru_net * 1.07) / 0.994
-        return f"### 🧮 Simulation d'Ordre Net — **{tk}**\n- **Brut ({qte} × {px:.3f} DT) :** `{brut:,.2f} TND`\n- **Frais (0,60 %) :** `{frais_a:,.3f} TND`\n- **Coût Total & PRU Net :** **`{total_a:,.2f} TND`** (`{pru_net:.3f} TND`/action)\n- **Cible Vente (+7 % Net) :** **`{cible_7:.3f} TND`**"
+        return f"### 🧮 Simulation d'Ordre Net — **{tk}**\n- **Brut ({qte} × {px:.3f} DT) :** `{brut:,.2f} TND`\n- **Frais (0,80 % HT négociable) :** `{frais_a:,.3f} TND`\n- **Coût Total & PRU Net :** **`{total_a:,.2f} TND`** (`{pru_net:.3f} TND`/action)\n- **Cible Vente (+7 % Net) :** **`{cible_7:.3f} TND`**"
 
     # Cas 0c : Classement Top 10 / Palmares Hausses & Baisses BVMT (aligne sur intraday_ref officiel)
     if any(k in q_low for k in ["top 10", "top10", "palmares", "palmarès", "classement", "top hausses", "top baisses", "plus fortes hausses", "plus fortes baisses"]):
@@ -381,7 +393,7 @@ def _generate_ai_answer_core(prompt: str, df_kb: pd.DataFrame, macros: dict) -> 
                 c0 = float(res_p["closes"][-1])
                 c10 = float(res_p["target_median"])
                 var10 = ((c10 - c0) / c0) * 100 if c0 > 0 else 0.0
-                return f"### 📈 Projection Prévisionnelle J+10 — **{tk_p}**\n\n- **Dernier cours :** `{c0:.3f} TND` | **Cible médiane J+10 :** `{c10:.3f} TND` (`{var10:+.2f}%`)\n- **Synthèse du modèle :** {res_p.get('synthese', '')}\n- *Note : Vérifiez la liquidité (≥ 40 séances) et les frais d'intermédiation (0,60 %) avant toute entrée.*"
+                return f"### 📈 Projection Prévisionnelle J+10 — **{tk_p}**\n\n- **Dernier cours :** `{c0:.3f} TND` | **Cible médiane J+10 :** `{c10:.3f} TND` (`{var10:+.2f}%`)\n- **Synthèse du modèle :** {res_p.get('synthese', '')}\n- *Note : Vérifiez la liquidité (≥ 40 séances) et les frais d'intermédiation (0,80 % HT négociable) avant toute entrée.*"
         except Exception:
             pass
 
@@ -439,9 +451,9 @@ def _generate_ai_answer_core(prompt: str, df_kb: pd.DataFrame, macros: dict) -> 
             elif _liq < 1000:
                 alerts.append(f"**{_tk}** pr?sente une **faible liquidit? (`{_liq:,.0f} TND/j`)** : privil?giez exclusivement des ordres ? cours limit?")
         if alerts:
-            alert_line = f"\n\n?? **Alerte Liquidit? & Ex?cution BVMT :** {' ; '.join(alerts)}. Int?grez les frais d'interm?diation (`0,60 %`), le taux directeur BCT (`7,00 %`) et le plafond UCITS (`10 %` max par ligne)."
+            alert_line = f"\n\n⚠️ **Alerte Liquidité & Exécution BVMT :** {' ; '.join(alerts)}. Intégrez les frais d'intermédiation (`0,80 % HT` négociable), le taux directeur BCT (`7,00 %`) et le plafond UCITS (`10 %` max par ligne)."
         else:
-            alert_line = "\n\n?? **Conseil Ex?cution BVMT :** Liquidit? satisfaisante sur les deux lignes ; int?grez les frais d'interm?diation (`0,60 %`), le taux directeur BCT (`7,00 %`) et le plafond UCITS (`10 %` max par ligne)."
+            alert_line = "\n\n💡 **Conseil Exécution BVMT :** Liquidité satisfaisante sur les deux lignes ; int?grez les frais d'intermédiation (`0,80 % HT` négociable), le taux directeur BCT (`7,00 %`) et le plafond UCITS (`10 %` max par ligne)."
         return (
             f"### ⚖️ Comparatif Analytique : **{t1}** vs **{t2}**\n\n"
             f"| Indicateur | **{t1}** ({r1['name']}) | **{t2}** ({r2['name']}) |\n"
@@ -643,7 +655,7 @@ def render_ai_agent_page(db_path: str = "data/bvmt.db"):
             st.info("Vous n'avez pas encore de Compte Virtuel : ouvrez la page **Compte Virtuel** pour en créer un avant d'exécuter un ordre.")
         live_px = float(px_live) if px_live else 0.0
         live_cash = float(u_r[1]) if u_r and u_r[1] is not None else 0.0
-        live_bpct = float(u_r[2]) if u_r and u_r[2] is not None else 0.60
+        live_bpct = float(u_r[2]) if u_r and u_r[2] is not None else 0.80
 
         if not bridge_ok:
             pass
