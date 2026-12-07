@@ -1011,7 +1011,7 @@ if "auth_user" not in st.session_state or st.session_state["auth_user"] is None:
         with col_l2:
             st.markdown("## 🔐 Connexion à votre espace")
             with st.form("login_form"):
-                u_in = st.text_input("Identifiant", placeholder="Votre identifiant")
+                u_in = st.text_input("Identifiant, E-mail ou Téléphone", placeholder="Utilisateur, e-mail ou n° de téléphone")
                 p_in = st.text_input("Mot de passe", type="password")
                 if st.form_submit_button("Se connecter", type="primary", width='stretch'):
                     user_obj = auth_manager.authenticate_user(u_in, p_in)
