@@ -92,7 +92,14 @@ def authenticate_user(username: str, password: str, db_path: str = "data/bvmt.db
         conn.close()
         return None
 
-    cur.execute("SELECT id, username, full_name, role, password_hash, is_active FROM users WHERE LOWER(username) = ? OR LOWER(COALESCE(email, '')) = ?", (uname, uname))
+    _tel_q = "".join(c for c in uname if c.isdigit())
+    if _tel_q.startswith("00216") and len(_tel_q) == 13: _tel_q = _tel_q[5:]
+    elif _tel_q.startswith("216") and len(_tel_q) == 11: _tel_q = _tel_q[3:]
+    _tel_sql = "REPLACE(REPLACE(REPLACE(REPLACE(COALESCE(phone, ''), ' ', ''), '+216', ''), '00216', ''), '-', '')"
+    if len(_tel_q) >= 8:
+        cur.execute(f"SELECT id, username, full_name, role, password_hash, is_active FROM users WHERE LOWER(username) = ? OR LOWER(COALESCE(email, '')) = ? OR {_tel_sql} = ?", (uname, uname, _tel_q))
+    else:
+        cur.execute("SELECT id, username, full_name, role, password_hash, is_active FROM users WHERE LOWER(username) = ? OR LOWER(COALESCE(email, '')) = ?", (uname, uname))
     row = cur.fetchone()
     if row:
         uid, u_name, f_name, u_role, p_hash, is_act = row
