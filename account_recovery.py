@@ -61,9 +61,9 @@ def check_otp(scope: str, code_in: str) -> tuple[bool, str]:
     return False, "Code OTP incorrect."
 
 def render_forgot_password_box(db_path: str = "data/bvmt.db"):
-    with st.expander("🔑 Mot de passe oublié ? Réinitialisation sécurisée (E-mail ou WhatsApp)", expanded=bool(st.session_state.get("fp_open"))):
+    with st.expander("🔑 Mot de passe oublié ? Réinitialisation sécurisée par E-mail", expanded=bool(st.session_state.get("fp_open"))):
         ident = st.text_input("Votre Identifiant, E-mail ou Téléphone *", key="fp_ident")
-        ch = st.radio("Canal d'envoi du code OTP :", ["📧 Adresse E-mail", "💬 WhatsApp"], horizontal=True, key="fp_ch")
+        ch = "📧 Adresse E-mail"
         if st.button("📩 Envoyer le code OTP à 6 chiffres", key="fp_send", width="stretch"):
             u = find_user_by_identifier(ident, db_path)
             if not u: st.error("Aucun compte actif trouvé avec cet identifiant, e-mail ou téléphone.")
@@ -112,3 +112,4 @@ def apply_verified_account_security_update(uid: int, new_username: str, new_emai
         ok_p, msg_p = auth_manager.change_user_password(uid, new_pw, db_path)
         if not ok_p: return False, msg_p
     return True, "Paramètres de sécurité mis à jour avec succès."
+
