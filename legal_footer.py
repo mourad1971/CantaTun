@@ -38,7 +38,7 @@ CHARTES_DETAILLEES = {
     "5. Confidentialité & Cookies": (
         "#### Charte 5 — Confidentialité, Données Personnelles (Loi n° 2004-63) & Cookies\n"
         "**Art. 5.1 — INPDP / RGPD :** Traitement limité aux données nécessaires aux comptes et licences (Loi organique n° 2004-63).\n"
-        "**Art. 5.2 — Secret des affaires :** Aucune revente de portefeuille ou requête. Droits d'accès/effacement via `contact@btaq.tn`.\n"
+        "**Art. 5.2 — Secret des affaires :** Aucune revente de portefeuille ou requête. Droits d'accès/effacement via `contact@btaq.ai`.\n"
         "**Art. 5.3 — Cookies :** Journaux techniques obligatoires (sécurité/horodatage Africa/Tunis) et cookie analytique/commercial facultatif (`btaq_commercial_cookie`, 6 mois) révocable à tout moment."
     ),
     "6. Sécurité, Audit, PCA & LBC-FT": (
