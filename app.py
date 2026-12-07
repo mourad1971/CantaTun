@@ -985,7 +985,7 @@ if "auth_user" not in st.session_state or st.session_state["auth_user"] is None:
                                     st.session_state["auth_user"] = _u_obj
                                     _create_persistent_session(_u_obj)
                                     st.rerun()
-        import account_recovery as _ar_fp; _ar_fp.render_forgot_password_box()
+                                    import account_recovery as _ar_fp; _ar_fp.render_forgot_password_box()
                                 else:
                                     st.session_state["public_view"] = "login"
                                     st.warning("⚠️ Profil enregistré en base, mais l'ouverture automatique de session a échoué (compte inactif ou verrouillé). Veuillez vous connecter ci-dessous.")
