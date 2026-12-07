@@ -860,7 +860,8 @@ if "auth_user" not in st.session_state or st.session_state["auth_user"] is None:
 
         _mc1, _mc2, _mc3, _mc4, _mc5 = st.columns(5)
         _mc1.metric("\U0001f4c8 TUNINDEX", f"{_tun_val}", f"{_tun_var}")
-        _mc2.metric("\U0001f4b0 Volume S\u00e9ance (MDT)", (f"{_vol_tot / 1_000_000:,.2f}" if _vol_tot > 100000 else (f"{_vol_tot / 1000:,.2f}" if _vol_tot > 200 else f"{_vol_tot:,.2f}")).replace(",", " ").replace(".", ",") + " MDT" if _vol_tot > 0 else "Cl\u00f4ture EOD")
+        _vol_lbl = "\U0001f4b0 Volume S\u00e9ance (MDT)" if _is_bvmt_session_open()[0] else "\U0001f4b0 Volume Derni\u00e8re S\u00e9ance"
+        _mc2.metric(_vol_lbl, (f"{_vol_tot / 1_000_000:,.2f}" if _vol_tot > 100000 else (f"{_vol_tot / 1000:,.2f}" if _vol_tot > 200 else f"{_vol_tot:,.2f}")).replace(",", " ").replace(".", ",") + " MDT" if _vol_tot > 0 else "Cl\u00f4ture EOD")
         _mc3.metric("\U0001f7e2 Hausses", f"{_up_cnt}")
         _mc4.metric("\U0001f534 Baisses", f"{_dn_cnt}")
         _mc5.metric("\U0001f3db\ufe0f Valeurs Suivies / BVMT", _actives_str)
