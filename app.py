@@ -2197,6 +2197,28 @@ elif page == "IA Prévisionnelle":
         fig.add_trace(go.Scatter(x=fx, y=[lp]+list(r['median_path']), mode="lines+markers", line=dict(color="#059669", width=2.5, dash="dash"), name="Projection Médiane IA"))
         fig.update_layout(title=dict(text=f"Projection Prévisionnelle IA - {r['ticker']} (J+{ai_hor}) séances)", y=0.97), xaxis_title="Séances (0 = Dernière clôture)", yaxis_title="Cours (TND)", height=430, template="plotly_white", margin=dict(l=20, r=20, t=105, b=30), legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0))
         st.plotly_chart(fig, width='stretch', config=dict(displayModeBar=False))
+        _c_arr = np.asarray(r.get("closes", []), dtype=float)
+        _lr = np.diff(np.log(np.maximum(_c_arr, 1e-6))) if len(_c_arr) > 1 else np.array([0.0])
+        _mu_l = float(np.mean(_lr[-min(120, len(_lr)):]))
+        _mu_s = float(np.mean(_lr[-min(20, len(_lr)):]))
+        _mu_a = float(np.clip(0.60 * _mu_l + 0.40 * _mu_s, -0.0035, 0.0035))
+        if len(_c_arr) < 40: _mu_a *= (len(_c_arr) / 40.0)
+        _sig_d = (r["ann_vol_pct"] / 100.0) / np.sqrt(252.0)
+        _p16_end = r["p16_path"][-1] if r.get("p16_path") else r["target_median"]
+        _p84_end = r["p84_path"][-1] if r.get("p84_path") else r["target_median"]
+        _p05_end = r["p05_path"][-1] if r.get("p05_path") else r["target_median"]
+        _p95_end = r["p95_path"][-1] if r.get("p95_path") else r["target_median"]
+        with st.expander(f"?? M?thodologie Quantitative & Application Chiffr?e sur {r['ticker']} (J+{ai_hor})", expanded=True):
+            st.markdown(
+                "**1. Formule du moteur pr?visionnel ?TAQ.AI (Monte-Carlo MBG contraint BVMT ?6,09 %, 1 500 trajectoires, graine fixe `42`) :**\n"
+                "- **D?rive hybride amortie :** $\\mu_{\\text{adj}} = \\text{clip}\\big(0{,}60\\,\\mu_{120\\text{j}} + 0{,}40\\,\\mu_{20\\text{j}},\\; -0{,}35\\%,\\; +0{,}35\\%\\big)$\n"
+                "- **Dynamique journali?re born?e :** $P_t = P_{t-1} \\cdot \\exp\\Big(\\text{clip}\\big((\\mu_{\\text{adj}} - \\tfrac{1}{2}\\sigma_j^2) + \\sigma_j\\,\\varepsilon_t,\\; \\ln(0{,}9391),\\; \\ln(1{,}0609)\\big)\\Big)$\n"
+                "- **Score IA (/100) :** $0{,}30\\,S_{\\text{gain net}} + 0{,}25\\,S_{\\text{proba profit}} + 0{,}20\\,S_{\\text{liquidit?}} + 0{,}15\\,(0{,}6\\,S_{\\text{tendance}} + 0{,}4\\,S_{\\text{RSI}}) + 0{,}10\\,S_{\\text{volatilit?}}$\n\n"
+                f"**2. Application num?rique sur {r['ticker']} (Horizon J+{ai_hor} s?ances) :**\n"
+                f"- **Param?tres calibr?s :** Cours $P_0 = {r['last_price']:.3f}\\text{{ TND}}$ | $\\mu_{{120\\text{{j}}}} = {_mu_l*100:+.3f}\\%/\\text{{j}}$, $\\mu_{{20\\text{{j}}}} = {_mu_s*100:+.3f}\\%/\\text{{j}} \\Rightarrow \\mu_{{\\text{{adj}}}} = {_mu_a*100:+.3f}\\%/\\text{{j}}$ | Volatilit? $\\sigma_j = {_sig_d*100:.2f}\\%/\\text{{j}}$ ({r['ann_vol_pct']:.1f} %/an)\n"
+                f"- **Contexte technique & liquidit? :** MM20 = `{r['mm20']:.3f} TND` | MM50 = `{r['mm50']:.3f} TND` | RSI(14) = `{r['rsi_14']:.1f}` | Liquidit? = `{r['liq_grade']}`\n"
+                f"- **R?sultats ? J+{ai_hor} :** Cible m?diane $P_{{50\\%}} = {r['target_median']:.3f}\\text{{ TND}}$ (`{r['expected_move_pct']:+.2f} %` brut, `{r['net_move_pct']:+.2f} %` net apr?s ~1,85 % de frais BVMT) | Intervalle probable 68 % : `[{_p16_end:.3f} ; {_p84_end:.3f}] TND` | Intervalle 90 % : `[{_p05_end:.3f} ; {_p95_end:.3f}] TND` | Proba hausse : `{r['prob_up']:.1f} %` (profit net : `{r['prob_net_profit']:.1f} %`)."
+            )
     else:
         st.warning("Historique insuffisant pour la modélisation prévisionnelle sur ce titre.")
 
