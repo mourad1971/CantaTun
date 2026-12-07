@@ -184,7 +184,17 @@ def _run_budget_simulator_3_proposals(budget_tnd, capacity_profile, account_type
     for col in ["close", "perf_3m", "volatility"]:
         if col in df_s.columns:
             df_s[col] = df_s[col].apply(lambda x: _safe_num(x, 0.0))
-    df_s = df_s[(df_s["close"] > 0) & (df_s["avg_cap"] >= 5000) & (df_s["volatility"] > 0.1) & (~df_s["ticker"].isin(["PX1", "TUNINDEX", "TUNINDEX20"]))]
+    try:
+        _c_hist = _sq.connect("data/bvmt.db")
+        _ok_tks = {r[0] for r in _c_hist.execute("SELECT ticker FROM bvmt_prices GROUP BY ticker HAVING COUNT(*) >= 40 AND SUM(CASE WHEN COALESCE(volume,0)<=0 THEN 1 ELSE 0 END)*1.0/COUNT(*) <= 0.25").fetchall()}
+        _c_hist.close()
+    except Exception:
+        _ok_tks = set(df_s["ticker"].tolist())
+    df_s["perf_1m"] = df_s["perf_1m"].apply(lambda x: _safe_num(x, 0.0)) if "perf_1m" in df_s.columns else 0.0
+    df_s = df_s[(df_s["close"] > 0) & (df_s["avg_cap"] >= 15000) & (df_s["volatility"] > 0.5) & (df_s["ticker"].isin(_ok_tks)) & (~df_s["ticker"].isin(["PX1", "TUNINDEX", "TUNINDEX20"]))]
+    df_bull = df_s[(df_s["perf_3m"] >= 0.0) & (df_s["perf_1m"] >= -2.0)]
+    if len(df_bull) >= 5:
+        df_s = df_bull
     top_low_vol = df_s.sort_values(by=["volatility", "perf_3m"], ascending=[True, False]).head(5).to_dict("records")
     top_perf = df_s.sort_values(by=["perf_3m"], ascending=False).head(5).to_dict("records")
 
