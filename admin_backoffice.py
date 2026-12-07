@@ -125,18 +125,6 @@ if __name__ == "__main__":
     </div>
     """, unsafe_allow_html=True)
 
-    _bo_space = st.sidebar.radio("Espace :", ["🛡️ Console Administration", "📊 Espace Marché"], horizontal=True, label_visibility="collapsed", key="bo_space_switch")
-    if _bo_space == "📊 Espace Marché":
-        st.session_state["auth_user"] = user
-        st.session_state["admin_space_switch"] = "📊 Espace Marché"
-        _orig_spc = st.set_page_config
-        st.set_page_config = lambda *a, **kw: None
-        try:
-            with open("app.py", encoding="utf-8") as _f_app:
-                exec(compile(_f_app.read(), "app.py", "exec"), {"__name__": "__embedded_market__"})
-        finally:
-            st.set_page_config = _orig_spc
-        st.stop()
     _bo_menus = (
         ["👥 Gestion Équipe & Clients", "💳 Abonnements & Messagerie", "📊 Suivi des Internautes", "⚙️ Administration & Importation des Données", "💾 Sauvegardes (PC / Cloud / USB)", "🛡️ Sécurité & Anti-Brute Force"]
         if user_role == "admin" else
