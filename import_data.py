@@ -1,4 +1,5 @@
-﻿"""Import de fichiers CSV/Excel (cours et états financiers) vers SQLite.
+import bvmt_guardrails as _bg
+"""Import de fichiers CSV/Excel (cours et états financiers) vers SQLite.
 
 Les noms de colonnes sont reconnus en français ou en anglais (ex. export BVMT :
 SEANCE, VALEUR, OUVERTURE, PLUS_HAUT, PLUS_BAS, CLOTURE, QUANTITE_NEGOCIEE).
@@ -85,6 +86,7 @@ def import_prices(file) -> int:
     rows = df[["ticker", "date", "open", "high", "low", "close", "volume"]]
     rows = list(rows.itertuples(index=False, name=None))
     with get_conn() as conn:
+        rows = _bg.filter_price_tuples(conn, rows, source="IMPORT_DATA")
         conn.executemany("INSERT OR REPLACE INTO prices VALUES (?,?,?,?,?,?,?)", rows)
         conn.executemany("INSERT OR IGNORE INTO companies(ticker) VALUES (?)",
                          [(t,) for t in df["ticker"].unique()])
@@ -156,4 +158,3 @@ def import_transactions(file) -> int:
     with get_conn() as conn:
         conn.executemany("INSERT INTO transactions(date,ticker,side,quantity,price,fees) VALUES (?,?,?,?,?,?)", rows)
     return len(rows)
-
