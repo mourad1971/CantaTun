@@ -10,7 +10,7 @@ import sqlite3, json
 from datetime import datetime, timedelta
 
 def _bo_init_sessions():
-    conn = sqlite3.connect("data/bvmt.db")
+    conn = sqlite3.connect("data/bvmt.db", timeout=15)
     conn.execute("CREATE TABLE IF NOT EXISTS bo_sessions (slot TEXT PRIMARY KEY, user_json TEXT, expires_at TEXT)")
     conn.commit()
     conn.close()
@@ -18,14 +18,14 @@ def _bo_init_sessions():
 def _bo_save_session(usr):
     _bo_init_sessions()
     exp = (datetime.now() + timedelta(hours=24)).isoformat()
-    conn = sqlite3.connect("data/bvmt.db")
+    conn = sqlite3.connect("data/bvmt.db", timeout=15)
     conn.execute("INSERT OR REPLACE INTO bo_sessions (slot, user_json, expires_at) VALUES ('active_local', ?, ?)", (json.dumps(usr, ensure_ascii=False), exp))
     conn.commit()
     conn.close()
 
 def _bo_restore_session():
     _bo_init_sessions()
-    conn = sqlite3.connect("data/bvmt.db")
+    conn = sqlite3.connect("data/bvmt.db", timeout=15)
     row = conn.execute("SELECT user_json, expires_at FROM bo_sessions WHERE slot = 'active_local'").fetchone()
     conn.close()
     if row and row[1] > datetime.now().isoformat():
@@ -34,7 +34,7 @@ def _bo_restore_session():
 
 def _bo_clear_session():
     _bo_init_sessions()
-    conn = sqlite3.connect("data/bvmt.db")
+    conn = sqlite3.connect("data/bvmt.db", timeout=15)
     conn.execute("DELETE FROM bo_sessions WHERE slot = 'active_local'")
     conn.commit()
     conn.close()
@@ -345,7 +345,7 @@ def render_embedded_backoffice(bo_tab, current_user):
                                 auth_manager.approve_payment(int(_sel_pid), user.get("username", "admin"))
                                 st.success(f"✅ Paiement #{_sel_pid} validé et compte client activé en Abonné Pro !")
                             else:
-                                _c_p = sqlite3.connect("data/bvmt.db")
+                                _c_p = sqlite3.connect("data/bvmt.db", timeout=15)
                                 _row_p = _c_p.execute("SELECT user_id, plan, amount FROM payments WHERE id=?", (int(_sel_pid),)).fetchone()
                                 if _row_p:
                                     _days = 365 if float(_row_p[2] or 0) >= 300 else 30
@@ -362,7 +362,7 @@ def render_embedded_backoffice(bo_tab, current_user):
                                 auth_manager.reject_payment(int(_sel_pid), user.get("username", "admin"))
                                 st.warning(f"Demande #{_sel_pid} rejetée.")
                             else:
-                                _c_p = sqlite3.connect("data/bvmt.db")
+                                _c_p = sqlite3.connect("data/bvmt.db", timeout=15)
                                 _c_p.execute("UPDATE payments SET status='rejected' WHERE id=?", (int(_sel_pid),))
                                 _c_p.commit()
                                 _c_p.close()
@@ -454,7 +454,7 @@ def render_embedded_backoffice(bo_tab, current_user):
         st.caption("Journal des exécutions planifiées (Lundi au Vendredi à 15h30) et manuelles.")
         try:
             import sqlite3, pandas as _pd_log
-            with sqlite3.connect("data/bvmt.db") as _c_log:
+            with sqlite3.connect("data/bvmt.db", timeout=15) as _c_log:
                 _df_logs = _pd_log.read_sql_query("SELECT * FROM sync_logs ORDER BY id DESC LIMIT 15", _c_log)
             if not _df_logs.empty:
                 st.dataframe(_df_logs, width='stretch', hide_index=True)
@@ -487,7 +487,7 @@ def render_embedded_backoffice(bo_tab, current_user):
                 if st.button("🔒 Lancer la Sauvegarde Base (PC + Cloud + USB)", type="primary", width='stretch'):
                     os.makedirs(r"C:\Users\DELL\Desktop\Sauvegardes_BVMT\DB_Backups", exist_ok=True)
                     dst_pc = rf"C:\Users\DELL\Desktop\Sauvegardes_BVMT\DB_Backups\bvmt_{ts}.db"
-                    src_conn = sqlite3.connect("data/bvmt.db")
+                    src_conn = sqlite3.connect("data/bvmt.db", timeout=15)
                     dst_conn = sqlite3.connect(dst_pc)
                     src_conn.backup(dst_conn)
                     dst_conn.close()
@@ -521,9 +521,9 @@ def render_embedded_backoffice(bo_tab, current_user):
                 if st.button("📦 Créer un Point de Restauration Complet", type="primary", width='stretch'):
                     target_dir = rf"C:\Users\DELL\Desktop\Sauvegardes_BVMT\BVMT_Propre_{ts}"
                     shutil.copytree(
-                        r"C:\Users\DELL\Desktop\bvmt_app\bvmt_app",
+                        os.path.dirname(os.path.abspath(__file__)),
                         target_dir,
-                        ignore=shutil.ignore_patterns("venv", "__pycache__", "*.pyc"),
+                        ignore=shutil.ignore_patterns("venv", ".git", "__pycache__", "*.pyc", "*.bak*"),
                         dirs_exist_ok=True
                     )
                     st.success(f"✅ Sauvegarde complète créée : {target_dir}")
@@ -535,7 +535,7 @@ def render_embedded_backoffice(bo_tab, current_user):
 
     elif bo_tab == "🛡️ Sécurité & Anti-Brute Force" and user_role == "admin":
         st.subheader("🛡️ Contrôle Anti-Brute Force & Journal d'Audit")
-        _c_sec = sqlite3.connect("data/bvmt.db")
+        _c_sec = sqlite3.connect("data/bvmt.db", timeout=15)
         _cur_sec = _c_sec.cursor()
         _cur_sec.execute("CREATE TABLE IF NOT EXISTS login_attempts (username TEXT PRIMARY KEY, fail_count INTEGER DEFAULT 0, locked_until REAL DEFAULT 0)")
         _locks = pd.read_sql("SELECT username AS Identifiant, fail_count AS Echecs, datetime(locked_until, 'unixepoch', 'localtime') AS Verrouille_Jusqua FROM login_attempts WHERE fail_count > 0", _c_sec)
