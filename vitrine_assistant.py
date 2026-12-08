@@ -76,10 +76,28 @@ def _set_bot_q(new_q: str):
 
 def render_vitrine_assistant():
     st.markdown("""<style>
-    div[data-testid="stPopover"] { position: fixed !important; bottom: 24px !important; right: 24px !important; left: auto !important; z-index: 99999 !important; }
-    div[data-testid="stPopover"] > button { background: radial-gradient(circle at 30% 30%, #16335B, #0B192C) !important; color: #D4AF37 !important; border: 2px solid #D4AF37 !important; border-radius: 999px !important; padding: 12px 18px !important; font-weight: 800 !important; font-size: 13.5px !important; box-shadow: 0 10px 28px rgba(11,25,44,0.48) !important; }
-    div[data-testid="stPopover"] > button:hover { background: #D4AF37 !important; color: #0B192C !important; transform: scale(1.03); }
-    div[data-testid="stPopoverBody"] { width: 390px !important; max-width: 92vw !important; max-height: 76vh !important; overflow-y: auto !important; border: 1.5px solid #D4AF37 !important; border-radius: 16px !important; box-shadow: 0 18px 45px rgba(11,25,44,0.45) !important; background: #FFFFFF !important; }
+    div[data-testid="stPopover"] {
+      position: fixed !important;
+      bottom: 16px !important;
+      right: 16px !important;
+      top: auto !important;
+      left: auto !important;
+      width: fit-content !important;
+      z-index: 999999 !important;
+    }
+    div[data-testid="stPopover"] > button {
+      box-shadow: 0 6px 18px rgba(11,25,44,.18) !important;
+    }
+    div[data-testid="stPopoverBody"] {
+      width: 390px !important;
+      max-width: 92vw !important;
+      max-height: 76vh !important;
+      overflow-y: auto !important;
+      border: 1.5px solid #D4AF37 !important;
+      border-radius: 16px !important;
+      box-shadow: 0 18px 45px rgba(11,25,44,0.45) !important;
+      background: #FFFFFF !important;
+    }
     </style>""", unsafe_allow_html=True)
     with st.popover("\U0001f4ac \u03b2TAQ.AI"):
         st.markdown("<div style='background:linear-gradient(90deg,#0B192C,#16335B);color:#D4AF37;padding:9px 12px;border-radius:10px;font-weight:700;font-size:13px;border-left:4px solid #D4AF37;margin-bottom:8px;'>\U0001f3db\ufe0f Conseiller Virtuel \u03b2TAQ.AI</div>", unsafe_allow_html=True)
@@ -94,7 +112,3 @@ def render_vitrine_assistant():
         st.markdown("<div style='font-size:11px;font-weight:700;color:#0B192C;margin:2px 0 4px 0;'>\U0001f4a1 Continuer la d\u00e9couverte (4 questions) :</div>", unsafe_allow_html=True)
         for idx_s, (s_lbl, s_prompt) in enumerate(next_suggs):
             st.button(s_lbl, key=f"tkt_sugg_{idx_s}_{abs(hash(s_prompt))}", on_click=_set_bot_q, args=(s_prompt,), width="stretch")
-        st.markdown("<div style='height:4px;'></div>", unsafe_allow_html=True)
-        if st.button("\u2728 Cr\u00e9er un compte gratuit (10 000 TND) \u2192", key="tkt_cta_reg", type="primary", width="stretch"):
-            st.session_state["public_view"] = "register"
-            st.rerun()
