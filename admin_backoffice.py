@@ -142,6 +142,7 @@ if __name__ == "__main__":
         st.rerun()
 
 def render_embedded_backoffice(bo_tab, current_user):
+    user = current_user or {}
     import sqlite3
     user_role = str((current_user or {}).get("role", "")).lower()
     bo_user = current_user or {}
