@@ -1,3 +1,4 @@
+import bvmt_guardrails as _bg
 import sqlite3
 import logging
 from datetime import datetime
@@ -112,7 +113,7 @@ def run_daily_bvmt_sync(db_path: str = "data/bvmt.db") -> dict:
                     chg_i = float(q.get("change_pct") or 0)
                     vol_i = float(q.get("volume") or 0)
                     if tk_i and px_i > 0:
-                        c_intra.execute("INSERT OR REPLACE INTO prices (ticker, date, close, volume) VALUES (?, ?, ?, ?)", (tk_i, dt_i, px_i, vol_i))
+                        if _bg.check_and_quarantine_price(c_intra, tk_i, dt_i, px_i, source="DAILY_SYNC"): c_intra.execute("INSERT OR REPLACE INTO prices (ticker, date, close, volume) VALUES (?, ?, ?, ?)", (tk_i, dt_i, px_i, vol_i))
                         c_intra.execute("INSERT OR REPLACE INTO intraday_ref (ticker, date, close, prev_close, change_pct, volume) VALUES (?, ?, ?, ?, ?, ?)", (tk_i, dt_i, px_i, p_ref, chg_i, vol_i))
                 c_intra.commit(); c_intra.close()
                 updated_stocks = max(updated_stocks, len(items))
