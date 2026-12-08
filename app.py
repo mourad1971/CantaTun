@@ -2216,6 +2216,34 @@ elif page == "Portefeuille":
 elif page == "IA Prévisionnelle":
     st.subheader("🤖 Intelligence Artificielle Analytique & Prévisionnelle")
     st.caption("Modélisation stochastique Monte Carlo (1 000 trajectoires), détection d'Anomalies (Z-Score) et scoring prédictif multi-facteurs.")
+    try:
+        import bvmt_guardrails as _bg_top
+        _df_top_gc = _bg_top.scan_recent_bvmt_crosses("data/bvmt.db", lookback=15)
+        with st.expander(f"📡 Scanner Golden Cross & Death Cross BVMT — {len(_df_top_gc)} signal(aux) valide(s) sur 15 seances (point de depart)", expanded=True):
+            if _df_top_gc.empty:
+                st.caption("Aucun nouveau croisement valide par les 3 verrous (Volume > MM20, RSI14, +/-6,10%).")
+            else:
+                _df_gold = _df_top_gc[_df_top_gc["Signal"] == "GOLDEN CROSS"].drop(columns=["Signal"])
+                _df_death = _df_top_gc[_df_top_gc["Signal"] == "DEATH CROSS"].drop(columns=["Signal"])
+                _cg, _cd = st.columns(2)
+                _cg.markdown(f"**🟢 Golden Cross ({len(_df_gold)}) — Haussier**")
+                if not _df_gold.empty:
+                    _cg.dataframe(_df_gold, width="stretch", hide_index=True)
+                else:
+                    _cg.caption("Aucun Golden Cross recent.")
+                _cd.markdown(f"**🔴 Death Cross ({len(_df_death)}) — Baissier**")
+                if not _df_death.empty:
+                    _cd.dataframe(_df_death, width="stretch", hide_index=True)
+                else:
+                    _cd.caption("Aucun Death Cross recent.")
+                _opts = [f"{'🟢' if r['Signal']=='GOLDEN CROSS' else '🔴'} {r['Valeur']} ({r['Signal']} — {r['Date']})" for _, r in _df_top_gc.iterrows()]
+                _sc1, _sc2 = st.columns([3, 1])
+                _sel_lbl = _sc1.selectbox("Selectionner une cible detectee :", _opts, key="sel_gc_ia_target", label_visibility="collapsed")
+                if _sc2.button("🔍 Analyser la cible", key="btn_gc_ia_go", type="primary", width="stretch"):
+                    st.session_state["ai_tk"] = _sel_lbl.split()[1]
+                    st.rerun()
+    except Exception:
+        pass
     c1, c2 = st.columns(2)
     ai_tk = c1.selectbox("Valeur BVMT", sorted(tickers), index=sorted(tickers).index("BIAT") if "BIAT" in tickers else 0, key="ai_tk")
     ai_hor = c2.slider("Horizon de prévision (séances)", 5, 30, 15, 5, key="ai_hor")
@@ -2233,6 +2261,15 @@ elif page == "IA Prévisionnelle":
         g1, g2 = st.columns(2)
         g1.success(f"**Régime de marché :** {r['regime']}")
         g2.warning(f"**Radar d'anomalies :** {r['anomalie']}")
+        _tk_gc = str(r.get("ticker", ""))
+        try:
+            import bvmt_guardrails as _bg_ia_p
+            _df_p_gc = an.load_prices(_tk_gc).reset_index() if _tk_gc else None
+            if _df_p_gc is not None and not _df_p_gc.empty:
+                _gci = _bg_ia_p.analyze_bvmt_cross_df(_df_p_gc, ticker=_tk_gc)
+                st.info(f"📡 **Signal Golden / Death Cross BVMT ({_tk_gc}) :** {_gci['regime']} (EMA20: `{_gci['ema_fast']}` | EMA50: `{_gci['ema_slow']}` | RSI14: `{_gci['rsi14']}` | Vol: `{_gci['vol']}` vs MM20 `{_gci['vol_ma20']}`)")
+        except Exception:
+            pass
         hl = min(60, len(r['closes'])); hx = list(range(-hl+1, 1)); fx = list(range(0, ai_hor+1)); lp = r['last_price']
         fig = go.Figure()
         fig.add_trace(go.Scatter(x=fx, y=[lp]+list(r['p95_path']), mode="lines", line=dict(width=0), showlegend=False))
