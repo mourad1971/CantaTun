@@ -11,3 +11,6 @@ toolbarMode = "minimal"
 showSidebarNavigation = false
 
 
+
+[server]
+enableStaticServing = true
