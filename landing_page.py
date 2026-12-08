@@ -5,6 +5,7 @@ import streamlit as st
 
 def render_public_vitrine():
     # === 1. BLOC HERO INSTITUTIONNEL ===
+    st.markdown('<div id=\"sec-hero\" style=\"scroll-margin-top:64px;\"></div>', unsafe_allow_html=True)
     st.markdown(
         '<div style="background:linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); color:#ffffff; '
         'padding:26px 28px; border-radius:14px; margin-bottom:14px; box-sizing:border-box; width:100%; '
@@ -46,6 +47,7 @@ def render_public_vitrine():
     st.markdown("<div style='height:8px;'></div>", unsafe_allow_html=True)
 
     # === 2. ARCHITECTURE & PILIERS DE VALEUR (GRILLE 2x2 UNIFIEE) ===
+    st.markdown('<div id=\"sec-piliers\" style=\"scroll-margin-top:64px;\"></div>', unsafe_allow_html=True)
     st.markdown("<div style='font-size:18.5px; font-weight:800; color:#1e3a8a; background-color:#f8fafc; border-left:4px solid #1e3a8a; padding:6px 12px; border-radius:0 6px 6px 0; line-height:1.3; margin-top:14px; margin-bottom:4px;'>💎 Architecture Analytique &amp; Piliers de Valeur</div>", unsafe_allow_html=True)
     st.caption("Une ingénierie financière conçue sur mesure pour la micro-structure, la liquidité et la fiscalité de la Bourse de Tunis.")
 
@@ -78,6 +80,7 @@ def render_public_vitrine():
         )
 
     # === 3. APERCU EN DIRECT DU PALMARES IA BVMT ===
+    st.markdown('<div id=\"sec-palmares\" style=\"scroll-margin-top:64px;\"></div>', unsafe_allow_html=True)
     try:
         import ai_engine
         conn_v = sqlite3.connect("data/bvmt.db")
@@ -94,6 +97,7 @@ def render_public_vitrine():
     st.markdown("---")
 
     # === 4. BAROMETRE DES OPCVM ===
+    st.markdown('<div id=\"sec-opcvm\" style=\"scroll-margin-top:64px;\"></div>', unsafe_allow_html=True)
     try:
         co = sqlite3.connect("data/bvmt.db")
         opcvm_rows = co.execute("SELECT name, perf_1y, perf_3y FROM opcvm WHERE date = (SELECT MAX(date) FROM opcvm) AND perf_1y IS NOT NULL ORDER BY perf_1y DESC LIMIT 4").fetchall()
@@ -118,6 +122,7 @@ def render_public_vitrine():
         st.markdown("---")
 
     # === 5. A LA UNE ("LIRE PLUS ->") ===
+    st.markdown('<div id=\"sec-alaune\" style=\"scroll-margin-top:64px;\"></div>', unsafe_allow_html=True)
     st.markdown("<div style='font-size:18.5px; font-weight:800; color:#1e3a8a; background-color:#f8fafc; border-left:4px solid #1e3a8a; padding:6px 12px; border-radius:0 6px 6px 0; line-height:1.3; margin-top:14px; margin-bottom:4px;'>📰 À la Une — Point de Presse, Lois &amp; Analyse Macro-Économique</div>", unsafe_allow_html=True)
     st.caption("Dernières analyses économiques, veille réglementaire et conjoncture financière. Cliquez sur « Lire plus » pour créer un accès gratuit.")
     try:
@@ -147,6 +152,7 @@ def render_public_vitrine():
     st.markdown("---")
 
     # === 6. FORMULES D'ACCES (5 OFFRES ALIGNEES) ===
+    st.markdown('<div id=\"sec-offres\" style=\"scroll-margin-top:64px;\"></div>', unsafe_allow_html=True)
     st.markdown("<div style='font-size:18.5px; font-weight:800; color:#1e3a8a; background-color:#f8fafc; border-left:4px solid #1e3a8a; padding:6px 12px; border-radius:0 6px 6px 0; line-height:1.3; margin-top:14px; margin-bottom:8px;'>💳 Formules d'Accès</div>", unsafe_allow_html=True)
     cols = st.columns(5)
     plans = [
@@ -181,6 +187,7 @@ def render_public_vitrine():
     )
 
     # === 8. ESPACE PARTENAIRES INSTITUTIONNELS & FOOTER COMPLET ===
+    st.markdown('<div id=\"sec-partenaires\" style=\"scroll-margin-top:64px;\"></div>', unsafe_allow_html=True)
     st.markdown('''<div style="margin-top:16px;padding:18px 22px;background:#F8FAFC;border:1px solid #CBD5E1;border-radius:12px;">
     <div style="text-align:center;font-size:12px;font-weight:800;color:#0B192C;letter-spacing:0.6px;margin-bottom:12px;text-transform:uppercase;">Espace Partenaires Institutionnels &amp; Sponsors Officiels (4 Emplacements Disponibles)</div>
     <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:14px;">
