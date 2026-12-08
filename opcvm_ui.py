@@ -7,7 +7,7 @@ def render_opcvm_universe(db_path="data/bvmt.db"):
     st.subheader("🏦 Référentiel Complet des OPCVM Tunisiens (SICAV & FCP)")
     con = sqlite3.connect(db_path)
     q_sql = '''SELECT o.code AS ISIN, o.name AS Fonds, o.manager AS Gestionnaire,
-                      o.cmf_category AS [Cat?gorie CMF], o.cea_eligible,
+                      o.cmf_category AS [Catégorie CMF], o.cea_eligible,
                       o.vl AS [VL (TND)], o.perf_1y AS [Perf 1 an %],
                       o.perf_3y AS [Perf 3 ans %], o.date AS MAJ
                FROM opcvm o
@@ -23,24 +23,24 @@ def render_opcvm_universe(db_path="data/bvmt.db"):
     nb_cea = int((df["cea_eligible"] == 1).sum())
     best_p1 = df["Perf 1 an %"].dropna().max() if df["Perf 1 an %"].notna().any() else 0.0
     k1.metric("Fonds suivis (ISIN)", f"{len(df)}")
-    k2.metric("?ligibles CEA (? 80 %)", f"{nb_cea} fonds", f"{nb_cea*100//max(len(df),1)} % du march?")
+    k2.metric("Éligibles CEA (≥ 80 %)", f"{nb_cea} fonds", f"{nb_cea*100//max(len(df),1)} % du marché")
     k3.metric("Meilleure Perf. 1 an", f"{best_p1:+.2f} %")
-    k4.metric("Derni?re VL officielle", f"{df['MAJ'].max()}")
+    k4.metric("Dernière VL officielle", f"{df['MAJ'].max()}")
 
     c1, c2, c3 = st.columns([2, 1.5, 2])
-    cats = ["Toutes"] + sorted(df["Cat?gorie CMF"].dropna().unique().tolist())
+    cats = ["Toutes"] + sorted(df["Catégorie CMF"].dropna().unique().tolist())
     sel_cat = c1.selectbox("Classification CMF", cats, key="opcv_cat_f")
-    only_cea = c2.checkbox("? ?ligibles CEA (? 80 % Actions)", value=False, key="opcv_cea_f")
+    only_cea = c2.checkbox("? Éligibles CEA (≥ 80 % Actions)", value=False, key="opcv_cea_f")
     q_txt = c3.text_input("Rechercher (Nom, ISIN, Gestionnaire)", "", key="opcv_q_f").strip().lower()
     sub = df.copy()
-    if sel_cat != "Toutes": sub = sub[sub["Cat?gorie CMF"] == sel_cat]
+    if sel_cat != "Toutes": sub = sub[sub["Catégorie CMF"] == sel_cat]
     if only_cea: sub = sub[sub["cea_eligible"] == 1]
     if q_txt: sub = sub[sub.apply(lambda r: q_txt in f"{r['ISIN']} {r['Fonds']} {r['Gestionnaire']}".lower(), axis=1)]
 
     disp = sub.copy()
-    disp["?ligible CEA"] = disp["cea_eligible"].apply(lambda x: "? Oui (?80%)" if x == 1 else "?")
-    cols_show = ["ISIN", "Fonds", "Gestionnaire", "Cat?gorie CMF", "?ligible CEA", "VL (TND)", "Perf 1 an %", "Perf 3 ans %", "MAJ"]
-    st.caption(f"**{len(disp)} fonds affich?s** sur {len(df)} | Classement interactif par colonne (cliquez sur l'en-t?te pour trier)")
+    disp["Éligible CEA"] = disp["cea_eligible"].apply(lambda x: "✅ Oui (≥80%)" if x == 1 else "—")
+    cols_show = ["ISIN", "Fonds", "Gestionnaire", "Catégorie CMF", "Éligible CEA", "VL (TND)", "Perf 1 an %", "Perf 3 ans %", "MAJ"]
+    st.caption(f"**{len(disp)} fonds affichés** sur {len(df)} | Classement interactif par colonne (cliquez sur l'en-tête pour trier)")
     st.dataframe(
         disp[cols_show],
         width="stretch",
@@ -48,12 +48,12 @@ def render_opcvm_universe(db_path="data/bvmt.db"):
         height=460,
         column_config={
             "ISIN": st.column_config.TextColumn("Code ISIN", width="small"),
-            "Fonds": st.column_config.TextColumn("D?nomination OPCVM", width="medium"),
-            "Cat?gorie CMF": st.column_config.TextColumn("Cat?gorie CMF", width="medium"),
-            "?ligible CEA": st.column_config.TextColumn("CEA (?80%)", width="small"),
-            "VL (TND)": st.column_config.NumberColumn("?? VL (TND)", format="%.3f TND", width="small"),
-            "Perf 1 an %": st.column_config.NumberColumn("?? Perf. 1 an", format="%+.2f %%", width="small"),
-            "Perf 3 ans %": st.column_config.NumberColumn("?? Perf. 3 ans", format="%+.2f %%", width="small"),
+            "Fonds": st.column_config.TextColumn("Dénomination OPCVM", width="medium"),
+            "Catégorie CMF": st.column_config.TextColumn("Catégorie CMF", width="medium"),
+            "Éligible CEA": st.column_config.TextColumn("CEA (≥80%)", width="small"),
+            "VL (TND)": st.column_config.NumberColumn("💰 VL (TND)", format="%.3f TND", width="small"),
+            "Perf 1 an %": st.column_config.NumberColumn("📈 Perf. 1 an", format="%+.2f %%", width="small"),
+            "Perf 3 ans %": st.column_config.NumberColumn("📊 Perf. 3 ans", format="%+.2f %%", width="small"),
             "MAJ": st.column_config.TextColumn("Date VL", width="small"),
         },
     )
