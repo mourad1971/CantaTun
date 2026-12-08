@@ -1356,8 +1356,11 @@ elif page == "Accueil":
 
     exclure_us = {"NVDA", "KO", "JPM", "AAPL", "MSFT", "GOOGL", "AMZN", "TSLA", "META"}
     bvmt_only = st.toggle("🏛️ Afficher uniquement les valeurs cotées à la BVMT (Tunis)", value=True)
-    active_tickers = [t for t in tickers if t.upper() not in exclure_us] if bvmt_only else tickers
+    indices_excl = {"PX1", "PX2", "TUNINDEX", "TUNINDEX20"}
+    active_tickers = [t for t in tickers if t.upper() not in exclure_us and t.upper() not in indices_excl] if bvmt_only else [t for t in tickers if t.upper() not in indices_excl]
     df_summary = get_market_summary(active_tickers)
+    if bvmt_only and not df_summary.empty and "Valeur" in df_summary.columns:
+        active_tickers = sorted(df_summary["Valeur"].astype(str).unique().tolist())
     col1, col2, col3, col4 = st.columns(4)
     _nb_act = len(df_summary) if not df_summary.empty else len([x for x in active_tickers if str(x).upper() not in ("PX1", "PX2", "TUNINDEX", "TUNINDEX20")])
     try:
