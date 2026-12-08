@@ -1324,6 +1324,20 @@ if st.session_state.get("_prev_nav_page") != page:
         height=0,
     )
 
+if user_role in ("admin", "moderator"):
+    try:
+        import bvmt_guardrails as _bg_sys
+        _pend_df = _bg_sys.get_pending_anomalies("data/bvmt.db")
+        if not _pend_df.empty:
+            _tk_list = ", ".join([f"{r['ticker']} ({r['pct_change']:+.2f}%)" for _, r in _pend_df.iterrows()])
+            _c_al1, _c_al2 = st.columns([4, 1])
+            _c_al1.error(f"🚨 ALERTE SYSTÈME BVMT (±6,10 %) : {len(_pend_df)} valeur(s) bloquée(s) en quarantaine — {_tk_list}")
+            if _c_al2.button("🔍 Vérifier & Valider", key="btn_goto_quarantine", width="stretch"):
+                st.session_state["nav_radio"] = "Importation & Données"
+                st.rerun()
+    except Exception:
+        pass
+
 if page == "Messagerie":
     _msg_mod.render_messaging_page(int(current_user["id"]), str(current_user.get("full_name") or current_user.get("username") or "Utilisateur"), user_role)
 
@@ -1401,7 +1415,7 @@ elif page == "Accueil":
 
             fiche_ticker = st.selectbox("Recherche rapide BVMT :", options=sorted(active_tickers), key="accueil_fiche_ticker", placeholder="Ex: BIAT, SFBT...")
             clicked_btn = False
-            with st.popover(f"Grille complete des {len(active_tickers)} active_tickers BVMT"):
+            with st.popover(f"📋 Grille complète des {len(active_tickers)} tickers BVMT"):
                 cols = st.columns(6)
                 for idx, tk in enumerate(sorted(active_tickers)):
                     if cols[idx % 6].button(tk, key=f"btn_tk_{tk}", width="stretch"):
