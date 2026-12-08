@@ -6,25 +6,57 @@ import portfolio
 def render_opcvm_universe(db_path="data/bvmt.db"):
     st.subheader("🏦 Référentiel Complet des OPCVM Tunisiens (SICAV & FCP)")
     con = sqlite3.connect(db_path)
-    df = pd.read_sql("SELECT code AS ISIN, name AS Fonds, manager AS Gestionnaire, cmf_category AS [Catégorie CMF], cea_eligible, vl AS [VL (TND)], perf_1y AS [Perf 1 an %], perf_3y AS [Perf 3 ans %], date AS MAJ FROM opcvm WHERE date = (SELECT MAX(date) FROM opcvm) ORDER BY perf_1y DESC", con)
+    q_sql = '''SELECT o.code AS ISIN, o.name AS Fonds, o.manager AS Gestionnaire,
+                      o.cmf_category AS [Cat?gorie CMF], o.cea_eligible,
+                      o.vl AS [VL (TND)], o.perf_1y AS [Perf 1 an %],
+                      o.perf_3y AS [Perf 3 ans %], o.date AS MAJ
+               FROM opcvm o
+               WHERE o.vl IS NOT NULL
+                 AND o.date = (SELECT MAX(o2.date) FROM opcvm o2 WHERE o2.code = o.code AND o2.vl IS NOT NULL)
+               ORDER BY o.perf_1y DESC'''
+    df = pd.read_sql(q_sql, con)
     con.close()
     if df.empty:
-        st.info("Aucune donnée OPCVM disponible."); return
+        st.info("Aucune donn?e OPCVM disponible."); return
+
+    k1, k2, k3, k4 = st.columns(4)
+    nb_cea = int((df["cea_eligible"] == 1).sum())
+    best_p1 = df["Perf 1 an %"].dropna().max() if df["Perf 1 an %"].notna().any() else 0.0
+    k1.metric("Fonds suivis (ISIN)", f"{len(df)}")
+    k2.metric("?ligibles CEA (? 80 %)", f"{nb_cea} fonds", f"{nb_cea*100//max(len(df),1)} % du march?")
+    k3.metric("Meilleure Perf. 1 an", f"{best_p1:+.2f} %")
+    k4.metric("Derni?re VL officielle", f"{df['MAJ'].max()}")
+
     c1, c2, c3 = st.columns([2, 1.5, 2])
-    cats = ["Toutes"] + sorted(df["Catégorie CMF"].dropna().unique().tolist())
-    sel_cat = c1.selectbox("Classification CMF", cats, key="opcvm_cat_f")
-    only_cea = c2.checkbox("✅ Éligibles CEA (≥ 80 % Actions)", value=False, key="opcvm_cea_f")
-    q_txt = c3.text_input("Rechercher (Nom, ISIN, Gestionnaire)", "", key="opcvm_q_f").strip().lower()
+    cats = ["Toutes"] + sorted(df["Cat?gorie CMF"].dropna().unique().tolist())
+    sel_cat = c1.selectbox("Classification CMF", cats, key="opcv_cat_f")
+    only_cea = c2.checkbox("? ?ligibles CEA (? 80 % Actions)", value=False, key="opcv_cea_f")
+    q_txt = c3.text_input("Rechercher (Nom, ISIN, Gestionnaire)", "", key="opcv_q_f").strip().lower()
     sub = df.copy()
-    if sel_cat != "Toutes": sub = sub[sub["Catégorie CMF"] == sel_cat]
+    if sel_cat != "Toutes": sub = sub[sub["Cat?gorie CMF"] == sel_cat]
     if only_cea: sub = sub[sub["cea_eligible"] == 1]
     if q_txt: sub = sub[sub.apply(lambda r: q_txt in f"{r['ISIN']} {r['Fonds']} {r['Gestionnaire']}".lower(), axis=1)]
-    sub["Éligible CEA"] = sub["cea_eligible"].apply(lambda x: "✅ Oui (≥80%)" if x == 1 else "—")
-    disp = sub[["ISIN", "Fonds", "Gestionnaire", "Catégorie CMF", "Éligible CEA", "VL (TND)", "Perf 1 an %", "Perf 3 ans %", "MAJ"]].copy()
-    for c in ["VL (TND)", "Perf 1 an %", "Perf 3 ans %"]:
-        disp[c] = disp[c].apply(lambda v: f"{v:,.3f}" if c == "VL (TND)" and pd.notnull(v) else (f"{v:+.2f}%" if pd.notnull(v) else "—"))
-    st.caption(f"**{len(disp)} fonds affichés** sur {len(df)} | Source : Référentiel OPCVM Tunisie (VL actualisée au {df['MAJ'].iloc[0]})")
-    st.dataframe(disp, width="stretch", hide_index=True)
+
+    disp = sub.copy()
+    disp["?ligible CEA"] = disp["cea_eligible"].apply(lambda x: "? Oui (?80%)" if x == 1 else "?")
+    cols_show = ["ISIN", "Fonds", "Gestionnaire", "Cat?gorie CMF", "?ligible CEA", "VL (TND)", "Perf 1 an %", "Perf 3 ans %", "MAJ"]
+    st.caption(f"**{len(disp)} fonds affich?s** sur {len(df)} | Classement interactif par colonne (cliquez sur l'en-t?te pour trier)")
+    st.dataframe(
+        disp[cols_show],
+        width="stretch",
+        hide_index=True,
+        height=460,
+        column_config={
+            "ISIN": st.column_config.TextColumn("Code ISIN", width="small"),
+            "Fonds": st.column_config.TextColumn("D?nomination OPCVM", width="medium"),
+            "Cat?gorie CMF": st.column_config.TextColumn("Cat?gorie CMF", width="medium"),
+            "?ligible CEA": st.column_config.TextColumn("CEA (?80%)", width="small"),
+            "VL (TND)": st.column_config.NumberColumn("?? VL (TND)", format="%.3f TND", width="small"),
+            "Perf 1 an %": st.column_config.NumberColumn("?? Perf. 1 an", format="%+.2f %%", width="small"),
+            "Perf 3 ans %": st.column_config.NumberColumn("?? Perf. 3 ans", format="%+.2f %%", width="small"),
+            "MAJ": st.column_config.TextColumn("Date VL", width="small"),
+        },
+    )
     from opcvm_export import build_opcvm_excel
     from datetime import datetime as _dt
     c_ex1, c_ex2 = st.columns([1.3, 1.3])
