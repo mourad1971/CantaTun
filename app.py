@@ -103,7 +103,7 @@ def simulate_bvmt_trade(prix_achat: float, quantite: int, prix_vente_cible: floa
         "prix_point_mort": round(prix_point_mort, 3)
     }
 
-st.markdown("""<link rel="manifest" href="/app/static/mobile/manifest.json"><meta name="theme-color" content="#0f172a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="BVMT Pro">""", unsafe_allow_html=True)
+st.markdown("""<meta name="google" content="notranslate"><link rel="manifest" href="/app/static/manifest.json"><link rel="apple-touch-icon" href="/app/static/apple-touch-icon.png"><meta name="theme-color" content="#1e3a8a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="BTAQ.AI"><style>@media (max-width:768px){.block-container{padding:.6rem .5rem 2.5rem .5rem!important;}section[data-testid="stSidebar"]{width:80vw!important;max-width:300px!important;}h1{font-size:1.35rem!important;}h2,h3{font-size:1.12rem!important;}[data-testid="stMetricValue"]{font-size:1.3rem!important;}div[data-testid="stRadio"]>div{flex-wrap:wrap!important;gap:6px!important;}div[data-testid="stTabs"] [role="tablist"]{overflow-x:auto!important;flex-wrap:nowrap!important;}button[kind="secondary"],button[kind="primary"]{padding:0.35rem 0.5rem!important;font-size:0.82rem!important;}}</style><script>document.documentElement.setAttribute("translate","no");if("serviceWorker" in navigator){navigator.serviceWorker.register("/app/static/sw.js").catch(()=>{});}</script>""", unsafe_allow_html=True)
 st.markdown("<style>[data-testid=\"InputInstructions\"]{display:none !important;}</style>", unsafe_allow_html=True)
 import streamlit.components.v1 as _stc_af
 _stc_af.html("""<script>(function(){const d=window.parent.document;function cl(){d.querySelectorAll('form').forEach(f=>f.setAttribute('autocomplete','off'));d.querySelectorAll('input').forEach(i=>{if(!i.dataset.noaf){i.dataset.noaf='1';i.setAttribute('autocomplete','new-password');i.setAttribute('autocorrect','off');i.setAttribute('spellcheck','false');}});}cl();new MutationObserver(cl).observe(d.body,{childList:true,subtree:true});})();</script>""", height=0, width=0)
@@ -1391,32 +1391,25 @@ elif page == "Accueil":
             st.plotly_chart(fig_l, width='stretch', config={"displayModeBar": False})
 
     st.markdown("---")
-    with st.expander(f"📋 Annuaire & Fiches Boursières des {len(tickers)} valeurs disponibles", expanded=True):
-        if tickers:
+    with st.expander(f"📋 Annuaire & Fiches Boursières des {len(active_tickers)} valeurs disponibles", expanded=True):
+        if active_tickers:
             if "accueil_fiche_ticker" not in st.session_state:
-                st.session_state["accueil_fiche_ticker"] = "BIAT" if "BIAT" in tickers else sorted(tickers)
+                st.session_state["accueil_fiche_ticker"] = "BIAT" if "BIAT" in active_tickers else sorted(active_tickers)
 
+            fiche_ticker = st.selectbox("Recherche rapide BVMT :", options=sorted(active_tickers), key="accueil_fiche_ticker", placeholder="Ex: BIAT, SFBT...")
             clicked_btn = False
-            cols = st.columns(6)
-            for idx, tk in enumerate(sorted(tickers)):
-                if cols[idx % 6].button(f"📈 {tk}", key=f"btn_tk_{tk}", width='stretch'):
-                    st.session_state["accueil_fiche_ticker"] = tk
-                    clicked_btn = True
-
+            with st.popover(f"Grille complete des {len(active_tickers)} active_tickers BVMT"):
+                cols = st.columns(6)
+                for idx, tk in enumerate(sorted(active_tickers)):
+                    if cols[idx % 6].button(tk, key=f"btn_tk_{tk}", width="stretch"):
+                        st.session_state["accueil_fiche_ticker"] = tk
+                        clicked_btn = True
             st.markdown("---")
-            st.markdown('<div id="fiche-resultat"></div>', unsafe_allow_html=True)
-            st.markdown("#### 🔎 Fiche boursière détaillée de la valeur sélectionnée")
+            st.markdown("<div id=fiche-resultat></div>", unsafe_allow_html=True)
+            st.markdown("##### Fiche boursiere detaillee de la valeur selectionnee")
             if clicked_btn:
                 import streamlit.components.v1 as components
-                components.html(
-                    "<script>window.parent.document.getElementById('fiche-resultat').scrollIntoView({behavior: 'smooth', block: 'start'});</script>",
-                    height=0
-                )
-            fiche_ticker = st.selectbox(
-                "Cliquez sur un bouton ci-dessus ou choisissez une action dans la liste :",
-                options=sorted(tickers),
-                key="accueil_fiche_ticker"
-            )
+                components.html("<script>window.parent.document.getElementById('fiche-resultat').scrollIntoView({behavior:'smooth',block:'start'});</script>", height=0)
 
             if fiche_ticker:
                 conn_f = sqlite3.connect(os.path.join("data", "bvmt.db"))
@@ -1601,6 +1594,50 @@ elif page == "Marché & risque":
         _em1.metric('Délai de sortie (20% vol.)', f'{_jours_sortie:.1f} séances' if _jours_sortie < 100 else 'Illiquide', 'Liquide (≤1j)' if _jours_sortie <= 1.0 else ('Modéré' if _jours_sortie <= 5.0 else 'Risque blocage'))
         _em2.metric('Cours Break-Even (0% net)', f'{_px_be:.3f} TND', f'+{_be_ratio:.2f}% frais A/R')
         _em3.metric(f'Cible Prise de Profit (+{_obj_pct:.1f}% net)', f'{_px_net_obj:.3f} TND', f'+{((_px_net_obj/_px_ref - 1)*100 if _px_ref>0 else 0):.2f}% brut')
+
+    st.markdown("---")
+    with st.container(border=True):
+        st.subheader("\U0001f4e1 Radar d'anomalies & Activit\u00e9 inhabituelle (5 derni\u00e8res s\u00e9ances)")
+        try:
+            import risque_bvmt as _rb_rad
+            _anomalies = _rb_rad.radar_anomalies_bvmt(jours_recents=5)
+            if _anomalies:
+                _df_rad = pd.DataFrame(_anomalies)
+                _rc1, _rc2, _rc3 = st.columns(3)
+                _rc1.metric("Signaux d\u00e9tect\u00e9s (5j)", len(_df_rad))
+                _rc2.metric("Pics de volume (\u22652.5x)", int((_df_rad["rvol"] >= 2.5).sum()))
+                _rc3.metric("Variations atypiques (|Z|\u22652)", int((_df_rad["z_score"].abs() >= 2.0).sum()))
+                def _cat_anom(s):
+                    if "Pic volume" in s and "Variation" in s: return "\U0001f525\u26a1 Volume + Prix"
+                    if "Pic volume" in s: return "\U0001f525 Pic de volume"
+                    if "Variation" in s: return "\u26a1 Variation prix"
+                    return "\U0001f4a4 R\u00e9veil dormant"
+                _df_rad["Type"] = _df_rad["signaux"].apply(_cat_anom)
+                _fc1, _fc2 = st.columns([1.5, 1.5])
+                _sel_type = _fc1.selectbox("Type d'anomalie", ["Toutes les anomalies"] + sorted(_df_rad["Type"].unique().tolist()), key="rad_type_sel")
+                _sel_tks = _fc2.multiselect("Filtrer par valeur(s)", options=sorted(_df_rad["ticker"].unique().tolist()), default=[], placeholder="Toutes les valeurs...", key="rad_filter_tks")
+                if _sel_type != "Toutes les anomalies": _df_rad = _df_rad[_df_rad["Type"] == _sel_type]
+                if _sel_tks: _df_rad = _df_rad[_df_rad["ticker"].isin(_sel_tks)]
+                _df_rad = _df_rad.sort_values(["ticker", "date"], ascending=[True, False])
+                _df_show = pd.DataFrame({"Valeur": _df_rad["ticker"], "Soci\u00e9t\u00e9": _df_rad["nom"], "Type d'anomalie": _df_rad["Type"], "S\u00e9ance & Cours": _df_rad.apply(lambda r: f"{r['date']} | {r['cours']:.3f} TND ({r['var_pct']:+.2f}%)", axis=1), "Explication": _df_rad["signaux"]})
+                st.caption("\U0001f4a1 **L\u00e9gende :** \U0001f525 Volume \u2265 2.5x la moyenne 20j | \u26a1 Variation brutale (|Z| \u2265 2.0) | \U0001f4a4 R\u00e9veil d'un titre peu actif")
+                st.dataframe(
+                    _df_show,
+                    width="stretch",
+                    hide_index=True,
+                    height=min(420, 42 + 35 * len(_df_show)),
+                    column_config={
+                        "Valeur": st.column_config.TextColumn(width="small"),
+                        "Soci\u00e9t\u00e9": st.column_config.TextColumn(width="medium"),
+                        "Type d'anomalie": st.column_config.TextColumn(width="medium"),
+                        "S\u00e9ance & Cours": st.column_config.TextColumn(width="medium"),
+                        "Explication": st.column_config.TextColumn(width="large"),
+                    },
+                )
+            else:
+                st.info("Aucune anomalie significative de volume ou de prix d\u00e9tect\u00e9e sur les 5 derni\u00e8res s\u00e9ances.")
+        except Exception as _e_rad:
+            st.warning(f"Radar d'anomalies indisponible : {_e_rad}")
 
 elif page == "Statistiques Sectorielles":
     import sector_analytics
@@ -2244,6 +2281,7 @@ elif page in ("Admin_Clients", "Admin_Paiements", "Admin_Visiteurs", "Admin_Data
     _bo_mod.render_embedded_backoffice(_bo_map[page], current_user)
     if page == "Admin_Clients":
         st.markdown("---")
+        import institutional_org as _inst_adm
         _inst_adm.render_admin_org_billing(DB_PATH if "DB_PATH" in globals() else "data/bvmt.db")
 elif page == "Abonnement":
     if current_user and (str(current_user.get("role", "")).lower() in ("institutionnel", "admin") or str(current_user.get("username", "")).lower() == "instit.test@btaq.tn" or bool(current_user.get("org_id"))):
