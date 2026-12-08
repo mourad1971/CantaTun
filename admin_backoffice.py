@@ -141,8 +141,34 @@ if __name__ == "__main__":
         st.session_state["bo_user"] = None
         st.rerun()
 
+def render_quarantine_panel(current_user):
+    import bvmt_guardrails as _bg_q
+    st.markdown("### 🚨 Quarantaine & Anomalies BVMT (Plafond ±6,10 % / séance)")
+    st.caption("Toute variation séance-à-séance dépassant ±6,10 % est automatiquement bloquée lors des mises à jour et écartée des calculs.")
+    df_q = _bg_q.get_pending_anomalies("data/bvmt.db")
+    if df_q.empty:
+        st.success("✅ Aucune anomalie de cours en attente de validation manuelle.")
+        return
+    reviewer = str((current_user or {}).get("username") or (current_user or {}).get("full_name") or "Admin")
+    for _, row in df_q.iterrows():
+        aid = int(row["id"])
+        with st.container(border=True):
+            c1, c2, c3 = st.columns([3, 1, 1])
+            c1.markdown(f"**{row['ticker']}** — Séance `{row['session_date']}` | Précédent (`{row['prev_date']}`) : **{row['prev_close']:.3f} TND** → Candidat : **{row['candidate_close']:.3f} TND** (**{row['pct_change']:+.2f} %**) • Source : `{row['source']}`")
+            if c2.button("✅ Approuver", key=f"q_app_{aid}", width="stretch"):
+                _bg_q.approve_anomaly("data/bvmt.db", aid, reviewer)
+                st.cache_data.clear()
+                st.rerun()
+            if c3.button("❌ Rejeter", key=f"q_rej_{aid}", width="stretch"):
+                _bg_q.reject_anomaly("data/bvmt.db", aid, reviewer)
+                st.cache_data.clear()
+                st.rerun()
+
 def render_embedded_backoffice(bo_tab, current_user):
     user = current_user or {}
+    if "Importation" in str(bo_tab) or "Quarantaine" in str(bo_tab):
+        render_quarantine_panel(user)
+        st.divider()
     import sqlite3
     user_role = str((current_user or {}).get("role", "")).lower()
     bo_user = current_user or {}
