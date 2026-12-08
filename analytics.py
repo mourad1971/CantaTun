@@ -1,4 +1,5 @@
-﻿import streamlit as st
+import bvmt_guardrails as _bg
+import streamlit as st
 """Calculs : risque/rendement, indicateurs techniques, ratios fondamentaux."""
 import numpy as np
 import pandas as pd
@@ -19,13 +20,16 @@ def load_prices(ticker: str) -> pd.DataFrame:
     with db.get_conn() as conn:
         df = pd.read_sql("SELECT * FROM prices WHERE ticker=? ORDER BY date", conn,
                          params=(ticker,), parse_dates=["date"])
-    return df.set_index("date")
+    df = df.set_index("date")
+    if "close" in df.columns:
+        df["close"] = _bg.sanitize_close_series(df["close"], ticker=ticker)
+    return df
 
 
 @st.cache_data(ttl=300)
 def load_close_matrix(tickers: list[str]) -> pd.DataFrame:
     frames = {t: load_prices(t)["close"] for t in tickers}
-    return pd.DataFrame(frames).sort_index()
+    return _bg.sanitize_close_matrix(pd.DataFrame(frames).sort_index())
 
 
 @st.cache_data(ttl=300)
@@ -36,6 +40,7 @@ def load_financials() -> pd.DataFrame:
 
 # ---------- Risque / rendement ----------
 def returns(close: pd.Series) -> pd.Series:
+    close = _bg.sanitize_close_series(close, ticker=str(getattr(close, 'name', '')))
     return close.pct_change().dropna()
 
 
@@ -250,5 +255,4 @@ def detect_market_anomalies(prices: pd.DataFrame, companies: pd.DataFrame) -> pd
 
     res = res.sort_values(["Date", "_sev", "Ratio Vol/20j"], ascending=[False, False, False]).drop(columns=["_sev"])
     return res
-
 
