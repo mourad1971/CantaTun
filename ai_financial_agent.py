@@ -100,6 +100,14 @@ def _bridge_context(db_path: str, ticker: str) -> dict:
             conn.close()
     except (sqlite3.Error, ValueError):
         pass
+    try:
+        import bvmt_guardrails as _bg_c, sqlite3 as _sq
+        _c2 = _sq.connect(db_path, timeout=15)
+        _dft = pd.read_sql_query("SELECT ticker, date, close, volume FROM prices WHERE UPPER(ticker)=? ORDER BY date ASC", _c2, params=(str(ticker).upper(),))
+        _c2.close()
+        ctx["bvmt_trend"] = _bg_c.analyze_bvmt_cross_df(_dft, ticker=ticker)
+    except Exception:
+        pass
     return ctx
 
 
@@ -109,6 +117,8 @@ def _load_ai_knowledge_base(db_path: str = "data/bvmt.db"):
     try:
         comp = pd.read_sql_query("SELECT ticker, name, COALESCE(sector, 'Autres') AS sector FROM companies", conn)
         prices = pd.read_sql_query("SELECT ticker, date, close, volume FROM prices ORDER BY date ASC", conn)
+        import bvmt_guardrails as _bg_ia
+        if not prices.empty: prices["close"] = prices.groupby("ticker")["close"].transform(lambda s: _bg_ia.sanitize_close_series(s, ticker=str(prices.loc[s.index[0], "ticker"])))
         try:
             macros = {str(r[0]).lower(): r[2] for r in conn.execute("SELECT code, label, valeur FROM macro_benchmarks").fetchall()}
         except Exception as _e:
@@ -259,6 +269,17 @@ def _generate_ai_answer_core(prompt: str, df_kb: pd.DataFrame, macros: dict) -> 
 
     if "obligataire" in q_low and "cea" in q_low:
         return "### ⚖️ Arbitrage Fonds Obligataire vs FCP CEA (Sensibilité TMM / BCT)\n\n- **Fonds Obligataire :** En cas de **hausse du TMM / taux directeur BCT (7,00 %)**, le prix des obligations à taux fixe subit une **pression baissière (sensibilité taux)**.\n- **FCP CEA (≥ 80 % actions BVMT) :** Plus volatil à court terme, mais offre sur 3 à 5 ans une **déduction fiscale IRPP** (blocage 5 ans) et un rendement réel supérieur à l'inflation (5,60 %)."
+    if any(k in q_low for k in ["golden cross", "death cross", "croisement", "moyenne mobile", "scanner"]):
+        try:
+            import bvmt_guardrails as _bg_sc
+            df_sc = _bg_sc.scan_recent_bvmt_crosses("data/bvmt.db", lookback=15)
+            if df_sc.empty:
+                return "### 📡 Scanner Golden Cross & Death Cross BVMT (15 dernières séances)\n\nAucun nouveau croisement **EMA 20 / EMA 50** (actions) ou **SMA 50 / SMA 200** (TUNINDEX) validé par les 3 verrous (`Volume > MM20`, `RSI(14)`, plafond `±6,10 %`)."
+            lignes = [f"- **{r['Date']} — {r['Valeur']} ({r['Signal']})** : Cours `{r['Cours (TND)']:.3f} TND` | RSI(14) : `{r['RSI(14)']}` | Volume : `{r['Volume']}` (MM20 : `{r['MM20 Vol']}`)" for _, r in df_sc.iterrows()]
+            return "### 📡 Scanner Golden Cross & Death Cross BVMT (15 dernières séances)\n\nSignaux filtrés par les 3 verrous réglementaires (**Volume > MM20**, **RSI(14) > 50 ou < 50**, et **Garde-fou BVMT ±6,10 %**) :\n\n" + "\n".join(lignes) + "\n\n*ℹ️ Indicateur de contexte de tendance à croiser avec la liquidité du titre (TUNINDEX20).* "
+        except Exception as _e:
+            return f"Erreur scanner Golden/Death Cross : {_e}"
+
     if df_kb.empty:
         return "La base de données de marché est actuellement vide. Veuillez lancer une synchronisation."
     # Priorite 1 : Analyse comparative & arbitrage OPCVM / FCP / CEA
