@@ -545,15 +545,72 @@ def _clean_pg_title(s):
 _pv_map = {"landing": "Accueil", "login": "Connexion", "register": "Inscription"}
 _cur_pg_title = _clean_pg_title(st.query_params.get("page") or st.session_state.get("main_mod_radio")) if st.session_state.get("auth_user") else _pv_map.get(st.session_state.get("public_view", "landing"), "Accueil")
 if not st.session_state.get("auth_user"):
-    # [FIXED F5] sid conserve pour restauration
-    if st.query_params.get("page") != _cur_pg_title:
-        st.query_params["page"] = _cur_pg_title
-_c_sb, _c_pg_ttl = st.columns([1.35, 6.65])
-with _c_pg_ttl:
-    _pg_title_slot = st.empty()
-    _pg_title_slot.markdown(f"<div style='padding-top:6px;font-size:17px;font-weight:800;color:#0B192C;'>📌 {_cur_pg_title}</div>", unsafe_allow_html=True)
-with _c_sb:
-  if st.button("☰ Menu latéral", key="cantatun_sb_toggle_main"):
+    st.markdown("""<style>
+    section[data-testid="stSidebar"],[data-testid="collapsedControl"],[data-testid="stExpandSidebarButton"],[data-testid="stSidebarCollapsedControl"]{display:none!important}
+    html{scroll-behavior:smooth}
+    .st-key-cantatun_vitrine_menu_btn,
+    div[data-testid="stElementContainer"]:has(.st-key-cantatun_vitrine_menu_btn){
+      position:fixed!important;top:14px!important;left:16px!important;z-index:999999!important;width:fit-content!important
+    }
+    div[data-testid="stVerticalBlock"]:has(.ct-vmenu-box):not(:has(div[data-testid="stHorizontalBlock"])){
+      position:fixed!important;top:60px!important;left:16px!important;width:275px!important;
+      max-height:80vh!important;overflow-y:auto!important;background:#0B192C!important;
+      border:1.5px solid #D4AF37!important;border-radius:12px!important;padding:14px!important;
+      z-index:999998!important;box-shadow:0 16px 38px rgba(0,0,0,.6)!important
+    }
+    div[data-testid="stVerticalBlock"]:has(.ct-vmenu-box):not(:has(div[data-testid="stHorizontalBlock"])) p{
+      color:#D4AF37!important;font-size:12px!important;margin-bottom:4px!important
+    }
+    div[data-testid="stVerticalBlock"]:has(.ct-vmenu-box):not(:has(div[data-testid="stHorizontalBlock"])) div[data-testid="stButton"]{
+      position:static!important;width:100%!important
+    }
+    </style>""", unsafe_allow_html=True)
+    if st.button("☰ Menu", key="cantatun_vitrine_menu_btn"):
+        st.session_state["vitrine_menu_open"] = not st.session_state.get("vitrine_menu_open", False)
+        st.rerun()
+    if st.session_state.get("vitrine_menu_open", False):
+        with st.container():
+            st.markdown('<div class="ct-vmenu-box"></div>', unsafe_allow_html=True)
+            st.markdown("**Accès Rapide & Outils**")
+            if st.button("🏠 Accueil Vitrine", key="vm_home", use_container_width=True):
+                st.session_state["vitrine_menu_open"] = False
+                st.session_state["public_view"] = "landing"
+                st.session_state["vitrine_scroll_to"] = "sec-hero"
+                st.rerun()
+            if st.button("🧮 Simulateur CEA", key="vm_cea", use_container_width=True):
+                st.session_state["vitrine_menu_open"] = False
+                st.session_state["public_view"] = "sim_cea"
+                st.rerun()
+            if st.button("👤 Créer un compte", key="vm_reg", type="primary", use_container_width=True):
+                st.session_state["vitrine_menu_open"] = False
+                st.session_state["public_view"] = "register"
+                st.rerun()
+            if st.button("🔒 Connexion", key="vm_log", use_container_width=True):
+                st.session_state["vitrine_menu_open"] = False
+                st.session_state["public_view"] = "login"
+                st.rerun()
+            st.markdown('<hr style="margin:8px 0;border-color:rgba(255,255,255,.18)">', unsafe_allow_html=True)
+            st.markdown("**Navigation Vitrine**")
+            _v_sections = [
+                ("🏛 Accueil & Présentation", "sec-hero"),
+                ("⚙ Architecture & Piliers", "sec-piliers"),
+                ("📈 Palmarès IA BVMT", "sec-palmares"),
+                ("📊 Baromètre des OPCVM", "sec-opcvm"),
+                ("📰 À la Une", "sec-alaune"),
+                ("💎 Formules d'accès", "sec-offres"),
+                ("🤝 Partenaires & Contact", "sec-partenaires"),
+            ]
+            for _lbl, _sec_id in _v_sections:
+                if st.button(_lbl, key=f"vm_nav_{_sec_id}", use_container_width=True):
+                    st.session_state["vitrine_menu_open"] = False
+                    st.session_state["public_view"] = "landing"
+                    st.session_state["vitrine_scroll_to"] = _sec_id
+                    st.rerun()
+    _target_sec = st.session_state.pop("vitrine_scroll_to", None)
+    if _target_sec and st.session_state.get("public_view", "landing") == "landing":
+        import streamlit.components.v1 as _vcomp
+        _vcomp.html(f"<script>setTimeout(function(){{var el=window.parent.document.getElementById('{_target_sec}');if(el)el.scrollIntoView({{behavior:'smooth',block:'start'}});}},250);</script>", height=0)
+elif st.button("☰ Menu latéral", key="cantatun_sb_toggle_main"):
     import time as _t_sb
     st.components.v1.html(
         f"<!-- {_t_sb.time_ns()} -->" + """
@@ -939,7 +996,7 @@ if "auth_user" not in st.session_state or st.session_state["auth_user"] is None:
                 import importlib, captcha_security as _cap_sec; importlib.reload(_cap_sec)
                 _cap_user, _otp_code_in = _cap_sec.render_visual_captcha_widget()
                 import legal_footer; importlib.reload(legal_footer)
-                _consent = legal_footer.render_signup_consent()
+                _consent = legal_footer.render_legal_consent_box()
                 if st.form_submit_button("Créer mon compte sécurisé", type="primary", width='stretch'):
                     _otp_pending = bool(st.session_state.get("otp_hash")) and (st.session_state.get("otp_email") == reg_email.strip().lower())
                     _cap_ok, _cap_msg = (True, "OK") if _otp_pending else _cap_sec.verify_visual_captcha(_cap_user)
@@ -1162,6 +1219,7 @@ with st.sidebar:
     page = pages_map[selected_label]
     _real_pg = _clean_pg_title(selected_label)
     if st.query_params.get("page") != _real_pg: st.query_params["page"] = _real_pg
+    _pg_title_slot = st.empty()
     st.session_state["_last_qp_pg"] = _real_pg
     try:
         import visitor_analytics as _va_tr
