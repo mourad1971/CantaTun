@@ -545,7 +545,7 @@ def _clean_pg_title(s):
 _pv_map = {"landing": "Accueil", "login": "Connexion", "register": "Inscription"}
 _cur_pg_title = _clean_pg_title(st.query_params.get("page") or st.session_state.get("main_mod_radio")) if st.session_state.get("auth_user") else _pv_map.get(st.session_state.get("public_view", "landing"), "Accueil")
 if not st.session_state.get("auth_user"):
-    st.query_params.pop("sid", None)
+    # [FIXED F5] sid conserve pour restauration
     if st.query_params.get("page") != _cur_pg_title:
         st.query_params["page"] = _cur_pg_title
 _c_sb, _c_pg_ttl = st.columns([1.35, 6.65])
@@ -611,7 +611,7 @@ def _create_persistent_session(user_dict):
         _init_session_store()
         tok = _sec.token_urlsafe(24)
         _c = _sq_s.connect('data/bvmt.db')
-        _c.execute('DELETE FROM user_sessions WHERE created_at < ?', (_tm.time() - 86400,))
+        _c.execute('DELETE FROM user_sessions WHERE created_at < ?', (_tm.time() - 604800,))
         _c.execute('INSERT INTO user_sessions (token, user_id, created_at) VALUES (?, ?, ?)', (_hash_session_token(tok), int(user_dict['id']), _tm.time()))
         _c.commit(); _c.close()
         st.query_params['sid'] = tok
@@ -627,7 +627,7 @@ def _restore_persistent_session():
         _c = _sq_s.connect('data/bvmt.db')
         _c.row_factory = _sq_s.Row
         srow = _c.execute('SELECT user_id, created_at FROM user_sessions WHERE token = ?', (_hash_session_token(str(tok)),)).fetchone()
-        if srow and (_tm.time() - float(srow["created_at"])) < 1800:
+        if srow and (_tm.time() - float(srow["created_at"])) < 604800:
             _c.execute("UPDATE user_sessions SET created_at = ? WHERE token = ?", (_tm.time(), _hash_session_token(str(tok))))
             _c.commit()
             urow = _c.execute('SELECT * FROM users WHERE id = ? AND is_active = 1', (int(srow['user_id']),)).fetchone()
