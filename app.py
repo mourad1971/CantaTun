@@ -545,7 +545,7 @@ def _clean_pg_title(s):
 _pv_map = {"landing": "Accueil", "login": "Connexion", "register": "Inscription"}
 _cur_pg_title = _clean_pg_title(st.query_params.get("page") or st.session_state.get("main_mod_radio")) if st.session_state.get("auth_user") else _pv_map.get(st.session_state.get("public_view", "landing"), "Accueil")
 if not st.session_state.get("auth_user"):
-    st.query_params.pop("sid", None)
+    # [FIXED F5] sid conserve pour restauration
     if st.query_params.get("page") != _cur_pg_title:
         st.query_params["page"] = _cur_pg_title
 _c_sb, _c_pg_ttl = st.columns([1.35, 6.65])
@@ -611,7 +611,7 @@ def _create_persistent_session(user_dict):
         _init_session_store()
         tok = _sec.token_urlsafe(24)
         _c = _sq_s.connect('data/bvmt.db')
-        _c.execute('DELETE FROM user_sessions WHERE created_at < ?', (_tm.time() - 86400,))
+        _c.execute('DELETE FROM user_sessions WHERE created_at < ?', (_tm.time() - 604800,))
         _c.execute('INSERT INTO user_sessions (token, user_id, created_at) VALUES (?, ?, ?)', (_hash_session_token(tok), int(user_dict['id']), _tm.time()))
         _c.commit(); _c.close()
         st.query_params['sid'] = tok
@@ -627,7 +627,7 @@ def _restore_persistent_session():
         _c = _sq_s.connect('data/bvmt.db')
         _c.row_factory = _sq_s.Row
         srow = _c.execute('SELECT user_id, created_at FROM user_sessions WHERE token = ?', (_hash_session_token(str(tok)),)).fetchone()
-        if srow and (_tm.time() - float(srow["created_at"])) < 1800:
+        if srow and (_tm.time() - float(srow["created_at"])) < 604800:
             _c.execute("UPDATE user_sessions SET created_at = ? WHERE token = ?", (_tm.time(), _hash_session_token(str(tok))))
             _c.commit()
             urow = _c.execute('SELECT * FROM users WHERE id = ? AND is_active = 1', (int(srow['user_id']),)).fetchone()
@@ -985,6 +985,7 @@ if "auth_user" not in st.session_state or st.session_state["auth_user"] is None:
                                     st.session_state["auth_user"] = _u_obj
                                     _create_persistent_session(_u_obj)
                                     st.rerun()
+                                    import account_recovery as _ar_fp; _ar_fp.render_forgot_password_box()
                                 else:
                                     st.session_state["public_view"] = "login"
                                     st.warning("⚠️ Profil enregistré en base, mais l'ouverture automatique de session a échoué (compte inactif ou verrouillé). Veuillez vous connecter ci-dessous.")
@@ -1007,7 +1008,7 @@ if "auth_user" not in st.session_state or st.session_state["auth_user"] is None:
         with col_l2:
             st.markdown("## 🔐 Connexion à votre espace")
             with st.form("login_form"):
-                u_in = st.text_input("Identifiant", placeholder="Votre identifiant")
+                u_in = st.text_input("Identifiant, E-mail ou T\u00e9l\u00e9phone", placeholder="Utilisateur, e-mail ou t\u00e9l\u00e9phone")
                 p_in = st.text_input("Mot de passe", type="password")
                 if st.form_submit_button("Se connecter", type="primary", width='stretch'):
                     user_obj = auth_manager.authenticate_user(u_in, p_in)
@@ -1128,14 +1129,13 @@ with st.sidebar:
     _msg_label: "Messagerie",
         "🤖 IA Analytique & Prévisionnelle": "IA Prévisionnelle",
         "💳 Abonnement & Paiement": "Abonnement",
-    "👤 Mon Compte": "Mon Compte",
     **({"👥 Gestion Équipe & Clients": "Admin_Clients", "💳 Abonnements & Messagerie": "Admin_Paiements", "📊 Suivi des Internautes": "Admin_Visiteurs", "⚙️ Administration & Données": "Admin_Data", "💾 Sauvegardes (PC / Cloud / USB)": "Admin_Backup", "🛡️ Sécurité & Anti-Brute Force": "Admin_Securite"} if str((current_user or {}).get("role", "")).lower() == "admin" else {})
     }
     _ROLE_ALLOWED = {
         'admin': None,
-        'moderator': ['Accueil', 'Marché & risque', 'Statistiques Sectorielles', 'OPCVM & SICAV', 'Point de Presse & Actualité', 'Alertes & Exports PDF/Excel', 'Agent IA Financier', 'Alertes & Exports PDF/Excel', 'Agent IA Financier', 'Académie Finance CFA', 'Analyse technique', 'Comparaison', 'Analyse fondamentale', 'Screening', 'Portefeuille', 'IA Prévisionnelle', 'Import des données', 'Compte Virtuel', 'Messagerie', 'Abonnement', 'Mon Compte'],
-        'pro': ['Accueil', 'Marché & risque', 'Statistiques Sectorielles', 'OPCVM & SICAV', 'Point de Presse & Actualité', 'Alertes & Exports PDF/Excel', 'Agent IA Financier', 'Académie Finance CFA', 'Analyse technique', 'Comparaison', 'Analyse fondamentale', 'Screening', 'Portefeuille', 'IA Prévisionnelle', 'Compte Virtuel', 'Messagerie', 'Abonnement', 'Mon Compte'],
-        'free': ['Accueil', 'Marché & risque', 'Statistiques Sectorielles', 'OPCVM & SICAV', 'Point de Presse & Actualité', 'Académie Finance CFA', 'Compte Virtuel', 'Messagerie', 'Abonnement', 'Mon Compte']
+        'moderator': ['Accueil', 'Marché & risque', 'Statistiques Sectorielles', 'OPCVM & SICAV', 'Point de Presse & Actualité', 'Alertes & Exports PDF/Excel', 'Agent IA Financier', 'Alertes & Exports PDF/Excel', 'Agent IA Financier', 'Académie Finance CFA', 'Analyse technique', 'Comparaison', 'Analyse fondamentale', 'Screening', 'Portefeuille', 'IA Prévisionnelle', 'Import des données', 'Compte Virtuel', 'Messagerie', 'Abonnement'],
+        'pro': ['Accueil', 'Marché & risque', 'Statistiques Sectorielles', 'OPCVM & SICAV', 'Point de Presse & Actualité', 'Alertes & Exports PDF/Excel', 'Agent IA Financier', 'Académie Finance CFA', 'Analyse technique', 'Comparaison', 'Analyse fondamentale', 'Screening', 'Portefeuille', 'IA Prévisionnelle', 'Compte Virtuel', 'Messagerie', 'Abonnement'],
+        'free': ['Accueil', 'Marché & risque', 'Statistiques Sectorielles', 'OPCVM & SICAV', 'Point de Presse & Actualité', 'Académie Finance CFA', 'Compte Virtuel', 'Messagerie', 'Abonnement']
     }
     _allow = _ROLE_ALLOWED.get(user_role)
     if _allow is not None:
@@ -1146,10 +1146,7 @@ with st.sidebar:
     if user_role == "admin":
         _adm_codes = {"Admin_Clients", "Admin_Paiements", "Admin_Visiteurs", "Admin_Data", "Admin_Backup", "Admin_Securite"}
         _qp_raw = st.query_params.get("page", "")
-        _is_home = _clean_pg_title(_qp_raw) in ("", "Accueil", "Accueil & Vue d'ensemble", "Connexion")
-        _in_mkt = any((_clean_pg_title(k) == _clean_pg_title(_qp_raw) or v == _qp_raw) and v not in _adm_codes for k, v in pages_map.items()) if not _is_home else False
-        if _is_home and "admin_space_switch" not in st.session_state:
-            st.session_state["admin_space_switch"] = "🛡️ Console Administration"
+        _in_mkt = any((_clean_pg_title(k) == _clean_pg_title(_qp_raw) or v == _qp_raw) and v not in _adm_codes for k, v in pages_map.items()) if _qp_raw else False
         _adm_mode = st.radio("Espace :", ["🛡️ Console Administration", "📊 Espace Marché"], index=(1 if _in_mkt else 0), horizontal=True, label_visibility="collapsed", key="admin_space_switch")
         if _adm_mode == "🛡️ Console Administration":
             pages_map = {k: v for k, v in pages_map.items() if v in _adm_codes}
@@ -1175,7 +1172,7 @@ with st.sidebar:
     if st.session_state.get("_scroll_sig") != str(page):
         st.session_state["_scroll_sig"] = str(page)
         import time as _tm_sc
-        st.components.v1.html("<!-- " + str(_tm_sc.time_ns()) + " -->" + '''<script>try{var p=window.parent;function up(){p.scrollTo(0,0);var ta=p.document.querySelector("[data-testid=stChatInputTextArea]");if(ta&&p.document.activeElement===ta)ta.blur();p.document.querySelectorAll("div,section,main").forEach(function(e){if(!e.closest("[data-testid=stSidebar]")&&e.scrollTop>0)e.scrollTop=0;});}[0,60,180,400,800,1300,1800].forEach(function(t){setTimeout(up,t);});}catch(e){}</script>''', height=0)
+        st.components.v1.html("<!-- " + str(_tm_sc.time_ns()) + " -->" + '''<script>try{var p=window.parent;function up(){p.scrollTo(0,0);var ta=p.document.querySelector("[data-testid=stChatInputTextArea]");if(ta)ta.blur();p.document.querySelectorAll("div,section,main").forEach(function(e){if(!e.closest("[data-testid=stSidebar]")&&e.scrollTop>0)e.scrollTop=0;});}[0,80,250,600].forEach(function(t){setTimeout(up,t);});if(!p._btaqPop){p._btaqPop=true;p.addEventListener("popstate",function(){p.location.reload();});}if(p.location.href!==p._btaqLastUrl){if(p._btaqLastUrl){p.history.pushState({},"",p.location.href);}p._btaqLastUrl=p.location.href;}}catch(e){}</script>''', height=0)
     st.divider()
 
 @st.cache_data(ttl=900)
@@ -2192,6 +2189,26 @@ elif page == "IA Prévisionnelle":
         fig.add_trace(go.Scatter(x=fx, y=[lp]+list(r['median_path']), mode="lines+markers", line=dict(color="#059669", width=2.5, dash="dash"), name="Projection Médiane IA"))
         fig.update_layout(title=dict(text=f"Projection Prévisionnelle IA - {r['ticker']} (J+{ai_hor}) séances)", y=0.97), xaxis_title="Séances (0 = Dernière clôture)", yaxis_title="Cours (TND)", height=430, template="plotly_white", margin=dict(l=20, r=20, t=105, b=30), legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0))
         st.plotly_chart(fig, width='stretch', config=dict(displayModeBar=False))
+        _c_arr = np.asarray(r.get("closes", []), dtype=float)
+        _lr = np.diff(np.log(np.maximum(_c_arr, 1e-6))) if len(_c_arr) > 1 else np.array([0.0])
+        _mu_l, _mu_s = float(np.mean(_lr[-min(120, len(_lr)):])), float(np.mean(_lr[-min(20, len(_lr)):]))
+        _mu_a = float(np.clip(0.60 * _mu_l + 0.40 * _mu_s, -0.0035, 0.0035)) * (len(_c_arr) / 40.0 if len(_c_arr) < 40 else 1.0)
+        _sig_d = (r["ann_vol_pct"] / 100.0) / np.sqrt(252.0)
+        _p16_end = float(r["p16_path"][-1]) if len(r.get("p16_path", [])) > 0 else r["target_median"]
+        _p84_end = float(r["p84_path"][-1]) if len(r.get("p84_path", [])) > 0 else r["target_median"]
+        _p05_end = float(r["p05_path"][-1]) if len(r.get("p05_path", [])) > 0 else r["target_median"]
+        _p95_end = float(r["p95_path"][-1]) if len(r.get("p95_path", [])) > 0 else r["target_median"]
+        with st.expander(f"\U0001f4d0 M\u00e9thodologie Quantitative & Application Chiffr\u00e9e sur {r['ticker']} (J+{ai_hor})", expanded=True):
+            st.markdown(
+                "**1. Formule du moteur pr\u00e9visionnel \u03b2TAQ.AI (Monte-Carlo MBG contraint BVMT \u00b16,09 %, 1 500 trajectoires, graine fixe `42`) :**\n"
+                "- **D\u00e9rive hybride amortie :** $\\mu_{\\text{adj}} = \\text{clip}\\big(0{,}60\\,\\mu_{120\\text{j}} + 0{,}40\\,\\mu_{20\\text{j}},\\; -0{,}35\\%,\\; +0{,}35\\%\\big)$\n"
+                "- **Dynamique journali\u00e8re born\u00e9e :** $P_t = P_{t-1} \\cdot \\exp\\Big(\\text{clip}\\big((\\mu_{\\text{adj}} - \\tfrac{1}{2}\\sigma_j^2) + \\sigma_j\\,\\varepsilon_t,\\; \\ln(0{,}9391),\\; \\ln(1{,}0609)\\big)\\Big)$\n"
+                "- **Score IA (/100) :** $0{,}30\\,S_{\\text{gain net}} + 0{,}25\\,S_{\\text{proba profit}} + 0{,}20\\,S_{\\text{liquidit\u00e9}} + 0{,}15\\,(0{,}6\\,S_{\\text{tendance}} + 0{,}4\\,S_{\\text{RSI}}) + 0{,}10\\,S_{\\text{volatilit\u00e9}}$\n\n"
+                f"**2. Application num\u00e9rique sur {r['ticker']} (Horizon J+{ai_hor} s\u00e9ances) :**\n"
+                f"- **Param\u00e8tres calibr\u00e9s :** Cours $P_0 = {r['last_price']:.3f}\\text{{ TND}}$ | $\\mu_{{120\\text{{j}}}} = {_mu_l*100:+.3f}\\%/\\text{{j}}$, $\\mu_{{20\\text{{j}}}} = {_mu_s*100:+.3f}\\%/\\text{{j}} \\Rightarrow \\mu_{{\\text{{adj}}}} = {_mu_a*100:+.3f}\\%/\\text{{j}}$ | Volatilit\u00e9 $\\sigma_j = {_sig_d*100:.2f}\\%/\\text{{j}}$ ({r['ann_vol_pct']:.1f} %/an)\n"
+                f"- **Contexte technique & liquidit\u00e9 :** MM20 = `{r['mm20']:.3f} TND` | MM50 = `{r['mm50']:.3f} TND` | RSI(14) = `{r['rsi_14']:.1f}` | Liquidit\u00e9 = `{r['liq_grade']}`\n"
+                f"- **R\u00e9sultats \u00e0 J+{ai_hor} :** Cible m\u00e9diane $P_{{50\\%}} = {r['target_median']:.3f}\\text{{ TND}}$ (`{r['expected_move_pct']:+.2f} %` brut, `{r['net_move_pct']:+.2f} %` net apr\u00e8s ~1,85 % de frais BVMT) | Intervalle probable 68 % : `[{_p16_end:.3f} ; {_p84_end:.3f}] TND` | Intervalle 90 % : `[{_p05_end:.3f} ; {_p95_end:.3f}] TND` | Proba hausse : `{r['prob_up']:.1f} %` (profit net : `{r['prob_net_profit']:.1f} %`)."
+            )
     else:
         st.warning("Historique insuffisant pour la modélisation prévisionnelle sur ce titre.")
 
@@ -2228,21 +2245,6 @@ elif page in ("Admin_Clients", "Admin_Paiements", "Admin_Visiteurs", "Admin_Data
     if page == "Admin_Clients":
         st.markdown("---")
         _inst_adm.render_admin_org_billing(DB_PATH if "DB_PATH" in globals() else "data/bvmt.db")
-elif page == "Mon Compte":
-    import importlib as _imp_ua, user_account as _ua_mod
-    _imp_ua.reload(_ua_mod)
-    def _after_self_delete():
-        _clear_persistent_session()
-        st.session_state["auth_user"] = None
-        st.session_state["public_view"] = "landing"
-        try:
-            st.query_params.clear()
-            st.query_params["page"] = "Accueil"
-        except Exception:
-            pass
-        st.rerun()
-    _ua_mod.render_mon_compte(current_user, globals().get("db_path", "data/bvmt.db"), on_deleted=_after_self_delete)
-
 elif page == "Abonnement":
     if current_user and (str(current_user.get("role", "")).lower() in ("institutionnel", "admin") or str(current_user.get("username", "")).lower() == "instit.test@btaq.tn" or bool(current_user.get("org_id"))):
         import institutional_org as _inst_sub
@@ -2348,7 +2350,7 @@ elif page in ("Gestion Utilisateurs", "Import des données"):
 st.markdown("---")
 st.markdown(
     """
-    <div style="margin-top:26px; padding:18px 20px; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:12px;"><div style="text-align:center; font-size:13px; font-weight:800; color:#0B192C; letter-spacing:0.5px; margin-bottom:12px; text-transform:uppercase;">Espace Partenaires Institutionnels &amp; Sponsors Officiels (4 Emplacements Disponibles)</div><div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:14px; margin-bottom:18px;"><div style="background:#FFFFFF; border:1.5px dashed #CBD5E1; border-radius:10px; padding:16px 10px; text-align:center;"><div style="font-size:11px; font-weight:800; color:#D4AF37;">EMPLACEMENT 01</div><div style="font-size:13px; font-weight:700; color:#0B192C; margin:4px 0;">Banque Partenaire</div><div style="font-size:11px; color:#64748B;">Logo &amp; Lien Direct</div></div><div style="background:#FFFFFF; border:1.5px dashed #CBD5E1; border-radius:10px; padding:16px 10px; text-align:center;"><div style="font-size:11px; font-weight:800; color:#D4AF37;">EMPLACEMENT 02</div><div style="font-size:13px; font-weight:700; color:#0B192C; margin:4px 0;">Soci&eacute;t&eacute; de Gestion OPCVM</div><div style="font-size:11px; color:#64748B;">Mise en avant FCP / CEA</div></div><div style="background:#FFFFFF; border:1.5px dashed #CBD5E1; border-radius:10px; padding:16px 10px; text-align:center;"><div style="font-size:11px; font-weight:800; color:#D4AF37;">EMPLACEMENT 03</div><div style="font-size:13px; font-weight:700; color:#0B192C; margin:4px 0;">Interm&eacute;diaire en Bourse</div><div style="font-size:11px; color:#64748B;">Courtage &amp; Comptes Titres</div></div><div style="background:#FFFFFF; border:1.5px dashed #CBD5E1; border-radius:10px; padding:16px 10px; text-align:center;"><div style="font-size:11px; font-weight:800; color:#D4AF37;">EMPLACEMENT 04</div><div style="font-size:13px; font-weight:700; color:#0B192C; margin:4px 0;">Compagnie d&#39;Assurance</div><div style="font-size:11px; color:#64748B;">&Eacute;pargne &amp; Pr&eacute;voyance</div></div></div><div style="display:flex; justify-content:center; align-items:center; gap:14px; padding:10px 0; border-top:1px solid #E2E8F0;"><span style="font-size:12px; font-weight:700; color:#0B192C;">Suivez <span style="color:#D4AF37;">&#946;</span>TAQ<span style="color:#10B981;">.AI</span> :</span><a href="https://linkedin.com" target="_blank" title="LinkedIn BTAQ.AI" style="display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:50%; background:#0B192C; color:#FFFFFF; text-decoration:none; font-weight:800; font-size:13px;">in</a><a href="https://facebook.com" target="_blank" title="Facebook BTAQ.AI" style="display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:50%; background:#0B192C; color:#FFFFFF; text-decoration:none; font-weight:800; font-size:14px;">f</a><a href="https://instagram.com" target="_blank" title="Instagram BTAQ.AI" style="display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:50%; background:#0B192C; color:#FFFFFF; text-decoration:none; font-weight:700; font-size:11px;">IG</a><a href="https://x.com" target="_blank" title="X BTAQ.AI" style="display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:50%; background:#0B192C; color:#FFFFFF; text-decoration:none; font-weight:800; font-size:13px;">X</a><a href="mailto:contact@btaq.tn" title="Email contact@btaq.tn" style="display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:50%; background:#10B981; color:#FFFFFF; text-decoration:none; font-weight:800; font-size:13px;">@</a></div><div style="text-align:center; padding-top:10px; color:#475569; font-size:0.84rem;"><strong><span style="color:#D4AF37;">&#946;</span>TAQ<span style="color:#10B981;">.AI</span> &mdash; Bourse, Technologie &amp; Analyse Quantitative</strong><br><span style="font-size:0.78rem; color:#64748B;">&copy; 2026 &beta;TAQ.AI &mdash; Tous droits r&eacute;serv&eacute;s &bull; 01 Rue 13 Ao&ucirc;t 1956, Carthage Byrsa, 2025 Tunis &bull; <a href="https://btaq.tn" target="_blank" style="color:#0B192C; font-weight:600; text-decoration:none;">www.btaq.tn</a> &bull; contact@btaq.tn</span></div></div>
+    <div style="margin-top:26px; padding:18px 20px; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:12px;"><div style="text-align:center; font-size:13px; font-weight:800; color:#0B192C; letter-spacing:0.5px; margin-bottom:12px; text-transform:uppercase;">Espace Partenaires Institutionnels &amp; Sponsors Officiels (4 Emplacements Disponibles)</div><div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:14px; margin-bottom:18px;"><div style="background:#FFFFFF; border:1.5px dashed #CBD5E1; border-radius:10px; padding:16px 10px; text-align:center;"><div style="font-size:11px; font-weight:800; color:#D4AF37;">EMPLACEMENT 01</div><div style="font-size:13px; font-weight:700; color:#0B192C; margin:4px 0;">Banque Partenaire</div><div style="font-size:11px; color:#64748B;">Présentation institutionnelle</div></div><div style="background:#FFFFFF; border:1.5px dashed #CBD5E1; border-radius:10px; padding:16px 10px; text-align:center;"><div style="font-size:11px; font-weight:800; color:#D4AF37;">EMPLACEMENT 02</div><div style="font-size:13px; font-weight:700; color:#0B192C; margin:4px 0;">Soci&eacute;t&eacute; de Gestion OPCVM</div><div style="font-size:11px; color:#64748B;">Présentation institutionnelle</div></div><div style="background:#FFFFFF; border:1.5px dashed #CBD5E1; border-radius:10px; padding:16px 10px; text-align:center;"><div style="font-size:11px; font-weight:800; color:#D4AF37;">EMPLACEMENT 03</div><div style="font-size:13px; font-weight:700; color:#0B192C; margin:4px 0;">Interm&eacute;diaire en Bourse</div><div style="font-size:11px; color:#64748B;">Information institutionnelle</div></div><div style="background:#FFFFFF; border:1.5px dashed #CBD5E1; border-radius:10px; padding:16px 10px; text-align:center;"><div style="font-size:11px; font-weight:800; color:#D4AF37;">EMPLACEMENT 04</div><div style="font-size:13px; font-weight:700; color:#0B192C; margin:4px 0;">Compagnie d&#39;Assurance</div><div style="font-size:11px; color:#64748B;">&Eacute;pargne &amp; Pr&eacute;voyance</div></div></div><div style="display:flex; justify-content:center; align-items:center; gap:14px; padding:10px 0; border-top:1px solid #E2E8F0;"><span style="font-size:12px; font-weight:700; color:#0B192C;">Suivez <span style="color:#D4AF37;">&#946;</span>TAQ<span style="color:#10B981;">.AI</span> :</span><a href="https://linkedin.com" target="_blank" title="LinkedIn BTAQ.AI" style="display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:50%; background:#0B192C; color:#FFFFFF; text-decoration:none; font-weight:800; font-size:13px;">in</a><a href="https://facebook.com" target="_blank" title="Facebook BTAQ.AI" style="display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:50%; background:#0B192C; color:#FFFFFF; text-decoration:none; font-weight:800; font-size:14px;">f</a><a href="https://instagram.com" target="_blank" title="Instagram BTAQ.AI" style="display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:50%; background:#0B192C; color:#FFFFFF; text-decoration:none; font-weight:700; font-size:11px;">IG</a><a href="https://x.com" target="_blank" title="X BTAQ.AI" style="display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:50%; background:#0B192C; color:#FFFFFF; text-decoration:none; font-weight:800; font-size:13px;">X</a><a href="mailto:contact@btaq.tn" title="Email contact@btaq.tn" style="display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:50%; background:#10B981; color:#FFFFFF; text-decoration:none; font-weight:800; font-size:13px;">@</a></div><div style="text-align:center; padding-top:10px; color:#475569; font-size:0.84rem;"><strong><span style="color:#D4AF37;">&#946;</span>TAQ<span style="color:#10B981;">.AI</span> &mdash; Bourse, Technologie &amp; Analyse Quantitative</strong><br><span style="font-size:0.78rem; color:#64748B;">&copy; 2026 &beta;TAQ.AI &mdash; Tous droits r&eacute;serv&eacute;s &bull; 01 Rue 13 Ao&ucirc;t 1956, Carthage Byrsa, 2025 Tunis &bull; <a href="https://btaq.tn" target="_blank" style="color:#0B192C; font-weight:600; text-decoration:none;">www.btaq.tn</a> &bull; contact@btaq.tn</span></div></div>
         <span>Données de marché &amp; indices officiels (TUNINDEX / TUNINDEX20) · Outil d'aide à la décision, gestion de portefeuille &amp; recherche quantitative</span><br/>
     <style>
         header[data-testid="stHeader"] { background: transparent !important; visibility: visible !important; }
