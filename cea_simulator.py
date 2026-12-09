@@ -19,9 +19,6 @@ def calculer_irpp_tunisie_2026(revenu_imposable: float) -> float:
     return round(impot, 3)
 
 def render_public_cea_simulator():
-    if st.button("\u2b05\ufe0f Retour \u00e0 la vitrine BVMT", key="btn_back_cea"):
-        st.session_state["public_view"] = "landing"
-        st.rerun()
 
     st.markdown("""
     <div style="background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); padding: 20px 24px; border-radius: 12px; color: white; margin-bottom: 16px;">
