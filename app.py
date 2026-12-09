@@ -109,11 +109,59 @@ st.markdown("<style>[data-testid=\"InputInstructions\"]{display:none !important;
 import streamlit.components.v1 as _stc_af
 _stc_af.html("""<script>(function(){const d=window.parent.document;function cl(){d.querySelectorAll('form').forEach(f=>f.setAttribute('autocomplete','off'));d.querySelectorAll('input').forEach(i=>{if(!i.dataset.noaf){i.dataset.noaf='1';i.setAttribute('autocomplete','new-password');i.setAttribute('autocorrect','off');i.setAttribute('spellcheck','false');}});}cl();new MutationObserver(cl).observe(d.body,{childList:true,subtree:true});})();</script>""", height=0, width=0)
 st.set_page_config(
-    page_title="βTAQ.AI | Bourse, Technologie & Analyse Quantitative",
+    page_title="βTAQ.AI — Bourse de Tunis (BVMT), Simulateur CEA & OPCVM",
     page_icon="📈",
     layout="wide",
     initial_sidebar_state="auto"
 )
+
+import streamlit.components.v1 as _seo_comp
+_seo_comp.html("""<script>
+(function(){
+  try {
+    var d = window.parent.document;
+    var head = d.head || d.getElementsByTagName("head")[0];
+    function setMeta(attr, key, val) {
+      var el = d.querySelector("meta[" + attr + "='" + key + "']");
+      if (!el) { el = d.createElement("meta"); el.setAttribute(attr, key); head.appendChild(el); }
+      el.setAttribute("content", val);
+    }
+    setMeta("name", "google-site-verification", "-ZEsCdcFD7Sa7X4fFXy8pdSpSZ9E8j4gDnZ9gSLXEeU");
+    setMeta("name", "description", "Plateforme tunisienne d'analyse quantitative de la Bourse de Tunis (BVMT) : cotations TUNINDEX en direct, simulateur fiscal CEA Tunisie, classement des 108 OPCVM et optimisation de portefeuille Markowitz.");
+    setMeta("name", "keywords", "Bourse de Tunis, BVMT, TUNINDEX, TUNINDEX20, Simulateur CEA Tunisie, Compte Epargne en Actions, OPCVM Tunisie, SICAV, FCP, Markowitz, finance quantitative Tunisie, βTAQ.AI, btaq.tn");
+    setMeta("name", "robots", "index, follow, max-snippet:-1, max-image-preview:large");
+    setMeta("property", "og:type", "website");
+    setMeta("property", "og:site_name", "βTAQ.AI");
+    setMeta("property", "og:locale", "fr_TN");
+    setMeta("property", "og:url", "https://btaq.tn");
+    setMeta("property", "og:title", "βTAQ.AI — Bourse de Tunis (BVMT), Simulateur CEA & OPCVM");
+    setMeta("property", "og:description", "83 actions BVMT & 108 OPCVM : cotations en direct, simulateur fiscal CEA Tunisie, prévisions IA et gestion de portefeuille Markowitz.");
+    setMeta("property", "og:image", "https://btaq.tn");
+    setMeta("name", "twitter:card", "summary_large_image");
+    setMeta("name", "twitter:title", "βTAQ.AI — Bourse de Tunis (BVMT), Simulateur CEA & OPCVM");
+    setMeta("name", "twitter:description", "Analyse quantitative des marchés tunisiens (BVMT, TUNINDEX, OPCVM, Simulateur CEA).");
+    setMeta("name", "twitter:image", "https://btaq.tn");
+    if (!d.querySelector("link[rel='canonical']")) {
+      var lnk = d.createElement("link"); lnk.setAttribute("rel", "canonical"); lnk.setAttribute("href", "https://btaq.tn"); head.appendChild(lnk);
+    }
+    if (!d.getElementById("btaq-jsonld")) {
+      var sc = d.createElement("script"); sc.id = "btaq-jsonld"; sc.type = "application/ld+json";
+      sc.text = JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "βTAQ.AI",
+        "url": "https://btaq.tn",
+        "applicationCategory": "FinanceApplication",
+        "operatingSystem": "Web",
+        "inLanguage": "fr-TN",
+        "areaServed": {"@type": "Country", "name": "Tunisia"},
+        "description": "Plateforme tunisienne d'analyse quantitative de la Bourse de Tunis (BVMT), classement des OPCVM, simulateur fiscal Compte Épargne en Actions (CEA) et optimisation de portefeuille Markowitz."
+      });
+      head.appendChild(sc);
+    }
+  } catch(e) {}
+})();
+</script>""", height=0, width=0)
 st.markdown('<style>[data-testid="stHeader"] { display: none !important; height: 0 !important; }[data-testid="stAppViewContainer"] > .main { padding-top: 0 !important; }[data-testid="stDownloadButton"] button { background-color: #0B192C !important; color: #FFFFFF !important; border: 1.5px solid #D4AF37 !important; opacity: 1 !important; } [data-testid="stDownloadButton"] button * { color: #FFFFFF !important; opacity: 1 !important; font-weight: 700 !important; } [data-testid="stMainBlockContainer"], .block-container { padding-top: 1.85rem !important; margin-top: 0 !important; max-width: 100% !important; }[data-testid="stHorizontalBlock"] > [data-testid="stColumn"] [data-testid="stVerticalBlockBorderWrapper"] { min-height: 365px !important; height: 100% !important; display: flex !important; flex-direction: column !important; justify-content: space-between !important; }</style>', unsafe_allow_html=True)
 
 st.markdown('''
