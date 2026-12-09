@@ -1,3 +1,4 @@
+from bvmt_labels import fmt_tk as _fmt_tk
 from compliance_footer import render_pedagogical_notice as _render_ped_notice
 import sqlite3
 from datetime import datetime
@@ -181,7 +182,7 @@ def render_virtual_account_page(user_id: int, tickers_list: list):
     st.markdown("### \U0001f6d2 Passage d'Ordre (Achat / Vente)")
     clean_tks = sorted([t for t in snap.keys() if t not in ("PX1", "PX20", "UNIM")])
     o1, o2, o3, o4 = st.columns([1.3, 1, 1, 1.2])
-    sel_tk = o1.selectbox("Soci\u00e9t\u00e9 cot\u00e9e (valeurs actives)", clean_tks, key="vp_ord_tk")
+    sel_tk = o1.selectbox("Soci\u00e9t\u00e9 cot\u00e9e (valeurs actives)", clean_tks, key="vp_ord_tk", format_func=_fmt_tk)
     sel_side = o2.selectbox("Sens", ["ACHAT", "VENTE"], key="vp_ord_side")
     _real_px = float(snap.get(sel_tk, {}).get("close", 10.0))
     if st.session_state.get("_vp_prev_tk") != sel_tk:
@@ -214,7 +215,7 @@ def render_virtual_account_page(user_id: int, tickers_list: list):
         st.dataframe(pd.DataFrame(pos_rows)[disp_cols], width='stretch', hide_index=True)
 
         qv1, qv2, qv3 = st.columns([1.4, 1, 1.2])
-        sell_tk = qv1.selectbox("Vendre rapidement une ligne d\u00e9tenue", [p["Valeur"] for p in pos_rows], key="vp_qs_tk")
+        sell_tk = qv1.selectbox("Vendre rapidement une ligne d\u00e9tenue", [p["Valeur"] for p in pos_rows], key="vp_qs_tk", format_func=_fmt_tk)
         max_q = int(round(holdings[sell_tk]["qty"]))
         sell_q = qv2.number_input("Qt\u00e9 \u00e0 vendre", min_value=1, max_value=max(1, max_q), value=max(1, max_q), key="vp_qs_q")
         with qv3:
