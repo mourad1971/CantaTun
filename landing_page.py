@@ -36,16 +36,6 @@ def render_public_vitrine():
         unsafe_allow_html=True
     )
 
-    cta1, cta2, _ = st.columns([1.4, 1.4, 2.2])
-    if cta1.button("✨ Créer un compte gratuit (Free)", type="primary", width='stretch'):
-        st.session_state["public_view"] = "register"
-        st.rerun()
-    if cta2.button("🔑 Accéder à mon espace", width='stretch'):
-        st.session_state["public_view"] = "login"
-        st.rerun()
-
-    st.markdown("<div style='height:8px;'></div>", unsafe_allow_html=True)
-
     # === 2. ARCHITECTURE & PILIERS DE VALEUR (GRILLE 2x2 UNIFIEE) ===
     st.markdown('<div id=\"sec-piliers\" style=\"scroll-margin-top:64px;\"></div>', unsafe_allow_html=True)
     st.markdown("<div style='font-size:18.5px; font-weight:800; color:#1e3a8a; background-color:#f8fafc; border-left:4px solid #1e3a8a; padding:6px 12px; border-radius:0 6px 6px 0; line-height:1.3; margin-top:14px; margin-bottom:4px;'>💎 Architecture Analytique &amp; Piliers de Valeur</div>", unsafe_allow_html=True)
