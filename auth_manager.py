@@ -43,7 +43,19 @@ def verify_password(password: str, stored: str) -> bool:
         return False
 
 def init_auth_db(db_path: str = "data/bvmt.db"):
-    conn = sqlite3.connect(db_path)
+    import os, shutil
+    os.makedirs(os.path.dirname(db_path) or ".", exist_ok=True)
+    try:
+        conn = sqlite3.connect(db_path)
+        conn.execute("PRAGMA integrity_check").fetchone()
+    except sqlite3.DatabaseError:
+        try:
+            conn.close()
+        except Exception:
+            pass
+        if os.path.exists(db_path):
+            shutil.move(db_path, db_path + ".corrupt")
+        conn = sqlite3.connect(db_path)
     cur = conn.cursor()
     cur.execute("""
         CREATE TABLE IF NOT EXISTS users (
