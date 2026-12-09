@@ -1,3 +1,4 @@
+import importlib as _imp_bl, bvmt_labels as _bl; _imp_bl.reload(_bl); _fmt_tk=_bl.fmt_tk; _render_recap=_bl.render_ticker_recap
 import threading
 import db_security
 import hashlib as _hl_sec, re as _re_sec
@@ -544,73 +545,60 @@ def _clean_pg_title(s):
     return _re_pg.sub(r"\s*\(\d+\)$", "", s).strip() or "Accueil"
 _pv_map = {"landing": "Accueil", "login": "Connexion", "register": "Inscription"}
 _cur_pg_title = _clean_pg_title(st.query_params.get("page") or st.session_state.get("main_mod_radio")) if st.session_state.get("auth_user") else _pv_map.get(st.session_state.get("public_view", "landing"), "Accueil")
-if not st.session_state.get("auth_user"):
+if not st.session_state.get("auth_user") and not st.query_params.get("sid"):
     st.markdown("""<style>
-    section[data-testid="stSidebar"],[data-testid="collapsedControl"],[data-testid="stExpandSidebarButton"],[data-testid="stSidebarCollapsedControl"]{display:none!important}
-    html{scroll-behavior:smooth}
-    .st-key-cantatun_vitrine_menu_btn,
-    div[data-testid="stElementContainer"]:has(.st-key-cantatun_vitrine_menu_btn){
-      position:fixed!important;top:14px!important;left:16px!important;z-index:999999!important;width:fit-content!important
-    }
-    div[data-testid="stVerticalBlock"]:has(.ct-vmenu-box):not(:has(div[data-testid="stHorizontalBlock"])){
-      position:fixed!important;top:60px!important;left:16px!important;width:275px!important;
-      max-height:80vh!important;overflow-y:auto!important;background:#0B192C!important;
-      border:1.5px solid #D4AF37!important;border-radius:12px!important;padding:14px!important;
-      z-index:999998!important;box-shadow:0 16px 38px rgba(0,0,0,.6)!important
-    }
-    div[data-testid="stVerticalBlock"]:has(.ct-vmenu-box):not(:has(div[data-testid="stHorizontalBlock"])) p{
-      color:#D4AF37!important;font-size:12px!important;margin-bottom:4px!important
-    }
-    div[data-testid="stVerticalBlock"]:has(.ct-vmenu-box):not(:has(div[data-testid="stHorizontalBlock"])) div[data-testid="stButton"]{
-      position:static!important;width:100%!important
-    }
-    </style>""", unsafe_allow_html=True)
-    if st.button("☰ Menu", key="cantatun_vitrine_menu_btn"):
-        st.session_state["vitrine_menu_open"] = not st.session_state.get("vitrine_menu_open", False)
-        st.rerun()
-    if st.session_state.get("vitrine_menu_open", False):
-        with st.container():
-            st.markdown('<div class="ct-vmenu-box"></div>', unsafe_allow_html=True)
-            st.markdown("**Accès Rapide & Outils**")
-            if st.button("🏠 Accueil Vitrine", key="vm_home", use_container_width=True):
-                st.session_state["vitrine_menu_open"] = False
-                st.session_state["public_view"] = "landing"
-                st.session_state["vitrine_scroll_to"] = "sec-hero"
-                st.rerun()
-            if st.button("🧮 Simulateur CEA", key="vm_cea", use_container_width=True):
-                st.session_state["vitrine_menu_open"] = False
-                st.session_state["public_view"] = "sim_cea"
-                st.rerun()
-            if st.button("👤 Créer un compte", key="vm_reg", type="primary", use_container_width=True):
-                st.session_state["vitrine_menu_open"] = False
-                st.session_state["public_view"] = "register"
-                st.rerun()
-            if st.button("🔒 Connexion", key="vm_log", use_container_width=True):
-                st.session_state["vitrine_menu_open"] = False
-                st.session_state["public_view"] = "login"
-                st.rerun()
-            st.markdown('<hr style="margin:8px 0;border-color:rgba(255,255,255,.18)">', unsafe_allow_html=True)
-            st.markdown("**Navigation Vitrine**")
-            _v_sections = [
-                ("🏛 Accueil & Présentation", "sec-hero"),
-                ("⚙ Architecture & Piliers", "sec-piliers"),
-                ("📈 Palmarès IA BVMT", "sec-palmares"),
-                ("📊 Baromètre des OPCVM", "sec-opcvm"),
-                ("📰 À la Une", "sec-alaune"),
-                ("💎 Formules d'accès", "sec-offres"),
-                ("🤝 Partenaires & Contact", "sec-partenaires"),
-            ]
-            for _lbl, _sec_id in _v_sections:
-                if st.button(_lbl, key=f"vm_nav_{_sec_id}", use_container_width=True):
-                    st.session_state["vitrine_menu_open"] = False
-                    st.session_state["public_view"] = "landing"
-                    st.session_state["vitrine_scroll_to"] = _sec_id
-                    st.rerun()
-    _target_sec = st.session_state.pop("vitrine_scroll_to", None)
-    if _target_sec and st.session_state.get("public_view", "landing") == "landing":
-        import streamlit.components.v1 as _vcomp
-        _vcomp.html(f"<script>setTimeout(function(){{var el=window.parent.document.getElementById('{_target_sec}');if(el)el.scrollIntoView({{behavior:'smooth',block:'start'}});}},250);</script>", height=0)
-elif st.button("☰ Menu latéral", key="cantatun_sb_toggle_main"):
+        section[data-testid="stSidebar"],[data-testid="collapsedControl"],[data-testid="stExpandSidebarButton"],[data-testid="stSidebarCollapsedControl"]{display:none!important}
+        section[data-testid="stSidebar"],[data-testid="stSidebarCollapsedControl"]{display:none!important}div[data-testid="stAppViewContainer"] div.block-container{padding-top:1.2rem!important}div:has(> .ct-menu-anchor) ~ div:has(div[data-testid="stPopover"]) div[data-testid="stPopover"], div:has(.ct-menu-anchor) + div div[data-testid="stPopover"]{position:fixed!important;top:14px!important;left:16px!important;right:auto!important;bottom:auto!important;z-index:999999!important;width:fit-content!important}
+        div[data-testid="stPopover"] button,
+        div[data-testid="stPopover"] button > div{
+            background:rgba(255,255,255,0.15)!important;
+            background-color:rgba(255,255,255,0.15)!important;
+            backdrop-filter:blur(8px)!important;
+            -webkit-backdrop-filter:blur(8px)!important;
+        }
+        div[data-testid="stPopoverBody"],
+        div[data-testid="stPopoverBody"] > div{
+            background:rgba(255,255,255,0.45)!important;
+            background-color:rgba(255,255,255,0.45)!important;
+            backdrop-filter:blur(10px)!important;
+            -webkit-backdrop-filter:blur(10px)!important;
+        }
+        div[data-testid="stPopover"] > button,
+        div[data-testid="stPopover"] > button[data-testid="stPopoverButton"]{
+            background:rgba(255,255,255,0.12)!important;
+            backdrop-filter:blur(6px)!important;
+            -webkit-backdrop-filter:blur(6px)!important;
+            border:1.5px solid rgba(212,175,55,0.65)!important;
+            border-radius:10px!important;
+            font-weight:700!important;
+            padding:5px 12px!important;
+            box-shadow:0 2px 10px rgba(11,25,44,0.12)!important;
+        }
+        div[data-testid="stPopover"] > button:hover{
+            background:rgba(255,255,255,0.28)!important;
+            border-color:#D4AF37!important;
+        }
+        div:has(.ct-menu-anchor) + div div[data-testid="stPopover"] > button:hover{
+            border-color:#F5D061!important;color:#F5D061!important;
+        }
+        div[data-testid="stPopoverBody"]:not(:has(input)){
+            width:230px!important;min-width:230px!important;max-width:230px!important;
+        }
+        </style><div class="ct-menu-anchor" style="display:none;"></div>""", unsafe_allow_html=True)
+    with st.popover("☰ Menu"):
+        if st.button("📊 Vitrine BVMT", key="vm_vitrine", use_container_width=True):
+            st.session_state["public_view"] = "landing"
+            st.rerun()
+        if st.button("🧮 Simulateur CEA", key="vm_cea", use_container_width=True):
+            st.session_state["public_view"] = "sim_cea"
+            st.rerun()
+        if st.button("✨ Créer un compte", key="vm_reg", type="primary", use_container_width=True):
+            st.session_state["public_view"] = "register"
+            st.rerun()
+        if st.button("🔐 Se connecter", key="vm_log", use_container_width=True):
+            st.session_state["public_view"] = "login"
+            st.rerun()
+elif False:
     import time as _t_sb
     st.components.v1.html(
         f"<!-- {_t_sb.time_ns()} -->" + """
@@ -713,7 +701,7 @@ if "auth_user" not in st.session_state or st.session_state["auth_user"] is None:
         st.session_state["public_view"] = "landing"
 
     # Barre supérieure publique
-    top_c1, top_c2, top_c3 = st.columns([3, 1, 1])
+    top_c1, top_c2, top_c3 = st.columns([3.8, 0.2, 1.2])
     with top_c1:
         import datetime as _dt_hdr
         _now_tn = _dt_hdr.datetime.now()
@@ -736,17 +724,8 @@ if "auth_user" not in st.session_state or st.session_state["auth_user"] is None:
             <span style="background:#F8FAFC; color:#334155; border:1px solid #CBD5E1; padding:2px 9px; border-radius:6px;">🎓 Académie CFA</span>
         </div>
         ''', unsafe_allow_html=True)
-    with top_c2:
-        if st.session_state.get("public_view", "landing") != "landing":
-            if st.button("📊 Afficher la Vitrine BVMT", type="primary", width='stretch'):
-                st.session_state["public_view"] = "landing"
-                st.rerun()
-        else:
-            st.link_button("🏛️ Bourse de Tunis (Live)", "https://tunis-stockexchange.com/market-watch", type="primary", width='stretch')
     with top_c3:
-        if st.button("🧮 Simulateur CTO / CEA", type="primary", width='stretch'):
-            st.session_state["public_view"] = "sim_cea"
-            st.rerun()
+        st.link_button("🏛️ Bourse de Tunis (Live)", "https://tunis-stockexchange.com/market-watch", type="primary", width='stretch')
 
     st.markdown("---")
 
@@ -933,6 +912,7 @@ if "auth_user" not in st.session_state or st.session_state["auth_user"] is None:
             st.caption(f"\u23f1\ufe0f Derni\u00e8re synchronisation : {_sync_dt}  \u2022  \u2139\ufe0f Cotations en synchronisation diff\u00e9r\u00e9e de 10 \u00e0 15 minutes")
 
         import landing_page
+        import importlib; importlib.reload(landing_page)
         landing_page.render_public_vitrine()
         st.stop()
 
@@ -945,10 +925,6 @@ if "auth_user" not in st.session_state or st.session_state["auth_user"] is None:
         if "captcha_a" not in st.session_state or "captcha_b" not in st.session_state:
             st.session_state["captcha_a"] = random.randint(4, 19)
             st.session_state["captcha_b"] = random.randint(3, 15)
-
-        if st.button("⬅️ Retour à la page d'accueil"):
-            st.session_state["public_view"] = "landing"
-            st.rerun()
         col_r1, col_r2, col_r3 = st.columns([0.5, 2.0, 0.5])
         with col_r2:
             st.markdown("#### 📝 Créer un compte client (Particulier ou Société)")
@@ -1058,9 +1034,6 @@ if "auth_user" not in st.session_state or st.session_state["auth_user"] is None:
         st.stop()
 
     else:
-        if st.button("⬅️ Retour à la page d'accueil"):
-            st.session_state["public_view"] = "landing"
-            st.rerun()
         col_l1, col_l2, col_l3 = st.columns([1, 1.4, 1])
         with col_l2:
             st.markdown("## 🔐 Connexion à votre espace")
@@ -1098,19 +1071,14 @@ except Exception:
     pass
 user_role = current_user["role"] if current_user.get("role") in ("admin", "moderator", "pro", "free") else "free"
 ROLE_BADGES = {"admin": "🛡️ Administrateur", "moderator": "🛠️ Modérateur", "institutionnel": "🏛️ Institutionnel", "pro": "⭐ Abonné Pro", "free": "👤 Visiteur"}
-st.sidebar.success(f"**{current_user['full_name']}**\n\nRôle : {ROLE_BADGES.get(user_role, user_role)}")
-if st.sidebar.button("🚪 Déconnexion", width='stretch'):
-    _clear_persistent_session()
-    st.session_state["auth_user"] = None
-    st.session_state["public_view"] = "landing"
-    try:
-        st.query_params.clear()
-        st.query_params["page"] = "Accueil"
-    except Exception:
-        pass
-    st.rerun()
-st.sidebar.markdown("---")
-
+st.markdown("""<style><style>div[data-testid="stVerticalBlock"] > div:has(.ct-menu-anchor) + div{position:fixed!important;top:14px!important;left:16px!important;right:auto!important;bottom:auto!important;z-index:999999!important;width:fit-content!important}div[data-testid="stVerticalBlock"] > div:has(.ct-menu-anchor) + div div[data-testid="stPopover"] > button{border:1.5px solid rgba(212,175,55,0.75)!important;border-radius:10px!important;background:rgba(255,255,255,0.88)!important;backdrop-filter:blur(10px)!important;-webkit-backdrop-filter:blur(10px)!important;color:#0B192C!important;font-weight:700!important;padding:5px 12px!important;box-shadow:0 4px 14px rgba(11,25,44,0.16)!important}div:has(> div > .ct-menu-anchor) + div, div:has(> .ct-menu-anchor) + div, div:has(> div > div > .ct-menu-anchor) + div{position:fixed!important;top:14px!important;left:16px!important;right:auto!important;bottom:auto!important;z-index:999999!important;width:fit-content!important}div:has(> div > .ct-menu-anchor) + div button, div:has(> .ct-menu-anchor) + div button, div:has(> div > div > .ct-menu-anchor) + div button{border:1.5px solid rgba(212,175,55,0.75)!important;border-radius:10px!important;background:rgba(255,255,255,0.88)!important;backdrop-filter:blur(10px)!important;-webkit-backdrop-filter:blur(10px)!important;color:#0B192C!important;font-weight:700!important;padding:5px 12px!important;box-shadow:0 4px 14px rgba(11,25,44,0.16)!important}div[data-testid="stElementContainer"]:has(.ct-menu-anchor)+div[data-testid="stElementContainer"],div[data-testid="stElementContainer"]:has(.ct-menu-anchor)+div[data-testid="stElementContainer"] div[data-testid="stPopover"]{position:fixed!important;top:14px!important;left:16px!important;right:auto!important;bottom:auto!important;z-index:999999!important;width:fit-content!important}div[data-testid="stElementContainer"]:has(.ct-menu-anchor)+div[data-testid="stElementContainer"] div[data-testid="stPopover"]>button{border:1.5px solid rgba(212,175,55,0.75)!important;border-radius:10px!important;background:rgba(255,255,255,0.88)!important;backdrop-filter:blur(10px)!important;-webkit-backdrop-filter:blur(10px)!important;color:#0B192C!important;font-weight:700!important;padding:5px 12px!important;box-shadow:0 4px 14px rgba(11,25,44,0.16)!important}div[data-testid="stAppViewContainer"] :is(h1,h2,h3,h4):not(.main-header *),div[data-testid="stHeading"] :is(h1,h2,h3,h4,span,p),div[data-testid="stSubheader"],div[data-testid="stExpander"] summary p,div[data-testid="stMarkdownContainer"] > :is(h1,h2,h3,h4),table th,caption{color:#0B192C!important;font-weight:700!important}</style><style>div[data-testid="stAppViewContainer"] [data-testid="stWidgetLabel"] :is(p,span,label),div[data-testid="stAppViewContainer"] [data-testid="stExpander"] summary,div[data-testid="stAppViewContainer"] [data-testid="stExpander"] summary *,div[data-testid="stAppViewContainer"] [data-testid="stCaptionContainer"] p,div[data-testid="stAppViewContainer"] [data-testid="stMarkdownContainer"]:not(.main-header *) strong{color:#0B192C!important;font-weight:700!important}</style>
+section[data-testid="stSidebar"],[data-testid="collapsedControl"],[data-testid="stExpandSidebarButton"],[data-testid="stSidebarCollapsedControl"]{display:none!important}
+div:has(.ct-menu-anchor) + div div[data-testid="stPopover"], div:has(> .ct-menu-anchor) ~ div div[data-testid="stPopover"]:first-of-type{position:fixed!important;top:14px!important;left:16px!important;right:auto!important;bottom:auto!important;z-index:999999!important;width:fit-content!important}
+div[data-testid="stPopover"] button,div[data-testid="stPopover"] button > div{background:rgba(255,255,255,0.15)!important;backdrop-filter:blur(8px)!important;-webkit-backdrop-filter:blur(8px)!important}
+div[data-testid="stPopoverBody"],div[data-testid="stPopoverBody"] > div{background:rgba(255,255,255,0.65)!important;backdrop-filter:blur(12px)!important;-webkit-backdrop-filter:blur(12px)!important}
+div:has(> .ct-menu-anchor) ~ div div[data-testid="stPopover"] > button, div:has(.ct-menu-anchor) + div div[data-testid="stPopover"] > button{border:1.5px solid rgba(212,175,55,0.65)!important;border-radius:10px!important;font-weight:700!important;padding:5px 12px!important;background:rgba(255,255,255,0.88)!important;backdrop-filter:blur(10px)!important;-webkit-backdrop-filter:blur(10px)!important;color:#0B192C!important;box-shadow:0 4px 14px rgba(11,25,44,0.16)!important}
+div[data-testid="stPopoverBody"]:not(:has(input)){width:270px!important;min-width:270px!important;max-width:270px!important;max-height:82vh!important;overflow-y:auto!important}
+</style>""", unsafe_allow_html=True)
 def _is_bvmt_session_open() -> tuple[bool, str]:
     from datetime import datetime
     try:
@@ -1124,7 +1092,7 @@ def _is_bvmt_session_open() -> tuple[bool, str]:
 
 _bvmt_open, _tunis_time = _is_bvmt_session_open()
 if _bvmt_open:
-    _auto_live = st.sidebar.toggle("🟢 Séance BVMT · Auto-refresh 30s", value=True, key="bvmt_auto_refresh_30s")
+    _auto_live = False
     st.sidebar.caption(f"Heure Tunis : `{_tunis_time}` · Flux direct actif")
 
     @st.fragment(run_every=30)
@@ -1148,75 +1116,76 @@ if _bvmt_open:
     if _auto_live:
         _bvmt_live_ticker_pulse()
 else:
-    st.sidebar.caption(f"⚪ Séance BVMT clôturée (`{_tunis_time}` Tunis)")
-if user_role != "admin":
-    with st.sidebar.expander("🔐 Changer mon mot de passe"):
-        old_p = st.text_input("Mot de passe actuel", type="password", key="self_old_p")
-        new_p = st.text_input("Nouveau mot de passe", type="password", key="self_new_p")
-        if st.button("Valider le changement", key="btn_self_pwd", width='stretch'):
-            if not auth_manager.authenticate_user(current_user["username"], old_p):
-                st.error("Mot de passe actuel incorrect.")
-            else:
-                ok_c, msg_c = auth_manager.change_user_password(int(current_user["id"]), new_p)
-                if ok_c:
-                    st.success(msg_c)
-                else:
-                    st.error(msg_c)
-
-with st.sidebar:
-    st.markdown("### 🧭 Navigation")
+    pass
+import messaging as _msg_mod
+_unread_msg = _msg_mod.get_unread_count(int(current_user["id"]), user_role)
+_msg_label = f"\U0001f4e9 Messagerie ({_unread_msg})" if _unread_msg > 0 else "\U0001f4e9 Messagerie"
+pages_map = {
+    "🏠 Accueil & Vue d'ensemble": "Accueil",
+    "📈 Marché & risque": "Marché & risque",
+    "🏛️ Statistiques Sectorielles": "Statistiques Sectorielles",
+    "🏦 OPCVM & SICAV": "OPCVM & SICAV",
+    "📰 Point de Presse & Actualité": "Point de Presse & Actualité",
+    "🔔 Alertes & Exports PDF/Excel": "Alertes & Exports PDF/Excel",
+    "🤖 Agent IA Financier": "Agent IA Financier",
+    "🎓 Académie Finance CFA": "Académie Finance CFA",
+    "🕯️ Analyse technique": "Analyse technique",
+    "⚖️ Comparaison": "Comparaison",
+    "📑 Analyse fondamentale": "Analyse fondamentale",
+    "🔍 Screening": "Screening",
+    "💼 Portefeuille": "Portefeuille",
+"\U0001f3ae Compte Virtuel (CTO / CEA)": "Compte Virtuel",
+_msg_label: "Messagerie",
+    "🤖 IA Analytique & Prévisionnelle": "IA Prévisionnelle",
+    "\U0001f464 Mon Compte": "Mon_Compte", "💳 Abonnement & Paiement": "Abonnement",
+**({"👥 Gestion Équipe & Clients": "Admin_Clients", "💳 Abonnements & Messagerie": "Admin_Paiements", "📊 Suivi des Internautes": "Admin_Visiteurs", "⚙️ Administration & Données": "Admin_Data", "💾 Sauvegardes (PC / Cloud / USB)": "Admin_Backup", "🛡️ Sécurité & Anti-Brute Force": "Admin_Securite"} if str((current_user or {}).get("role", "")).lower() == "admin" else {})
+}
+_ROLE_ALLOWED = {
+    'admin': None,
+    'moderator': ['Accueil', 'Marché & risque', 'Statistiques Sectorielles', 'OPCVM & SICAV', 'Point de Presse & Actualité', 'Alertes & Exports PDF/Excel', 'Agent IA Financier', 'Alertes & Exports PDF/Excel', 'Agent IA Financier', 'Académie Finance CFA', 'Analyse technique', 'Comparaison', 'Analyse fondamentale', 'Screening', 'Portefeuille', 'IA Prévisionnelle', 'Import des données', 'Compte Virtuel', 'Messagerie', 'Mon_Compte', 'Abonnement'],
+    'pro': ['Accueil', 'Marché & risque', 'Statistiques Sectorielles', 'OPCVM & SICAV', 'Point de Presse & Actualité', 'Alertes & Exports PDF/Excel', 'Agent IA Financier', 'Académie Finance CFA', 'Analyse technique', 'Comparaison', 'Analyse fondamentale', 'Screening', 'Portefeuille', 'IA Prévisionnelle', 'Compte Virtuel', 'Messagerie', 'Mon_Compte', 'Abonnement'],
+    'free': ['Accueil', 'Marché & risque', 'Statistiques Sectorielles', 'OPCVM & SICAV', 'Point de Presse & Actualité', 'Académie Finance CFA', 'Compte Virtuel', 'Messagerie', 'Mon_Compte', 'Abonnement']
+}
+_allow = _ROLE_ALLOWED.get(user_role)
+if _allow is not None:
     import messaging as _msg_mod
     _unread_msg = _msg_mod.get_unread_count(int(current_user["id"]), user_role)
     _msg_label = f"\U0001f4e9 Messagerie ({_unread_msg})" if _unread_msg > 0 else "\U0001f4e9 Messagerie"
-    pages_map = {
-        "🏠 Accueil & Vue d'ensemble": "Accueil",
-        "📈 Marché & risque": "Marché & risque",
-        "🏛️ Statistiques Sectorielles": "Statistiques Sectorielles",
-        "🏦 OPCVM & SICAV": "OPCVM & SICAV",
-        "📰 Point de Presse & Actualité": "Point de Presse & Actualité",
-        "🔔 Alertes & Exports PDF/Excel": "Alertes & Exports PDF/Excel",
-        "🤖 Agent IA Financier": "Agent IA Financier",
-        "🎓 Académie Finance CFA": "Académie Finance CFA",
-        "🕯️ Analyse technique": "Analyse technique",
-        "⚖️ Comparaison": "Comparaison",
-        "📑 Analyse fondamentale": "Analyse fondamentale",
-        "🔍 Screening": "Screening",
-        "💼 Portefeuille": "Portefeuille",
-    "\U0001f3ae Compte Virtuel (CTO / CEA)": "Compte Virtuel",
-    _msg_label: "Messagerie",
-        "🤖 IA Analytique & Prévisionnelle": "IA Prévisionnelle",
-        "💳 Abonnement & Paiement": "Abonnement",
-    **({"👥 Gestion Équipe & Clients": "Admin_Clients", "💳 Abonnements & Messagerie": "Admin_Paiements", "📊 Suivi des Internautes": "Admin_Visiteurs", "⚙️ Administration & Données": "Admin_Data", "💾 Sauvegardes (PC / Cloud / USB)": "Admin_Backup", "🛡️ Sécurité & Anti-Brute Force": "Admin_Securite"} if str((current_user or {}).get("role", "")).lower() == "admin" else {})
-    }
-    _ROLE_ALLOWED = {
-        'admin': None,
-        'moderator': ['Accueil', 'Marché & risque', 'Statistiques Sectorielles', 'OPCVM & SICAV', 'Point de Presse & Actualité', 'Alertes & Exports PDF/Excel', 'Agent IA Financier', 'Alertes & Exports PDF/Excel', 'Agent IA Financier', 'Académie Finance CFA', 'Analyse technique', 'Comparaison', 'Analyse fondamentale', 'Screening', 'Portefeuille', 'IA Prévisionnelle', 'Import des données', 'Compte Virtuel', 'Messagerie', 'Abonnement'],
-        'pro': ['Accueil', 'Marché & risque', 'Statistiques Sectorielles', 'OPCVM & SICAV', 'Point de Presse & Actualité', 'Alertes & Exports PDF/Excel', 'Agent IA Financier', 'Académie Finance CFA', 'Analyse technique', 'Comparaison', 'Analyse fondamentale', 'Screening', 'Portefeuille', 'IA Prévisionnelle', 'Compte Virtuel', 'Messagerie', 'Abonnement'],
-        'free': ['Accueil', 'Marché & risque', 'Statistiques Sectorielles', 'OPCVM & SICAV', 'Point de Presse & Actualité', 'Académie Finance CFA', 'Compte Virtuel', 'Messagerie', 'Abonnement']
-    }
-    _allow = _ROLE_ALLOWED.get(user_role)
-    if _allow is not None:
-        import messaging as _msg_mod
-        _unread_msg = _msg_mod.get_unread_count(int(current_user["id"]), user_role)
-        _msg_label = f"\U0001f4e9 Messagerie ({_unread_msg})" if _unread_msg > 0 else "\U0001f4e9 Messagerie"
-        pages_map = {k: v for k, v in pages_map.items() if v in _allow}
+    pages_map = {k: v for k, v in pages_map.items() if v in _allow}
+if user_role == "admin":
+    _adm_codes = {"Admin_Clients", "Admin_Paiements", "Admin_Visiteurs", "Admin_Data", "Admin_Backup", "Admin_Securite"}
+    _qp_raw = st.query_params.get("page", "")
+    _in_mkt = any((_clean_pg_title(k) == _clean_pg_title(_qp_raw) or v == _qp_raw) and v not in _adm_codes for k, v in pages_map.items()) if _qp_raw else False
+    _adm_opts = ["\U0001f6e1\ufe0f Console Administration", "\U0001f4ca Espace March\u00e9"]; _adm_mode = st.session_state.get("admin_space_switch", _adm_opts[1 if _in_mkt else 0])
+    if _adm_mode == "🛡️ Console Administration":
+        pages_map = {k: v for k, v in pages_map.items() if v in _adm_codes}
+    else:
+        pages_map = {k: v for k, v in pages_map.items() if v not in _adm_codes}
+_qp_pg = _clean_pg_title(st.query_params.get("page", ""))
+_opts_pg = list(pages_map.keys())
+_def_idx = next((idx for idx, k in enumerate(_opts_pg) if _clean_pg_title(k) == _qp_pg or pages_map.get(k) == st.query_params.get("page", "")), 0)
+if st.query_params.get("page") and st.session_state.get("_last_qp_pg") != _qp_pg:
+    _lbl_u = next((k for k in _opts_pg if _clean_pg_title(k) == _qp_pg or pages_map.get(k) == st.query_params.get("page", "")), None)
+    if _lbl_u: st.session_state["main_mod_radio"] = _lbl_u
+if st.session_state.get("main_mod_radio") not in _opts_pg:
+    st.session_state["main_mod_radio"] = _opts_pg[_def_idx]
+selected_label = st.session_state["main_mod_radio"]
+page = pages_map[selected_label]
+st.markdown("<div class=\"ct-menu-anchor\" style=\"display:none;\"></div>", unsafe_allow_html=True)
+st.components.v1.html("""<script>(function(){function pin(){const btns=Array.from(window.parent.document.querySelectorAll("button"));const b=btns.find(x=>x.innerText&&x.innerText.includes("Menu")&&x.closest("[data-testid=stPopover]"));if(!b)return;const pop=b.closest("[data-testid=stPopover]");pop.style.cssText="position:fixed!important;top:14px!important;left:16px!important;z-index:999999!important;width:fit-content!important;";b.style.cssText="border:1.5px solid rgba(212,175,55,0.75)!important;border-radius:10px!important;background:rgba(255,255,255,0.88)!important;backdrop-filter:blur(10px)!important;-webkit-backdrop-filter:blur(10px)!important;color:#0B192C!important;font-weight:700!important;padding:5px 12px!important;box-shadow:0 4px 14px rgba(11,25,44,0.16)!important;";}pin();setInterval(pin,400);})();</script>""", height=0, width=0)
+with st.popover("\u2630 Menu"):
+    st.markdown(f"**\U0001f464 {current_user['full_name']}** · {ROLE_BADGES.get(user_role, user_role)}")
     if user_role == "admin":
-        _adm_codes = {"Admin_Clients", "Admin_Paiements", "Admin_Visiteurs", "Admin_Data", "Admin_Backup", "Admin_Securite"}
-        _qp_raw = st.query_params.get("page", "")
-        _in_mkt = any((_clean_pg_title(k) == _clean_pg_title(_qp_raw) or v == _qp_raw) and v not in _adm_codes for k, v in pages_map.items()) if _qp_raw else False
-        _adm_mode = st.radio("Espace :", ["🛡️ Console Administration", "📊 Espace Marché"], index=(1 if _in_mkt else 0), horizontal=True, label_visibility="collapsed", key="admin_space_switch")
-        if _adm_mode == "🛡️ Console Administration":
-            pages_map = {k: v for k, v in pages_map.items() if v in _adm_codes}
-        else:
-            pages_map = {k: v for k, v in pages_map.items() if v not in _adm_codes}
-    _qp_pg = _clean_pg_title(st.query_params.get("page", ""))
-    _opts_pg = list(pages_map.keys())
-    _def_idx = next((idx for idx, k in enumerate(_opts_pg) if _clean_pg_title(k) == _qp_pg or pages_map.get(k) == st.query_params.get("page", "")), 0)
-    if st.query_params.get("page") and st.session_state.get("_last_qp_pg") != _qp_pg:
-        _lbl_u = next((k for k in _opts_pg if _clean_pg_title(k) == _qp_pg or pages_map.get(k) == st.query_params.get("page", "")), None)
-        if _lbl_u: st.session_state["main_mod_radio"] = _lbl_u
-    selected_label = st.radio("Choisir un module :", _opts_pg, index=_def_idx, label_visibility="collapsed", key="main_mod_radio")
-    page = pages_map[selected_label]
+        c1, c2 = st.columns(2)
+        if c1.button("\U0001f6e1\ufe0f Admin", key="ct_sw_adm", type="primary" if _adm_mode == _adm_opts[0] else "secondary", use_container_width=True):
+            st.session_state["admin_space_switch"] = _adm_opts[0]; st.session_state.pop("main_mod_radio", None); st.rerun()
+        if c2.button("\U0001f4ca Marché", key="ct_sw_mkt", type="primary" if _adm_mode != _adm_opts[0] else "secondary", use_container_width=True):
+            st.session_state["admin_space_switch"] = _adm_opts[1]; st.session_state.pop("main_mod_radio", None); st.rerun()
+    for i, lbl in enumerate(_opts_pg):
+        if st.button(lbl, key=f"ct_nav_{i}", type="primary" if lbl == selected_label else "secondary", use_container_width=True):
+            st.session_state["main_mod_radio"] = lbl; st.query_params["page"] = _clean_pg_title(lbl); st.rerun()
+    if st.button("\U0001f6aa Déconnexion", key="ct_nav_logout", use_container_width=True):
+        _clear_persistent_session(); st.session_state["auth_user"] = None; st.session_state["public_view"] = "landing"; st.rerun()
     _real_pg = _clean_pg_title(selected_label)
     if st.query_params.get("page") != _real_pg: st.query_params["page"] = _real_pg
     _pg_title_slot = st.empty()
@@ -1309,7 +1278,6 @@ if user_role in ("admin", "moderator"):
         si = st.session_state["last_sync_info"]
         mac = si.get("macro", {})
         if mac.get("ok"):
-            # st.sidebar.success(f"🏛️ **TUNINDEX :** {mac['tunindex']} ({mac['tunindex_var']})")
             _m_dict = (locals().get("sync_res") or locals().get("res") or {}).get("macro", {})
             if isinstance(_m_dict, dict) and _m_dict.get("tunindex20"):
                 st.sidebar.info(f"TN **TUNINDEX20 : {_m_dict['tunindex20']}** ({_m_dict.get('tunindex20_var', 0)}%)")
@@ -1369,9 +1337,16 @@ if _live_sb.get("tunindex") and _live_sb.get("tunindex20"):
     _p20_s = str(_live_sb.get("tunindex20_var", "0,00 %")).replace("%", "").strip()
 else:
     _t1_v, _t1_p, _v20_s, _p20_s = get_cached_market_indices()
-st.sidebar.success(f"📈 **TUNINDEX : {_t1_v}** ({_t1_p}%)")
-st.sidebar.info(f"📊 **TUNINDEX20 : {_v20_s}** ({_p20_s}%)")
-
+def _render_idx_card(label, val, pct):
+    _v = str(val).replace(" ", "\u00a0")
+    _ps = str(pct).strip()
+    _neg = _ps.startswith("-")
+    _col = "#DC2626" if _neg else "#16A34A"
+    _arr = "▼" if _neg else "▲"
+    _p_fmt = _ps if _ps.startswith(("+", "-")) else f"+{_ps}"
+    st.sidebar.markdown(f"<div style=\"background:#F8FAFC;border:1px solid #CBD5E1;border-left:4px solid {_col};border-radius:10px;padding:10px 12px;margin-bottom:8px;\"><div style=\"font-size:12px;font-weight:700;color:#0B192C;letter-spacing:0.4px;margin-bottom:4px;\">{label}</div><div style=\"font-size:16px;font-weight:800;color:#0B192C;white-space:nowrap;\">{_v} <span style=\"font-size:13px;font-weight:700;color:{_col} !important;\">{_arr} {_p_fmt}%</span></div></div>", unsafe_allow_html=True)
+_render_idx_card("📈 TUNINDEX", _t1_v, _t1_p)
+_render_idx_card("📊 TUNINDEX20", _v20_s, _p20_s)
 
 
 if st.session_state.get("_prev_nav_page") != page:
@@ -1391,7 +1366,7 @@ if user_role in ("admin", "moderator"):
             _c_al1, _c_al2 = st.columns([4, 1])
             _c_al1.error(f"🚨 ALERTE SYSTÈME BVMT (±6,10 %) : {len(_pend_df)} valeur(s) bloquée(s) en quarantaine — {_tk_list}")
             if _c_al2.button("🔍 Vérifier & Valider", key="btn_goto_quarantine", width="stretch"):
-                st.session_state["nav_radio"] = "Importation & Données"
+                st.session_state["admin_space_switch"] = "\U0001f6e1\ufe0f Console Administration"; st.query_params["page"] = "Admin_Data"
                 st.rerun()
     except Exception:
         pass
@@ -1471,7 +1446,7 @@ elif page == "Accueil":
             if "accueil_fiche_ticker" not in st.session_state:
                 st.session_state["accueil_fiche_ticker"] = "BIAT" if "BIAT" in active_tickers else sorted(active_tickers)
 
-            fiche_ticker = st.selectbox("Recherche rapide BVMT :", options=sorted(active_tickers), key="accueil_fiche_ticker", placeholder="Ex: BIAT, SFBT...")
+            fiche_ticker = st.selectbox("Recherche rapide BVMT :", options=sorted(active_tickers), key="accueil_fiche_ticker", placeholder="Ex: BIAT, SFBT...", format_func=_fmt_tk)
             clicked_btn = False
             with st.popover(f"📋 Grille complète des {len(active_tickers)} tickers BVMT"):
                 cols = st.columns(6)
@@ -1561,7 +1536,8 @@ elif page == "Marché & risque":
     with st.container(border=True):
         _cm1, _cm2 = st.columns(2)
         with _cm1:
-            t = st.selectbox("Valeur", tickers)
+            t = st.selectbox("Valeur", tickers, format_func=_fmt_tk)
+            _render_recap(t)
         with _cm2:
             rf = st.number_input("Taux sans risque annuel (%)", 0.0, 30.0, 7.0, 0.25) / 100
     close = pick_range(an.load_prices(t)["close"])
@@ -1690,7 +1666,7 @@ elif page == "Marché & risque":
                 _df_rad["Type"] = _df_rad["signaux"].apply(_cat_anom)
                 _fc1, _fc2 = st.columns([1.5, 1.5])
                 _sel_type = _fc1.selectbox("Type d'anomalie", ["Toutes les anomalies"] + sorted(_df_rad["Type"].unique().tolist()), key="rad_type_sel")
-                _sel_tks = _fc2.multiselect("Filtrer par valeur(s)", options=sorted(_df_rad["ticker"].unique().tolist()), default=[], placeholder="Toutes les valeurs...", key="rad_filter_tks")
+                _sel_tks = _fc2.multiselect("Filtrer par valeur(s)", options=sorted(_df_rad["ticker"].unique().tolist()), default=[], placeholder="Toutes les valeurs...", key="rad_filter_tks", format_func=_fmt_tk)
                 if _sel_type != "Toutes les anomalies": _df_rad = _df_rad[_df_rad["Type"] == _sel_type]
                 if _sel_tks: _df_rad = _df_rad[_df_rad["ticker"].isin(_sel_tks)]
                 _df_rad = _df_rad.sort_values(["ticker", "date"], ascending=[True, False])
@@ -1740,7 +1716,8 @@ elif page == "Académie Finance CFA":
 
 elif page == "Analyse technique":
     with st.container(border=True):
-        t = st.selectbox("Valeur", tickers)
+        t = st.selectbox("Valeur", tickers, format_func=_fmt_tk)
+        _render_recap(t)
     df = an.load_prices(t)
     close = pick_range(df["close"])
     df = df.loc[close.index]
@@ -1795,7 +1772,7 @@ elif page == "Comparaison":
     _cmp_tks = [t for t in tickers if not an.load_prices(t).empty]
     _cmp_def = [t for t in ['BIAT', 'AB', 'SFBT', 'DH'] if t in _cmp_tks] or _cmp_tks[:4]
     with st.container(border=True):
-        sel = st.multiselect("Valeurs", _cmp_tks, default=_cmp_def)
+        sel = st.multiselect("Valeurs", _cmp_tks, default=_cmp_def, format_func=_fmt_tk)
     if len(sel) < 2:
         st.info("Sélectionnez au moins deux valeurs.")
         st.stop()
@@ -1829,7 +1806,8 @@ elif page == "Analyse fondamentale":
     st.dataframe(_df_disp, width='stretch')
 
     with st.container(border=True):
-        t = st.selectbox("Valeur", sorted(ratios.ticker.unique()))
+        t = st.selectbox("Valeur", sorted(ratios.ticker.unique()), format_func=_fmt_tk)
+        _render_recap(t)
     d = ratios[ratios.ticker == t].set_index("year")
 
     if user_role in ("admin", "moderator"):
@@ -1925,7 +1903,7 @@ elif page == "Portefeuille":
         with st.form("tx_form", clear_on_submit=True):
             c = st.columns(6)
             d = c[0].date_input("Date")
-            tk = c[1].selectbox("Valeur", tickers)
+            tk = c[1].selectbox("Valeur", tickers, format_func=_fmt_tk)
             side = c[2].selectbox("Sens", ["ACHAT", "VENTE"])
             q = c[3].number_input("Quantité", min_value=0.0, step=1.0)
             px = c[4].number_input("Prix", min_value=0.0, step=0.001, format="%.3f")
@@ -1961,7 +1939,7 @@ elif page == "Portefeuille":
         st.markdown("---")
         with st.expander("Simulateur d'ordre d'Achat / Vente avant execution (Frais 0,6 % & Cible +7 %)", expanded=True):
             _sc1, _sc2, _sc3, _sc4 = st.columns([1.2, 1, 1.2, 1.2])
-            _sim_tk = _sc1.selectbox("Titre BVMT", sorted(tickers), key="sim_ord_tk")
+            _sim_tk = _sc1.selectbox("Titre BVMT", sorted(tickers), key="sim_ord_tk", format_func=_fmt_tk)
             _sim_side = _sc2.radio("Sens de l'ordre", ["ACHAT", "VENTE"], horizontal=True, key="sim_ord_side")
 
             pos_strat = pos_strat if "pos_strat" in locals() else pd.DataFrame(columns=["Valeur","Quantité","PRU","Dernier cours"])
@@ -2092,7 +2070,7 @@ elif page == "Portefeuille":
             default_sel = tickers[:5]
         
         c_opt1, c_opt2, c_opt3, c_opt4 = st.columns(4)
-        sel_tickers = c_opt1.multiselect("Panier de valeurs BVMT (min. 2)", options=sorted(tickers), default=default_sel, key="mk_tickers")
+        sel_tickers = c_opt1.multiselect("Panier de valeurs BVMT (min. 2)", options=sorted(tickers), default=default_sel, key="mk_tickers", format_func=_fmt_tk)
         capital_inv = c_opt2.number_input("Capital (TND)", min_value=500.0, value=10000.0, step=500.0, key="mk_cap")
         rf_mk = c_opt3.number_input("Taux sans risque (%)", min_value=0.0, max_value=25.0, value=7.0, step=0.25, key="mk_rf") / 100.0
         
@@ -2303,7 +2281,7 @@ elif page == "IA Prévisionnelle":
     except Exception:
         pass
     c1, c2 = st.columns(2)
-    ai_tk = c1.selectbox("Valeur BVMT", sorted(tickers), index=sorted(tickers).index("BIAT") if "BIAT" in tickers else 0, key="ai_tk")
+    ai_tk = c1.selectbox("Valeur BVMT", sorted(tickers), index=sorted(tickers).index("BIAT") if "BIAT" in tickers else 0, key="ai_tk", format_func=_fmt_tk)
     ai_hor = c2.slider("Horizon de prévision (séances)", 5, 30, 15, 5, key="ai_hor")
     import ai_engine
     r = ai_engine.run_ai_analysis(ai_tk, ai_hor)
@@ -2395,6 +2373,13 @@ elif page in ("Admin_Clients", "Admin_Paiements", "Admin_Visiteurs", "Admin_Data
         st.markdown("---")
         import institutional_org as _inst_adm
         _inst_adm.render_admin_org_billing(DB_PATH if "DB_PATH" in globals() else "data/bvmt.db")
+elif page == "Mon_Compte":
+    import user_account as _uacc, importlib as _imp_ua; _imp_ua.reload(_uacc)
+    def _on_acc_deleted():
+        st.session_state.pop("auth_user", None)
+        st.query_params.clear()
+        st.rerun()
+    _uacc.render_mon_compte(current_user, on_deleted=_on_acc_deleted)
 elif page == "Abonnement":
     if current_user and (str(current_user.get("role", "")).lower() in ("institutionnel", "admin") or str(current_user.get("username", "")).lower() == "instit.test@btaq.tn" or bool(current_user.get("org_id"))):
         import institutional_org as _inst_sub
