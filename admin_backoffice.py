@@ -141,6 +141,7 @@ if __name__ == "__main__":
         st.session_state["bo_user"] = None
         st.rerun()
 
+st.markdown("<style>[data-testid=\"stSidebar\"],[data-testid=\"collapsedControl\"]{display:none !important;}</style>", unsafe_allow_html=True)
 def render_quarantine_panel(current_user):
     import bvmt_guardrails as _bg_q
     st.markdown("### 🚨 Quarantaine & Anomalies BVMT (Plafond ±6,10 % / séance)")
@@ -148,6 +149,34 @@ def render_quarantine_panel(current_user):
     df_q = _bg_q.get_pending_anomalies("data/bvmt.db")
     if df_q.empty:
         st.success("✅ Aucune anomalie de cours en attente de validation manuelle.")
+        import sqlite3 as _sq, pandas as _pd
+        _c=_sq.connect("data/bvmt.db"); _df=_pd.read_sql_query("SELECT ticker AS Ticker, session_date AS \"Séance\", printf(\"%.3f TND\", prev_close) AS \"Cours préc.\", printf(\"%.3f TND\", candidate_close) AS \"Cours détecté\", printf(\"%+.2f %%\", pct_change) AS \"Variation\", CASE status WHEN 'REJECTED' THEN 'Rejetée' WHEN 'APPROVED' THEN 'Approuvée' ELSE status END AS \"Statut\", COALESCE(reviewed_by, '-') AS \"Validé par\" FROM price_anomalies_quarantine WHERE status != 'PENDING' ORDER BY id DESC LIMIT 20",_c); _c.close()
+        if not _df.empty:
+            with st.expander(f"Historique des anomalies BVMT traitées ({len(_df)})", expanded=False):
+                st.dataframe(_df, use_container_width=True, hide_index=True)
+                st.markdown("##### ✏️ Rectifier & Valider manuellement un cours en quarantaine")
+                _c2 = _sq.connect("data/bvmt.db")
+                _rows_all = _c2.execute("SELECT id, ticker, session_date, prev_close, candidate_close, status FROM price_anomalies_quarantine ORDER BY id DESC LIMIT 30").fetchall()
+                _c2.close()
+                if _rows_all:
+                    _opts = {f"{r[1]} | Séance {r[2]} | Préc: {r[3]:.3f} TND | Détecté: {r[4]:.3f} TND ({r[5]})": r for r in _rows_all}
+                    _sel_k = st.selectbox("Sélectionner la ligne d'anomalie à corriger :", list(_opts.keys()), key="q_manual_sel")
+                    _sel_r = _opts[_sel_k]
+                    _col_in, _col_bt = st.columns([2, 1])
+                    _exact_v = _col_in.number_input("Cours officiel exact (TND)", min_value=0.001, value=float(_sel_r[4]), step=0.010, format="%.3f", key=f"q_val_{_sel_r[0]}")
+                    if _col_bt.button("Enregistrer & Mettre à jour les calculs", key=f"q_save_{_sel_r[0]}", type="primary", use_container_width=True):
+                        from datetime import datetime as _dt
+                        _rev = str((current_user or {}).get("username") or (current_user or {}).get("full_name") or "Admin")
+                        _cu = _sq.connect("data/bvmt.db", timeout=15)
+                        _cu.execute("DELETE FROM prices WHERE UPPER(ticker)=? AND date=?", (_sel_r[1].upper(), _sel_r[2]))
+                        _cu.execute("INSERT INTO prices (ticker, date, open, high, low, close, volume) VALUES (?, ?, ?, ?, ?, ?, 0)", (_sel_r[1].upper(), _sel_r[2], _exact_v, _exact_v, _exact_v, _exact_v))
+                        _cu.execute("UPDATE price_anomalies_quarantine SET candidate_close=?, pct_change=CASE WHEN prev_close>0 THEN ((?-prev_close)/prev_close)*100 ELSE 0 END, status='APPROVED', reviewed_by=?, reviewed_at=? WHERE id=?", (_exact_v, _exact_v, _rev, _dt.now().strftime("%Y-%m-%d %H:%M:%S"), _sel_r[0]))
+                        _cu.commit()
+                        _cu.close()
+                        st.cache_data.clear()
+                        st.success(f"Cours officiel {_exact_v:.3f} TND enregistré pour {_sel_r[1]} ({_sel_r[2]}).")
+                        st.rerun()
+        st.markdown("<style>[data-testid=\"stSidebar\"],[data-testid=\"collapsedControl\"]{display:none !important;}</style>", unsafe_allow_html=True)
         return
     reviewer = str((current_user or {}).get("username") or (current_user or {}).get("full_name") or "Admin")
     for _, row in df_q.iterrows():
