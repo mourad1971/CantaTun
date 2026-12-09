@@ -78,7 +78,7 @@ def render_vitrine_assistant():
     st.markdown("""<style>
     div[data-testid="stPopover"] {
       position: fixed !important;
-      bottom: 16px !important;
+      bottom: 58px !important;
       right: 16px !important;
       top: auto !important;
       left: auto !important;
@@ -89,7 +89,7 @@ def render_vitrine_assistant():
       box-shadow: 0 6px 18px rgba(11,25,44,.18) !important;
     }
     div[data-testid="stPopoverBody"] {
-      width: 390px !important;
+      width: 230px !important; min-width: 230px !important; max-width: 230px !important;
       max-width: 92vw !important;
       max-height: 76vh !important;
       overflow-y: auto !important;
