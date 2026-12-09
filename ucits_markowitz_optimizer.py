@@ -1,4 +1,5 @@
-﻿import sqlite3
+from bvmt_labels import fmt_tk as _fmt_tk
+import sqlite3
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
@@ -72,7 +73,7 @@ def render_ucits_markowitz_tab(db_path: str = "data/bvmt.db", current_positions_
     if hasattr(c_sel1, "pills"):
         sel_tks = c_sel1.pills("Panier de valeurs BVMT", options=all_tks, default=_def_tks, selection_mode="multi", label_visibility="collapsed", key="ucits_tks_pills")
     else:
-        sel_tks = c_sel1.multiselect("Panier de valeurs BVMT", options=all_tks, default=_def_tks, label_visibility="collapsed", key="ucits_tks_sel")
+        sel_tks = c_sel1.multiselect("Panier de valeurs BVMT", options=all_tks, default=_def_tks, label_visibility="collapsed", key="ucits_tks_sel", format_func=_fmt_tk)
     max_cap_pct = c_sel2.slider("Plafond max par ligne UCITS (%)", 5, 25, 10, 1, key="ucits_max_cap")
 
     if len(sel_tks) < 3:
@@ -159,7 +160,7 @@ def render_ucits_markowitz_tab(db_path: str = "data/bvmt.db", current_positions_
         xaxis_title="Volatilité Annualisée (%)", yaxis_title="Rendement Annualisé Espéré (%)",
         height=430, margin=dict(l=20, r=20, t=78, b=20), template="plotly_white", legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0)
     )
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width='stretch')
 
     # Tableau de Reequilibrage Actionnable en Dinars Tunisiens
     st.markdown("###### 📋 Plan de Rééquilibrage Recommandé (Allocation Actuelle vs Optimale UCITS)")
@@ -177,8 +178,7 @@ def render_ucits_markowitz_tab(db_path: str = "data/bvmt.db", current_positions_
             "Action Suggérée": action,
             "Liquidité (/100)": liq_scores.get(tk, 50)
         })
-    st.dataframe(pd.DataFrame(rows_reb).sort_values("Poids Optimal UCITS (%)", ascending=False), use_container_width=True, hide_index=True)
-
+    st.dataframe(pd.DataFrame(rows_reb).sort_values("Poids Optimal UCITS (%)", ascending=False), width='stretch', hide_index=True)
 
 
 
