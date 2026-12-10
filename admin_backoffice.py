@@ -1,4 +1,4 @@
-﻿import db_security
+import db_security
 import analytics as an
 import os, sys, sqlite3
 from datetime import datetime, date, timedelta
@@ -341,7 +341,7 @@ def render_embedded_backoffice(bo_tab, current_user):
 
     elif bo_tab == "💳 Abonnements & Messagerie":
         st.subheader("💳 Validation des Paiements & Centre Support Messagerie")
-        _tab_pay, _tab_msg = st.tabs(["💳 Validation Paiements D17 / Virement", "📩 Messagerie & Support Abonnés"])
+        _tab_pay, _tab_msg, _tab_cpt = st.tabs(["💳 Validation Paiements D17 / Virement", "📩 Messagerie & Support Abonnés", "📒 Facturation QR, Pub & Comptabilité"])
         with _tab_pay:
             st.markdown("#### 🛡️ Espace Équipe : Validation des Paiements Clients")
             st.caption("Vérifiez la référence D17, Flouci, carte ou virement reçu puis validez en un clic pour activer automatiquement l'accès Pro du client.")
@@ -436,6 +436,9 @@ def render_embedded_backoffice(bo_tab, current_user):
             except Exception as _e_msg:
                 st.error("Erreur chargement messagerie : " + str(_e_msg))
 
+        with _tab_cpt:
+            import importlib, admin_accounting_ui; importlib.reload(admin_accounting_ui)
+            admin_accounting_ui.render_accounting_hub((current_user.get("username") if isinstance(current_user, dict) else str(current_user or "admin")), "data/bvmt.db")
     elif bo_tab == "📊 Suivi des Internautes":
         import importlib as _imp_va, visitor_analytics as _va_mod
         _imp_va.reload(_va_mod)
@@ -616,3 +619,4 @@ def render_embedded_backoffice(bo_tab, current_user):
 
 if __name__ == "__main__":
     render_embedded_backoffice(bo_tab, st.session_state.get("bo_user", {}))
+
