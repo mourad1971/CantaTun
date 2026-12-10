@@ -114,6 +114,22 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="collapsed"
 )
+_vdoc = st.query_params.get("verify_doc", "")
+if _vdoc:
+    import importlib, company_accounting as _ca_v
+    importlib.reload(_ca_v)
+    _vsig = st.query_params.get("sig", "")
+    _vr = _ca_v.verify_document_authenticity(str(_vdoc).strip().upper(), str(_vsig).strip().upper(), "data/bvmt.db")
+    st.markdown("### 🛡️ Vérification Officielle de Document Signé QR — βTAQ.AI")
+    if _vr.get("valid"):
+        st.success(f"✅ {_vr['reason']} | Pièce : **{_vr['doc_code']}** ({_vr['doc_type']}) | Client : {_vr['client']} | Montant TTC : **{_vr['ttc']:.3f} TND** | Empreinte : `{_vr['expected_sig']}`")
+    else:
+        st.error(f"❌ {_vr.get('reason', 'Document non valide')}")
+    if st.button("← Accéder à la plateforme βTAQ.AI"):
+        del st.query_params["verify_doc"]
+        if "sig" in st.query_params: del st.query_params["sig"]
+        st.rerun()
+    st.stop()
 
 st.markdown("""<style>
 div[data-testid="stRadio"] label p,
