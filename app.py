@@ -202,30 +202,33 @@ st.markdown('''
     }
     /* Barre de navigation fixe en bas type App Mobile */
 .bvmt-mobile-tabbar {
-    position: fixed; bottom: 10px; left: 10px; right: 10px; height: 64px;
+    position: fixed; bottom: 10px; left: 1rem; right: calc(1rem + 6px); height: 62px;
     padding: 4px 6px calc(4px + env(safe-area-inset-bottom, 0px));
     background: linear-gradient(180deg, rgba(11, 25, 44, 0.96) 0%, #0B192C 100%);
     backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-    border: 1.5px solid rgba(212, 175, 55, 0.55); border-radius: 22px;
+    border: 1.5px solid #D4AF37; border-radius: 16px;
     display: flex; justify-content: space-around; align-items: stretch; gap: 4px;
     z-index: 999999; box-shadow: 0 8px 24px rgba(11, 25, 44, 0.42);
 }
 .bvmt-mobile-tabbar a {
-    position: relative; flex: 1; color: #cbd5e1; text-decoration: none;
+    position: relative; flex: 1 1 0; min-width: 0; white-space: nowrap; color: #cbd5e1; text-decoration: none;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     font-size: 11px; font-weight: 600; letter-spacing: 0.2px; gap: 3px; padding: 4px;
-    border-radius: 15px; transition: all 0.2s ease;
+    border-radius: 12px; transition: all 0.2s ease;
 }
-.bvmt-mobile-tabbar a svg { width: 20px; height: 20px; stroke: currentColor; transition: transform 0.18s ease; }
+.bvmt-mobile-tabbar a svg, .bvmt-mobile-tabbar span svg { width: 20px; height: 20px; stroke: currentColor; transition: transform 0.18s ease; }
 .bvmt-mobile-tabbar a.active {
     color: #D4AF37; font-weight: 700;
     background: linear-gradient(180deg, rgba(212, 175, 55, 0.20) 0%, rgba(212, 175, 55, 0.08) 100%);
     box-shadow: inset 0 0 0 1px rgba(212, 175, 55, 0.35);
 }
 .bvmt-mobile-tabbar a:active { color: #D4AF37; transform: scale(0.95); }
+@media (max-width: 768px) { div:has(.ct-menu-anchor) + div div[data-testid="stPopover"] { position: fixed !important; bottom: 10px !important; right: 10px !important; top: auto !important; left: auto !important; width: 24vw !important; height: 64px !important; z-index: 1000002 !important; opacity: 1 !important; } div[data-testid="stVerticalBlock"] > div:has(.ct-menu-anchor) + div div[data-testid="stPopover"] button { height: 64px !important; padding-top: 24px !important; width: 100% !important; height: 64px !important; } }
 @media (min-width: 769px) { .bvmt-mobile-tabbar { display: none !important; } }
 @media (max-width: 768px) {
-    .block-container { padding-top: 0.35rem !important; }
+    div[data-testid="stPopover"] { display: none !important; }
+    .block-container { padding-top: 0.35rem !important; padding-bottom: 86px !important; }
+    div[data-testid="stPlotlyChart"], div[data-testid="stPlotlyChart"] * { pointer-events: none !important; touch-action: pan-y !important; }
     div[data-testid="stElementContainer"]:has(iframe[height="0"]) { display: none !important; margin: 0 !important; }
     div[data-testid="stVerticalBlock"] > div:has(.ct-menu-anchor) ~ div:empty { display: none !important; }
 }
@@ -588,12 +591,21 @@ def _render_btaq_rotating_banner():
     if st.session_state.get("_btaq_last_sig") != _sig:
         st.session_state["_btaq_last_sig"] = _sig
         st.session_state["_btaq_slide_idx"] = (int(st.session_state.get("_btaq_slide_idx", -1)) + 1) % len(_slides)
-    _ico, _badge, _sup, _tit, _sub, _cta = _slides[int(st.session_state.get("_btaq_slide_idx", 0)) % len(_slides)]
+    if "Portefeuille" in _qp_page:
+        _ico, _badge, _sup, _tit, _sub, _cta = (
+            "💼",
+            "PORTEFEUILLE<br>BVMT",
+            "PILOTAGE PATRIMONIAL &amp; ANALYSE QUANTITATIVE",
+            "Pilotez chaque dinar sur la BVMT avec une précision institutionnelle",
+            "Suivi multi-comptes CTO &amp; CEA, valorisation temps réel des 83 actions BVMT &amp; 108 OPCVM.",
+            "Explorer &beta;TAQ.AI &bull; www.btaq.tn",
+        )
+    else:
+        _ico, _badge, _sup, _tit, _sub, _cta = _slides[int(st.session_state.get("_btaq_slide_idx", 0)) % len(_slides)]
     st.markdown(f'<div style="background:linear-gradient(135deg, #0B192C 0%, #162E4D 55%, #0B192C 100%); border:2px solid #D4AF37; border-radius:14px; padding:26px 32px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:18px; box-shadow:0 8px 24px rgba(11,25,44,0.22); margin-bottom:14px;"><div style="display:flex; align-items:center; gap:20px; flex:1; min-width:300px;"><div style="background:rgba(212,175,55,0.18); border:2px solid #D4AF37; color:#D4AF37; font-size:13px; font-weight:900; padding:12px 16px; border-radius:10px; letter-spacing:1px; text-transform:uppercase; text-align:center;">{_ico}<br>{_badge}</div><div><div style="color:#D4AF37; font-size:12px; font-weight:800; letter-spacing:1px; text-transform:uppercase; margin-bottom:5px;">{_sup}</div><div style="color:#FFFFFF; font-size:22px; font-weight:900; letter-spacing:0.3px; line-height:1.25; margin-bottom:6px;">{_tit}</div><div style="color:#E2E8F0; font-size:14px; line-height:1.45;">{_sub}</div></div></div><div style="background:#10B981; color:#FFFFFF; font-size:14px; font-weight:800; padding:13px 22px; border-radius:10px; letter-spacing:0.4px; white-space:nowrap; box-shadow:0 4px 12px rgba(16,185,129,0.35);">{_cta} &bull; www.btaq.tn</div></div>', unsafe_allow_html=True)
 
 _is_pf_pg = "Portefeuille" in str(st.query_params.get("page") or st.session_state.get("main_mod_radio") or "")
-if not _is_pf_pg:
-    _render_btaq_rotating_banner()
+_render_btaq_rotating_banner()
 import re as _re_pg
 def _clean_pg_title(s):
     s = _re_pg.sub(r"^[^A-Za-z0-9\u00C0-\u017F]+", "", str(s or "")).strip()
@@ -684,10 +696,8 @@ elif False:
         """,
         height=0,
     )
-if not _is_pf_pg:
-    if _is_pf_pg:
-        st.markdown("<style>.block-container{padding-top:0.4rem !important;}.main-header{display:none !important;}</style>", unsafe_allow_html=True)
-    st.markdown("""
+st.markdown("""<style>header[data-testid='stHeader']{display:none !important;}.block-container,.stMainBlockContainer{padding-top:0.2rem !important;}.main-header{display:none !important;}div[data-testid='stElementContainer']:has(.main-header),div[data-testid='stElementContainer']:has(.ct-menu-anchor),div[data-testid='stElementContainer']:has(> div[data-testid='stMarkdownContainer'] > style:only-child),div[data-testid='stElementContainer']:has(iframe[height='0']),div[data-testid='stElementContainer']:has([data-testid='stPopover']),div[data-testid='stElementContainer']:has(iframe),div[data-testid='stElementContainer']:has(.stEmpty),div[data-testid='stElementContainer']:empty{display:none !important;margin:0 !important;padding:0 !important;height:0 !important;min-height:0 !important;}section[data-testid='stMain'] > div.block-container{padding-top:0.25rem !important;margin-top:0 !important;}</style>""", unsafe_allow_html=True)
+st.markdown("""
 <div class="main-header" style="background:linear-gradient(135deg, #0B192C 0%, #162E4D 100%); border-left:5px solid #D4AF37; padding:18px 24px; border-radius:12px;">
     <div style="display:flex; align-items:center; gap:14px; margin-bottom:6px;"><svg width="46" height="46" viewBox="0 0 64 64" xmlns="http://w3.org"><rect width="64" height="64" rx="14" fill="#0B192C" stroke="#D4AF37" stroke-width="2.5"/><text x="11" y="47" font-family="Georgia, serif" font-size="44" font-weight="bold" fill="#D4AF37">&#946;</text><line x1="39" y1="15" x2="39" y2="31" stroke="#10B981" stroke-width="2"/><rect x="36.5" y="19" width="5" height="8" fill="#10B981" rx="1"/><line x1="47" y1="21" x2="47" y2="43" stroke="#D4AF37" stroke-width="2"/><rect x="44.5" y="26" width="5" height="11" fill="#D4AF37" rx="1"/></svg><div><div style="font-size:28px; font-weight:900; letter-spacing:0.8px; line-height:1.1;"><span style="color:#D4AF37;">&#946;</span><span style="color:#FFFFFF;">TAQ</span><span style="color:#10B981;">.AI</span></div><div style="font-size:12.5px; font-weight:600; color:#CBD5E1; letter-spacing:0.4px;">Bourse, Technologie &amp; Analyse Quantitative &bull; Tunisie &bull; MENA &bull; Afrique</div></div></div>
     <p style="margin:6px 0 0 0; color:#E2E8F0; font-size:13.5px;">Plateforme d'aide &agrave; la d&eacute;cision, gestion de portefeuille Markowitz et analyse quantitative des march&eacute;s (BVMT, OPCVM, MENA &amp; Afrique)</p>
@@ -757,6 +767,8 @@ _restore_persistent_session()
 if "auth_user" not in st.session_state or st.session_state["auth_user"] is None:
     if st.query_params.get("page") == "Mon_Compte":
         st.session_state["public_view"] = "login"
+    elif st.query_params.get("page") == "Simulateur":
+        st.session_state["public_view"] = "sim_cea"
     elif "public_view" not in st.session_state:
         st.session_state["public_view"] = "landing"
 
@@ -974,11 +986,14 @@ if "auth_user" not in st.session_state or st.session_state["auth_user"] is None:
         import landing_page
         import importlib; importlib.reload(landing_page)
         landing_page.render_public_vitrine()
+        st.markdown("""<style>@media (max-width: 768px) { div[data-testid="stVerticalBlock"] > div:has(.ct-menu-anchor) + div div[data-testid="stPopover"] { position: fixed !important; bottom: 10px !important; right: 14px !important; top: auto !important; left: auto !important; width: calc(25vw - 10px) !important; height: 54px !important; z-index: 1000010 !important; opacity: 1 !important; pointer-events: auto !important; } div[data-testid="stVerticalBlock"] > div:has(.ct-menu-anchor) + div div[data-testid="stPopover"] button { height: 64px !important; padding-top: 24px !important; width: 100% !important; height: 54px !important; background: transparent !important; border: none !important; color: #cbd5e1 !important; font-size: 11px !important; font-weight: 600 !important; box-shadow: none !important; padding: 0 !important; } div[data-testid="stVerticalBlock"] > div:has(.ct-menu-anchor) + div div[data-testid="stPopover"] button svg { display: none !important; } div[data-testid="stVerticalBlock"] > div:has(.ct-menu-anchor) + div div[data-testid="stPopover"] button p { font-size: 11px !important; color: #cbd5e1 !important; margin: 0 !important; } iframe[title*="vitrine_assistant"], div:has(> iframe[height="46"]) { bottom: 84px !important; } }</style>""", unsafe_allow_html=True)
+        st.markdown((lambda _sq, _cp: f"""<nav class="bvmt-mobile-tabbar"><a class="{'active' if _cp in ('', 'Accueil') else ''}" href="?page=Accueil{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9.5 20v-6h5v6"/></svg><span>Accueil</span></a><a class="{'active' if 'IA' in _cp else ''}" href="?page=IA%20Pr%C3%A9visionnelle{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83"/><circle cx="12" cy="12" r="3"/></svg><span>IA Pro</span></a><a class="{'active' if _cp in ('Simulateur', 'Compte Virtuel') else ''}" href="?page=Simulateur{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><rect x="4" y="2" width="16" height="20" rx="3"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="10" y2="11"/><line x1="14" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="10" y2="15"/><line x1="14" y1="15" x2="16" y2="15"/></svg><span>Simulateur</span></a><a class="{'active' if _cp == 'Mon_Compte' else ''}" href="?page=IA%20Pr%C3%A9visionnelle{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.8-3.8 5-5.5 8-5.5s6.2 1.7 8 5.5"/></svg><span>Mon Compte</span></a></nav>""")(f"&sid={st.query_params.get('sid')}" if st.query_params.get('sid') else "", str(st.query_params.get('page', ''))), unsafe_allow_html=True)
         st.stop()
 
     elif st.session_state["public_view"] == "sim_cea":
         import cea_simulator
         cea_simulator.render_public_cea_simulator()
+        st.markdown((lambda _sq, _cp: f"""<nav class="bvmt-mobile-tabbar"><a class="{'active' if _cp in ('', 'Accueil') else ''}" href="?page=Accueil{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9.5 20v-6h5v6"/></svg><span>Accueil</span></a><a class="{'active' if 'IA' in _cp else ''}" href="?page=IA%20Pr%C3%A9visionnelle{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83"/><circle cx="12" cy="12" r="3"/></svg><span>IA Pro</span></a><a class="{'active' if _cp in ('Simulateur', 'Compte Virtuel') else ''}" href="?page=Simulateur{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><rect x="4" y="2" width="16" height="20" rx="3"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="10" y2="11"/><line x1="14" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="10" y2="15"/><line x1="14" y1="15" x2="16" y2="15"/></svg><span>Simulateur</span></a><a class="{'active' if _cp == 'Mon_Compte' else ''}" href="?page=IA%20Pr%C3%A9visionnelle{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.8-3.8 5-5.5 8-5.5s6.2 1.7 8 5.5"/></svg><span>Mon Compte</span></a></nav>""")(f"&sid={st.query_params.get('sid')}" if st.query_params.get('sid') else "", str(st.query_params.get('page', ''))), unsafe_allow_html=True)
         st.stop()
     elif st.session_state["public_view"] == "register":
         import random
@@ -1091,12 +1106,19 @@ if "auth_user" not in st.session_state or st.session_state["auth_user"] is None:
             pass
         import visitor_analytics as _va_ck; _va_ck.render_cookie_banner()
         legal_footer.render_legal_footer()
+        st.markdown((lambda _sq, _cp: f"""<nav class="bvmt-mobile-tabbar"><a class="{'active' if _cp in ('', 'Accueil') else ''}" href="?page=Accueil{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9.5 20v-6h5v6"/></svg><span>Accueil</span></a><a class="{'active' if 'IA' in _cp else ''}" href="?page=IA%20Pr%C3%A9visionnelle{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83"/><circle cx="12" cy="12" r="3"/></svg><span>IA Pro</span></a><a class="{'active' if _cp in ('Simulateur', 'Compte Virtuel') else ''}" href="?page=Simulateur{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><rect x="4" y="2" width="16" height="20" rx="3"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="10" y2="11"/><line x1="14" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="10" y2="15"/><line x1="14" y1="15" x2="16" y2="15"/></svg><span>Simulateur</span></a><a class="{'active' if _cp == 'Mon_Compte' else ''}" href="?page=IA%20Pr%C3%A9visionnelle{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.8-3.8 5-5.5 8-5.5s6.2 1.7 8 5.5"/></svg><span>Mon Compte</span></a></nav>""")(f"&sid={st.query_params.get('sid')}" if st.query_params.get('sid') else "", str(st.query_params.get('page', ''))), unsafe_allow_html=True)
         st.stop()
 
     else:
         col_l1, col_l2, col_l3 = st.columns([1, 1.4, 1])
         with col_l2:
             st.markdown("## 🔐 Connexion à votre espace")
+            if st.session_state.get("_show_fp_box"):
+                import account_recovery as _ar_fp
+                _ar_fp.render_forgot_password_ui()
+                if st.button("← Retour à la connexion", key="btn_back_login", use_container_width=True):
+                    st.session_state.pop("_show_fp_box", None)
+                    st.rerun()
             with st.form("login_form"):
                 u_in = st.text_input("Identifiant, E-mail ou T\u00e9l\u00e9phone", placeholder="Utilisateur, e-mail ou t\u00e9l\u00e9phone")
                 p_in = st.text_input("Mot de passe", type="password")
@@ -1110,6 +1132,16 @@ if "auth_user" not in st.session_state or st.session_state["auth_user"] is None:
                     else:
                         db_security.log_security_event(str(u_in or "inconnu")[:40], "LOGIN_FAILURE", "Echec authentification")
                         st.error("Identifiant ou mot de passe incorrect (ou compte suspendu).")
+            c_fp, c_reg = st.columns(2)
+            with c_fp:
+                if st.button("🔑 Mot de passe oublié ?", key="btn_fp_open", use_container_width=True):
+                    st.session_state["_show_fp_box"] = True
+                    st.rerun()
+            with c_reg:
+                if st.button("✨ S'inscrire (Gratuit)", key="btn_reg_open", use_container_width=True):
+                    st.session_state["public_view"] = "register"
+                    st.rerun()
+        st.markdown((lambda _sq, _cp: f"""<nav class="bvmt-mobile-tabbar"><a class="{'active' if _cp in ('', 'Accueil') else ''}" href="?page=Accueil{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9.5 20v-6h5v6"/></svg><span>Accueil</span></a><a class="{'active' if 'IA' in _cp else ''}" href="?page=IA%20Pr%C3%A9visionnelle{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83"/><circle cx="12" cy="12" r="3"/></svg><span>IA Pro</span></a><a class="{'active' if _cp in ('Simulateur', 'Compte Virtuel') else ''}" href="?page=Simulateur{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><rect x="4" y="2" width="16" height="20" rx="3"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="10" y2="11"/><line x1="14" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="10" y2="15"/><line x1="14" y1="15" x2="16" y2="15"/></svg><span>Simulateur</span></a><a class="{'active' if _cp == 'Mon_Compte' else ''}" href="?page=IA%20Pr%C3%A9visionnelle{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.8-3.8 5-5.5 8-5.5s6.2 1.7 8 5.5"/></svg><span>Mon Compte</span></a></nav>""")(f"&sid={st.query_params.get('sid')}" if st.query_params.get('sid') else "", str(st.query_params.get('page', ''))), unsafe_allow_html=True)
         st.stop()
 
 current_user = st.session_state["auth_user"]
@@ -1131,7 +1163,7 @@ except Exception:
     pass
 user_role = current_user["role"] if current_user.get("role") in ("admin", "moderator", "pro", "free") else "free"
 ROLE_BADGES = {"admin": "🛡️ Administrateur", "moderator": "🛠️ Modérateur", "institutionnel": "🏛️ Institutionnel", "pro": "⭐ Abonné Pro", "free": "👤 Visiteur"}
-st.markdown("""<style>div[data-testid="stVerticalBlock"] > div:has(.ct-menu-anchor) + div{position:fixed!important;top:52px!important;left:16px!important;right:auto!important;bottom:auto!important;z-index:999999!important;width:fit-content!important}div[data-testid="stVerticalBlock"] > div:has(.ct-menu-anchor) + div div[data-testid="stPopover"] > button{border:1.5px solid rgba(212,175,55,0.75)!important;border-radius:10px!important;background:rgba(255,255,255,0.88)!important;backdrop-filter:blur(10px)!important;-webkit-backdrop-filter:blur(10px)!important;color:#0B192C!important;font-weight:700!important;padding:5px 12px!important;box-shadow:0 4px 14px rgba(11,25,44,0.16)!important}div:has(> div > .ct-menu-anchor) + div, div:has(> .ct-menu-anchor) + div, div:has(> div > div > .ct-menu-anchor) + div{position:fixed!important;top:52px!important;left:16px!important;right:auto!important;bottom:auto!important;z-index:999999!important;width:fit-content!important}div:has(> div > .ct-menu-anchor) + div button, div:has(> .ct-menu-anchor) + div button, div:has(> div > div > .ct-menu-anchor) + div button{border:1.5px solid rgba(212,175,55,0.75)!important;border-radius:10px!important;background:rgba(255,255,255,0.88)!important;backdrop-filter:blur(10px)!important;-webkit-backdrop-filter:blur(10px)!important;color:#0B192C!important;font-weight:700!important;padding:5px 12px!important;box-shadow:0 4px 14px rgba(11,25,44,0.16)!important}div[data-testid="stElementContainer"]:has(.ct-menu-anchor)+div[data-testid="stElementContainer"],div[data-testid="stElementContainer"]:has(.ct-menu-anchor)+div[data-testid="stElementContainer"] div[data-testid="stPopover"]{position:fixed!important;top:52px!important;left:16px!important;right:auto!important;bottom:auto!important;z-index:999999!important;width:fit-content!important}div[data-testid="stElementContainer"]:has(.ct-menu-anchor)+div[data-testid="stElementContainer"] div[data-testid="stPopover"]>button{border:1.5px solid rgba(212,175,55,0.75)!important;border-radius:10px!important;background:rgba(255,255,255,0.88)!important;backdrop-filter:blur(10px)!important;-webkit-backdrop-filter:blur(10px)!important;color:#0B192C!important;font-weight:700!important;padding:5px 12px!important;box-shadow:0 4px 14px rgba(11,25,44,0.16)!important}div[data-testid="stAppViewContainer"] :is(h1,h2,h3,h4):not(.main-header *),div[data-testid="stHeading"] :is(h1,h2,h3,h4,span,p),div[data-testid="stSubheader"],div[data-testid="stExpander"] summary p,div[data-testid="stMarkdownContainer"] > :is(h1,h2,h3,h4),table th,caption{color:#0B192C!important;font-weight:700!important}
+st.markdown("""<style>@media(max-width:768px){div[data-testid="stVerticalBlock"] > div:has(.ct-menu-anchor) + div{display:none!important;}}div[data-testid="stVerticalBlock"] > div:has(.ct-menu-anchor) + div{position:fixed!important;top:52px!important;left:16px!important;right:auto!important;bottom:auto!important;z-index:999999!important;width:fit-content!important}div[data-testid="stVerticalBlock"] > div:has(.ct-menu-anchor) + div div[data-testid="stPopover"] > button{border:1.5px solid rgba(212,175,55,0.75)!important;border-radius:10px!important;background:rgba(255,255,255,0.88)!important;backdrop-filter:blur(10px)!important;-webkit-backdrop-filter:blur(10px)!important;color:#0B192C!important;font-weight:700!important;padding:5px 12px!important;box-shadow:0 4px 14px rgba(11,25,44,0.16)!important}div:has(> div > .ct-menu-anchor) + div, div:has(> .ct-menu-anchor) + div, div:has(> div > div > .ct-menu-anchor) + div{position:fixed!important;top:52px!important;left:16px!important;right:auto!important;bottom:auto!important;z-index:999999!important;width:fit-content!important}div:has(> div > .ct-menu-anchor) + div button, div:has(> .ct-menu-anchor) + div button, div:has(> div > div > .ct-menu-anchor) + div button{border:1.5px solid rgba(212,175,55,0.75)!important;border-radius:10px!important;background:rgba(255,255,255,0.88)!important;backdrop-filter:blur(10px)!important;-webkit-backdrop-filter:blur(10px)!important;color:#0B192C!important;font-weight:700!important;padding:5px 12px!important;box-shadow:0 4px 14px rgba(11,25,44,0.16)!important}div[data-testid="stElementContainer"]:has(.ct-menu-anchor)+div[data-testid="stElementContainer"],div[data-testid="stElementContainer"]:has(.ct-menu-anchor)+div[data-testid="stElementContainer"] div[data-testid="stPopover"]{position:fixed!important;top:52px!important;left:16px!important;right:auto!important;bottom:auto!important;z-index:999999!important;width:fit-content!important}div[data-testid="stElementContainer"]:has(.ct-menu-anchor)+div[data-testid="stElementContainer"] div[data-testid="stPopover"]>button{border:1.5px solid rgba(212,175,55,0.75)!important;border-radius:10px!important;background:rgba(255,255,255,0.88)!important;backdrop-filter:blur(10px)!important;-webkit-backdrop-filter:blur(10px)!important;color:#0B192C!important;font-weight:700!important;padding:5px 12px!important;box-shadow:0 4px 14px rgba(11,25,44,0.16)!important}div[data-testid="stAppViewContainer"] :is(h1,h2,h3,h4):not(.main-header *),div[data-testid="stHeading"] :is(h1,h2,h3,h4,span,p),div[data-testid="stSubheader"],div[data-testid="stExpander"] summary p,div[data-testid="stMarkdownContainer"] > :is(h1,h2,h3,h4),table th,caption{color:#0B192C!important;font-weight:700!important}
 div[data-testid="stAppViewContainer"] [data-testid="stWidgetLabel"] :is(p,span,label),div[data-testid="stAppViewContainer"] [data-testid="stExpander"] summary,div[data-testid="stAppViewContainer"] [data-testid="stExpander"] summary *,div[data-testid="stAppViewContainer"] [data-testid="stCaptionContainer"] p,div[data-testid="stAppViewContainer"] [data-testid="stMarkdownContainer"]:not(.main-header *) strong{color:#0B192C!important;font-weight:700!important}
 
 section[data-testid="stSidebar"],[data-testid="collapsedControl"],[data-testid="stExpandSidebarButton"],[data-testid="stSidebarCollapsedControl"]{display:none!important}
@@ -1233,8 +1265,19 @@ if st.session_state.get("main_mod_radio") not in _opts_pg:
     st.session_state["main_mod_radio"] = _opts_pg[_def_idx]
 selected_label = st.session_state["main_mod_radio"]
 page = pages_map[selected_label]
+if st.query_params.get("page") == "Logout_Mobile":
+    st.query_params.clear()
+    st.session_state.clear()
+    st.rerun()
+if st.query_params.get("page") == "Menu_Mobile":
+    import urllib.parse as _up_m
+    _sq_m = f"&sid={st.query_params.get('sid')}" if st.query_params.get("sid") else ""
+    _cards_m = "".join(f"<a href='?page={_up_m.quote(_clean_pg_title(_k))}{_sq_m}' target='_self' style='display:flex;align-items:center;background:#0f172a;border:1px solid rgba(212,175,55,0.35);border-radius:10px;padding:9px 10px;color:#f8fafc;text-decoration:none;font-weight:600;font-size:12px;line-height:1.25;'>{_k}</a>" for _k in _opts_pg if _clean_pg_title(_k) != "Mon Compte") + "<a href='?page=Logout_Mobile' target='_self' style='display:flex;align-items:center;background:#0f172a;border:1px solid #ef4444;border-radius:10px;padding:9px 10px;color:#f87171;text-decoration:none;font-weight:700;font-size:12px;line-height:1.25;'>🚪 Se déconnecter</a>"
+    st.markdown(f"<div style='background:#0B192C;border:1.5px solid #D4AF37;border-radius:14px;padding:10px 12px;margin-bottom:8px;color:#fff;display:flex;justify-content:space-between;align-items:center;'><span style='font-size:11px;color:#D4AF37;font-weight:700;'>MENU PRINCIPAL</span><span style='font-size:12px;font-weight:700;'>👤 {current_user.get('full_name', '')}</span></div><div style='display:grid;grid-template-columns:1fr 1fr;gap:7px;'>{_cards_m}</div>", unsafe_allow_html=True)
+    st.markdown((lambda _sq, _cp: f"""<nav class="bvmt-mobile-tabbar"><a class="{'active' if _cp in ('', 'Accueil') else ''}" href="?page=Accueil{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9.5 20v-6h5v6"/></svg><span>Accueil</span></a><a class="{'active' if 'IA' in _cp else ''}" href="?page=IA%20Pr%C3%A9visionnelle{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83"/><circle cx="12" cy="12" r="3"/></svg><span>IA Pro</span></a><a class="{'active' if _cp == 'Mon_Compte' else ''}" href="?page=IA%20Pr%C3%A9visionnelle{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.8-3.8 5-5.5 8-5.5s6.2 1.7 8 5.5"/></svg><span>Mon Compte</span></a><a class="{'active' if _cp == 'Menu_Mobile' else ''}" href="?page=Menu_Mobile{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg><span>Menu</span></a></nav>""")(f"&sid={st.query_params.get('sid')}" if st.query_params.get('sid') else "", str(st.query_params.get('page', ''))), unsafe_allow_html=True)
+    st.stop()
 st.markdown("<div class=\"ct-menu-anchor\" style=\"display:none;\"></div>", unsafe_allow_html=True)
-st.components.v1.html("""<script>(function(){function pin(){const btns=Array.from(window.parent.document.querySelectorAll("button"));const b=btns.find(x=>x.innerText&&x.innerText.includes("Menu")&&x.closest("[data-testid=stPopover]"));if(!b)return;const pop=b.closest("[data-testid=stPopover]");if(window.parent.innerWidth<=768){pop.style.cssText="position:fixed!important;bottom:10px!important;right:10px!important;top:auto!important;left:auto!important;width:25vw!important;height:60px!important;z-index:1000002!important;opacity:0!important;";b.style.cssText="width:100%!important;height:60px!important;";return;}pop.style.cssText="position:fixed!important;top:52px!important;left:16px!important;z-index:999999!important;width:fit-content!important;";b.style.cssText="border:1.5px solid rgba(212,175,55,0.75)!important;border-radius:10px!important;background:rgba(255,255,255,0.88)!important;backdrop-filter:blur(10px)!important;-webkit-backdrop-filter:blur(10px)!important;color:#0B192C!important;font-weight:700!important;padding:5px 12px!important;box-shadow:0 4px 14px rgba(11,25,44,0.16)!important;";}pin();setInterval(pin,400);})();</script>""", height=0, width=0)
+st.components.v1.html("""<script>(function(){function pin(){const btns=Array.from(window.parent.document.querySelectorAll("button"));const b=btns.find(x=>x.innerText&&x.innerText.includes("Menu")&&x.closest("[data-testid=stPopover]"));if(!b)return;const pop=b.closest("[data-testid=stPopover]");if(window.parent.innerWidth<=768){pop.style.cssText="position:fixed!important;bottom:10px!important;right:10px!important;top:auto!important;left:auto!important;width:25vw!important;height:60px!important;z-index:1000002!important;opacity:1!important;";b.style.cssText="width:100%!important;height:60px!important;";return;}pop.style.cssText="position:fixed!important;top:52px!important;left:16px!important;z-index:999999!important;width:fit-content!important;";b.style.cssText="border:1.5px solid rgba(212,175,55,0.75)!important;border-radius:10px!important;background:rgba(255,255,255,0.88)!important;backdrop-filter:blur(10px)!important;-webkit-backdrop-filter:blur(10px)!important;color:#0B192C!important;font-weight:700!important;padding:5px 12px!important;box-shadow:0 4px 14px rgba(11,25,44,0.16)!important;";}pin();setInterval(pin,400);})();</script>""", height=0, width=0)
 with st.popover("\u2630 Menu"):
     st.markdown(f"**\U0001f464 {current_user['full_name']}** · {ROLE_BADGES.get(user_role, user_role)}")
     if user_role == "admin":
@@ -1838,6 +1881,7 @@ elif page == "Comparaison":
         sel = st.multiselect("Valeurs", _cmp_tks, default=_cmp_def, format_func=_fmt_tk)
     if len(sel) < 2:
         st.info("Sélectionnez au moins deux valeurs.")
+        st.markdown((lambda _sq, _cp: f"""<nav class="bvmt-mobile-tabbar"><a class="{'active' if _cp in ('', 'Accueil') else ''}" href="?page=Accueil{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9.5 20v-6h5v6"/></svg><span>Accueil</span></a><a class="{'active' if 'IA' in _cp else ''}" href="?page=IA%20Pr%C3%A9visionnelle{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83"/><circle cx="12" cy="12" r="3"/></svg><span>IA Pro</span></a><a class="{'active' if _cp in ('Simulateur', 'Compte Virtuel') else ''}" href="?page=Simulateur{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><rect x="4" y="2" width="16" height="20" rx="3"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="10" y2="11"/><line x1="14" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="10" y2="15"/><line x1="14" y1="15" x2="16" y2="15"/></svg><span>Simulateur</span></a><a class="{'active' if _cp == 'Mon_Compte' else ''}" href="?page=IA%20Pr%C3%A9visionnelle{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.8-3.8 5-5.5 8-5.5s6.2 1.7 8 5.5"/></svg><span>Mon Compte</span></a></nav>""")(f"&sid={st.query_params.get('sid')}" if st.query_params.get('sid') else "", str(st.query_params.get('page', ''))), unsafe_allow_html=True)
         st.stop()
     px = an.load_close_matrix(sel).dropna(how="all")
     px = pick_range(px.dropna(how="all"))  # période commune
@@ -1857,6 +1901,7 @@ elif page == "Analyse fondamentale":
     fin = an.load_financials()
     if fin.empty:
         st.warning("Aucun état financier. Importez-les d'abord.")
+        st.markdown((lambda _sq, _cp: f"""<nav class="bvmt-mobile-tabbar"><a class="{'active' if _cp in ('', 'Accueil') else ''}" href="?page=Accueil{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9.5 20v-6h5v6"/></svg><span>Accueil</span></a><a class="{'active' if 'IA' in _cp else ''}" href="?page=IA%20Pr%C3%A9visionnelle{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83"/><circle cx="12" cy="12" r="3"/></svg><span>IA Pro</span></a><a class="{'active' if _cp in ('Simulateur', 'Compte Virtuel') else ''}" href="?page=Simulateur{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><rect x="4" y="2" width="16" height="20" rx="3"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="10" y2="11"/><line x1="14" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="10" y2="15"/><line x1="14" y1="15" x2="16" y2="15"/></svg><span>Simulateur</span></a><a class="{'active' if _cp == 'Mon_Compte' else ''}" href="?page=IA%20Pr%C3%A9visionnelle{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.8-3.8 5-5.5 8-5.5s6.2 1.7 8 5.5"/></svg><span>Mon Compte</span></a></nav>""")(f"&sid={st.query_params.get('sid')}" if st.query_params.get('sid') else "", str(st.query_params.get('page', ''))), unsafe_allow_html=True)
         st.stop()
     last = {tk: float(_dfp["close"].iloc[-1]) for tk in tickers for _dfp in [an.load_prices(tk)] if not _dfp.empty and "close" in _dfp.columns}
     ratios = an.fundamental_ratios(fin, last)
@@ -2348,17 +2393,22 @@ elif page == "Abonnement":
 - **RIB :** `{pay_info['rib_number']}`
 - **Titulaire :** {pay_info['beneficiary']}""")
 
-        st.markdown("#### 🧾 Souscrire ou renouveler mon abonnement")
+        st.markdown("#### 🔄 Renouvellement ou Migration d'offre")
+        _plans = [
+            "Pack Étudiant -50 % (24.5 TND / 30 jours - Carte étudiant requise)",
+            "Mensuel Pro (49 TND / 30 jours)",
+            "Annuel Pro (450 TND / 365 jours)",
+            "Pack Institutionnel / Trimestriel (390 TND / 90 jours)",
+        ]
+        _cp_raw = str(current_user.get("plan") or current_user.get("subscription_plan") or "").lower()
+        _def_i = 0 if ("etudiant" in _cp_raw or "étudiant" in _cp_raw) else (2 if "annuel" in _cp_raw else (3 if ("institutionnel" in _cp_raw or "trimestriel" in _cp_raw) else 1))
         with st.form("payment_sub_form"):
-            sel_plan = st.selectbox(
-                "Formule choisie",
-                [
-                    "Pack Étudiant -50 % (24.5 TND / 30 jours — Carte étudiant requise)",
-                    "Mensuel Pro (49 TND / 30 jours)",
-                    "Annuel Pro (450 TND / 365 jours)",
-                    "Pack Institutionnel / Trimestriel (390 TND / 90 jours)"
-                ]
-            )
+            op_type = st.selectbox("Type d'opération", ["🔁 Renouveler mon abonnement actuel (cumul des jours restants)", "🚀 Migrer vers une autre offre (changement de formule)"])
+            _is_mig = op_type.startswith("🚀")
+            sel_plan = st.selectbox("Formule souhaitée (renouvellement ou nouvelle offre)", _plans, index=_def_i)
+            amt = 450.0 if "Annuel" in sel_plan else (390.0 if ("Institutionnel" in sel_plan or "Trimestriel" in sel_plan) else (24.5 if "Étudiant" in sel_plan else 49.0))
+            _days = 365 if "Annuel" in sel_plan else (90 if ("Institutionnel" in sel_plan or "Trimestriel" in sel_plan) else 30)
+            st.caption(f"💳 **Tarifs & durées :** Mensuel 49 TND (30j) • Trimestriel 390 TND (90j) • Annuel 450 TND (365j) • Étudiant 24.5 TND (30j). Votre solde restant est cumulé automatiquement.")
             sel_method = st.selectbox(
                 "Moyen de règlement (Cartes bancaires acceptées via Flouci & D17)",
                 [
@@ -2371,10 +2421,11 @@ elif page == "Abonnement":
             )
             ref_in = st.text_input("Référence de transaction / N° de reçu", placeholder="ex: FLOUCI-94821 ou D17-849201")
             proof_file = st.file_uploader("📎 Joindre votre reçu de paiement (et votre Carte d'Étudiant pour le Pack Étudiant -50 %) [JPG, PNG, PDF]", type=["png", "jpg", "jpeg", "pdf"])
-            if st.form_submit_button("Confirmer ma demande d'activation", type="primary", width='stretch'):
+            if st.form_submit_button("✅ Confirmer ma demande (Renouvellement / Migration)", type="primary", width="stretch"):
                 amt = 450.0 if "Annuel" in sel_plan else (390.0 if ("Institutionnel" in sel_plan or "Trimestriel" in sel_plan) else (24.5 if "Étudiant" in sel_plan else 49.0))
                 if "Étudiant" in sel_plan and proof_file is None:
                     st.error("🎓 Pour bénéficier du Pack Étudiant à moitié prix (-50 %), veuillez obligatoirement joindre une copie lisible de votre carte d'étudiant en cours de validité.")
+                    st.markdown((lambda _sq, _cp: f"""<nav class="bvmt-mobile-tabbar"><a class="{'active' if _cp in ('', 'Accueil') else ''}" href="?page=Accueil{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9.5 20v-6h5v6"/></svg><span>Accueil</span></a><a class="{'active' if 'IA' in _cp else ''}" href="?page=IA%20Pr%C3%A9visionnelle{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83"/><circle cx="12" cy="12" r="3"/></svg><span>IA Pro</span></a><a class="{'active' if _cp in ('Simulateur', 'Compte Virtuel') else ''}" href="?page=Simulateur{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><rect x="4" y="2" width="16" height="20" rx="3"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="10" y2="11"/><line x1="14" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="10" y2="15"/><line x1="14" y1="15" x2="16" y2="15"/></svg><span>Simulateur</span></a><a class="{'active' if _cp == 'Mon_Compte' else ''}" href="?page=IA%20Pr%C3%A9visionnelle{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.8-3.8 5-5.5 8-5.5s6.2 1.7 8 5.5"/></svg><span>Mon Compte</span></a></nav>""")(f"&sid={st.query_params.get('sid')}" if st.query_params.get('sid') else "", str(st.query_params.get('page', ''))), unsafe_allow_html=True)
                     st.stop()
                 _proof_tag = ""
                 if proof_file is not None:
@@ -2389,7 +2440,7 @@ elif page == "Abonnement":
                     with open(os.path.join("data/payment_proofs", _fname), "wb") as _fp:
                         _fp.write(_raw_bytes)
                     _proof_tag = f" [Reçu: {_fname}]"
-                ok_p, msg_p = auth_manager.submit_payment_request(current_user["id"], current_user["username"], sel_plan, amt, sel_method, (ref_in or "").strip() + _proof_tag)
+                ok_p, msg_p = auth_manager.submit_payment_request(current_user["id"], current_user["username"], sel_plan, amt, sel_method, ("[MIGRATION] " if _is_mig else "[RENOUVELLEMENT] ") + (ref_in or "").strip() + _proof_tag)
                 if ok_p:
                     st.success(msg_p)
                 else:
@@ -2577,9 +2628,5 @@ st.markdown('''<style>
 
 from legal_footer import render_legal_footer
 render_legal_footer()
-st.markdown((lambda _sq, _cp: f"""<nav class="bvmt-mobile-tabbar">
-<a class="{'active' if _cp in ('', 'Accueil') else ''}" href="?page=Accueil{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9.5 20v-6h5v6"/></svg><span>Accueil</span></a>
-<a class="{'active' if 'IA' in _cp else ''}" href="?page=IA%20Pr%C3%A9visionnelle{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83"/><circle cx="12" cy="12" r="3"/></svg><span>IA Pro</span></a>
-<a class="{'active' if _cp == 'Mon_Compte' else ''}" href="?page=Mon_Compte{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.8-3.8 5-5.5 8-5.5s6.2 1.7 8 5.5"/></svg><span>Mon Compte</span></a>
-<a href="javascript:void(0)"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg><span>Menu</span></a>
-</nav>""")(f"&sid={st.query_params.get('sid')}" if st.query_params.get('sid') else "", str(st.query_params.get('page', ''))), unsafe_allow_html=True)
+st.markdown("""<style>@media(max-width:768px){div[data-testid="stVerticalBlock"] > div:has(.ct-menu-anchor) + div{display:block!important;position:fixed!important;bottom:10px!important;right:calc(1rem + 6px)!important;top:auto!important;left:auto!important;width:22vw!important;height:62px!important;z-index:1000020!important;}div[data-testid="stVerticalBlock"] > div:has(.ct-menu-anchor) + div div[data-testid="stPopover"]{display:block!important;opacity:0.02!important;pointer-events:auto!important;width:100%!important;height:62px!important;}div[data-testid="stVerticalBlock"] > div:has(.ct-menu-anchor) + div div[data-testid="stPopover"] button{width:100%!important;height:62px!important;}}</style>""", unsafe_allow_html=True)
+st.markdown((lambda _sq, _cp: f"""<nav class="bvmt-mobile-tabbar"><a class="{'active' if _cp in ('', 'Accueil') else ''}" href="?page=Accueil{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9.5 20v-6h5v6"/></svg><span>Accueil</span></a><a class="{'active' if 'IA' in _cp else ''}" href="?page=IA%20Pr%C3%A9visionnelle{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83"/><circle cx="12" cy="12" r="3"/></svg><span>IA Pro</span></a><a class="{'active' if _cp == 'Mon_Compte' else ''}" href="?page=IA%20Pr%C3%A9visionnelle{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.8-3.8 5-5.5 8-5.5s6.2 1.7 8 5.5"/></svg><span>Mon Compte</span></a><a class="{'active' if _cp == 'Menu_Mobile' else ''}" href="?page=Menu_Mobile{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg><span>Menu</span></a></nav>""")(f"&sid={st.query_params.get('sid')}" if st.query_params.get('sid') else "", str(st.query_params.get('page', ''))), unsafe_allow_html=True)
