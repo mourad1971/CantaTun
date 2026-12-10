@@ -43,8 +43,9 @@ def render_mon_compte(current_user: dict, db_path: str = "data/bvmt.db", on_dele
     c1.metric("Identifiant", uname)
     c2.metric("Offre / Rôle", role)
     c3.metric("Membre depuis", str(prof.get("created_at") or "—")[:10])
-    t_prof, t_sec, t_del = st.tabs(["📋 Mes Informations", "🔐 Mot de passe & Sécurité", "⚠️ Abonnement & Suppression"])
-    with t_prof:
+    _opts_user_account_py = ["📋 Mes Informations", "🔐 Mot de passe & Sécurité", "⚠️ Abonnement & Suppression"]
+    _sel_user_account_py = st.selectbox("Mon Compte", _opts_user_account_py, key="mob_user_account_py")
+    if _opts_user_account_py.index(_sel_user_account_py) == 0:
         with st.form("mon_compte_profil_form"):
             acc_type = st.radio("Type de compte", ["Particulier", "Société"], index=1 if prof.get("account_type") == "Société" else 0, horizontal=True)
             cur_p = prof.get("target_profile") or PROFILS_LIST[0]
@@ -68,7 +69,7 @@ def render_mon_compte(current_user: dict, db_path: str = "data/bvmt.db", on_dele
                     st.success(msg)
                 else:
                     st.error(msg)
-    with t_sec:
+    if _opts_user_account_py.index(_sel_user_account_py) == 1:
         import account_recovery as _ar
         st.caption("🔐 Toute modification fondamentale (identifiant, e-mail ou mot de passe) exige votre mot de passe actuel et un code OTP à 6 chiffres.")
         cur_pw = st.text_input("Mot de passe actuel *", type="password", key="ua_cur_pw")
@@ -98,7 +99,7 @@ def render_mon_compte(current_user: dict, db_path: str = "data/bvmt.db", on_dele
                         if isinstance(st.session_state.get("auth_user"), dict): st.session_state["auth_user"]["username"] = n_un.strip()
                         st.success(msg_s); st.rerun()
                     else: st.error(msg_s)
-    with t_del:
+    if _opts_user_account_py.index(_sel_user_account_py) == 2:
         st.markdown("#### 🚀 Changer d'offre ou migrer votre abonnement")
         st.info(f"Offre actuelle : **{role}** — Passez à **Pro**, **Institutionnel** ou **Étudiant** avec activation rapide.")
         st.link_button("💎 Comparer et migrer vers les autres offres", "?page=Abonnement+%26+Paiement", type="primary", width="stretch")
