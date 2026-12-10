@@ -115,6 +115,25 @@ st.set_page_config(
     initial_sidebar_state="auto"
 )
 
+st.markdown("""<style>
+div[data-testid="stRadio"] label p,
+div[data-testid="stRadio"] > label p,
+div[data-testid="stCheckbox"] label p,
+div[data-testid="stWidgetLabel"] p,
+div[data-testid="stButton"] button[kind="secondary"] p,
+div[data-testid="stFormSubmitButton"] button[kind="secondary"] p,
+div[data-testid="stDownloadButton"] button p {
+    color: #0B192C !important;
+    font-weight: 700 !important;
+}
+div[data-testid="stButton"] button[kind="secondary"],
+div[data-testid="stFormSubmitButton"] button[kind="secondary"],
+div[data-testid="stDownloadButton"] button {
+    border: 1.5px solid #0B192C !important;
+    color: #0B192C !important;
+    font-weight: 700 !important;
+}
+</style>""", unsafe_allow_html=True)
 import streamlit.components.v1 as _seo_comp
 _seo_comp.html("""<script>
 (function(){
@@ -174,6 +193,7 @@ st.markdown('''
 
 /* Mode Application Mobile Native sur ecran smartphone (< 768px) */
 @media (max-width: 768px) {
+    div[data-testid="stPlotlyChart"] .js-plotly-plot, div[data-testid="stPlotlyChart"] .plot-container { pointer-events: none !important; touch-action: pan-y !important; }
     .block-container {
         padding-top: 0.6rem !important;
         padding-left: 0.65rem !important;
@@ -181,50 +201,35 @@ st.markdown('''
         padding-bottom: 5.2rem !important;
     }
     /* Barre de navigation fixe en bas type App Mobile */
-    .bvmt-mobile-tabbar {
-        position: fixed;
-        bottom: 0;
-        left: 0;
-        right: 0;
-        height: 60px;
-        background: #0f172a;
-        border-top: 1px solid #334155;
-        display: flex;
-        justify-content: space-around;
-        align-items: center;
-        z-index: 999999;
-        box-shadow: 0 -4px 14px rgba(15, 23, 42, 0.28);
-    }
-    .bvmt-mobile-tabbar a {
-        color: #cbd5e1;
-        text-decoration: none;
-        font-size: 11px;
-        font-weight: 600;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 2px;
-        padding: 4px 8px;
-    }
-    .bvmt-mobile-tabbar a span.ico {
-        font-size: 18px;
-        line-height: 1.1;
-    }
-    .bvmt-mobile-tabbar a:active, .bvmt-mobile-tabbar a:hover {
-        color: #fbbf24;
-    }
+.bvmt-mobile-tabbar {
+    position: fixed; bottom: 10px; left: 10px; right: 10px; height: 64px;
+    padding: 4px 6px calc(4px + env(safe-area-inset-bottom, 0px));
+    background: linear-gradient(180deg, rgba(11, 25, 44, 0.96) 0%, #0B192C 100%);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1.5px solid rgba(212, 175, 55, 0.55); border-radius: 22px;
+    display: flex; justify-content: space-around; align-items: stretch; gap: 4px;
+    z-index: 999999; box-shadow: 0 8px 24px rgba(11, 25, 44, 0.42);
 }
-@media (min-width: 769px) {
-    .bvmt-mobile-tabbar { display: none !important; }
+.bvmt-mobile-tabbar a {
+    position: relative; flex: 1; color: #cbd5e1; text-decoration: none;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.2px; gap: 3px; padding: 4px;
+    border-radius: 15px; transition: all 0.2s ease;
+}
+.bvmt-mobile-tabbar a svg { width: 20px; height: 20px; stroke: currentColor; transition: transform 0.18s ease; }
+.bvmt-mobile-tabbar a.active {
+    color: #D4AF37; font-weight: 700;
+    background: linear-gradient(180deg, rgba(212, 175, 55, 0.20) 0%, rgba(212, 175, 55, 0.08) 100%);
+    box-shadow: inset 0 0 0 1px rgba(212, 175, 55, 0.35);
+}
+.bvmt-mobile-tabbar a:active { color: #D4AF37; transform: scale(0.95); }
+@media (min-width: 769px) { .bvmt-mobile-tabbar { display: none !important; } }
+@media (max-width: 768px) {
+    .block-container { padding-top: 0.35rem !important; }
+    div[data-testid="stElementContainer"]:has(iframe[height="0"]) { display: none !important; margin: 0 !important; }
+    div[data-testid="stVerticalBlock"] > div:has(.ct-menu-anchor) ~ div:empty { display: none !important; }
 }
 </style>
-<nav class="bvmt-mobile-tabbar">
-  <a href="?page=Accueil" target="_self"><span class="ico">🏛️</span><span>Accueil</span></a>
-  <a href="?page=Marche" target="_self"><span class="ico">📈</span><span>Marché</span></a>
-  <a href="?page=IA_Predictive" target="_self"><span class="ico">🤖</span><span>IA Pro</span></a>
-  <a href="?page=Portefeuille" target="_self"><span class="ico">💼</span><span>Portefeuille</span></a>
-  <a href="?page=Abonnement" target="_self"><span class="ico">👤</span><span>Compte</span></a>
-</nav>
 ''', unsafe_allow_html=True)
 
 # early_sidebar_css_applied
@@ -586,7 +591,9 @@ def _render_btaq_rotating_banner():
     _ico, _badge, _sup, _tit, _sub, _cta = _slides[int(st.session_state.get("_btaq_slide_idx", 0)) % len(_slides)]
     st.markdown(f'<div style="background:linear-gradient(135deg, #0B192C 0%, #162E4D 55%, #0B192C 100%); border:2px solid #D4AF37; border-radius:14px; padding:26px 32px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:18px; box-shadow:0 8px 24px rgba(11,25,44,0.22); margin-bottom:14px;"><div style="display:flex; align-items:center; gap:20px; flex:1; min-width:300px;"><div style="background:rgba(212,175,55,0.18); border:2px solid #D4AF37; color:#D4AF37; font-size:13px; font-weight:900; padding:12px 16px; border-radius:10px; letter-spacing:1px; text-transform:uppercase; text-align:center;">{_ico}<br>{_badge}</div><div><div style="color:#D4AF37; font-size:12px; font-weight:800; letter-spacing:1px; text-transform:uppercase; margin-bottom:5px;">{_sup}</div><div style="color:#FFFFFF; font-size:22px; font-weight:900; letter-spacing:0.3px; line-height:1.25; margin-bottom:6px;">{_tit}</div><div style="color:#E2E8F0; font-size:14px; line-height:1.45;">{_sub}</div></div></div><div style="background:#10B981; color:#FFFFFF; font-size:14px; font-weight:800; padding:13px 22px; border-radius:10px; letter-spacing:0.4px; white-space:nowrap; box-shadow:0 4px 12px rgba(16,185,129,0.35);">{_cta} &bull; www.btaq.tn</div></div>', unsafe_allow_html=True)
 
-_render_btaq_rotating_banner()
+_is_pf_pg = "Portefeuille" in str(st.query_params.get("page") or st.session_state.get("main_mod_radio") or "")
+if not _is_pf_pg:
+    _render_btaq_rotating_banner()
 import re as _re_pg
 def _clean_pg_title(s):
     s = _re_pg.sub(r"^[^A-Za-z0-9\u00C0-\u017F]+", "", str(s or "")).strip()
@@ -677,7 +684,10 @@ elif False:
         """,
         height=0,
     )
-st.markdown("""
+if not _is_pf_pg:
+    if _is_pf_pg:
+        st.markdown("<style>.block-container{padding-top:0.4rem !important;}.main-header{display:none !important;}</style>", unsafe_allow_html=True)
+    st.markdown("""
 <div class="main-header" style="background:linear-gradient(135deg, #0B192C 0%, #162E4D 100%); border-left:5px solid #D4AF37; padding:18px 24px; border-radius:12px;">
     <div style="display:flex; align-items:center; gap:14px; margin-bottom:6px;"><svg width="46" height="46" viewBox="0 0 64 64" xmlns="http://w3.org"><rect width="64" height="64" rx="14" fill="#0B192C" stroke="#D4AF37" stroke-width="2.5"/><text x="11" y="47" font-family="Georgia, serif" font-size="44" font-weight="bold" fill="#D4AF37">&#946;</text><line x1="39" y1="15" x2="39" y2="31" stroke="#10B981" stroke-width="2"/><rect x="36.5" y="19" width="5" height="8" fill="#10B981" rx="1"/><line x1="47" y1="21" x2="47" y2="43" stroke="#D4AF37" stroke-width="2"/><rect x="44.5" y="26" width="5" height="11" fill="#D4AF37" rx="1"/></svg><div><div style="font-size:28px; font-weight:900; letter-spacing:0.8px; line-height:1.1;"><span style="color:#D4AF37;">&#946;</span><span style="color:#FFFFFF;">TAQ</span><span style="color:#10B981;">.AI</span></div><div style="font-size:12.5px; font-weight:600; color:#CBD5E1; letter-spacing:0.4px;">Bourse, Technologie &amp; Analyse Quantitative &bull; Tunisie &bull; MENA &bull; Afrique</div></div></div>
     <p style="margin:6px 0 0 0; color:#E2E8F0; font-size:13.5px;">Plateforme d'aide &agrave; la d&eacute;cision, gestion de portefeuille Markowitz et analyse quantitative des march&eacute;s (BVMT, OPCVM, MENA &amp; Afrique)</p>
@@ -745,7 +755,9 @@ def _clear_persistent_session():
 _restore_persistent_session()
 
 if "auth_user" not in st.session_state or st.session_state["auth_user"] is None:
-    if "public_view" not in st.session_state:
+    if st.query_params.get("page") == "Mon_Compte":
+        st.session_state["public_view"] = "login"
+    elif "public_view" not in st.session_state:
         st.session_state["public_view"] = "landing"
 
     # Barre supérieure publique
@@ -1119,7 +1131,9 @@ except Exception:
     pass
 user_role = current_user["role"] if current_user.get("role") in ("admin", "moderator", "pro", "free") else "free"
 ROLE_BADGES = {"admin": "🛡️ Administrateur", "moderator": "🛠️ Modérateur", "institutionnel": "🏛️ Institutionnel", "pro": "⭐ Abonné Pro", "free": "👤 Visiteur"}
-st.markdown("""<style><style>div[data-testid="stVerticalBlock"] > div:has(.ct-menu-anchor) + div{position:fixed!important;top:52px!important;left:16px!important;right:auto!important;bottom:auto!important;z-index:999999!important;width:fit-content!important}div[data-testid="stVerticalBlock"] > div:has(.ct-menu-anchor) + div div[data-testid="stPopover"] > button{border:1.5px solid rgba(212,175,55,0.75)!important;border-radius:10px!important;background:rgba(255,255,255,0.88)!important;backdrop-filter:blur(10px)!important;-webkit-backdrop-filter:blur(10px)!important;color:#0B192C!important;font-weight:700!important;padding:5px 12px!important;box-shadow:0 4px 14px rgba(11,25,44,0.16)!important}div:has(> div > .ct-menu-anchor) + div, div:has(> .ct-menu-anchor) + div, div:has(> div > div > .ct-menu-anchor) + div{position:fixed!important;top:52px!important;left:16px!important;right:auto!important;bottom:auto!important;z-index:999999!important;width:fit-content!important}div:has(> div > .ct-menu-anchor) + div button, div:has(> .ct-menu-anchor) + div button, div:has(> div > div > .ct-menu-anchor) + div button{border:1.5px solid rgba(212,175,55,0.75)!important;border-radius:10px!important;background:rgba(255,255,255,0.88)!important;backdrop-filter:blur(10px)!important;-webkit-backdrop-filter:blur(10px)!important;color:#0B192C!important;font-weight:700!important;padding:5px 12px!important;box-shadow:0 4px 14px rgba(11,25,44,0.16)!important}div[data-testid="stElementContainer"]:has(.ct-menu-anchor)+div[data-testid="stElementContainer"],div[data-testid="stElementContainer"]:has(.ct-menu-anchor)+div[data-testid="stElementContainer"] div[data-testid="stPopover"]{position:fixed!important;top:52px!important;left:16px!important;right:auto!important;bottom:auto!important;z-index:999999!important;width:fit-content!important}div[data-testid="stElementContainer"]:has(.ct-menu-anchor)+div[data-testid="stElementContainer"] div[data-testid="stPopover"]>button{border:1.5px solid rgba(212,175,55,0.75)!important;border-radius:10px!important;background:rgba(255,255,255,0.88)!important;backdrop-filter:blur(10px)!important;-webkit-backdrop-filter:blur(10px)!important;color:#0B192C!important;font-weight:700!important;padding:5px 12px!important;box-shadow:0 4px 14px rgba(11,25,44,0.16)!important}div[data-testid="stAppViewContainer"] :is(h1,h2,h3,h4):not(.main-header *),div[data-testid="stHeading"] :is(h1,h2,h3,h4,span,p),div[data-testid="stSubheader"],div[data-testid="stExpander"] summary p,div[data-testid="stMarkdownContainer"] > :is(h1,h2,h3,h4),table th,caption{color:#0B192C!important;font-weight:700!important}</style><style>div[data-testid="stAppViewContainer"] [data-testid="stWidgetLabel"] :is(p,span,label),div[data-testid="stAppViewContainer"] [data-testid="stExpander"] summary,div[data-testid="stAppViewContainer"] [data-testid="stExpander"] summary *,div[data-testid="stAppViewContainer"] [data-testid="stCaptionContainer"] p,div[data-testid="stAppViewContainer"] [data-testid="stMarkdownContainer"]:not(.main-header *) strong{color:#0B192C!important;font-weight:700!important}</style>
+st.markdown("""<style>div[data-testid="stVerticalBlock"] > div:has(.ct-menu-anchor) + div{position:fixed!important;top:52px!important;left:16px!important;right:auto!important;bottom:auto!important;z-index:999999!important;width:fit-content!important}div[data-testid="stVerticalBlock"] > div:has(.ct-menu-anchor) + div div[data-testid="stPopover"] > button{border:1.5px solid rgba(212,175,55,0.75)!important;border-radius:10px!important;background:rgba(255,255,255,0.88)!important;backdrop-filter:blur(10px)!important;-webkit-backdrop-filter:blur(10px)!important;color:#0B192C!important;font-weight:700!important;padding:5px 12px!important;box-shadow:0 4px 14px rgba(11,25,44,0.16)!important}div:has(> div > .ct-menu-anchor) + div, div:has(> .ct-menu-anchor) + div, div:has(> div > div > .ct-menu-anchor) + div{position:fixed!important;top:52px!important;left:16px!important;right:auto!important;bottom:auto!important;z-index:999999!important;width:fit-content!important}div:has(> div > .ct-menu-anchor) + div button, div:has(> .ct-menu-anchor) + div button, div:has(> div > div > .ct-menu-anchor) + div button{border:1.5px solid rgba(212,175,55,0.75)!important;border-radius:10px!important;background:rgba(255,255,255,0.88)!important;backdrop-filter:blur(10px)!important;-webkit-backdrop-filter:blur(10px)!important;color:#0B192C!important;font-weight:700!important;padding:5px 12px!important;box-shadow:0 4px 14px rgba(11,25,44,0.16)!important}div[data-testid="stElementContainer"]:has(.ct-menu-anchor)+div[data-testid="stElementContainer"],div[data-testid="stElementContainer"]:has(.ct-menu-anchor)+div[data-testid="stElementContainer"] div[data-testid="stPopover"]{position:fixed!important;top:52px!important;left:16px!important;right:auto!important;bottom:auto!important;z-index:999999!important;width:fit-content!important}div[data-testid="stElementContainer"]:has(.ct-menu-anchor)+div[data-testid="stElementContainer"] div[data-testid="stPopover"]>button{border:1.5px solid rgba(212,175,55,0.75)!important;border-radius:10px!important;background:rgba(255,255,255,0.88)!important;backdrop-filter:blur(10px)!important;-webkit-backdrop-filter:blur(10px)!important;color:#0B192C!important;font-weight:700!important;padding:5px 12px!important;box-shadow:0 4px 14px rgba(11,25,44,0.16)!important}div[data-testid="stAppViewContainer"] :is(h1,h2,h3,h4):not(.main-header *),div[data-testid="stHeading"] :is(h1,h2,h3,h4,span,p),div[data-testid="stSubheader"],div[data-testid="stExpander"] summary p,div[data-testid="stMarkdownContainer"] > :is(h1,h2,h3,h4),table th,caption{color:#0B192C!important;font-weight:700!important}
+div[data-testid="stAppViewContainer"] [data-testid="stWidgetLabel"] :is(p,span,label),div[data-testid="stAppViewContainer"] [data-testid="stExpander"] summary,div[data-testid="stAppViewContainer"] [data-testid="stExpander"] summary *,div[data-testid="stAppViewContainer"] [data-testid="stCaptionContainer"] p,div[data-testid="stAppViewContainer"] [data-testid="stMarkdownContainer"]:not(.main-header *) strong{color:#0B192C!important;font-weight:700!important}
+
 section[data-testid="stSidebar"],[data-testid="collapsedControl"],[data-testid="stExpandSidebarButton"],[data-testid="stSidebarCollapsedControl"]{display:none!important}
 div:has(.ct-menu-anchor) + div div[data-testid="stPopover"], div:has(> .ct-menu-anchor) ~ div div[data-testid="stPopover"]:first-of-type{position:fixed!important;top:52px!important;left:16px!important;right:auto!important;bottom:auto!important;z-index:999999!important;width:fit-content!important}
 div[data-testid="stPopover"] button,div[data-testid="stPopover"] button > div{background:rgba(255,255,255,0.15)!important;backdrop-filter:blur(8px)!important;-webkit-backdrop-filter:blur(8px)!important}
@@ -1182,7 +1196,7 @@ pages_map = {
     "📑 Analyse fondamentale": "Analyse fondamentale",
     "🔍 Screening": "Screening",
     "💼 Portefeuille": "Portefeuille",
-"\U0001f3ae Compte Virtuel (CTO / CEA)": "Compte Virtuel",
+"🧪 Simulateur Virtuel (CTO / CEA)": "Compte Virtuel",
 _msg_label: "Messagerie",
     "🤖 IA Analytique & Prévisionnelle": "IA Prévisionnelle",
     "\U0001f464 Mon Compte": "Mon_Compte", "💳 Abonnement & Paiement": "Abonnement",
@@ -1192,7 +1206,7 @@ _ROLE_ALLOWED = {
     'admin': None,
     'moderator': ['Accueil', 'Marché & risque', 'Statistiques Sectorielles', 'OPCVM & SICAV', 'Point de Presse & Actualité', 'Alertes & Exports PDF/Excel', 'Agent IA Financier', 'Alertes & Exports PDF/Excel', 'Agent IA Financier', 'Académie Finance CFA', 'Analyse technique', 'Comparaison', 'Analyse fondamentale', 'Screening', 'Portefeuille', 'IA Prévisionnelle', 'Import des données', 'Compte Virtuel', 'Messagerie', 'Mon_Compte', 'Abonnement'],
     'pro': ['Accueil', 'Marché & risque', 'Statistiques Sectorielles', 'OPCVM & SICAV', 'Point de Presse & Actualité', 'Alertes & Exports PDF/Excel', 'Agent IA Financier', 'Académie Finance CFA', 'Analyse technique', 'Comparaison', 'Analyse fondamentale', 'Screening', 'Portefeuille', 'IA Prévisionnelle', 'Compte Virtuel', 'Messagerie', 'Mon_Compte', 'Abonnement'],
-    'free': ['Accueil', 'Marché & risque', 'Statistiques Sectorielles', 'OPCVM & SICAV', 'Point de Presse & Actualité', 'Académie Finance CFA', 'Compte Virtuel', 'Messagerie', 'Mon_Compte', 'Abonnement']
+    'free': ['Accueil', 'Marché & risque', 'Statistiques Sectorielles', 'OPCVM & SICAV', 'Point de Presse & Actualité', 'Académie Finance CFA', 'Portefeuille', 'Compte Virtuel', 'Messagerie', 'Mon_Compte', 'Abonnement']
 }
 _allow = _ROLE_ALLOWED.get(user_role)
 if _allow is not None:
@@ -1220,7 +1234,7 @@ if st.session_state.get("main_mod_radio") not in _opts_pg:
 selected_label = st.session_state["main_mod_radio"]
 page = pages_map[selected_label]
 st.markdown("<div class=\"ct-menu-anchor\" style=\"display:none;\"></div>", unsafe_allow_html=True)
-st.components.v1.html("""<script>(function(){function pin(){const btns=Array.from(window.parent.document.querySelectorAll("button"));const b=btns.find(x=>x.innerText&&x.innerText.includes("Menu")&&x.closest("[data-testid=stPopover]"));if(!b)return;const pop=b.closest("[data-testid=stPopover]");pop.style.cssText="position:fixed!important;top:52px!important;left:16px!important;z-index:999999!important;width:fit-content!important;";b.style.cssText="border:1.5px solid rgba(212,175,55,0.75)!important;border-radius:10px!important;background:rgba(255,255,255,0.88)!important;backdrop-filter:blur(10px)!important;-webkit-backdrop-filter:blur(10px)!important;color:#0B192C!important;font-weight:700!important;padding:5px 12px!important;box-shadow:0 4px 14px rgba(11,25,44,0.16)!important;";}pin();setInterval(pin,400);})();</script>""", height=0, width=0)
+st.components.v1.html("""<script>(function(){function pin(){const btns=Array.from(window.parent.document.querySelectorAll("button"));const b=btns.find(x=>x.innerText&&x.innerText.includes("Menu")&&x.closest("[data-testid=stPopover]"));if(!b)return;const pop=b.closest("[data-testid=stPopover]");if(window.parent.innerWidth<=768){pop.style.cssText="position:fixed!important;bottom:10px!important;right:10px!important;top:auto!important;left:auto!important;width:25vw!important;height:60px!important;z-index:1000002!important;opacity:0!important;";b.style.cssText="width:100%!important;height:60px!important;";return;}pop.style.cssText="position:fixed!important;top:52px!important;left:16px!important;z-index:999999!important;width:fit-content!important;";b.style.cssText="border:1.5px solid rgba(212,175,55,0.75)!important;border-radius:10px!important;background:rgba(255,255,255,0.88)!important;backdrop-filter:blur(10px)!important;-webkit-backdrop-filter:blur(10px)!important;color:#0B192C!important;font-weight:700!important;padding:5px 12px!important;box-shadow:0 4px 14px rgba(11,25,44,0.16)!important;";}pin();setInterval(pin,400);})();</script>""", height=0, width=0)
 with st.popover("\u2630 Menu"):
     st.markdown(f"**\U0001f464 {current_user['full_name']}** · {ROLE_BADGES.get(user_role, user_role)}")
     if user_role == "admin":
@@ -1243,11 +1257,12 @@ with st.popover("\u2630 Menu"):
         _va_tr.track_visit(_real_pg, str(user_role))
     except Exception:
         pass
-    _pg_title_slot.markdown(f"<div style='padding-top:6px;font-size:17px;font-weight:800;color:#0B192C;'>📌 {_real_pg}</div>", unsafe_allow_html=True)
     if st.session_state.get("_scroll_sig") != str(page):
         st.session_state["_scroll_sig"] = str(page)
         import time as _tm_sc
         st.components.v1.html("<!-- " + str(_tm_sc.time_ns()) + " -->" + '''<script>try{var p=window.parent;function up(){p.scrollTo(0,0);var ta=p.document.querySelector("[data-testid=stChatInputTextArea]");if(ta)ta.blur();p.document.querySelectorAll("div,section,main").forEach(function(e){if(!e.closest("[data-testid=stSidebar]")&&e.scrollTop>0)e.scrollTop=0;});}[0,80,250,600].forEach(function(t){setTimeout(up,t);});if(!p._btaqPop){p._btaqPop=true;p.addEventListener("popstate",function(){p.location.reload();});}if(p.location.href!==p._btaqLastUrl){if(p._btaqLastUrl){p.history.pushState({},"",p.location.href);}p._btaqLastUrl=p.location.href;}}catch(e){}</script>''', height=0)
+if not _is_pf_pg:
+    st.markdown(f"<h1 style='margin:8px 0 6px 0;padding:0;font-size:24px;font-weight:800;color:#0B192C;'>📌 {_real_pg}</h1>", unsafe_allow_html=True)
     st.divider()
 
 @st.cache_data(ttl=900)
@@ -1424,7 +1439,7 @@ if page == "Messagerie":
 
 elif page == "Compte Virtuel":
     import virtual_portfolio as vp
-    vp.render_virtual_account_page(int(current_user["id"]), tickers)
+    import importlib as _il; _il.reload(vp); vp.render_virtual_account_page(int(current_user["id"]), tickers)
     st.divider()
     import order_engine as oe, importlib; importlib.reload(oe)
     oe.render_advanced_order_ticket("data/bvmt.db", int(current_user["id"]), tickers)
@@ -1739,7 +1754,7 @@ elif page == "Marché & risque":
             st.warning(f"Radar d'anomalies indisponible : {_e_rad}")
 
 elif page == "Statistiques Sectorielles":
-    import sector_analytics
+    import sector_analytics, importlib; importlib.reload(sector_analytics)
     sector_analytics.render_sector_analytics_page("data/bvmt.db")
 
 elif page == "OPCVM & SICAV":
@@ -1751,7 +1766,7 @@ elif page == "Point de Presse & Actualité":
     press_and_news.render_press_and_news_page("data/bvmt.db", is_admin=(user_role == "admin"))
 
 elif page == "Alertes & Exports PDF/Excel":
-    import alerts_and_exports
+    import alerts_and_exports, importlib; importlib.reload(alerts_and_exports)
     alerts_and_exports.render_alerts_and_exports_page("data/bvmt.db", username=st.session_state.get("username", "invité"))
 
 elif page == "Agent IA Financier":
@@ -1759,7 +1774,7 @@ elif page == "Agent IA Financier":
     st.session_state["active_uid"] = int(current_user["id"]); ai_financial_agent.render_ai_agent_page("data/bvmt.db")
 
 elif page == "Académie Finance CFA":
-    import cfa_academy
+    import cfa_academy, importlib; importlib.reload(cfa_academy)
     import cfa_academy; cfa_academy.render_cfa_academy_page(username=str(current_user.get("username", "etudiant")))
 
 elif page == "Analyse technique":
@@ -1943,173 +1958,8 @@ elif page == "Screening":
 
 # ---------------------------------------------------------------- Portefeuille
 elif page == "Portefeuille":
-    tx = pf.load_transactions()
-    tab_pos, tab_perf, tab_tx = st.tabs(["Positions & allocation", "Performance", "Transactions"])
-
-    with tab_tx:
-        st.subheader("Ajouter une transaction")
-        with st.form("tx_form", clear_on_submit=True):
-            c = st.columns(6)
-            d = c[0].date_input("Date")
-            tk = c[1].selectbox("Valeur", tickers, format_func=_fmt_tk)
-            side = c[2].selectbox("Sens", ["ACHAT", "VENTE"])
-            q = c[3].number_input("Quantité", min_value=0.0, step=1.0)
-            px = c[4].number_input("Prix", min_value=0.0, step=0.001, format="%.3f")
-            fees = next(reversed(c)).number_input("Frais (0 = auto 0,6%)", min_value=0.0, step=0.001, format="%.3f")
-            if st.form_submit_button("Enregistrer"):
-                if q <= 0 or px <= 0:
-                    st.error("Quantité et prix doivent être positifs.")
-                elif side == "VENTE" and q > pf.holding_qty(tx, tk):
-                    st.error(f"Vente supérieure à la quantité détenue ({pf.holding_qty(tx, tk):g}).")
-                else:
-                    final_fees = round(q * px * 0.006, 3) if fees == 0.0 else fees
-                    pf.add_transaction(d, tk, side, q, px, final_fees)
-                    st.rerun()
-        f = st.file_uploader("Ou importer un fichier (date, valeur, sens, quantité, prix, frais)",
-                             type=["csv", "xlsx", "xls"], key="tx_file")
-        if f and st.button("Importer les transactions"):
-            try:
-                st.success(f"{imp.import_transactions(f)} transactions importées.")
-                st.rerun()
-            except Exception as e:
-                st.error(e)
-        st.dataframe(tx, width='stretch')
-        if not tx.empty:
-            rid = st.selectbox("Supprimer la transaction n°", tx["id"])
-            if st.button("Supprimer"):
-                pf.delete_transaction(rid)
-                st.rerun()
-
-    if tx.empty:
-        with tab_pos:
-            st.info("Aucune transaction. Ajoutez-en dans l'onglet « Transactions ».")
-
-        st.markdown("---")
-        with st.expander("Simulateur d'ordre d'Achat / Vente avant execution (Frais 0,6 % & Cible +7 %)", expanded=True):
-            _sc1, _sc2, _sc3, _sc4 = st.columns([1.2, 1, 1.2, 1.2])
-            _sim_tk = _sc1.selectbox("Titre BVMT", sorted(tickers), key="sim_ord_tk", format_func=_fmt_tk)
-            _sim_side = _sc2.radio("Sens de l'ordre", ["ACHAT", "VENTE"], horizontal=True, key="sim_ord_side")
-
-            pos_strat = pos_strat if "pos_strat" in locals() else pd.DataFrame(columns=["Valeur","Quantité","PRU","Dernier cours"])
-            _cur_row = pos_strat[pos_strat["Valeur"] == _sim_tk] if not pos_strat.empty else None
-            _cur_qty = float(_cur_row["Quantité"].iloc[0]) if (_cur_row is not None and not _cur_row.empty) else 0.0
-            _cur_pru = float(_cur_row["PRU"].iloc[0]) if (_cur_row is not None and not _cur_row.empty and pd.notna(_cur_row["PRU"].iloc[0])) else 0.0
-            _mkt_df = an.load_prices(_sim_tk)
-            _mkt_px = float(_mkt_df["close"].iloc[-1]) if (not _mkt_df.empty and "close" in _mkt_df.columns and float(_mkt_df["close"].iloc[-1]) > 0) else 10.0
-            _def_px = float(_cur_row["Dernier cours"].iloc[0]) if (_cur_row is not None and not _cur_row.empty and pd.notna(_cur_row["Dernier cours"].iloc[0]) and _cur_row["Dernier cours"].iloc[0] > 0) else _mkt_px
-
-            _sim_px = _sc3.number_input(f"Cours limite envisage (Marche : {_mkt_px:.3f} DT)", min_value=0.001, value=round(_def_px, 3), step=0.010, format="%.3f", key=f"sim_ord_px_{_sim_tk}")
-            _def_qty = float(max(1, round(1000.0 / _sim_px))) if _sim_side == "ACHAT" else max(1.0, _cur_qty)
-            _sim_qty = _sc4.number_input("Quantite d'actions", min_value=1.0, value=_def_qty, step=1.0, format="%.0f", key="sim_ord_qty")
-
-            _brut = _sim_qty * _sim_px
-            _frais = round(_brut * 0.006, 3)
-
-            if _sim_side == "ACHAT":
-                _total_debit = _brut + _frais
-                _new_qty = _cur_qty + _sim_qty
-                _new_cost = (_cur_qty * _cur_pru) + _total_debit
-                _new_pru = _new_cost / _new_qty if _new_qty > 0 else 0.0
-                _target_sell_px = (_new_pru * 1.07) / 0.994
-
-                _m1, _m2, _m3, _m4 = st.columns(4)
-                _m1.metric("Montant brut (DT)", f"{_brut:,.2f}")
-                _m2.metric("Frais courtage 0,6 %", f"{_frais:,.3f} DT")
-                _m3.metric("Nouveau PRU net", f"{_new_pru:,.3f} DT", f"Actuel : {_cur_pru:,.3f}" if _cur_qty > 0 else "Nouvelle ligne")
-                _m4.metric("Objectif vente (+7 % net)", f"{_target_sell_px:,.3f} DT", f"+{((_target_sell_px/_sim_px)-1)*100:.2f} % vs cours")
-
-                _warns = []
-                if _total_debit > 1050:
-                    _warns.append(f"Montant engage ({_total_debit:,.0f} DT) superieur a votre ordre type de 1 000 DT.")
-                if _new_cost > 4500:
-                    _warns.append(f"La ligne {_sim_tk} atteindra {_new_cost:,.0f} DT (plafond conseille : 4 500 DT).")
-                val_tot = val_tot if "val_tot" in locals() else 0.0
-                if (val_tot + _total_debit) > 50000:
-                    _warns.append(f"Le portefeuille total depassera le budget de 50 000 DT ({val_tot + _total_debit:,.0f} DT).")
-                for _w in _warns:
-                    st.warning(_w)
-                if not _warns:
-                    st.success(f"Ordre conforme a vos regles (Cout total : {_total_debit:,.2f} DT | Ligne totale : {_new_cost:,.0f} DT).")
-            else:
-                _net_credit = _brut - _frais
-                _cout_cede = _sim_qty * _cur_pru
-                _pnl_net = _net_credit - _cout_cede if _cur_qty > 0 else 0.0
-                _pnl_pct = (_pnl_net / _cout_cede) * 100 if _cout_cede > 0 else 0.0
-
-                _m1, _m2, _m3, _m4 = st.columns(4)
-                _m1.metric("Frais de vente (0,6 %)", f"{_frais:,.3f} DT")
-                _m2.metric("Liquidite nette recuperee", f"{_net_credit:,.2f} DT")
-                _m3.metric("Gain / Perte net(te)", f"{_pnl_net:+,.2f} DT", f"{_pnl_pct:+.2f} %")
-                _m4.metric("Capacite reinvestissement", f"{int(_net_credit // 1000)} ordre(s) de 1 000 DT", f"Reliquat : {_net_credit % 1000:,.0f} DT")
-
-                if _cur_qty <= 0:
-                    st.info("Vous ne detenez actuellement aucune action de ce titre en portefeuille.")
-                elif _sim_qty > _cur_qty:
-                    st.error(f"Quantite superieure a votre position detenue ({_cur_qty:.0f} actions).")
-                elif _pnl_pct >= 7.0:
-                    st.success(f"Objectif atteint ({_pnl_pct:+.2f} % net >= +7 %) : prise de benefices optimale !")
-                else:
-                    st.warning(f"Rendement net actuel de {_pnl_pct:+.2f} % (inferieur a votre seuil de +7 % net).")
-
-            if st.button("Valider et enregistrer cette simulation d'ordre", type="primary", key="btn_valider_sim_ordre"):
-                st.success(f"Simulation enregistree : {_sim_side} de {_sim_qty:.0f} {_sim_tk} a {_sim_px:.3f} DT (Total : {_brut:,.2f} DT).")
-
-        with tab_perf:
-            st.info("Aucune transaction.")
-    else:
-        last = {t: float(df_p["close"].iloc[-1]) for t in tickers for df_p in [an.load_prices(t)] if not df_p.empty and "close" in df_p.columns}
-        pos = pf.positions(tx, last)
-        with tab_pos:
-            held = pos.loc[pos["Quantité"] > 0].copy()
-            pos_strat = pos.copy()
-            pos_strat["Cible +7% net"] = np.where(pos_strat["Quantité"] > 0, pos_strat["PRU"] * 1.07 / 0.994, np.nan)
-            pos_strat["Gain net %"] = np.where(pos_strat["Quantité"] > 0, ((pos_strat["Dernier cours"] * 0.994) - pos_strat["PRU"]) / pos_strat["PRU"], np.nan)
-            def _sig(r):
-                if r["Quantité"] <= 0: return "Cloturee"
-                g = r["Gain net %"]
-                tags = list()
-                if pd.notna(g) and g >= 0.07: tags.append("OBJECTIF +7% ATTEINT (Vendre)")
-                elif pd.notna(g): tags.append(f"En cours ({g*100:+.1f}% net)")
-                if r["Valeur de marché"] > 4500: tags.append("Ligne > 4 500 DT")
-                return " | ".join(tags)
-            pos_strat["Signal Strategie"] = pos_strat.apply(_sig, axis=1)
-            m = st.columns(5)
-            val_tot = held["Valeur de marché"].sum()
-            m.__getitem__(0).metric("Valeur de marche (DT)", f"{val_tot:,.0f}")
-            m.__getitem__(1).metric("Cout de revient (DT)", f"{held['Coût de revient'].sum():,.0f}")
-            m.__getitem__(2).metric("+/- value latente (DT)", f"{held['+/- value latente'].sum():,.0f}")
-            m.__getitem__(3).metric("+/- value realisee (DT)", f"{pos['+/- value réalisée'].sum():,.0f}")
-            m.__getitem__(4).metric("Budget 50k restant (DT)", f"{max(0.0, 50000.0 - val_tot):,.0f}")
-            to_sell = pos_strat.loc[(pos_strat["Quantité"] > 0) & (pos_strat["Gain net %"] >= 0.07)]
-            if not to_sell.empty:
-                cash_freed = (to_sell["Valeur de marché"] * 0.994).sum()
-                st.success(f"{len(to_sell)} ligne(s) ont atteint +7% net : {', '.join(to_sell['Valeur'])}. Vente = {cash_freed:,.0f} DT nets ({int(cash_freed//1000)} ordres de 1 000 DT).")
-            _num_cols = ["Dernier cours", "Valeur de march\u00e9", "+/- value latente", "+/- value latente %", "Gain net %", "Poids"]
-            _disp_pos = pos_strat.copy()
-            for _c in _num_cols:
-                if _c in _disp_pos.columns:
-                    _disp_pos[_c] = pd.to_numeric(_disp_pos[_c], errors="coerce")
-            st.dataframe(_disp_pos.fillna("\u2014").style.format({"Quantit\u00e9": lambda v: f"{v:,.0f}" if isinstance(v, (int, float)) and pd.notna(v) else "\u2014", "PRU": lambda v: f"{v:,.3f}" if isinstance(v, (int, float)) and pd.notna(v) else "\u2014", "Cible +7% net": lambda v: f"{v:,.3f}" if isinstance(v, (int, float)) and pd.notna(v) else "\u2014", "Co\u00fbt de revient": lambda v: f"{v:,.0f}" if isinstance(v, (int, float)) and pd.notna(v) else "\u2014", "Dernier cours": lambda v: f"{v:,.3f}" if isinstance(v, (int, float)) and pd.notna(v) else "\u2014", "Valeur de march\u00e9": lambda v: f"{v:,.0f}" if isinstance(v, (int, float)) and pd.notna(v) else "\u2014", "+/- value latente": lambda v: f"{v:+,.0f}" if isinstance(v, (int, float)) and pd.notna(v) else "\u2014", "+/- value latente %": lambda v: f"{v:+.2%}" if isinstance(v, (int, float)) and pd.notna(v) else "\u2014", "Gain net %": lambda v: f"{v:+.2%}" if isinstance(v, (int, float)) and pd.notna(v) else "\u2014", "+/- value r\u00e9alis\u00e9e": lambda v: f"{v:,.0f}" if isinstance(v, (int, float)) and pd.notna(v) else "\u2014", "Poids": lambda v: f"{v:.1%}" if isinstance(v, (int, float)) and pd.notna(v) else "\u2014"}), width='stretch')
-            if not held.empty:
-                st.plotly_chart(go.Figure(go.Pie(labels=held["Valeur"], values=held["Valeur de marché"], hole=.45))
-                                .update_layout(title="Allocation (valeur de marché)", height=380),
-                                width='stretch')
-        with tab_perf:
-            perf = pf.performance(tx, an.load_close_matrix(sorted(tx.ticker.unique())))
-            if perf.empty:
-                st.info("Pas de cours disponibles pour les valeurs du portefeuille.")
-            else:
-                rf = st.number_input("Taux sans risque annuel (%)", 0.0, 30.0, 7.0, 0.25, key="rf_pf") / 100
-                s = an.risk_summary(perf["indice"], rf)
-                if s:
-                    for c, (k, v) in zip(st.columns(len(s)), s.items()):
-                        c.metric(k, f"{v:.2f}" if k == "Ratio de Sharpe" else pct(v))
-                st.plotly_chart(go.Figure(go.Scatter(x=perf.index, y=perf["indice"])).update_layout(
-                    title="Indice de performance du portefeuille (base 100, hors flux)", height=380),
-                    width='stretch')
-                st.plotly_chart(go.Figure(go.Scatter(x=perf.index, y=perf["valeur"], fill="tozeroy")).update_layout(
-                    title="Valeur du portefeuille", height=300), width='stretch')
-
+    import real_portfolio as rp
+    import importlib as _il; _il.reload(rp); rp.render_real_portfolio_page(int(current_user["id"]), tickers)
     st.markdown("---")
     with st.expander("🧠 Optimisation Quantitative de Portefeuille (Markowitz Strict – Normes UCITS)", expanded=True):
         st.caption("Optimisation mathématique exacte (SLSQP) sous contraintes strictes de diversification internationale : somme des poids = 100%, positions longues uniquement (w ≥ 0), et plafond strict par émetteur (w ≤ W_max).")
@@ -2119,23 +1969,49 @@ elif page == "Portefeuille":
         
         c_opt1, c_opt2, c_opt3, c_opt4 = st.columns(4)
         sel_tickers = c_opt1.multiselect("Panier de valeurs BVMT (min. 2)", options=sorted(tickers), default=default_sel, key="mk_tickers", format_func=_fmt_tk)
-        capital_inv = c_opt2.number_input("Capital (TND)", min_value=500.0, value=10000.0, step=500.0, key="mk_cap")
+        _acc_s = st.session_state.get("active_real_account_summary", {})
+        _acc_cash_mk = float(_acc_s.get("cash_dt", 0.0))
+        _def_cap_mk = max(500.0, round(_acc_cash_mk, 2)) if _acc_cash_mk >= 500.0 else 10000.0
+        capital_inv = c_opt2.number_input(f"Capital (TND) • {_acc_s.get('name', 'Compte actif')}", min_value=500.0, value=_def_cap_mk, step=1.0, key=f"mk_cap_{_acc_s.get('id', 0)}")
         rf_mk = c_opt3.number_input("Taux sans risque (%)", min_value=0.0, max_value=25.0, value=7.0, step=0.25, key="mk_rf") / 100.0
         
         n_sel = len(sel_tickers)
         min_possible_cap = int(np.ceil(100.0 / max(n_sel, 1)))
         default_cap = max(35, min_possible_cap)
         min_possible_cap = min(99, max(1, int(min_possible_cap)))
-        max_weight_pct = c_opt4.slider(
+        if "mk_max_w_val" not in st.session_state:
+            st.session_state["mk_max_w_val"] = int(default_cap)
+        st.session_state["mk_max_w_val"] = max(int(min_possible_cap), min(100, int(st.session_state["mk_max_w_val"])))
+        def _sync_mk_num():
+            st.session_state["mk_max_w_val"] = int(st.session_state["mk_max_w_num"])
+            st.session_state["mk_max_w_sld"] = int(st.session_state["mk_max_w_num"])
+        def _sync_mk_sld():
+            st.session_state["mk_max_w_val"] = int(st.session_state["mk_max_w_sld"])
+            st.session_state["mk_max_w_num"] = int(st.session_state["mk_max_w_sld"])
+        max_weight_pct = c_opt4.number_input(
             "Plafond max / action (%)",
-            min_value=min_possible_cap,
+            min_value=int(min_possible_cap),
             max_value=100,
-            value=default_cap,
-            step=5,
+            value=int(st.session_state["mk_max_w_val"]),
+            step=1,
             help="Norme prudentielle UCITS : limite l'exposition maximale sur un seul émetteur (ex. 25% ou 35%).",
-            key="mk_max_w"
+            key="mk_max_w_num",
+            on_change=_sync_mk_num,
         )
+        c_opt4.slider(
+            "Ajustement rapide (%)",
+            min_value=int(min_possible_cap),
+            max_value=100,
+            value=int(st.session_state["mk_max_w_val"]),
+            step=1,
+            label_visibility="collapsed",
+            key="mk_max_w_sld",
+            on_change=_sync_mk_sld,
+        )
+        _max_floor = max(0, int(100 // max(1, n_sel)))
+        min_weight_pct = st.number_input("Plancher min / action choisie (%) — 0% = libre, >0% = inclut tous vos titres", min_value=0, max_value=_max_floor, value=min(5, _max_floor), step=1, key="mk_min_w")
         w_max = max_weight_pct / 100.0
+        w_min = min_weight_pct / 100.0
 
         if n_sel >= 2:
             mat_mk = an.load_close_matrix(sorted(sel_tickers)).dropna()
@@ -2147,16 +2023,16 @@ elif page == "Portefeuille":
                 n_assets = len(tickers_sorted)
 
                 # Projection mathématique exacte sur le simplexe plafonné : sum(w)=1 et 0 <= w_i <= w_max
-                def project_capped_simplex(v, cap):
+                def project_capped_simplex(v, cap, floor_w=w_min):
                     lo, hi = np.min(v) - 1.0, np.max(v)
                     for _ in range(60):
                         mid = 0.5 * (lo + hi)
-                        s = np.sum(np.clip(v - mid, 0.0, cap))
+                        s = np.sum(np.clip(v - mid, floor_w, cap))
                         if s > 1.0:
                             lo = mid
                         else:
                             hi = mid
-                    w = np.clip(v - 0.5 * (lo + hi), 0.0, cap)
+                    w = np.clip(v - 0.5 * (lo + hi), floor_w, cap)
                     return w / np.sum(w)
 
                 def port_vol_fn(w):
@@ -2299,7 +2175,7 @@ elif page == "Portefeuille":
             st.rerun()
 elif page == "IA Prévisionnelle":
     st.subheader("🤖 Intelligence Artificielle Analytique & Prévisionnelle")
-    st.caption("Modélisation stochastique Monte Carlo (1 000 trajectoires), détection d'Anomalies (Z-Score) et scoring prédictif multi-facteurs.")
+    st.caption("Modélisation stochastique Monte Carlo (1 500 trajectoires), détection d'Anomalies (Z-Score) et scoring prédictif multi-facteurs.")
     try:
         import bvmt_guardrails as _bg_top
         _df_top_gc = _bg_top.scan_recent_bvmt_crosses("data/bvmt.db", lookback=15)
@@ -2362,7 +2238,7 @@ elif page == "IA Prévisionnelle":
         fig.add_trace(go.Scatter(x=fx, y=[lp]+list(r['p16_path']), mode="lines", line=dict(width=0), fill="tonexty", fillcolor="rgba(16, 185, 129, 0.28)", name="Probable 68%"))
         fig.add_trace(go.Scatter(x=hx, y=r['closes'][-hl:], mode="lines", line=dict(color="#1E3A8A", width=2.5), name="Historique (60 séances)"))
         fig.add_trace(go.Scatter(x=fx, y=[lp]+list(r['median_path']), mode="lines+markers", line=dict(color="#059669", width=2.5, dash="dash"), name="Projection Médiane IA"))
-        fig.update_layout(title=dict(text=f"Projection Prévisionnelle IA - {r['ticker']} (J+{ai_hor}) séances)", y=0.97), xaxis_title="Séances (0 = Dernière clôture)", yaxis_title="Cours (TND)", height=430, template="plotly_white", margin=dict(l=20, r=20, t=105, b=30), legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0))
+        fig.update_layout(title=dict(text=f"Projection Prévisionnelle IA - {r['ticker']} (J+{ai_hor}) séances)", y=0.97), xaxis_title="Séances (0 = Dernière clôture)", yaxis_title="Cours (TND)", height=430, template="plotly_white", margin=dict(l=16, r=16, t=132, b=32), legend=dict(orientation="h", yanchor="top", y=1.18, xanchor="left", x=0))
         st.plotly_chart(fig, width='stretch', config=dict(displayModeBar=False))
         _c_arr = np.asarray(r.get("closes", []), dtype=float)
         _lr = np.diff(np.log(np.maximum(_c_arr, 1e-6))) if len(_c_arr) > 1 else np.array([0.0])
@@ -2701,3 +2577,9 @@ st.markdown('''<style>
 
 from legal_footer import render_legal_footer
 render_legal_footer()
+st.markdown((lambda _sq, _cp: f"""<nav class="bvmt-mobile-tabbar">
+<a class="{'active' if _cp in ('', 'Accueil') else ''}" href="?page=Accueil{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9.5 20v-6h5v6"/></svg><span>Accueil</span></a>
+<a class="{'active' if 'IA' in _cp else ''}" href="?page=IA%20Pr%C3%A9visionnelle{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83"/><circle cx="12" cy="12" r="3"/></svg><span>IA Pro</span></a>
+<a class="{'active' if _cp == 'Mon_Compte' else ''}" href="?page=Mon_Compte{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.8-3.8 5-5.5 8-5.5s6.2 1.7 8 5.5"/></svg><span>Mon Compte</span></a>
+<a href="javascript:void(0)"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg><span>Menu</span></a>
+</nav>""")(f"&sid={st.query_params.get('sid')}" if st.query_params.get('sid') else "", str(st.query_params.get('page', ''))), unsafe_allow_html=True)
