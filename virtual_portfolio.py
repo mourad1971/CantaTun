@@ -179,10 +179,28 @@ def render_virtual_account_page(user_id: int, tickers_list: list):
         else:
             st.warning(f"\u26a0\ufe0f R\u00e8gle CEA : allocation actions actuelle de **{equity_ratio:.1f} %** (minimum 60 % requis en actions cot\u00e9es BVMT).")
 
-    st.markdown("### \U0001f6d2 Passage d'Ordre (Achat / Vente)")
-    clean_tks = sorted([t for t in snap.keys() if t not in ("PX1", "PX20", "UNIM")])
-    o1, o2, o3, o4 = st.columns([1.3, 1, 1, 1.2])
-    sel_tk = o1.selectbox("Soci\u00e9t\u00e9 cot\u00e9e (valeurs actives)", clean_tks, key="vp_ord_tk", format_func=_fmt_tk)
+    _opcvm_map = {}
+    try:
+        _co = sqlite3.connect(DB_PATH)
+        for _oc, _on, _ovl, _ocat in _co.execute("SELECT COALESCE(NULLIF(TRIM(code),''), isin), name, vl, COALESCE(cmf_category,'OPCVM') FROM opcvm WHERE vl IS NOT NULL AND vl > 0 ORDER BY name").fetchall():
+            if _oc:
+                _k = f"OPCVM:{_oc}"
+                _opcvm_map[_k] = f"{_on} ({_ocat})"
+                snap[_k] = {"close": float(_ovl), "prev_close": float(_ovl), "pct_change": 0.0}
+                snap[str(_oc)] = snap[_k]
+        _co.close()
+    except Exception:
+        pass
+    st.markdown("### \U0001f6d2 Passage d'Ordre (Achat / Vente / Souscription OPCVM)")
+    _asset_cls = st.radio("Type d'actif :", ["📈 Action cotée BVMT", "🏦 OPCVM (SICAV / FCP)"], horizontal=True, key="vp_asset_cls")
+    if "OPCVM" in _asset_cls and _opcvm_map:
+        clean_tks = sorted(list(_opcvm_map.keys()), key=lambda k: _opcvm_map[k])
+        _lbl_sel = "Fonds OPCVM (SICAV / FCP)"
+    else:
+        clean_tks = sorted([t for t in snap.keys() if t not in ("PX1", "PX20", "UNIM") and not t.startswith("OPCVM:")])
+        _lbl_sel = "Soci\u00e9t\u00e9 cot\u00e9e (valeurs actives)"
+    o1, o2, o3, o4 = st.columns([1.5, 0.9, 1, 1.1])
+    sel_tk = o1.selectbox(_lbl_sel, clean_tks, key="vp_ord_tk", format_func=lambda x: f"🏦 {_opcvm_map[x]}" if x in _opcvm_map else _fmt_tk(x))
     sel_side = o2.selectbox("Sens", ["ACHAT", "VENTE"], key="vp_ord_side")
     _real_px = float(snap.get(sel_tk, {}).get("close", 10.0))
     if st.session_state.get("_vp_prev_tk") != sel_tk:
@@ -192,7 +210,7 @@ def render_virtual_account_page(user_id: int, tickers_list: list):
     ord_qty = o4.number_input("Quantit\u00e9", min_value=1, value=50, step=1, key="vp_ord_qty")
 
     gross = ord_qty * ord_px
-    fees_d = compute_bvmt_fees(gross, new_broker)
+    fees_d = {"broker_fee": 0.0, "bvmt_fee": 0.0, "vat": 0.0, "total_fees": 0.0} if str(sel_tk).startswith("OPCVM:") else compute_bvmt_fees(gross, new_broker)
     net_total = gross + fees_d["total_fees"] if sel_side == "ACHAT" else max(0.0, gross - fees_d["total_fees"])
     st.info(f"Brut : **{gross:,.2f} DT** | Courtage ({new_broker:.2f} %) : **{fees_d['broker_fee']:.3f} DT** + BVMT (0,15 %) : **{fees_d['bvmt_fee']:.3f} DT** + TVA (19 %) : **{fees_d['vat']:.3f} DT** = **Frais : {fees_d['total_fees']:.3f} DT** \u2192 **Net : {net_total:,.2f} DT**")
 
@@ -215,7 +233,7 @@ def render_virtual_account_page(user_id: int, tickers_list: list):
         st.dataframe(pd.DataFrame(pos_rows)[disp_cols], width='stretch', hide_index=True)
 
         qv1, qv2, qv3 = st.columns([1.4, 1, 1.2])
-        sell_tk = qv1.selectbox("Vendre rapidement une ligne d\u00e9tenue", [p["Valeur"] for p in pos_rows], key="vp_qs_tk", format_func=_fmt_tk)
+        sell_tk = qv1.selectbox("Vendre rapidement une ligne d\u00e9tenue", [p["Valeur"] for p in pos_rows], key="vp_qs_tk", format_func=lambda x: f"🏦 {_opcvm_map[x]}" if x in _opcvm_map else _fmt_tk(x))
         max_q = int(round(holdings[sell_tk]["qty"]))
         sell_q = qv2.number_input("Qt\u00e9 \u00e0 vendre", min_value=1, max_value=max(1, max_q), value=max(1, max_q), key="vp_qs_q")
         with qv3:
