@@ -177,9 +177,9 @@ def render_alerts_and_exports_page(db_path: str = "data/bvmt.db", username: str 
     df_hold = get_client_holdings(db_path, price_map, name_map)
     hold_map = df_hold.set_index('Code / ISIN').to_dict(orient='index') if not df_hold.empty else {}
 
-    t_al, t_exp = st.tabs(["🔔 Mes Alertes de Marché", "📥 Export Excel & Fiches PDF"])
+    _sel_ae = st.selectbox("Rubrique Alertes & Exports", ["🔔 Mes Alertes de Marché", "📥 Export Excel & Fiches PDF"], key="ae_mob_sel")
 
-    with t_al:
+    if _sel_ae == "🔔 Mes Alertes de Marché":
         conn = sqlite3.connect(db_path)
         alerts = conn.execute(
             "SELECT id, ticker, condition_type, target_value, note, created_at FROM user_alerts WHERE username = ? ORDER BY id DESC",
@@ -285,7 +285,7 @@ def render_alerts_and_exports_page(db_path: str = "data/bvmt.db", username: str 
                     c_del.close()
                     st.rerun()
 
-    with t_exp:
+    if _sel_ae == "📥 Export Excel & Fiches PDF":
         st.markdown("###### 📊 Exportation du Classeur Excel Complet (Multi-Onglets)")
         st.write("Téléchargez en un clic l'ensemble des cotations BVMT, le classement des 17 secteurs et le baromètre OPCVM.")
         st.download_button(
