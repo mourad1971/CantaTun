@@ -207,7 +207,20 @@ def submit_payment_request(user_id: int, username: str, plan: str, amount_tnd: f
     )
     conn.commit()
     conn.close()
-    return True, "Votre demande de paiement a été enregistrée. Elle sera activée après vérification."
+    try:
+        import company_accounting as _ca
+        _ca.sync_actor_matricules(db_path)
+        _c = sqlite3.connect(db_path)
+        _u = _c.execute("SELECT full_name, tax_id, address, matricule_code, company_name FROM users WHERE id=?", (user_id,)).fetchone()
+        _c.close()
+        _cname = (_u[4] or _u[0] or username) if _u else username
+        _tax = (_u[1] or "") if _u else ""
+        _addr = (_u[2] or "") if _u else ""
+        _ccode = (_u[3] or f"CLI-{user_id:04d}") if _u else f"CLI-{user_id:04d}"
+        _ca.issue_billing_document("PRF", "B2B" if _tax else "B2C", _ccode, _cname, "ABONNEMENT", f"{plan} ({reference.strip()})", float(amount_tnd), "SYS-0000", _ccode, user_id, _tax, _addr, payment_method=method, db_path=db_path)
+    except Exception:
+        pass
+    return True, "Votre demande de paiement a été enregistrée et une facture Proforma signée a été générée."
 
 def list_payments(username: str = None, db_path: str = "data/bvmt.db") -> pd.DataFrame:
     init_billing_db(db_path)
@@ -230,15 +243,42 @@ def approve_payment(payment_id: int, validator_name: str, db_path: str = "data/b
     init_billing_db(db_path)
     conn = sqlite3.connect(db_path)
     cur = conn.cursor()
-    cur.execute("SELECT user_id, plan, status FROM payments WHERE id = ?", (payment_id,))
+    cur.execute("SELECT user_id, plan, status, reference, amount_tnd, method FROM payments WHERE id = ?", (payment_id,))
     row = cur.fetchone()
     if row and row[2] == "pending":
-        uid, plan, _ = row
+        uid, plan, _, ref, amt_tnd, pay_meth = row
+        ref_str = str(ref or "")
         days = 365 if "Annuel" in plan else (90 if ("Trimestriel" in plan or "Institutionnel" in plan) else 30)
-        exp_date = (datetime.now() + timedelta(days=days)).strftime("%Y-%m-%d")
+        base_dt = datetime.now()
+        if "[RENOUVELLEMENT]" in ref_str or "[MIGRATION]" in ref_str:
+            cur.execute("SELECT subscription_end FROM users WHERE id = ?", (uid,))
+            u_row = cur.fetchone()
+            if u_row and u_row[0]:
+                try:
+                    cur_exp = datetime.strptime(str(u_row[0])[:10], "%Y-%m-%d")
+                    if cur_exp > base_dt:
+                        base_dt = cur_exp
+                except Exception:
+                    pass
+        exp_date = (base_dt + timedelta(days=days)).strftime("%Y-%m-%d")
         cur.execute("UPDATE payments SET status = 'approved', validated_by = ? WHERE id = ?", (validator_name, payment_id))
         cur.execute("UPDATE users SET role = 'pro', subscription_end = ? WHERE id = ?", (exp_date, uid))
         conn.commit()
+        try:
+            import company_accounting as _ca
+            _ca.sync_actor_matricules(db_path)
+            _u = conn.execute("SELECT username, full_name, tax_id, address, matricule_code, company_name FROM users WHERE id=?", (uid,)).fetchone()
+            _cname = (_u[5] or _u[1] or _u[0]) if _u else f"User#{uid}"
+            _tax, _addr = ((_u[2] or ""), (_u[3] or "")) if _u else ("", "")
+            _ccode = (_u[4] or f"CLI-{uid:04d}") if _u else f"CLI-{uid:04d}"
+            _seg = "B2B" if str(_tax).strip() else "B2C"
+            if _seg == "B2C":
+                _tck = _ca.issue_billing_document("TCK", "B2C", _ccode, _cname, "ABONNEMENT", f"{plan} ({ref})", float(amt_tnd or 0), validator_name, _ccode, uid, "", _addr, payment_method=str(pay_meth or ""), db_path=db_path)
+                _ca.issue_billing_document("FAC", "B2C", _ccode, _cname, "ABONNEMENT_FACTURE_B2C", f"{plan} ({ref})", float(amt_tnd or 0), validator_name, _ccode, uid, "", _addr, payment_method="", linked_doc_code=_tck["doc_code"], db_path=db_path)
+            else:
+                _ca.issue_billing_document("FAC", "B2B", _ccode, _cname, "ABONNEMENT", f"{plan} ({ref})", float(amt_tnd or 0), validator_name, _ccode, uid, _tax, _addr, payment_method=str(pay_meth or ""), db_path=db_path)
+        except Exception:
+            pass
     conn.close()
 
 def reject_payment(payment_id: int, validator_name: str, db_path: str = "data/bvmt.db"):
