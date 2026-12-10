@@ -270,13 +270,14 @@ def render_advanced_order_ticket(db_path: str, user_id: int, tickers_list: list)
         pass
 
     st.markdown("### 📋 Carnet d'Ordres Programmés")
-    tab_actifs, tab_hist = st.tabs(["🟡 Ordres Actifs (En surveillance)", "📜 Historique des Exécutions"])
+    _opts_order_engine_py = ["🟡 Ordres Actifs (En surveillance)", "📜 Historique des Exécutions"]
+    _sel_order_engine_py = st.selectbox("Carnet d'Ordres", _opts_order_engine_py, key="mob_order_engine_py")
     conn = sqlite3.connect(db_path, timeout=20.0)
     actifs = conn.execute("SELECT id, ticker, side, order_type, quantity, limit_price, dca_amount_tnd, next_execution_date, status FROM virtual_orders WHERE account_id = ? AND status IN ('PENDING', 'ACTIVE_DCA') ORDER BY id DESC", (user_id,)).fetchall()
     hist = conn.execute("SELECT id, ticker, side, order_type, quantity, executed_price, total_fees, status FROM virtual_orders WHERE account_id = ? AND status IN ('EXECUTED', 'CANCELLED') ORDER BY id DESC LIMIT 15", (user_id,)).fetchall()
     conn.close()
 
-    with tab_actifs:
+    if _opts_order_engine_py.index(_sel_order_engine_py) == 0:
         if not actifs:
             st.info("Aucun ordre actif en attente.")
         else:
@@ -292,7 +293,7 @@ def render_advanced_order_ticket(db_path: str, user_id: int, tickers_list: list)
                     conn.close()
                     pass
 
-    with tab_hist:
+    if _opts_order_engine_py.index(_sel_order_engine_py) == 1:
         if not hist:
             st.caption("Aucun ordre exécuté récemment.")
         else:
