@@ -291,6 +291,12 @@ def render_messaging_page(user_id: int, user_name: str, user_role: str) -> None:
                                     (cur.lastrowid, user_name, body.strip(), att_path, now),
                                 )
                                 conn.commit()
+                            try:
+                                import company_accounting as _ca
+                                _cc = _ca.resolve_actor_code(uid, "data/bvmt.db", "CLI")
+                                _ca.register_indexed_act("TKT", "SUPPORT", _cc, "SYS-0000", 0.0, "support_threads", str(cur.lastrowid), f"{category}: {subject.strip()}", "nouveau")
+                            except Exception:
+                                pass
                             st.success("Votre ticket a été enregistré avec succès.")
                             st.rerun()
 
