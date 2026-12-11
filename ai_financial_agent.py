@@ -617,6 +617,14 @@ def render_ai_agent_page(db_path: str = "data/bvmt.db"):
             ans = f"⚠️ Détail technique : {_e}"
 
         st.session_state["ai_chat_history"].append({"role": "assistant", "content": ans})
+        if not str(ans).startswith("⚠️"):
+            try:
+                import auth_manager as _am_pass
+                _au = st.session_state.get("auth_user") or {}
+                if _au.get("id"):
+                    _am_pass.consume_pass_quota(int(_au["id"]), db_path)
+            except Exception:
+                pass
 
 
     hist = st.session_state.get("ai_chat_history", [])
