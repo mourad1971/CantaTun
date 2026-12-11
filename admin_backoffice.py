@@ -43,9 +43,9 @@ def _bo_clear_session():
 st.set_page_config(page_title="βTAQ.AI — Bourse, Technologie & Analyse Quantitative — Back-Office Admin", page_icon="🛡️", layout="wide", initial_sidebar_state="expanded")
 st.markdown("""
 <style>
-section[data-testid="stSidebar"] {
-    width: 280px !important;
-    min-width: 280px !important;
+# section[data-testid="stSidebar"] {
+#     width: 280px !important;
+#     min-width: 280px !important;
     transform: translateX(0px) !important;
     visibility: visible !important;
     display: flex !important;
@@ -55,7 +55,7 @@ section[data-testid="stSidebar"] {
 st.markdown("""
 <style>
 [data-testid="collapsedControl"] { display: flex !important; visibility: visible !important; z-index: 999999 !important; }
-section[data-testid="stSidebar"] { min-width: 260px !important; }
+# section[data-testid="stSidebar"] { min-width: 260px !important; }
 [data-testid="stHeader"] { background: transparent !important; }
 </style>
 """, unsafe_allow_html=True)
@@ -73,7 +73,7 @@ div[data-testid="stMetric"] {
     border-top: 3px solid #1e3a8a !important; border-radius: 10px !important; padding: 14px !important;
 }
 button[kind="primary"] {
-    background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%) !important;
+    background: linear-gradient(135deg, #F8FAFC 0%, #E2E8F0 100%) !important; color: #0F172A !important; border: 1px solid #CBD5E1 !important; border-left: 5px solid #1E40AF !important;
     color: #ffffff !important; border: none !important; border-radius: 8px !important; font-weight: 700 !important;
 }
 button[kind="secondary"], div[data-testid="stDownloadButton"] button {
@@ -119,7 +119,7 @@ if __name__ == "__main__":
     user_role = user.get("role", "moderator")
 
     st.sidebar.markdown(f"""
-    <div style="background:linear-gradient(135deg,#1e3a8a,#1d4ed8);color:#fff;padding:14px;border-radius:10px;margin-bottom:12px;">
+    <div style="background:linear-gradient(135deg,#F8FAFC,#E2E8F0);color:#0F172A;border:1px solid #CBD5E1;border-left:5px solid #1E40AF;padding:14px;border-radius:10px;margin-bottom:12px;">
       <div style="font-weight:800;font-size:14px;">🛡️ BACK-OFFICE PRIVÉ</div>
       <div style="font-size:12px;margin-top:4px;">Connecté : <b>{user.get("full_name") or user.get("username")}</b> ({user_role.upper()})</div>
     </div>
@@ -194,6 +194,7 @@ def render_quarantine_panel(current_user):
                 st.rerun()
 
 def render_embedded_backoffice(bo_tab, current_user):
+    st.markdown("<style>section[data-testid='stMain'],section[data-testid='stMain'] > div,[data-testid='stMainBlockContainer'],.block-container,.stMainBlockContainer{max-width:100% !important;width:100% !important;margin-left:0 !important;margin-right:0 !important;padding-left:1rem !important;padding-right:1rem !important;}</style>", unsafe_allow_html=True)
     user = current_user or {}
     if "Importation" in str(bo_tab) or "Quarantaine" in str(bo_tab):
         render_quarantine_panel(user)
@@ -212,7 +213,7 @@ def render_embedded_backoffice(bo_tab, current_user):
 
 
     st.markdown("""
-    <div style="background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 100%);color:#ffffff;padding:14px 22px;border-radius:10px;margin-bottom:16px;box-shadow:0 3px 10px rgba(15,23,42,0.08);">
+    <div style="background:linear-gradient(135deg,#F8FAFC 0%,#E2E8F0 100%);color:#0F172A;border:1px solid #CBD5E1;border-left:5px solid #1E40AF;padding:14px 22px 14px 118px;border-radius:10px;margin-bottom:16px;box-shadow:0 3px 10px rgba(15,23,42,0.08);">
       <div style="font-size:18px;font-weight:800;letter-spacing:-0.01em;">🛡️ βTAQ.AI — Bourse, Technologie & Analyse Quantitative — Console d'Administration & Opérations</div>
       <div style="font-size:12.5px;opacity:0.88;margin-top:2px;">Environnement cloisonné • Gestion abonnés, validation paiements, support et données marché</div>
     </div>
