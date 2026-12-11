@@ -100,10 +100,14 @@ def _vitrine_bot_engine(q: str):
             "• <b>Positionnement βTAQ.AI :</b> βTAQ.AI est exclusivement une <b>plateforme technologique d'analyse quantitative et d'aide à la décision</b> — elle fournit des indicateurs objectifs (ratios, liquidité, risque) mais <b>ne décide jamais et ne passe aucun ordre à votre place</b>.",
             default_suggs
         )
-    if any(w in ql for w in ["rentab", "roi", "amorti", "gagn", "valeur ajout", "pourquoi payer"]):
-        return QA_TREE["Est-ce que betaTAQ.AI est rentable ?"]
-    if any(w in ql for w in ["tarif", "prix", "combien", "abonnement", "pack", "b2b", "cout", "coût"]):
-        return QA_TREE["Quels sont vos tarifs Pro et B2B ?"]
+    if any(w in ql for w in ["tarif", "prix", "offre", "formule", "abonnement", "pack", "b2b", "rentab", "roi", "amorti", "cout", "coût", "société de gestion", "societe de gestion", "institutionnel", "analystes", "postes", "sièges", "sieges", "équipe", "equipe"]):
+        return (
+            "<b>Offres, Tarifs & Rentabilité (ROI) βTAQ.AI :</b><br>"
+            "• <b>Particuliers & Étudiants :</b> Découverte <b>0 TND</b> (marché BVMT + Académie CFA), Étudiant <b>24,5 TND/mois</b>, <b>Pro 49 TND/mois</b> (IA complète, Markowitz/Monte Carlo, alertes, exports PDF/Excel).<br>"
+            "• <b>Entreprises & Sociétés de Gestion (B2B) :</b> Pack 5 postes à <b>149 TND HT/mois</b> (matricules <b>INST-XXXX</b>, multi-portefeuilles, suivi VL OPCVM 10 %, remises jusqu'à <b>-25 %</b>).<br>"
+            "• <b>Rentabilité immédiate :</b> L'optimisation fiscale <b>CEA</b> (jusqu'à 100 000 TND/an) et le gain de temps sur les 80+ valeurs BVMT amortissent l'abonnement dès le 1er jour. <i>Testez gratuitement en 30s via Mon Compte !</i>",
+            [("🚀 Créer un compte gratuit", "Comment s'inscrire gratuitement ?"), ("🏦 Règles CEA & OPCVM", "Comment fonctionne le CEA et les OPCVM ?"), ("📉 Gestion du risque", "Comment fonctionne l'optimisation de Markowitz ?"), ("📊 État TUNINDEX", "Quel est l'état actuel du TUNINDEX BVMT ?")]
+        )
     if any(w in ql for w in ["inscri", "gratuit", "creer un compte", "créer un compte", "essai"]):
         return QA_TREE["Comment s'inscrire gratuitement ?"]
     if any(w in ql for w in ["cea", "opcvm", "sicav", "fcp", "fiscal", "cto", "impot", "impôt"]) and len(ql.split()) <= 6:
