@@ -44,8 +44,7 @@ def render_public_vitrine():
     )
 
     # === 2. ARCHITECTURE & PILIERS DE VALEUR (GRILLE 2x2 UNIFIEE) ===
-    st.markdown('<div id=\"sec-piliers\" style=\"scroll-margin-top:64px;\"></div>', unsafe_allow_html=True)
-    st.markdown("<div style='font-size:18.5px; font-weight:800; color:#1e3a8a; background-color:#f8fafc; border-left:4px solid #1e3a8a; padding:6px 12px; border-radius:0 6px 6px 0; line-height:1.3; margin-top:14px; margin-bottom:4px;'>💎 Architecture Analytique &amp; Piliers de Valeur</div>", unsafe_allow_html=True)
+    st.markdown("<div id='sec-piliers' style='scroll-margin-top:64px; font-size:18.5px; font-weight:800; color:#1e3a8a; background-color:#f8fafc; border-left:4px solid #1e3a8a; padding:6px 12px; border-radius:0 6px 6px 0; line-height:1.3; margin-top:14px; margin-bottom:4px;'>💎 Architecture Analytique &amp; Piliers de Valeur</div>", unsafe_allow_html=True)
     st.caption("Une ingénierie financière conçue sur mesure pour la micro-structure, la liquidité et la fiscalité de la Bourse de Tunis.")
 
     c1, c2 = st.columns(2)
@@ -91,7 +90,7 @@ def render_public_vitrine():
     except Exception:
         pass
 
-    st.markdown("---")
+    st.markdown("<hr style='margin:6px 0; border:none; border-top:1px solid #E2E8F0;'>", unsafe_allow_html=True)
 
     # === 4. BAROMETRE DES OPCVM ===
     st.markdown('<div id=\"sec-opcvm\" style=\"scroll-margin-top:64px;\"></div>', unsafe_allow_html=True)
@@ -116,11 +115,10 @@ def render_public_vitrine():
                 f'</div></div>',
                 unsafe_allow_html=True
             )
-        st.markdown("---")
+        st.markdown("<hr style='margin:6px 0; border:none; border-top:1px solid #E2E8F0;'>", unsafe_allow_html=True)
 
     # === 5. A LA UNE ("LIRE PLUS ->") ===
-    st.markdown('<div id=\"sec-alaune\" style=\"scroll-margin-top:64px;\"></div>', unsafe_allow_html=True)
-    st.markdown("<div style='font-size:18.5px; font-weight:800; color:#1e3a8a; background-color:#f8fafc; border-left:4px solid #1e3a8a; padding:6px 12px; border-radius:0 6px 6px 0; line-height:1.3; margin-top:14px; margin-bottom:4px;'>📰 À la Une — Point de Presse, Lois &amp; Analyse Macro-Économique</div>", unsafe_allow_html=True)
+    st.markdown("<div id='sec-alaune' style='scroll-margin-top:64px; font-size:18.5px; font-weight:800; color:#1e3a8a; background-color:#f8fafc; border-left:4px solid #1e3a8a; padding:6px 12px; border-radius:0 6px 6px 0; line-height:1.3; margin-top:14px; margin-bottom:4px;'>📰 À la Une — Point de Presse, Lois &amp; Analyse Macro-Économique</div>", unsafe_allow_html=True)
     st.caption("Dernières analyses économiques, veille réglementaire et conjoncture financière. Cliquez sur « Lire plus » pour créer un accès gratuit.")
     try:
         import press_and_news
@@ -146,11 +144,10 @@ def render_public_vitrine():
     except Exception:
         pass
 
-    st.markdown("---")
+    st.markdown("<hr style='margin:6px 0; border:none; border-top:1px solid #E2E8F0;'>", unsafe_allow_html=True)
 
     # === 6. FORMULES D'ACCES (5 OFFRES ALIGNEES) ===
-    st.markdown('<div id=\"sec-offres\" style=\"scroll-margin-top:64px;\"></div>', unsafe_allow_html=True)
-    st.markdown("<div style='font-size:18.5px; font-weight:800; color:#1e3a8a; background-color:#f8fafc; border-left:4px solid #1e3a8a; padding:6px 12px; border-radius:0 6px 6px 0; line-height:1.3; margin-top:14px; margin-bottom:8px;'>💳 Formules d'Accès</div>", unsafe_allow_html=True)
+    st.markdown("<div id='sec-offres' style='scroll-margin-top:64px; font-size:18.5px; font-weight:800; color:#1e3a8a; background-color:#f8fafc; border-left:4px solid #1e3a8a; padding:6px 12px; border-radius:0 6px 6px 0; line-height:1.3; margin-top:14px; margin-bottom:8px;'>💳 Formules d'Accès</div>", unsafe_allow_html=True)
     cols = st.columns(5)
     plans = [
         ("👤 DÉCOUVERTE", "Accès Gratuit", "0 TND", "/ mois", ["Vue d'ensemble & 17 secteurs", "Point de Presse, Lois & Macro", "Cotations & indicateurs de risque"], "Démarrer", False),
