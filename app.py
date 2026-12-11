@@ -618,7 +618,7 @@ def _render_btaq_rotating_banner():
         )
     else:
         _ico, _badge, _sup, _tit, _sub, _cta = _slides[int(st.session_state.get("_btaq_slide_idx", 0)) % len(_slides)]
-    st.markdown(f'<div style="background:linear-gradient(135deg, #0B192C 0%, #162E4D 55%, #0B192C 100%); border:2px solid #D4AF37; border-radius:14px; padding:26px 32px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:18px; box-shadow:0 8px 24px rgba(11,25,44,0.22); margin-bottom:14px;"><div style="display:flex; align-items:center; gap:20px; flex:1; min-width:300px;"><div style="background:rgba(212,175,55,0.18); border:2px solid #D4AF37; color:#D4AF37; font-size:13px; font-weight:900; padding:12px 16px; border-radius:10px; letter-spacing:1px; text-transform:uppercase; text-align:center;">{_ico}<br>{_badge}</div><div><div style="color:#D4AF37; font-size:12px; font-weight:800; letter-spacing:1px; text-transform:uppercase; margin-bottom:5px;">{_sup}</div><div style="color:#FFFFFF; font-size:22px; font-weight:900; letter-spacing:0.3px; line-height:1.25; margin-bottom:6px;">{_tit}</div><div style="color:#E2E8F0; font-size:14px; line-height:1.45;">{_sub}</div></div></div><div style="background:#10B981; color:#FFFFFF; font-size:14px; font-weight:800; padding:13px 22px; border-radius:10px; letter-spacing:0.4px; white-space:nowrap; box-shadow:0 4px 12px rgba(16,185,129,0.35);">{_cta} &bull; www.btaq.tn</div></div>', unsafe_allow_html=True)
+    st.markdown(f'<div style="background:linear-gradient(135deg, #F8FAFC 0%, #E2E8F0 100%); border:1px solid #CBD5E1; border-left:5px solid #1E40AF; border-radius:14px; padding:26px 32px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:18px; box-shadow:0 8px 24px rgba(11,25,44,0.22); margin-bottom:14px;"><div style="display:flex; align-items:center; gap:20px; flex:1; min-width:300px;"><div style="background:rgba(212,175,55,0.18); border:2px solid #D4AF37; color:#D4AF37; font-size:13px; font-weight:900; padding:12px 16px; border-radius:10px; letter-spacing:1px; text-transform:uppercase; text-align:center;">{_ico}<br>{_badge}</div><div><div style="color:#1E40AF; font-size:12px; font-weight:800; letter-spacing:1px; text-transform:uppercase; margin-bottom:5px;">{_sup}</div><div style="color:#0F172A; font-size:22px; font-weight:900; letter-spacing:0.3px; line-height:1.25; margin-bottom:6px;">{_tit}</div><div style="color:#334155; font-size:14px; line-height:1.45;">{_sub}</div></div></div><div style="background:#10B981; color:#FFFFFF; font-size:14px; font-weight:800; padding:13px 22px; border-radius:10px; letter-spacing:0.4px; white-space:nowrap; box-shadow:0 4px 12px rgba(16,185,129,0.35);">{_cta} &bull; www.btaq.tn</div></div>', unsafe_allow_html=True)
 
 _is_pf_pg = "Portefeuille" in str(st.query_params.get("page") or st.session_state.get("main_mod_radio") or "")
 _render_btaq_rotating_banner()
@@ -712,7 +712,7 @@ elif False:
         """,
         height=0,
     )
-st.markdown("""<style>header[data-testid='stHeader']{display:none !important;}.block-container,.stMainBlockContainer{padding-top:0.2rem !important;}.main-header{display:none !important;}div[data-testid='stElementContainer']:has(.main-header),div[data-testid='stElementContainer']:has(.ct-menu-anchor),div[data-testid='stElementContainer']:has(> div[data-testid='stMarkdownContainer'] > style:only-child),div[data-testid='stElementContainer']:has(iframe[height='0']),div[data-testid='stElementContainer']:has([data-testid='stPopover']),div[data-testid='stElementContainer']:has(iframe),div[data-testid='stElementContainer']:has(.stEmpty),div[data-testid='stElementContainer']:empty{display:none !important;margin:0 !important;padding:0 !important;height:0 !important;min-height:0 !important;}section[data-testid='stMain'] > div.block-container{padding-top:0.25rem !important;margin-top:0 !important;}section[data-testid='stSidebar'],[data-testid='stSidebarCollapsedControl'],[data-testid='stExpandSidebarButton'],div[class*='viewerBadge'],a[class*='viewerBadge'],[data-testid='manage-app-button'],footer{display:none !important;width:0 !important;height:0 !important;visibility:hidden !important;pointer-events:none !important;}.bvmt-mobile-tabbar{z-index:2147483647 !important;bottom:58px !important;}@media(max-width:768px){[data-testid='stPopover']{display:none !important;}section[data-testid='stMain'] > div.block-container{padding-bottom:135px !important;}}</style>""", unsafe_allow_html=True)
+st.markdown("""<style>header[data-testid='stHeader']{display:none !important;}.block-container,.stMainBlockContainer{padding-top:0.2rem !important;}.main-header{display:none !important;}div[data-testid='stElementContainer']:has(.main-header),div[data-testid='stElementContainer']:has(.ct-menu-anchor),div[data-testid='stElementContainer']:has(> div[data-testid='stMarkdownContainer'] > style:only-child),div[data-testid='stElementContainer']:has(iframe[height='0']),div[data-testid='stElementContainer']:has([data-testid='stPopover']),div[data-testid='stElementContainer']:has(iframe),div[data-testid='stElementContainer']:has(.stEmpty),div[data-testid='stElementContainer']:empty{display:none !important;margin:0 !important;padding:0 !important;height:0 !important;min-height:0 !important;}section[data-testid='stMain'] > div.block-container,[data-testid='stMainBlockContainer'],.block-container,.stMainBlockContainer{max-width:100% !important;width:100% !important;padding-left:1.25rem !important;padding-right:1.25rem !important;padding-top:0.25rem !important;margin-top:0 !important;margin-left:0 !important;}section[data-testid='stSidebar'],[data-testid='stSidebarCollapsedControl'],[data-testid='stExpandSidebarButton'],div[class*='viewerBadge'],a[class*='viewerBadge'],[data-testid='manage-app-button'],footer{display:none !important;width:0 !important;height:0 !important;visibility:hidden !important;pointer-events:none !important;}.bvmt-mobile-tabbar{z-index:2147483647 !important;bottom:58px !important;}@media(max-width:768px){[data-testid='stPopover']{display:none !important;}section[data-testid='stMain'] > div.block-container{padding-bottom:135px !important;}}</style>""", unsafe_allow_html=True)
 st.markdown("""
 <div class="main-header" style="background:linear-gradient(135deg, #0B192C 0%, #162E4D 100%); border-left:5px solid #D4AF37; padding:18px 24px; border-radius:12px;">
     <div style="display:flex; align-items:center; gap:14px; margin-bottom:6px;"><svg width="46" height="46" viewBox="0 0 64 64" xmlns="http://w3.org"><rect width="64" height="64" rx="14" fill="#0B192C" stroke="#D4AF37" stroke-width="2.5"/><text x="11" y="47" font-family="Georgia, serif" font-size="44" font-weight="bold" fill="#D4AF37">&#946;</text><line x1="39" y1="15" x2="39" y2="31" stroke="#10B981" stroke-width="2"/><rect x="36.5" y="19" width="5" height="8" fill="#10B981" rx="1"/><line x1="47" y1="21" x2="47" y2="43" stroke="#D4AF37" stroke-width="2"/><rect x="44.5" y="26" width="5" height="11" fill="#D4AF37" rx="1"/></svg><div><div style="font-size:28px; font-weight:900; letter-spacing:0.8px; line-height:1.1;"><span style="color:#D4AF37;">&#946;</span><span style="color:#FFFFFF;">TAQ</span><span style="color:#10B981;">.AI</span></div><div style="font-size:12.5px; font-weight:600; color:#CBD5E1; letter-spacing:0.4px;">Bourse, Technologie &amp; Analyse Quantitative &bull; Tunisie &bull; MENA &bull; Afrique</div></div></div>
@@ -1270,6 +1270,21 @@ if user_role == "admin":
     _qp_raw = st.query_params.get("page", "")
     _in_mkt = (_qp_raw != "Menu_Mobile") and any((_clean_pg_title(k) == _clean_pg_title(_qp_raw) or v == _qp_raw) and v not in _adm_codes for k, v in pages_map.items()) if _qp_raw else False
     _adm_opts = ["\U0001f6e1\ufe0f Console Administration", "\U0001f4ca Espace March\u00e9"]
+    import streamlit.components.v1 as _stc_adm
+    _conn_ap = sqlite3.connect(DB_PATH if "DB_PATH" in globals() else "data/bvmt.db")
+    _prows = _conn_ap.execute("SELECT username, amount_tnd, plan FROM payments WHERE LOWER(COALESCE(status,'')) IN ('pending','en_attente','en attente') ORDER BY id DESC").fetchall()
+    _conn_ap.close()
+    if _prows:
+        _nb_p = len(_prows)
+        _tot_p = sum(float(r[1] or 0) for r in _prows)
+        _last_u = str(_prows[0][0] or "Client")
+        _sid_a = f"&sid={st.query_params.get('sid')}" if st.query_params.get("sid") else ""
+        if not st.session_state.get("_adm_pend_toasted"):
+            st.toast(f"🔔 {_nb_p} achat(s) en attente de validation ({_tot_p:.3f} TND) !", icon="💳")
+            st.session_state["_adm_pend_toasted"] = True
+        _stc_adm.html(f"""<script>(function(){{var d=window.parent.document,id='btaq-adm-float-ticket',el=d.getElementById(id);if(!el){{el=d.createElement('a');el.id=id;d.body.appendChild(el);}}el.href='?adm_space=admin&page=Abonnements+%26+Messagerie{_sid_a}';el.target='_self';el.style.cssText='position:fixed;bottom:24px;right:24px;z-index:999999;text-decoration:none;background:linear-gradient(135deg,#991b1b 0%,#b45309 100%);color:#fff;border:2px solid #fde047;border-radius:14px;padding:12px 18px;box-shadow:0 12px 30px rgba(0,0,0,0.42);display:flex;align-items:center;gap:12px;font-family:sans-serif;max-width:370px;';el.innerHTML='<span style="font-size:24px;">🔔</span><span style="display:flex;flex-direction:column;gap:2px;"><span style="font-size:10.5px;font-weight:900;color:#fde047;letter-spacing:.6px;">ALERTE ENCAISSEMENT ADMIN</span><span style="font-size:13.5px;font-weight:800;">{_nb_p} achat(s) en attente ({_tot_p:.3f} TND)</span><span style="font-size:11.5px;color:#fef3c7;">Dernier : <b>{_last_u}</b> • Cliquer pour valider →</span></span>';}})();</script>""", height=0)
+    else:
+        _stc_adm.html("<script>var el=window.parent.document.getElementById('btaq-adm-float-ticket');if(el)el.remove();</script>", height=0)
     if st.query_params.get("adm_space") in ("admin", "market"):
         st.session_state["admin_space_switch"] = _adm_opts[0] if st.query_params.get("adm_space") == "admin" else _adm_opts[1]
         st.session_state.pop("main_mod_radio", None)
@@ -1517,7 +1532,32 @@ elif page == "Compte Virtuel":
     oe.render_advanced_order_ticket("data/bvmt.db", int(current_user["id"]), tickers)
 
 elif page == "Accueil":
-    st.subheader("🏛️ Tableau de bord général – Bourse de Tunis (BVMT)")
+    _acc_left, _acc_right = st.columns([1.35, 1])
+    with _acc_left:
+        st.subheader("🏛️ Tableau de bord général – Bourse de Tunis (BVMT)")
+        if current_user and current_user.get("id"):
+            try:
+                import company_accounting as _ca_dash
+                _dbc = sqlite3.connect(DB_PATH if "DB_PATH" in globals() else "data/bvmt.db")
+                _tdoc = _dbc.execute("SELECT doc_code, doc_type, amount_ttc, created_at FROM billing_documents WHERE user_id=? AND doc_type IN ('TCK','FAC') ORDER BY id DESC LIMIT 1", (int(current_user["id"]),)).fetchone()
+                _dbc.close()
+                if _tdoc:
+                    _t_html = _ca_dash.render_signed_document_html(_tdoc[0], DB_PATH if "DB_PATH" in globals() else "data/bvmt.db")
+                    _tc1, _tc2 = st.columns([2.2, 1])
+                    _tc1.success(f"🎟️ **Dernier justificatif officiel disponible :** `{_tdoc[0]}` (**{float(_tdoc[2]):.3f} TND** — émis le {str(_tdoc[3])[:16]})")
+                    _tc2.download_button("⬇️ Télécharger mon Ticket / Facture QR", data=_t_html, file_name=f"{_tdoc[0]}_SIGNE_QR.html", mime="text/html", key=f"dl_dash_{_tdoc[0]}", use_container_width=True)
+            except Exception:
+                pass
+        _u_pend = auth_manager.list_payments(username=current_user["username"]) if current_user else None
+        if _u_pend is not None and not _u_pend.empty and "status" in _u_pend.columns:
+            _p_rows = _u_pend[_u_pend["status"].astype(str).str.lower().isin(["pending", "en_attente", "en attente"])]
+            if not _p_rows.empty:
+                _last_p = _p_rows.iloc[0]
+                _sq_d = f"&sid={st.query_params.get('sid')}" if st.query_params.get("sid") else ""
+                st.warning(f"⏳ **Suivi de votre commande :** `{_last_p.get('plan', 'Pass Pro')}` (**{float(_last_p.get('amount', 0)):.3f} TND**) — Statut : **En attente de validation Admin**. [Voir le détail dans Abonnement & Paiement →](?page=Abonnement+%26+Paiement{_sq_d})")
+    with _acc_right:
+        _sid_q = f"&sid={st.query_params.get('sid')}" if st.query_params.get("sid") else ""
+        st.markdown(f'<a href="?page=Abonnement+%26+Paiement{_sid_q}" target="_self" style="display:flex;align-items:center;justify-content:space-between;gap:12px;text-decoration:none;background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 55%,#78350f 100%);border:2px solid #f59e0b;border-radius:14px;padding:12px 16px;color:#fff;box-shadow:0 6px 22px rgba(245,158,11,.35);"><span style="display:flex;flex-direction:column;gap:3px;"><span style="align-self:flex-start;background:#f59e0b;color:#111827;font-size:10px;font-weight:900;padding:2px 8px;border-radius:999px;">⚡ PASS PRO DÈS 7,900 TND</span><span style="font-size:14px;font-weight:800;color:#fff;">Débloquez l\'IA Prévisionnelle, Top 10 &amp; UCITS</span><span style="font-size:11.5px;color:#e2e8f0;">Pass 48h, 7j ou 30j • <b>100 % déductible</b> de l\'abonnement Pro</span></span><span style="background:#fde047;color:#0f172a;font-weight:800;font-size:12px;padding:8px 12px;border-radius:10px;white-space:nowrap;">Voir les offres →</span></a>', unsafe_allow_html=True)
     @st.cache_data(ttl=900)
     def get_market_summary(tickers_list):
         if not tickers_list:
@@ -2387,11 +2427,56 @@ elif page == "Abonnement":
     real_role, exp_date = auth_manager.get_user_subscription_info(current_user["id"])
     st.session_state["auth_user"]["role"] = real_role
 
-    if real_role == "pro":
+    import importlib as _imp_am; _imp_am.reload(auth_manager); auth_manager.ensure_pass_columns()
+    _pconn = sqlite3.connect(DB_PATH if "DB_PATH" in globals() else "data/bvmt.db")
+    _prow = _pconn.execute("SELECT pass_quota, last_pass_amount FROM users WHERE id=?", (int(current_user["id"]),)).fetchone()
+    _pconn.close()
+    _p_quota = int(_prow[0]) if (_prow and _prow[0] is not None) else -1
+    _p_credit = float(_prow[1]) if (_prow and _prow[1] is not None) else 0.0
+    _pro_discounted = max(0.0, round(49.0 - _p_credit, 3))
+    if real_role == "pro" and _p_quota > 0:
+        st.success(f"⚡ **Pass Pro Actif : {_p_quota} simulation(s) restante(s)** — Valable jusqu'au **{exp_date or '—'}** • Crédit déductible sur Mensuel Pro : **{_p_credit:.3f} TND** (Mensuel Pro à **{_pro_discounted:.1f} TND**).")
+    elif real_role == "pro":
         st.success(f"⭐ **Statut actif : Abonné Investisseur Pro** — Valide jusqu'au **{exp_date or 'Illimité'}**")
     elif real_role == "free":
-        st.info("👤 **Statut actuel : Compte Découverte (Gratuit)** — Passez à l'offre Pro pour débloquer l'IA Prévisionnelle, le Palmarès Top 10 et l'Optimiseur UCITS.")
-    else:
+        _cred_txt = f" • Crédit Pass déductible : **{_p_credit:.3f} TND** (Mensuel Pro à **{_pro_discounted:.1f} TND**)" if _p_credit > 0 else ""
+        st.info(f"👤 **Statut actuel : Compte Découverte (Gratuit)** — Testez nos Pass sans engagement dès 7,900 TND ou passez à l'offre Pro{_cred_txt}.")
+    st.markdown("#### ⚡ Paliers Pass Évolutifs — Pay-As-You-Go → Abonnement Pro")
+    st.caption("Testez l'IA Prévisionnelle, le Palmarès Top 10 et l'Optimiseur UCITS sans engagement. Le montant de votre dernier Pass est intégralement déduit si vous migrez vers l'abonnement Mensuel Pro !")
+    st.markdown("""<style>
+    @keyframes btaqShine { 0% { left: -75%; } 100% { left: 135%; } }
+    @keyframes btaqPulse { 0%,100% { box-shadow: 0 6px 20px rgba(245,158,11,0.18); } 50% { box-shadow: 0 10px 28px rgba(245,158,11,0.38); } }
+    .btaq-ad-card { position:relative; overflow:hidden; border-radius:16px; padding:18px 16px 14px 16px; color:#f8fafc; transition:transform .25s ease, box-shadow .25s ease; min-height:215px; }
+    .btaq-ad-card:hover { transform:translateY(-5px) scale(1.01); }
+    .btaq-ad-card::after { content:""; position:absolute; top:0; left:-75%; width:50%; height:100%; background:linear-gradient(120deg,transparent,rgba(255,255,255,0.16),transparent); transform:skewX(-22deg); animation:btaqShine 4.5s infinite; pointer-events:none; }
+    .btaq-ad-1 { background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 100%); border:1.5px solid #38bdf8; }
+    .btaq-ad-2 { background:linear-gradient(135deg,#1e1b4b 0%,#78350f 100%); border:2px solid #f59e0b; animation:btaqPulse 3s infinite; }
+    .btaq-ad-3 { background:linear-gradient(135deg,#064e3b 0%,#0f172a 100%); border:1.5px solid #10b981; }
+    .btaq-badge { display:inline-block; font-size:11px; font-weight:800; letter-spacing:.6px; padding:3px 10px; border-radius:999px; margin-bottom:8px; text-transform:uppercase; }
+    .btaq-price { font-size:26px; font-weight:900; margin:4px 0 8px 0; color:#fde047; }
+    .btaq-list { margin:0; padding-left:16px; font-size:13.5px; line-height:1.55; color:#e2e8f0; }
+    </style>""", unsafe_allow_html=True)
+    p1, p2, p3 = st.columns(3)
+    with p1:
+        st.markdown("""<div class="btaq-ad-card btaq-ad-1"><span class="btaq-badge" style="background:#0284c7;color:#fff;">⚡ DÉCOUVERTE RAPIDE</span><div style="font-size:17px;font-weight:800;">Pass Flash 48h</div><div class="btaq-price">7,900 <span style="font-size:13px;font-weight:600;">TND</span></div><ul class="btaq-list"><li><b>10 simulations IA Pro</b> (48h)</li><li>Palmarès Top 10 &amp; UCITS inclus</li><li>Mensuel Pro ensuite à <b>41,1 TND</b></li></ul></div>""", unsafe_allow_html=True)
+        if st.button("⚡ Commander Pass Flash (7,9 TND) →", key="btn_pass_0", type="primary", use_container_width=True):
+            st.session_state["selected_pass_idx"] = 0
+            st.session_state["scroll_to_pay"] = True
+            st.rerun()
+    with p2:
+        st.markdown("""<div class="btaq-ad-card btaq-ad-2"><span class="btaq-badge" style="background:#f59e0b;color:#111827;">🔥 LE PLUS POPULAIRE</span><div style="font-size:17px;font-weight:800;">Pass Semaine Active 7j</div><div class="btaq-price">19,900 <span style="font-size:13px;font-weight:600;">TND</span></div><ul class="btaq-list"><li><b>35 simulations IA Pro</b> (7 jours)</li><li>Idéal suivi hebdomadaire BVMT</li><li>Mensuel Pro ensuite à <b>29,1 TND</b></li></ul></div>""", unsafe_allow_html=True)
+        if st.button("🚀 Commander Pass Semaine (19,9 TND) →", key="btn_pass_1", type="primary", use_container_width=True):
+            st.session_state["selected_pass_idx"] = 1
+            st.session_state["scroll_to_pay"] = True
+            st.rerun()
+    with p3:
+        st.markdown("""<div class="btaq-ad-card btaq-ad-3"><span class="btaq-badge" style="background:#10b981;color:#052e16;">💎 MEILLEURE VALEUR</span><div style="font-size:17px;font-weight:800;">Pass Mois Découverte 30j</div><div class="btaq-price">34,900 <span style="font-size:13px;font-weight:600;">TND</span></div><ul class="btaq-list"><li><b>80 simulations IA Pro</b> (30 jours)</li><li>Accès complet sans engagement</li><li>Mensuel Pro ensuite à <b>14,1 TND</b></li></ul></div>""", unsafe_allow_html=True)
+        if st.button("💎 Commander Pass Mois (34,9 TND) →", key="btn_pass_2", type="primary", use_container_width=True):
+            st.session_state["selected_pass_idx"] = 2
+            st.session_state["scroll_to_pay"] = True
+            st.rerun()
+    st.markdown("---")
+    if real_role not in ('pro', 'free'):
         st.info(f"🛡️ **Compte Équipe ({real_role.upper()})** — Aperçu complet des offres et des 5 moyens de paiement disponibles pour vos clients.")
 
     if real_role in ("free", "pro", "admin", "moderator", "moderateur"):
@@ -2422,21 +2507,33 @@ elif page == "Abonnement":
 - **RIB :** `{pay_info['rib_number']}`
 - **Titulaire :** {pay_info['beneficiary']}""")
 
+        st.markdown('<div id="btaq-pay-anchor"></div>', unsafe_allow_html=True)
         st.markdown("#### 🔄 Renouvellement ou Migration d'offre")
+        if st.session_state.get("selected_pass_idx") is not None:
+            _chosen_names = ["Pass Flash 48h (7,900 TND)", "Pass Semaine Active 7j (19,900 TND)", "Pass Mois Découverte 30j (34,900 TND)"]
+            st.success(f"🎯 **Offre sélectionnée : {_chosen_names[st.session_state['selected_pass_idx']]}** — Choisissez votre moyen de paiement (Flouci, D17 ou Virement), indiquez la référence et cliquez sur **Confirmer ma demande** ci-dessous.")
+        if st.session_state.pop("scroll_to_pay", False):
+            import streamlit.components.v1 as _stc_scroll
+            _stc_scroll.html("<script>setTimeout(function(){var el=window.parent.document.getElementById('btaq-pay-anchor');if(el){el.scrollIntoView({behavior:'smooth',block:'start'});}},180);</script>", height=0)
+        _pro_lbl = f"Mensuel Pro ({_pro_discounted:.1f} TND / 30 jours - Crédit Pass déduit)" if _p_credit > 0 else "Mensuel Pro (49 TND / 30 jours)"
         _plans = [
+            "Pass Flash 48h (7.9 TND / 48h - 10 simulations Pro)",
+            "Pass Semaine Active 7j (19.9 TND / 7j - 35 simulations Pro)",
+            "Pass Mois Découverte 30j (34.9 TND / 30j - 80 simulations Pro)",
             "Pack Étudiant -50 % (24.5 TND / 30 jours - Carte étudiant requise)",
-            "Mensuel Pro (49 TND / 30 jours)",
+            _pro_lbl,
             "Annuel Pro (450 TND / 365 jours)",
             "Pack Institutionnel / Trimestriel (390 TND / 90 jours)",
         ]
         _cp_raw = str(current_user.get("plan") or current_user.get("subscription_plan") or "").lower()
-        _def_i = 0 if ("etudiant" in _cp_raw or "étudiant" in _cp_raw) else (2 if "annuel" in _cp_raw else (3 if ("institutionnel" in _cp_raw or "trimestriel" in _cp_raw) else 1))
+        _pass_sel = st.session_state.get("selected_pass_idx")
+        _def_i = int(_pass_sel) if _pass_sel in (0, 1, 2) else (3 if ("etudiant" in _cp_raw or "étudiant" in _cp_raw) else (5 if "annuel" in _cp_raw else (6 if ("institutionnel" in _cp_raw or "trimestriel" in _cp_raw) else 4)))
         with st.form("payment_sub_form"):
             op_type = st.selectbox("Type d'opération", ["🔁 Renouveler mon abonnement actuel (cumul des jours restants)", "🚀 Migrer vers une autre offre (changement de formule)"])
             _is_mig = op_type.startswith("🚀")
             sel_plan = st.selectbox("Formule souhaitée (renouvellement ou nouvelle offre)", _plans, index=_def_i)
-            amt = 450.0 if "Annuel" in sel_plan else (390.0 if ("Institutionnel" in sel_plan or "Trimestriel" in sel_plan) else (24.5 if "Étudiant" in sel_plan else 49.0))
-            _days = 365 if "Annuel" in sel_plan else (90 if ("Institutionnel" in sel_plan or "Trimestriel" in sel_plan) else 30)
+            amt = 7.9 if "Pass Flash" in sel_plan else (19.9 if "Pass Semaine" in sel_plan else (34.9 if "Pass Mois" in sel_plan else (450.0 if "Annuel" in sel_plan else (390.0 if ("Institutionnel" in sel_plan or "Trimestriel" in sel_plan) else (24.5 if "Étudiant" in sel_plan else _pro_discounted)))))
+            _days = 2 if "Pass Flash" in sel_plan else (7 if "Pass Semaine" in sel_plan else (365 if "Annuel" in sel_plan else (90 if ("Institutionnel" in sel_plan or "Trimestriel" in sel_plan) else 30)))
             st.caption(f"💳 **Tarifs & durées :** Mensuel 49 TND (30j) • Trimestriel 390 TND (90j) • Annuel 450 TND (365j) • Étudiant 24.5 TND (30j). Votre solde restant est cumulé automatiquement.")
             sel_method = st.selectbox(
                 "Moyen de règlement (Cartes bancaires acceptées via Flouci & D17)",
@@ -2451,7 +2548,7 @@ elif page == "Abonnement":
             ref_in = st.text_input("Référence de transaction / N° de reçu", placeholder="ex: FLOUCI-94821 ou D17-849201")
             proof_file = st.file_uploader("📎 Joindre votre reçu de paiement (et votre Carte d'Étudiant pour le Pack Étudiant -50 %) [JPG, PNG, PDF]", type=["png", "jpg", "jpeg", "pdf"])
             if st.form_submit_button("✅ Confirmer ma demande (Renouvellement / Migration)", type="primary", width="stretch"):
-                amt = 450.0 if "Annuel" in sel_plan else (390.0 if ("Institutionnel" in sel_plan or "Trimestriel" in sel_plan) else (24.5 if "Étudiant" in sel_plan else 49.0))
+                amt = 7.9 if "Pass Flash" in sel_plan else (19.9 if "Pass Semaine" in sel_plan else (34.9 if "Pass Mois" in sel_plan else (450.0 if "Annuel" in sel_plan else (390.0 if ("Institutionnel" in sel_plan or "Trimestriel" in sel_plan) else (24.5 if "Étudiant" in sel_plan else _pro_discounted)))))
                 if "Étudiant" in sel_plan and proof_file is None:
                     st.error("🎓 Pour bénéficier du Pack Étudiant à moitié prix (-50 %), veuillez obligatoirement joindre une copie lisible de votre carte d'étudiant en cours de validité.")
                     st.markdown((lambda _sq, _cp: f"""<nav class="bvmt-mobile-tabbar"><a class="{'active' if _cp in ('', 'Accueil') else ''}" href="?page=Accueil{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9.5 20v-6h5v6"/></svg><span>Accueil</span></a><a class="{'active' if 'IA' in _cp else ''}" href="?page=IA%20Pr%C3%A9visionnelle{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83"/><circle cx="12" cy="12" r="3"/></svg><span>IA Pro</span></a><a class="{'active' if _cp in ('Simulateur', 'Compte Virtuel') else ''}" href="?page=Simulateur{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><rect x="4" y="2" width="16" height="20" rx="3"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="10" y2="11"/><line x1="14" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="10" y2="15"/><line x1="14" y1="15" x2="16" y2="15"/></svg><span>Simulateur</span></a><a class="{'active' if _cp == 'Mon_Compte' else ''}" href="?page=IA%20Pr%C3%A9visionnelle{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.8-3.8 5-5.5 8-5.5s6.2 1.7 8 5.5"/></svg><span>Mon Compte</span></a></nav>""")(f"&sid={st.query_params.get('sid')}" if st.query_params.get('sid') else "", str(st.query_params.get('page', ''))), unsafe_allow_html=True)
@@ -2465,16 +2562,29 @@ elif page == "Abonnement":
                     _ext = os.path.splitext(proof_file.name)[1].lower()
                     if _ext not in (".png", ".jpg", ".jpeg", ".pdf"): _ext = ".png"
                     _safe_u = _re_sec.sub(r"[^a-zA-Z0-9_-]", "", str(current_user.get("username", "user")))[:30] or "user"
-                    _fname = f"proof_{_safe_u}_{datetime.now().strftime('%Y%m%d_%H%M%S')}{_ext}"
+                    _fname = f"proof_{_safe_u}_{__import__('datetime').datetime.now().strftime('%Y%m%d_%H%M%S')}{_ext}"
                     with open(os.path.join("data/payment_proofs", _fname), "wb") as _fp:
                         _fp.write(_raw_bytes)
                     _proof_tag = f" [Reçu: {_fname}]"
                 ok_p, msg_p = auth_manager.submit_payment_request(current_user["id"], current_user["username"], sel_plan, amt, sel_method, ("[MIGRATION] " if _is_mig else "[RENOUVELLEMENT] ") + (ref_in or "").strip() + _proof_tag)
                 if ok_p:
-                    st.success(msg_p)
+                    st.session_state['selected_pass_idx'] = None
+                    st.session_state['btaq_purchase_modal'] = {'plan': sel_plan, 'amount': f'{amt:.3f} TND', 'method': sel_method, 'ref': (ref_in or 'Non renseignée').strip(), 'date': __import__('datetime').datetime.now().strftime('%d/%m/%Y à %H:%M')}
+                    st.rerun()
                 else:
                     st.error(msg_p)
 
+    if st.session_state.get('btaq_purchase_modal'):
+        _pm = st.session_state['btaq_purchase_modal']
+        @st.dialog('🧾 Confirmation de votre commande — βTAQ.AI')
+        def _show_btaq_purchase_modal():
+            st.success('✅ **Votre demande d\'achat a bien été enregistrée !**')
+            st.markdown(f"- **Offre commandée :** `{_pm['plan']}`\n- **Montant TTC :** **`{_pm['amount']}`**\n- **Moyen de paiement :** {_pm['method']}\n- **Référence transmise :** `{_pm['ref']}`\n- **Date & heure :** {_pm['date']}\n- **État actuel :** ⏳ **`En attente de validation Admin`**")
+            st.info('📌 **Prochaine étape :** Dès vérification de votre règlement par l\'équipe **βTAQ.AI**, votre Pass ou abonnement sera activé automatiquement et votre **Ticket de caisse / Facture avec QR Code officiel** apparaîtra dans votre espace.')
+            if st.button('✅ J\'ai lu et compris — Fermer cette fenêtre', type='primary', use_container_width=True):
+                st.session_state.pop('btaq_purchase_modal', None)
+                st.rerun()
+        _show_btaq_purchase_modal()
         st.markdown("#### 📜 Historique de mes paiements")
         df_my_pay = auth_manager.list_payments(username=current_user["username"])
         if not df_my_pay.empty:
