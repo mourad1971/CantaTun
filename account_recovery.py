@@ -45,7 +45,7 @@ def issue_otp(scope: str, channel: str, email: str, phone: str) -> tuple[bool, s
     if len(dig) == 8: dig = "216" + dig
     if len(dig) < 10: return False, "Aucun numéro WhatsApp valide enregistré sur ce compte.", ""
     wa_txt = quote(f"βTAQ.AI — Code de sécurité : {code} (valable 10 min).")
-    return True, f"Code WhatsApp généré pour {_mask_phone(dig)} (valable 10 min).", f"https://wa.me{dig}?text={wa_txt}"
+    return True, f"Code WhatsApp généré pour {_mask_phone(dig)} (valable 10 min).", f"https://web.whatsapp.com/send?phone={dig}&text={wa_txt}"
 
 def check_otp(scope: str, code_in: str) -> tuple[bool, str]:
     if time.time() > float(st.session_state.get(f"{scope}_exp", 0)):
