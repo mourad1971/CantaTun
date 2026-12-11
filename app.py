@@ -104,6 +104,10 @@ def simulate_bvmt_trade(prix_achat: float, quantite: int, prix_vente_cible: floa
         "prix_point_mort": round(prix_point_mort, 3)
     }
 
+st.markdown('''<style>
+.block-container hr, [data-testid="stMarkdownContainer"] hr { margin: 0.35rem 0 !important; border: none !important; border-top: 1px solid #E2E8F0 !important; }
+.block-container [data-testid="stVerticalBlock"] { gap: 0.65rem !important; }
+</style>''', unsafe_allow_html=True)
 st.markdown("""<meta name="google" content="notranslate"><link rel="manifest" href="/app/static/manifest.json"><link rel="apple-touch-icon" href="/app/static/apple-touch-icon.png"><meta name="theme-color" content="#1e3a8a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="BTAQ.AI"><style>@media (max-width:768px){.block-container{padding:.6rem .5rem 2.5rem .5rem!important;}section[data-testid="stSidebar"]{width:80vw!important;max-width:300px!important;}h1{font-size:1.35rem!important;}h2,h3{font-size:1.12rem!important;}[data-testid="stMetricValue"]{font-size:1.3rem!important;}div[data-testid="stRadio"]>div{flex-wrap:wrap!important;gap:6px!important;}div[data-testid="stTabs"] [role="tablist"]{overflow-x:auto!important;flex-wrap:nowrap!important;}button[kind="secondary"],button[kind="primary"]{padding:0.35rem 0.5rem!important;font-size:0.82rem!important;}}</style><script>document.documentElement.setAttribute("translate","no");if("serviceWorker" in navigator){navigator.serviceWorker.register("/app/static/sw.js").catch(()=>{});}</script>""", unsafe_allow_html=True)
 st.markdown("<style>[data-testid=\"InputInstructions\"]{display:none !important;}</style>", unsafe_allow_html=True)
 import streamlit.components.v1 as _stc_af
