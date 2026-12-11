@@ -146,26 +146,25 @@ def render_public_vitrine():
 
     st.markdown("<hr style='margin:6px 0; border:none; border-top:1px solid #E2E8F0;'>", unsafe_allow_html=True)
 
-    # === 6. FORMULES D'ACCES (5 OFFRES ALIGNEES) ===
-    st.markdown("<div id='sec-offres' style='scroll-margin-top:64px; font-size:18.5px; font-weight:800; color:#1e3a8a; background-color:#f8fafc; border-left:4px solid #1e3a8a; padding:6px 12px; border-radius:0 6px 6px 0; line-height:1.3; margin-top:14px; margin-bottom:8px;'>💳 Formules d'Accès</div>", unsafe_allow_html=True)
-    cols = st.columns(5)
+    # === 6. FORMULES D'ACCES (6 OFFRES AVEC PASS PRO 48H/7J/30J) ===
+    st.markdown("<div id='sec-offres' style='scroll-margin-top:64px; font-size:18.5px; font-weight:800; color:#1e3a8a; background-color:#f8fafc; border-left:4px solid #1e3a8a; padding:6px 12px; border-radius:0 6px 6px 0; line-height:1.3; margin-top:14px; margin-bottom:8px;'>&#128179; Formules d'Acc&egrave;s (Abonnements &amp; Pass Pro 48h / 7j / 30j)</div>", unsafe_allow_html=True)
+    st.markdown("<style>.btaq-plans-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;} .btaq-partners-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:14px;} @media(max-width:768px){.btaq-plans-grid{grid-template-columns:repeat(2,1fr)!important;gap:8px!important;} .btaq-partners-grid{grid-template-columns:repeat(2,1fr)!important;gap:8px!important;}}</style>", unsafe_allow_html=True)
     plans = [
-        ("👤 DÉCOUVERTE", "Accès Gratuit", "0 TND", "/ mois", ["Vue d'ensemble & 17 secteurs", "Point de Presse, Lois & Macro", "Cotations & indicateurs de risque"], "Démarrer", False),
-        ("🎓 ÉTUDIANT (-50 %)", "Pack Étudiant", "24,5 TND", "/ mois", ["Accès complet Pro + CFA", "Carte d'étudiant valide requise", "Idéal étudiants & chercheurs"], "Offre Étudiant", False),
-        ("⭐ POPULAIRE", "Pro Mensuel", "49 TND", "/ mois", ["Toutes les sociétés cotées", "IA Prévisionnelle & Top 10", "Optimiseur UCITS & Screening"], "Offre Mensuelle", True),
-        ("🏆 ÉCONOMIE", "Pro Annuel", "450 TND", "/ an (2 mois offerts)", ["Tous les avantages Pro", "Économie de 138 TND / an", "Support prioritaire & nouveautés"], "Offre Annuelle", False),
-        ("\U0001f3db\ufe0f INSTITUTIONNEL", "Pack Institutionnel", "149 TND", "/ mois", ["Multi-portefeuilles & API", "Analyse liquidit\u00e9 & OPCVM", "Visibilit\u00e9 Partenaire"], "Offre Pro Desk", False),
+        ("&#127793; D&Eacute;COUVERTE", "Acc&egrave;s Gratuit", "0 TND", "/ mois", ["Vue d'ensemble &amp; 17 secteurs", "Point de Presse, Lois &amp; Macro", "Cotations &amp; indicateurs de risque"], "D&eacute;marrer", False),
+        ("&#9889; PASS PRO FLEXIBLE", "Pass Pro 48h / 7j / 30j", "7,9 TND", "d&egrave;s 48h", ["48h (7,9 TND) &bull; 7j (19,9 TND) &bull; 30j (29,9 TND)", "Acc&egrave;s Pro &amp; IA complet sans engagement", "100 % d&eacute;ductible sur le Pro Mensuel"], "Choisir un Pass Pro", True),
+        ("&#127891; &Eacute;TUDIANT (-50 %)", "Pack &Eacute;tudiant", "24,5 TND", "/ mois", ["Acc&egrave;s complet Pro + CFA", "Carte d'&eacute;tudiant valide requise", "Id&eacute;al &eacute;tudiants &amp; chercheurs"], "Offre &Eacute;tudiant", False),
+        ("&#11088; POPULAIRE", "Pro Mensuel", "49 TND", "/ mois", ["Toutes les soci&eacute;t&eacute;s cot&eacute;es", "IA Pr&eacute;visionnelle &amp; Top 10", "Optimiseur UCITS &amp; Screening"], "Offre Mensuelle", True),
+        ("&#127942; &Eacute;CONOMIE", "Pro Annuel", "450 TND", "/ an (2 mois offerts)", ["Tous les avantages Pro", "&Eacute;conomie de 138 TND / an", "Support prioritaire &amp; nouveaut&eacute;s"], "Offre Annuelle", False),
+        ("&#127963; INSTITUTIONNEL", "Pack Institutionnel", "149 TND", "/ mois", ["Multi-portefeuilles &amp; API", "Analyse liquidit&eacute; &amp; OPCVM", "Visibilit&eacute; Partenaire"], "Offre Pro Desk", False),
     ]
-    for idx, (badge, titre, prix, unite, feats, btn_txt, is_primary) in enumerate(plans):
-        with cols[idx]:
-            with st.container(border=True):
-                st.markdown(f"<div style='font-size:11px; font-weight:700; color:#1e3a8a;'>{badge}</div>", unsafe_allow_html=True)
-                st.markdown(f"**{titre}**")
-                st.markdown(f"<span style='font-size:17px; font-weight:800; color:#0f172a;'>{prix}</span> <span style='font-size:12px; color:#64748b;'>{unite}</span>", unsafe_allow_html=True)
-                st.markdown("<div style='min-height:138px; font-size:13.5px; line-height:1.55;'><ul style='padding-left:18px; margin:4px 0;'>" + "".join([f"<li style='margin-bottom:4px;'>{x}</li>" for x in feats]) + "</ul></div>", unsafe_allow_html=True)
-                if st.button(btn_txt, key=f"plan_5_{idx}", type="primary" if is_primary else "secondary", width='stretch'):
-                    st.session_state["public_view"] = "register"
-                    st.rerun()
+    cards_html = ""
+    for badge, titre, prix, unite, feats, btn_txt, is_primary in plans:
+        b_bg = "#0F172A" if is_primary else "#F8FAFC"
+        b_col = "#FFFFFF" if is_primary else "#0F172A"
+        b_brd = "#0F172A" if is_primary else "#CBD5E1"
+        lis = "".join([f"<li style='margin-bottom:3px;'>{x}</li>" for x in feats])
+        cards_html += f"<div style='background:#FFFFFF;border:1px solid #CBD5E1;border-radius:10px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 1px 3px rgba(15,23,42,0.05);'><div><div style='font-size:10.5px;font-weight:700;color:#1e3a8a;margin-bottom:3px;'>{badge}</div><div style='font-size:14.5px;font-weight:800;color:#0f172a;margin-bottom:3px;'>{titre}</div><div style='margin-bottom:6px;'><span style='font-size:16.5px;font-weight:800;color:#0f172a;'>{prix}</span> <span style='font-size:11.5px;color:#64748b;'>{unite}</span></div><ul style='padding-left:16px;margin:4px 0 10px 0;font-size:12.5px;line-height:1.45;color:#334155;'>{lis}</ul></div><a href='?view=register' target='_self' style='display:block;text-align:center;background:{b_bg};color:{b_col};border:1px solid {b_brd};border-radius:7px;padding:7px 8px;font-size:12px;font-weight:700;text-decoration:none;'>{btn_txt}</a></div>"
+    st.markdown(f"<div class='btaq-plans-grid'>{cards_html}</div>", unsafe_allow_html=True)
 
     # === 7. PIED DE PAGE INSTITUTIONNEL EN 3 COLONNES ===
     st.markdown(
@@ -184,7 +183,7 @@ def render_public_vitrine():
     st.markdown('<div id=\"sec-partenaires\" style=\"scroll-margin-top:64px;\"></div>', unsafe_allow_html=True)
     st.markdown('''<div style="margin-top:16px;padding:18px 22px;background:#F8FAFC;border:1px solid #CBD5E1;border-radius:12px;">
     <div style="text-align:center;font-size:12px;font-weight:800;color:#0B192C;letter-spacing:0.6px;margin-bottom:12px;text-transform:uppercase;">Espace Partenaires Institutionnels &amp; Sponsors Officiels (4 Emplacements Disponibles)</div>
-    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:14px;">
+    <div class="btaq-partners-grid">
       <div style="background:#FFFFFF;border:1.5px dashed #CBD5E1;border-radius:10px;padding:14px 10px;text-align:center;"><div style="font-size:11px;font-weight:800;color:#D4AF37;">EMPLACEMENT 01</div><div style="font-size:13px;font-weight:700;color:#0B192C;margin:4px 0;">Banque Partenaire</div><div style="font-size:11px;color:#64748B;">Présentation institutionnelle</div></div>
       <div style="background:#FFFFFF;border:1.5px dashed #CBD5E1;border-radius:10px;padding:14px 10px;text-align:center;"><div style="font-size:11px;font-weight:800;color:#D4AF37;">EMPLACEMENT 02</div><div style="font-size:13px;font-weight:700;color:#0B192C;margin:4px 0;">Soci&eacute;t&eacute; de Gestion OPCVM</div><div style="font-size:11px;color:#64748B;">Présentation institutionnelle</div></div>
       <div style="background:#FFFFFF;border:1.5px dashed #CBD5E1;border-radius:10px;padding:14px 10px;text-align:center;"><div style="font-size:11px;font-weight:800;color:#D4AF37;">EMPLACEMENT 03</div><div style="font-size:13px;font-weight:700;color:#0B192C;margin:4px 0;">Interm&eacute;diaire en Bourse</div><div style="font-size:11px;color:#64748B;">Information institutionnelle</div></div>
