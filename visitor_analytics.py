@@ -126,7 +126,7 @@ def track_visit(page_name: str = "Accueil", user_role: str = "visiteur"):
         pass
 def render_audience_dashboard():
     _init_table()
-    st.markdown("<div style='background:linear-gradient(135deg,#0f294a,#1a4b84);padding:1.2rem 1.5rem;border-radius:12px;color:#fff;margin-bottom:1rem;'><h3 style='margin:0;color:#fff;'>🛡️ Suivi Réglementaire & Audience des Internautes</h3><div style='opacity:0.9;font-size:0.88rem;'>Traçabilité IP exacte, empreinte navigateur/OS, consentements cookies (INPDP) & géolocalisation</div></div>", unsafe_allow_html=True)
+    st.markdown("<div style='background:linear-gradient(135deg,#F8FAFC,#E2E8F0);border:1px solid #CBD5E1;border-left:5px solid #1E40AF;padding:1.2rem 1.5rem;border-radius:12px;color:#0F172A;margin-bottom:1rem;'><h3 style='margin:0;color:#fff;'>🛡️ Suivi Réglementaire & Audience des Internautes</h3><div style='opacity:0.9;font-size:0.88rem;'>Traçabilité IP exacte, empreinte navigateur/OS, consentements cookies (INPDP) & géolocalisation</div></div>", unsafe_allow_html=True)
     conn = sqlite3.connect(DB_PATH, timeout=5)
     df = pd.read_sql_query("SELECT * FROM visitor_logs ORDER BY id DESC LIMIT 2000", conn)
     conn.close()
