@@ -100,13 +100,14 @@ def _vitrine_bot_engine(q: str):
             "• <b>Positionnement βTAQ.AI :</b> βTAQ.AI est exclusivement une <b>plateforme technologique d'analyse quantitative et d'aide à la décision</b> — elle fournit des indicateurs objectifs (ratios, liquidité, risque) mais <b>ne décide jamais et ne passe aucun ordre à votre place</b>.",
             default_suggs
         )
-    if any(w in ql for w in ["tarif", "prix", "offre", "formule", "abonnement", "pack", "b2b", "rentab", "roi", "amorti", "cout", "coût", "société de gestion", "societe de gestion", "institutionnel", "analystes", "postes", "sièges", "sieges", "équipe", "equipe"]):
+    if any(w in ql for w in ["tarif", "prix", "offre", "formule", "abonnement", "pack", "pass", "b2b", "rentab", "roi", "amorti", "cout", "coût", "société de gestion", "societe de gestion", "institutionnel", "analystes", "postes", "sièges", "sieges", "équipe", "equipe"]):
         return (
-            "<b>Offres, Tarifs & Rentabilité (ROI) βTAQ.AI :</b><br>"
-            "• <b>Particuliers & Étudiants :</b> Découverte <b>0 TND</b> (marché BVMT + Académie CFA), Étudiant <b>24,5 TND/mois</b>, <b>Pro 49 TND/mois</b> (IA complète, Markowitz/Monte Carlo, alertes, exports PDF/Excel).<br>"
-            "• <b>Entreprises & Sociétés de Gestion (B2B) :</b> Pack 5 postes à <b>149 TND HT/mois</b> (matricules <b>INST-XXXX</b>, multi-portefeuilles, suivi VL OPCVM 10 %, remises jusqu'à <b>-25 %</b>).<br>"
-            "• <b>Rentabilité immédiate :</b> L'optimisation fiscale <b>CEA</b> (jusqu'à 100 000 TND/an) et le gain de temps sur les 80+ valeurs BVMT amortissent l'abonnement dès le 1er jour. <i>Testez gratuitement en 30s via Mon Compte !</i>",
-            [("🚀 Créer un compte gratuit", "Comment s'inscrire gratuitement ?"), ("🏦 Règles CEA & OPCVM", "Comment fonctionne le CEA et les OPCVM ?"), ("📉 Gestion du risque", "Comment fonctionne l'optimisation de Markowitz ?"), ("📊 État TUNINDEX", "Quel est l'état actuel du TUNINDEX BVMT ?")]
+            "<b>Payez uniquement ce que vous consommez — évoluez à votre rythme sur la BVMT :</b><br>"
+            "• <b>1. Compte Découverte (0 TND) :</b> Inscription en 30s, marché en direct et Académie CFA.<br>"
+            "• <b>2. Pass Évolutifs sans engagement :</b> <b>Pass Flash 48h (7,9 TND • 10 sim.)</b>, <b>Pass Semaine 7j (19,9 TND • 35 sim.)</b> ou <b>Pass Mois 30j (34,9 TND • 80 sim.)</b>.<br>"
+            "• <b>3. Abonnement Pro Illimité (49 TND/mois) :</b> Votre dernier Pass est <b>intégralement déduit</b> de votre 1er mois Pro ! Et votre <b>CEA (100 000 TND/an)</b> rembourse l'outil dès le 1er jour.<br>"
+            "• <b>Sociétés de Gestion & B2B (149 TND HT/mois - 5 postes) :</b> Multi-portefeuilles et remises jusqu'à <b>-25 %</b>.",
+            [("🚀 Créer mon compte gratuit", "Comment s'inscrire gratuitement ?"), ("🏦 Économiser mes impôts (CEA)", "Comment fonctionne le CEA et les OPCVM ?"), ("📉 Protéger mon capital", "Comment fonctionne l'optimisation de Markowitz ?"), ("📊 Voir le TUNINDEX", "Quel est l'état actuel du TUNINDEX BVMT ?")]
         )
     if any(w in ql for w in ["inscri", "gratuit", "creer un compte", "créer un compte", "essai"]):
         return QA_TREE["Comment s'inscrire gratuitement ?"]
