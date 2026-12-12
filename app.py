@@ -418,7 +418,10 @@ st.markdown("""
 @st.cache_resource
 @st.cache_resource
 def _run_db_hardening_once():
-    db_security.harden_database()
+    try:
+        db_security.harden_database()
+    except Exception:
+        pass
     return True
 
 _run_db_hardening_once()
