@@ -1,3 +1,4 @@
+import importlib as _imp_bl, bvmt_labels as _bl; _imp_bl.reload(_bl); _fmt_tk=_bl.fmt_tk; _render_recap=_bl.render_ticker_recap
 import threading
 import db_security
 import hashlib as _hl_sec, re as _re_sec
@@ -103,16 +104,105 @@ def simulate_bvmt_trade(prix_achat: float, quantite: int, prix_vente_cible: floa
         "prix_point_mort": round(prix_point_mort, 3)
     }
 
-st.markdown("""<link rel="manifest" href="/app/static/mobile/manifest.json"><meta name="theme-color" content="#0f172a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="BVMT Pro">""", unsafe_allow_html=True)
+st.markdown('''<style>
+.block-container hr, [data-testid="stMarkdownContainer"] hr { margin: 0.35rem 0 !important; border: none !important; border-top: 1px solid #E2E8F0 !important; }
+.block-container [data-testid="stVerticalBlock"] { gap: 0.65rem !important; }
+</style>''', unsafe_allow_html=True)
+import streamlit.components.v1 as _stc_kpi
+_stc_kpi.html("<script>(function(){const d=window.parent.document;function syncKpi(){d.querySelectorAll('[data-testid=\"stHorizontalBlock\"]').forEach(b=>{const m=b.querySelector('[data-testid=\"stMetricLabel\"]');if(m&&!b.dataset.btaqKpiTitle){b.dataset.btaqKpiTitle=m.innerText.trim();}});}syncKpi();new MutationObserver(syncKpi).observe(d.body,{childList:true,subtree:true});if(!d._btaqKpiBound){d._btaqKpiBound=true;d.addEventListener('click',function(e){if(window.parent.innerWidth>768)return;const bn=e.target.closest('.btaq-mob-banner');if(bn&&!e.target.closest('a')){bn.classList.toggle('btaq-banner-open');return;}const b=e.target.closest('[data-testid=\"stHorizontalBlock\"]');if(b&&b.querySelector('[data-testid=\"stMetric\"]')){b.classList.toggle('btaq-kpi-open');}},true);}})();</script>", height=0)
+st.markdown("""<meta name="google" content="notranslate"><link rel="manifest" href="/app/static/manifest.json"><link rel="apple-touch-icon" href="/app/static/apple-touch-icon.png"><meta name="theme-color" content="#1e3a8a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="BTAQ.AI"><style>@media (max-width:768px){.block-container{padding:.6rem .5rem 2.5rem .5rem!important;}section[data-testid="stSidebar"]{width:80vw!important;max-width:300px!important;}h1{font-size:1.35rem!important;}h2,h3{font-size:1.12rem!important;}[data-testid="stMetricValue"]{font-size:1.3rem!important;}div[data-testid="stRadio"]>div{flex-wrap:wrap!important;gap:6px!important;}div[data-testid="stTabs"] [role="tablist"]{overflow-x:auto!important;flex-wrap:nowrap!important;}button[kind="secondary"],button[kind="primary"]{padding:0.35rem 0.5rem!important;font-size:0.82rem!important;}}</style><script>document.documentElement.setAttribute("translate","no");if("serviceWorker" in navigator){navigator.serviceWorker.register("/app/static/sw.js").catch(()=>{});}</script>""", unsafe_allow_html=True)
 st.markdown("<style>[data-testid=\"InputInstructions\"]{display:none !important;}</style>", unsafe_allow_html=True)
 import streamlit.components.v1 as _stc_af
 _stc_af.html("""<script>(function(){const d=window.parent.document;function cl(){d.querySelectorAll('form').forEach(f=>f.setAttribute('autocomplete','off'));d.querySelectorAll('input').forEach(i=>{if(!i.dataset.noaf){i.dataset.noaf='1';i.setAttribute('autocomplete','new-password');i.setAttribute('autocorrect','off');i.setAttribute('spellcheck','false');}});}cl();new MutationObserver(cl).observe(d.body,{childList:true,subtree:true});})();</script>""", height=0, width=0)
 st.set_page_config(
-    page_title="βTAQ.AI | Bourse, Technologie & Analyse Quantitative",
+    page_title="βTAQ.AI — Bourse de Tunis (BVMT), Simulateur CEA & OPCVM",
     page_icon="📈",
     layout="wide",
-    initial_sidebar_state="auto"
+    initial_sidebar_state="collapsed"
 )
+_vdoc = st.query_params.get("verify_doc", "")
+if _vdoc:
+    import importlib, company_accounting as _ca_v
+    importlib.reload(_ca_v)
+    _vsig = st.query_params.get("sig", "")
+    _vr = _ca_v.verify_document_authenticity(str(_vdoc).strip().upper(), str(_vsig).strip().upper(), "data/bvmt.db")
+    st.markdown("### 🛡️ Vérification Officielle de Document Signé QR — βTAQ.AI")
+    if _vr.get("valid"):
+        st.success(f"✅ {_vr['reason']} | Pièce : **{_vr['doc_code']}** ({_vr['doc_type']}) | Client : {_vr['client']} | Montant TTC : **{_vr['ttc']:.3f} TND** | Empreinte : `{_vr['expected_sig']}`")
+    else:
+        st.error(f"❌ {_vr.get('reason', 'Document non valide')}")
+    if st.button("← Accéder à la plateforme βTAQ.AI"):
+        del st.query_params["verify_doc"]
+        if "sig" in st.query_params: del st.query_params["sig"]
+        st.rerun()
+    st.stop()
+
+st.markdown("""<style>
+div[data-testid="stRadio"] label p,
+div[data-testid="stRadio"] > label p,
+div[data-testid="stCheckbox"] label p,
+div[data-testid="stWidgetLabel"] p,
+div[data-testid="stButton"] button[kind="secondary"] p,
+div[data-testid="stFormSubmitButton"] button[kind="secondary"] p,
+div[data-testid="stDownloadButton"] button p {
+    color: #0B192C !important;
+    font-weight: 700 !important;
+}
+div[data-testid="stButton"] button[kind="secondary"],
+div[data-testid="stFormSubmitButton"] button[kind="secondary"],
+div[data-testid="stDownloadButton"] button {
+    border: 1.5px solid #0B192C !important;
+    color: #0B192C !important;
+    font-weight: 700 !important;
+}
+</style>""", unsafe_allow_html=True)
+import streamlit.components.v1 as _seo_comp
+_seo_comp.html("""<script>
+(function(){
+  try {
+    var d = window.parent.document;
+    var head = d.head || d.getElementsByTagName("head")[0];
+    function setMeta(attr, key, val) {
+      var el = d.querySelector("meta[" + attr + "='" + key + "']");
+      if (!el) { el = d.createElement("meta"); el.setAttribute(attr, key); head.appendChild(el); }
+      el.setAttribute("content", val);
+    }
+    setMeta("name", "google-site-verification", "-ZEsCdcFD7Sa7X4fFXy8pdSpSZ9E8j4gDnZ9gSLXEeU");
+    setMeta("name", "description", "Plateforme tunisienne d'analyse quantitative de la Bourse de Tunis (BVMT) : cotations TUNINDEX en direct, simulateur fiscal CEA Tunisie, classement des 108 OPCVM et optimisation de portefeuille Markowitz.");
+    setMeta("name", "keywords", "Bourse de Tunis, BVMT, TUNINDEX, TUNINDEX20, Simulateur CEA Tunisie, Compte Epargne en Actions, OPCVM Tunisie, SICAV, FCP, Markowitz, finance quantitative Tunisie, βTAQ.AI, btaq.tn");
+    setMeta("name", "robots", "index, follow, max-snippet:-1, max-image-preview:large");
+    setMeta("property", "og:type", "website");
+    setMeta("property", "og:site_name", "βTAQ.AI");
+    setMeta("property", "og:locale", "fr_TN");
+    setMeta("property", "og:url", "https://btaq.tn");
+    setMeta("property", "og:title", "βTAQ.AI — Bourse de Tunis (BVMT), Simulateur CEA & OPCVM");
+    setMeta("property", "og:description", "83 actions BVMT & 108 OPCVM : cotations en direct, simulateur fiscal CEA Tunisie, prévisions IA et gestion de portefeuille Markowitz.");
+    setMeta("property", "og:image", "https://btaq.tn");
+    setMeta("name", "twitter:card", "summary_large_image");
+    setMeta("name", "twitter:title", "βTAQ.AI — Bourse de Tunis (BVMT), Simulateur CEA & OPCVM");
+    setMeta("name", "twitter:description", "Analyse quantitative des marchés tunisiens (BVMT, TUNINDEX, OPCVM, Simulateur CEA).");
+    setMeta("name", "twitter:image", "https://btaq.tn");
+    if (!d.querySelector("link[rel='canonical']")) {
+      var lnk = d.createElement("link"); lnk.setAttribute("rel", "canonical"); lnk.setAttribute("href", "https://btaq.tn"); head.appendChild(lnk);
+    }
+    if (!d.getElementById("btaq-jsonld")) {
+      var sc = d.createElement("script"); sc.id = "btaq-jsonld"; sc.type = "application/ld+json";
+      sc.text = JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "βTAQ.AI",
+        "url": "https://btaq.tn",
+        "applicationCategory": "FinanceApplication",
+        "operatingSystem": "Web",
+        "inLanguage": "fr-TN",
+        "areaServed": {"@type": "Country", "name": "Tunisia"},
+        "description": "Plateforme tunisienne d'analyse quantitative de la Bourse de Tunis (BVMT), classement des OPCVM, simulateur fiscal Compte Épargne en Actions (CEA) et optimisation de portefeuille Markowitz."
+      });
+      head.appendChild(sc);
+    }
+  } catch(e) {}
+})();
+</script>""", height=0, width=0)
 st.markdown('<style>[data-testid="stHeader"] { display: none !important; height: 0 !important; }[data-testid="stAppViewContainer"] > .main { padding-top: 0 !important; }[data-testid="stDownloadButton"] button { background-color: #0B192C !important; color: #FFFFFF !important; border: 1.5px solid #D4AF37 !important; opacity: 1 !important; } [data-testid="stDownloadButton"] button * { color: #FFFFFF !important; opacity: 1 !important; font-weight: 700 !important; } [data-testid="stMainBlockContainer"], .block-container { padding-top: 1.85rem !important; margin-top: 0 !important; max-width: 100% !important; }[data-testid="stHorizontalBlock"] > [data-testid="stColumn"] [data-testid="stVerticalBlockBorderWrapper"] { min-height: 365px !important; height: 100% !important; display: flex !important; flex-direction: column !important; justify-content: space-between !important; }</style>', unsafe_allow_html=True)
 
 st.markdown('''
@@ -125,6 +215,7 @@ st.markdown('''
 
 /* Mode Application Mobile Native sur ecran smartphone (< 768px) */
 @media (max-width: 768px) {
+    div[data-testid="stPlotlyChart"] .js-plotly-plot, div[data-testid="stPlotlyChart"] .plot-container { pointer-events: none !important; touch-action: pan-y !important; }
     .block-container {
         padding-top: 0.6rem !important;
         padding-left: 0.65rem !important;
@@ -132,50 +223,63 @@ st.markdown('''
         padding-bottom: 5.2rem !important;
     }
     /* Barre de navigation fixe en bas type App Mobile */
-    .bvmt-mobile-tabbar {
-        position: fixed;
-        bottom: 0;
-        left: 0;
-        right: 0;
-        height: 60px;
-        background: #0f172a;
-        border-top: 1px solid #334155;
-        display: flex;
-        justify-content: space-around;
-        align-items: center;
-        z-index: 999999;
-        box-shadow: 0 -4px 14px rgba(15, 23, 42, 0.28);
-    }
-    .bvmt-mobile-tabbar a {
-        color: #cbd5e1;
-        text-decoration: none;
-        font-size: 11px;
-        font-weight: 600;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 2px;
-        padding: 4px 8px;
-    }
-    .bvmt-mobile-tabbar a span.ico {
-        font-size: 18px;
-        line-height: 1.1;
-    }
-    .bvmt-mobile-tabbar a:active, .bvmt-mobile-tabbar a:hover {
-        color: #fbbf24;
-    }
+.bvmt-mobile-tabbar {
+    position: fixed; bottom: 2px; left: 0.75rem; right: 0.75rem; height: 58px;
+    padding: 4px 6px calc(4px + env(safe-area-inset-bottom, 0px));
+    background: linear-gradient(180deg, rgba(248, 250, 252, 0.97) 0%, #E2E8F0 100%);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1.5px solid #CBD5E1; border-radius: 16px;
+    display: flex; justify-content: space-around; align-items: stretch; gap: 4px;
+    z-index: 999999; box-shadow: 0 6px 20px rgba(15, 23, 42, 0.14);
 }
-@media (min-width: 769px) {
-    .bvmt-mobile-tabbar { display: none !important; }
+.bvmt-mobile-tabbar a {
+    position: relative; flex: 1 1 0; min-width: 0; white-space: nowrap; color: #475569; text-decoration: none;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.2px; gap: 3px; padding: 4px;
+    border-radius: 12px; transition: all 0.2s ease;
+}
+.bvmt-mobile-tabbar a svg, .bvmt-mobile-tabbar span svg { width: 20px; height: 20px; stroke: currentColor; transition: transform 0.18s ease; }
+.bvmt-mobile-tabbar a.active {
+    color: #D4AF37; font-weight: 700;
+    background: linear-gradient(180deg, rgba(212, 175, 55, 0.20) 0%, rgba(212, 175, 55, 0.08) 100%);
+    box-shadow: inset 0 0 0 1px rgba(212, 175, 55, 0.35);
+}
+.bvmt-mobile-tabbar a:active { color: #1D4ED8; transform: scale(0.95); }
+@media (max-width: 768px) { div:has(.ct-menu-anchor) + div div[data-testid="stPopover"] { position: fixed !important; bottom: 10px !important; right: 10px !important; top: auto !important; left: auto !important; width: 24vw !important; height: 64px !important; z-index: 1000002 !important; opacity: 1 !important; } div[data-testid="stVerticalBlock"] > div:has(.ct-menu-anchor) + div div[data-testid="stPopover"] button { height: 64px !important; padding-top: 24px !important; width: 100% !important; height: 64px !important; } }
+@media (max-width: 768px) {
+  [data-testid="stHorizontalBlock"]:has([data-testid="stMetric"]) {
+    position: relative; background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 10px;
+    padding: 34px 8px 6px 8px !important; margin-bottom: 6px !important; cursor: pointer;
+  }
+  [data-testid="stHorizontalBlock"]:has([data-testid="stMetric"])::before {
+    content: "▸  " attr(data-btaq-kpi-title) " (Cliquer pour déplier)";
+    position: absolute; top: 8px; left: 12px; right: 12px; font-size: 12px; font-weight: 700; color: #0F172A;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  [data-testid="stHorizontalBlock"]:has([data-testid="stMetric"]).btaq-kpi-open::before {
+    content: "▾  " attr(data-btaq-kpi-title) " (Cliquer pour replier)";
+  }
+  [data-testid="stHorizontalBlock"]:has([data-testid="stMetric"]):not(.btaq-kpi-open) > [data-testid="stColumn"] {
+    display: none !important;
+  }
+  [data-testid="stHorizontalBlock"]:has([data-testid="stMetric"]):not(.btaq-kpi-open) {
+    padding-bottom: 2px !important;
+  }
+  .btaq-mob-banner { display: block !important; padding: 10px 14px !important; }
+  .btaq-mob-banner-body { display: none; }
+  .btaq-mob-banner.btaq-banner-open .btaq-mob-banner-body { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-top: 8px; }
+  .btaq-mob-banner-hdr { display: flex !important; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; color: #0F172A; cursor: pointer; }
+}
+@media (min-width: 769px) { .btaq-mob-banner-hdr { display: none !important; } }
+@media (min-width: 769px) { .bvmt-mobile-tabbar { display: none !important; } }
+@media (max-width: 768px) {
+    div[data-testid="stPopover"] { display: none !important; }
+    .block-container { padding-top: 0.35rem !important; padding-bottom: 125px !important; }
+    div[data-testid="stPlotlyChart"], div[data-testid="stPlotlyChart"] * { pointer-events: none !important; touch-action: pan-y !important; }
+    div[data-testid="stElementContainer"]:has(iframe[height="0"]) { display: none !important; margin: 0 !important; }
+    div[data-testid="stVerticalBlock"] > div:has(.ct-menu-anchor) ~ div:empty { display: none !important; }
 }
 </style>
-<nav class="bvmt-mobile-tabbar">
-  <a href="?page=Accueil" target="_self"><span class="ico">🏛️</span><span>Accueil</span></a>
-  <a href="?page=Marche" target="_self"><span class="ico">📈</span><span>Marché</span></a>
-  <a href="?page=IA_Predictive" target="_self"><span class="ico">🤖</span><span>IA Pro</span></a>
-  <a href="?page=Portefeuille" target="_self"><span class="ico">💼</span><span>Portefeuille</span></a>
-  <a href="?page=Abonnement" target="_self"><span class="ico">👤</span><span>Compte</span></a>
-</nav>
 ''', unsafe_allow_html=True)
 
 # early_sidebar_css_applied
@@ -534,9 +638,20 @@ def _render_btaq_rotating_banner():
     if st.session_state.get("_btaq_last_sig") != _sig:
         st.session_state["_btaq_last_sig"] = _sig
         st.session_state["_btaq_slide_idx"] = (int(st.session_state.get("_btaq_slide_idx", -1)) + 1) % len(_slides)
-    _ico, _badge, _sup, _tit, _sub, _cta = _slides[int(st.session_state.get("_btaq_slide_idx", 0)) % len(_slides)]
-    st.markdown(f'<div style="background:linear-gradient(135deg, #0B192C 0%, #162E4D 55%, #0B192C 100%); border:2px solid #D4AF37; border-radius:14px; padding:26px 32px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:18px; box-shadow:0 8px 24px rgba(11,25,44,0.22); margin-bottom:14px;"><div style="display:flex; align-items:center; gap:20px; flex:1; min-width:300px;"><div style="background:rgba(212,175,55,0.18); border:2px solid #D4AF37; color:#D4AF37; font-size:13px; font-weight:900; padding:12px 16px; border-radius:10px; letter-spacing:1px; text-transform:uppercase; text-align:center;">{_ico}<br>{_badge}</div><div><div style="color:#D4AF37; font-size:12px; font-weight:800; letter-spacing:1px; text-transform:uppercase; margin-bottom:5px;">{_sup}</div><div style="color:#FFFFFF; font-size:22px; font-weight:900; letter-spacing:0.3px; line-height:1.25; margin-bottom:6px;">{_tit}</div><div style="color:#E2E8F0; font-size:14px; line-height:1.45;">{_sub}</div></div></div><div style="background:#10B981; color:#FFFFFF; font-size:14px; font-weight:800; padding:13px 22px; border-radius:10px; letter-spacing:0.4px; white-space:nowrap; box-shadow:0 4px 12px rgba(16,185,129,0.35);">{_cta} &bull; www.btaq.tn</div></div>', unsafe_allow_html=True)
+    if "Portefeuille" in _qp_page:
+        _ico, _badge, _sup, _tit, _sub, _cta = (
+            "💼",
+            "PORTEFEUILLE<br>BVMT",
+            "PILOTAGE PATRIMONIAL &amp; ANALYSE QUANTITATIVE",
+            "Pilotez chaque dinar sur la BVMT avec une précision institutionnelle",
+            "Suivi multi-comptes CTO &amp; CEA, valorisation temps réel des 83 actions BVMT &amp; 108 OPCVM.",
+            "Explorer &beta;TAQ.AI &bull; www.btaq.tn",
+        )
+    else:
+        _ico, _badge, _sup, _tit, _sub, _cta = _slides[int(st.session_state.get("_btaq_slide_idx", 0)) % len(_slides)]
+    st.markdown(f'<div class="btaq-mob-banner" style="background:linear-gradient(135deg, #F8FAFC 0%, #E2E8F0 100%); border:1px solid #CBD5E1; border-left:5px solid #1E40AF; padding-left:118px !important; border-radius:14px; padding:26px 32px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:18px; box-shadow:0 8px 24px rgba(11,25,44,0.22); margin-bottom:14px;"><div class="btaq-mob-banner-hdr"><span>&#9656; {_sup} (Cliquer pour d&eacute;plier / replier)</span><span>&#9662;</span></div><div class="btaq-mob-banner-body"><div style="display:flex; align-items:center; gap:20px; flex:1; min-width:300px;"><div style="background:rgba(212,175,55,0.18); border:2px solid #D4AF37; color:#D4AF37; font-size:13px; font-weight:900; padding:12px 16px; border-radius:10px; letter-spacing:1px; text-transform:uppercase; text-align:center;">{_ico}<br>{_badge}</div><div><div style="color:#1E40AF; font-size:12px; font-weight:800; letter-spacing:1px; text-transform:uppercase; margin-bottom:5px;">{_sup}</div><div style="color:#0F172A; font-size:22px; font-weight:900; letter-spacing:0.3px; line-height:1.25; margin-bottom:6px;">{_tit}</div><div style="color:#334155; font-size:14px; line-height:1.45;">{_sub}</div></div></div><div style="background:#10B981; color:#FFFFFF; font-size:14px; font-weight:800; padding:13px 22px; border-radius:10px; letter-spacing:0.4px; white-space:nowrap; box-shadow:0 4px 12px rgba(16,185,129,0.35);">{_cta} &bull; www.btaq.tn</div></div></div>', unsafe_allow_html=True)
 
+_is_pf_pg = "Portefeuille" in str(st.query_params.get("page") or st.session_state.get("main_mod_radio") or "")
 _render_btaq_rotating_banner()
 import re as _re_pg
 def _clean_pg_title(s):
@@ -544,16 +659,60 @@ def _clean_pg_title(s):
     return _re_pg.sub(r"\s*\(\d+\)$", "", s).strip() or "Accueil"
 _pv_map = {"landing": "Accueil", "login": "Connexion", "register": "Inscription"}
 _cur_pg_title = _clean_pg_title(st.query_params.get("page") or st.session_state.get("main_mod_radio")) if st.session_state.get("auth_user") else _pv_map.get(st.session_state.get("public_view", "landing"), "Accueil")
-if not st.session_state.get("auth_user"):
-    # [FIXED F5] sid conserve pour restauration
-    if st.query_params.get("page") != _cur_pg_title:
-        st.query_params["page"] = _cur_pg_title
-_c_sb, _c_pg_ttl = st.columns([1.35, 6.65])
-with _c_pg_ttl:
-    _pg_title_slot = st.empty()
-    _pg_title_slot.markdown(f"<div style='padding-top:6px;font-size:17px;font-weight:800;color:#0B192C;'>📌 {_cur_pg_title}</div>", unsafe_allow_html=True)
-with _c_sb:
-  if st.button("☰ Menu latéral", key="cantatun_sb_toggle_main"):
+if not st.session_state.get("auth_user") and not st.query_params.get("sid"):
+    st.markdown("""<style>
+        section[data-testid="stSidebar"],[data-testid="collapsedControl"],[data-testid="stExpandSidebarButton"],[data-testid="stSidebarCollapsedControl"]{display:none!important}
+        section[data-testid="stSidebar"],[data-testid="stSidebarCollapsedControl"]{display:none!important}div[data-testid="stAppViewContainer"] div.block-container{padding-top:1.2rem!important}div:has(> .ct-menu-anchor) ~ div:has(div[data-testid="stPopover"]) div[data-testid="stPopover"], div:has(.ct-menu-anchor) + div div[data-testid="stPopover"]{position:fixed!important;top:12px!important;left:14px!important;right:auto!important;bottom:auto!important;z-index:999999!important;width:fit-content!important}
+        div[data-testid="stPopover"] button,
+        div[data-testid="stPopover"] button > div{
+            background:rgba(255,255,255,0.15)!important;
+            background-color:rgba(255,255,255,0.15)!important;
+            backdrop-filter:blur(8px)!important;
+            -webkit-backdrop-filter:blur(8px)!important;
+        }
+        div[data-testid="stPopoverBody"],
+        div[data-testid="stPopoverBody"] > div{
+            background:rgba(255,255,255,0.45)!important;
+            background-color:rgba(255,255,255,0.45)!important;
+            backdrop-filter:blur(10px)!important;
+            -webkit-backdrop-filter:blur(10px)!important;
+        }
+        div[data-testid="stPopover"] > button,
+        div[data-testid="stPopover"] > button[data-testid="stPopoverButton"]{
+            background:rgba(255,255,255,0.12)!important;
+            backdrop-filter:blur(6px)!important;
+            -webkit-backdrop-filter:blur(6px)!important;
+            border:1.5px solid rgba(212,175,55,0.65)!important;
+            border-radius:10px!important;
+            font-weight:700!important;
+            padding:5px 12px!important;
+            box-shadow:0 2px 10px rgba(11,25,44,0.12)!important;
+        }
+        div[data-testid="stPopover"] > button:hover{
+            background:rgba(255,255,255,0.28)!important;
+            border-color:#D4AF37!important;
+        }
+        div:has(.ct-menu-anchor) + div div[data-testid="stPopover"] > button:hover{
+            border-color:#F5D061!important;color:#F5D061!important;
+        }
+        div[data-testid="stPopoverBody"]:not(:has(input)){
+            width:230px!important;min-width:230px!important;max-width:230px!important;
+        }
+        </style><div class="ct-menu-anchor" style="display:none;"></div>""", unsafe_allow_html=True)
+    with st.popover("☰ Menu"):
+        if st.button("📊 Vitrine BVMT", key="vm_vitrine", use_container_width=True):
+            st.session_state["public_view"] = "landing"
+            st.rerun()
+        if st.button("🧮 Simulateur CEA", key="vm_cea", use_container_width=True):
+            st.session_state["public_view"] = "sim_cea"
+            st.rerun()
+        if st.button("✨ Créer un compte", key="vm_reg", type="primary", use_container_width=True):
+            st.session_state["public_view"] = "register"
+            st.rerun()
+        if st.button("🔐 Se connecter", key="vm_log", use_container_width=True):
+            st.session_state["public_view"] = "login"
+            st.rerun()
+elif False:
     import time as _t_sb
     st.components.v1.html(
         f"<!-- {_t_sb.time_ns()} -->" + """
@@ -584,6 +743,7 @@ with _c_sb:
         """,
         height=0,
     )
+st.markdown("""<style>header[data-testid='stHeader']{display:none !important;}.block-container,.stMainBlockContainer{padding-top:0.2rem !important;}.main-header{display:none !important;}div[data-testid='stElementContainer']:has(.main-header),div[data-testid='stElementContainer']:has(.ct-menu-anchor),div[data-testid='stElementContainer']:has(> div[data-testid='stMarkdownContainer'] > style:only-child),div[data-testid='stElementContainer']:has(iframe[height='0']),div[data-testid='stElementContainer']:has([data-testid='stPopover']),div[data-testid='stElementContainer']:has(iframe),div[data-testid='stElementContainer']:has(.stEmpty),div[data-testid='stElementContainer']:empty{display:none !important;margin:0 !important;padding:0 !important;height:0 !important;min-height:0 !important;}@media(min-width:769px){.bvmt-mobile-tabbar{display:none !important;}}div[data-testid='stElementContainer']:has(iframe[height='0']){display:none !important;margin:0 !important;padding:0 !important;}section[data-testid='stMain'] > div.block-container,[data-testid='stMainBlockContainer'],.block-container,.stMainBlockContainer{max-width:100% !important;width:100% !important;padding-left:1.25rem !important;padding-right:1.25rem !important;padding-top:0.25rem !important;margin-top:0 !important;margin-left:0 !important;}section[data-testid='stSidebar'],[data-testid='stSidebarCollapsedControl'],[data-testid='stExpandSidebarButton'],div[class*='viewerBadge'],a[class*='viewerBadge'],[data-testid='manage-app-button'],footer{display:none !important;width:0 !important;height:0 !important;visibility:hidden !important;pointer-events:none !important;}.bvmt-mobile-tabbar{z-index:2147483647 !important;bottom:58px !important;}@media(max-width:768px){[data-testid='stPopover']{display:none !important;}section[data-testid='stMain'] > div.block-container{padding-bottom:135px !important;}}</style>""", unsafe_allow_html=True)
 st.markdown("""
 <div class="main-header" style="background:linear-gradient(135deg, #0B192C 0%, #162E4D 100%); border-left:5px solid #D4AF37; padding:18px 24px; border-radius:12px;">
     <div style="display:flex; align-items:center; gap:14px; margin-bottom:6px;"><svg width="46" height="46" viewBox="0 0 64 64" xmlns="http://w3.org"><rect width="64" height="64" rx="14" fill="#0B192C" stroke="#D4AF37" stroke-width="2.5"/><text x="11" y="47" font-family="Georgia, serif" font-size="44" font-weight="bold" fill="#D4AF37">&#946;</text><line x1="39" y1="15" x2="39" y2="31" stroke="#10B981" stroke-width="2"/><rect x="36.5" y="19" width="5" height="8" fill="#10B981" rx="1"/><line x1="47" y1="21" x2="47" y2="43" stroke="#D4AF37" stroke-width="2"/><rect x="44.5" y="26" width="5" height="11" fill="#D4AF37" rx="1"/></svg><div><div style="font-size:28px; font-weight:900; letter-spacing:0.8px; line-height:1.1;"><span style="color:#D4AF37;">&#946;</span><span style="color:#FFFFFF;">TAQ</span><span style="color:#10B981;">.AI</span></div><div style="font-size:12.5px; font-weight:600; color:#CBD5E1; letter-spacing:0.4px;">Bourse, Technologie &amp; Analyse Quantitative &bull; Tunisie &bull; MENA &bull; Afrique</div></div></div>
@@ -652,23 +812,31 @@ def _clear_persistent_session():
 _restore_persistent_session()
 
 if "auth_user" not in st.session_state or st.session_state["auth_user"] is None:
-    if "public_view" not in st.session_state:
+    if st.query_params.get("page") == "Mon_Compte":
+        st.session_state["public_view"] = "login"
+    elif st.query_params.get("page") == "Simulateur":
+        st.session_state["public_view"] = "sim_cea"
+    elif st.query_params.get("view") in ("landing", "sim_cea", "register", "login"):
+        st.session_state["public_view"] = st.query_params.get("view")
+    elif "public_view" not in st.session_state:
         st.session_state["public_view"] = "landing"
 
     # Barre supérieure publique
-    top_c1, top_c2, top_c3 = st.columns([3, 1, 1])
+    top_c1, top_c2, top_c3 = st.columns([3.8, 0.2, 1.2])
     with top_c1:
         import datetime as _dt_hdr
         _now_tn = _dt_hdr.datetime.now()
         _is_open = (_now_tn.weekday() < 5) and ((9, 0) <= (_now_tn.hour, _now_tn.minute) <= (14, 10))
-        _badge_bg = "#DCFCE7" if _is_open else "#F1F5F9"
-        _badge_col = "#15803D" if _is_open else "#475569"
-        _badge_dot = "#16A34A" if _is_open else "#94A3B8"
-        _badge_txt = "Séance BVMT ouverte" if _is_open else "Séance BVMT clôturée"
+        _badge_bg = "#DCFCE7" if _is_open else "#FEF2F2"
+        _badge_brd = "#86EFAC" if _is_open else "#FECACA"
+        _badge_col = "#15803D" if _is_open else "#B91C1C"
+        _badge_dot = "#16A34A" if _is_open else "#DC2626"
+        _hm_tn = _now_tn.strftime("%H:%M")
+        _badge_txt = f"S\u00e9ance BVMT : OUVERTE ({_hm_tn} Tunis)" if _is_open else f"S\u00e9ance BVMT : FERM\u00c9E ({_hm_tn} Tunis)"
         st.markdown(f'''
         <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding-top:2px;">
             <span style="display:inline-flex;align-items:center;font-size:1.9rem;font-weight:800;color:#0F172A;letter-spacing:-0.02em;"><svg width="34" height="34" viewBox="0 0 64 64" xmlns="http://w3.org" style="vertical-align:middle;margin-right:8px;"><rect width="64" height="64" rx="14" fill="#0B192C" stroke="#D4AF37" stroke-width="2.5"/><text x="11" y="47" font-family="Georgia, serif" font-size="44" font-weight="bold" fill="#D4AF37">&#946;</text><line x1="39" y1="15" x2="39" y2="31" stroke="#10B981" stroke-width="2"/><rect x="36.5" y="19" width="5" height="8" fill="#10B981" rx="1"/><line x1="47" y1="21" x2="47" y2="43" stroke="#D4AF37" stroke-width="2"/><rect x="44.5" y="26" width="5" height="11" fill="#D4AF37" rx="1"/></svg>βTAQ.AI</span>
-            <span style="display:inline-flex; align-items:center; gap:6px; background:{_badge_bg}; color:{_badge_col}; border:1px solid #CBD5E1; border-radius:999px; padding:3px 10px; font-size:11.5px; font-weight:700;">
+            <span style="display:inline-flex; align-items:center; gap:6px; background:{_badge_bg}; color:{_badge_col}; border:1.5px solid {_badge_brd}; border-radius:999px; padding:4px 12px; box-shadow:0 1px 4px rgba(15,23,42,0.06); font-size:11.5px; font-weight:700;">
                 <span style="width:7px; height:7px; border-radius:50%; background:{_badge_dot}; display:inline-block;"></span>
                 {_badge_txt}
             </span>
@@ -679,17 +847,8 @@ if "auth_user" not in st.session_state or st.session_state["auth_user"] is None:
             <span style="background:#F8FAFC; color:#334155; border:1px solid #CBD5E1; padding:2px 9px; border-radius:6px;">🎓 Académie CFA</span>
         </div>
         ''', unsafe_allow_html=True)
-    with top_c2:
-        if st.session_state.get("public_view", "landing") != "landing":
-            if st.button("📊 Afficher la Vitrine BVMT", type="primary", width='stretch'):
-                st.session_state["public_view"] = "landing"
-                st.rerun()
-        else:
-            st.link_button("🏛️ Bourse de Tunis (Live)", "https://tunis-stockexchange.com/market-watch", type="primary", width='stretch')
     with top_c3:
-        if st.button("🧮 Simulateur CTO / CEA", type="primary", width='stretch'):
-            st.session_state["public_view"] = "sim_cea"
-            st.rerun()
+        st.link_button("🏛️ Bourse de Tunis (Live)", "https://tunis-stockexchange.com/market-watch", type="primary", width='stretch')
 
     st.markdown("---")
 
@@ -858,6 +1017,7 @@ if "auth_user" not in st.session_state or st.session_state["auth_user"] is None:
             if _off_book.get("actives"):
                 _actives_str = _off_book["actives"].replace("/", " / ")
 
+        st.markdown("<style>div[data-testid=\"stMetric\"]{min-height:114px;display:flex;flex-direction:column;justify-content:space-between;}</style>", unsafe_allow_html=True)
         _mc1, _mc2, _mc3, _mc4, _mc5 = st.columns(5)
         _mc1.metric("\U0001f4c8 TUNINDEX", f"{_tun_val}", f"{_tun_var}")
         _mc2.metric("\U0001f4b0 Volume S\u00e9ance (MDT)", (f"{_vol_tot / 1_000_000:,.2f}" if _vol_tot > 100000 else (f"{_vol_tot / 1000:,.2f}" if _vol_tot > 200 else f"{_vol_tot:,.2f}")).replace(",", " ").replace(".", ",") + " MDT" if _vol_tot > 0 else "Cl\u00f4ture EOD")
@@ -873,25 +1033,31 @@ if "auth_user" not in st.session_state or st.session_state["auth_user"] is None:
         except Exception:
             pass
         if _sync_dt:
-            st.caption(f"\u23f1\ufe0f Derni\u00e8re synchronisation : {_sync_dt}  \u2022  \u2139\ufe0f Cotations en synchronisation diff\u00e9r\u00e9e de 10 \u00e0 15 minutes")
+            _etat_lbl = "\U0001f7e2 S\u00e9ance en cours : les valeurs s'affichent en direct (flux diff\u00e9r\u00e9 10 \u00e0 15 min)" if _is_open else "\U0001f512 March\u00e9 cl\u00f4tur\u00e9 : les valeurs affich\u00e9es repr\u00e9sentent l'\u00e9tat de cl\u00f4ture de la derni\u00e8re s\u00e9ance"
+            _dot_e = "#10B981" if _is_open else "#D4AF37"
+            st.markdown(f'<div style="background:#F8FAFC;border:1px solid #CBD5E1;border-left:4px solid {_dot_e};color:#0B192C;border-radius:8px;padding:7px 12px;margin:4px 0 8px 0;font-size:12.5px;font-weight:600;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;"><span>{_etat_lbl}</span><span style="font-size:12px;font-weight:600;color:#334155;">\u23f1\ufe0f Derni\u00e8re mise \u00e0 jour : <b>{_sync_dt}</b> &nbsp;\u2022&nbsp; \u2139\ufe0f Cotations en diff\u00e9r\u00e9 de 10 \u00e0 15 min</span></div>', unsafe_allow_html=True)
 
+        import importlib, bvmt_market_card
+        importlib.reload(bvmt_market_card)
+        bvmt_market_card.render_bvmt_market_card()
         import landing_page
+        import importlib; importlib.reload(landing_page)
         landing_page.render_public_vitrine()
+        st.markdown("""<style>@media (max-width: 768px) { div[data-testid="stVerticalBlock"] > div:has(.ct-menu-anchor) + div div[data-testid="stPopover"] { position: fixed !important; bottom: 10px !important; right: 14px !important; top: auto !important; left: auto !important; width: calc(25vw - 10px) !important; height: 54px !important; z-index: 1000010 !important; opacity: 1 !important; pointer-events: auto !important; } div[data-testid="stVerticalBlock"] > div:has(.ct-menu-anchor) + div div[data-testid="stPopover"] button { height: 64px !important; padding-top: 24px !important; width: 100% !important; height: 54px !important; background: transparent !important; border: none !important; color: #cbd5e1 !important; font-size: 11px !important; font-weight: 600 !important; box-shadow: none !important; padding: 0 !important; } div[data-testid="stVerticalBlock"] > div:has(.ct-menu-anchor) + div div[data-testid="stPopover"] button svg { display: none !important; } div[data-testid="stVerticalBlock"] > div:has(.ct-menu-anchor) + div div[data-testid="stPopover"] button p { font-size: 11px !important; color: #cbd5e1 !important; margin: 0 !important; } iframe[title*="vitrine_assistant"], div:has(> iframe[height="46"]) { bottom: 84px !important; } }</style>""", unsafe_allow_html=True)
+        _pv = st.session_state.get("public_view", "landing")
+        st.markdown(f"""<nav class="bvmt-mobile-tabbar"><a class="{'active' if _pv=='landing' else ''}" href="?view=landing" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9.5 20v-6h5v6"/></svg><span>Accueil</span></a><a class="{'active' if _pv=='sim_cea' else ''}" href="?view=sim_cea" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><rect x="4" y="2" width="16" height="20" rx="3"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="10" y2="11"/><line x1="14" y1="11" x2="16" y2="11"/></svg><span>Simul. CEA</span></a><a class="{'active' if _pv=='register' else ''}" href="?view=register" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg><span>Inscription</span></a><a class="{'active' if _pv=='login' else ''}" href="?view=login" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.8-3.8 5-5.5 8-5.5s6.2 1.7 8 5.5"/></svg><span>Connexion</span></a></nav>""", unsafe_allow_html=True)
         st.stop()
 
     elif st.session_state["public_view"] == "sim_cea":
         import cea_simulator
         cea_simulator.render_public_cea_simulator()
+        st.markdown((lambda _sq, _cp: f"""<nav class="bvmt-mobile-tabbar"><a class="{'active' if _cp in ('', 'Accueil') else ''}" href="?page=Accueil{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9.5 20v-6h5v6"/></svg><span>Accueil</span></a><a class="{'active' if 'IA' in _cp else ''}" href="?page=IA%20Pr%C3%A9visionnelle{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83"/><circle cx="12" cy="12" r="3"/></svg><span>IA Pro</span></a><a class="{'active' if _cp in ('Simulateur', 'Compte Virtuel') else ''}" href="?page=Simulateur{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><rect x="4" y="2" width="16" height="20" rx="3"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="10" y2="11"/><line x1="14" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="10" y2="15"/><line x1="14" y1="15" x2="16" y2="15"/></svg><span>Simulateur</span></a><a class="{'active' if _cp == 'Mon_Compte' else ''}" href="?page=IA%20Pr%C3%A9visionnelle{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.8-3.8 5-5.5 8-5.5s6.2 1.7 8 5.5"/></svg><span>Mon Compte</span></a></nav>""")(f"&sid={st.query_params.get('sid')}" if st.query_params.get('sid') else "", str(st.query_params.get('page', ''))), unsafe_allow_html=True)
         st.stop()
     elif st.session_state["public_view"] == "register":
         import random
         if "captcha_a" not in st.session_state or "captcha_b" not in st.session_state:
             st.session_state["captcha_a"] = random.randint(4, 19)
             st.session_state["captcha_b"] = random.randint(3, 15)
-
-        if st.button("⬅️ Retour à la page d'accueil"):
-            st.session_state["public_view"] = "landing"
-            st.rerun()
         col_r1, col_r2, col_r3 = st.columns([0.5, 2.0, 0.5])
         with col_r2:
             st.markdown("#### 📝 Créer un compte client (Particulier ou Société)")
@@ -939,7 +1105,7 @@ if "auth_user" not in st.session_state or st.session_state["auth_user"] is None:
                 import importlib, captcha_security as _cap_sec; importlib.reload(_cap_sec)
                 _cap_user, _otp_code_in = _cap_sec.render_visual_captcha_widget()
                 import legal_footer; importlib.reload(legal_footer)
-                _consent = legal_footer.render_signup_consent()
+                _consent = legal_footer.render_legal_consent_box()
                 if st.form_submit_button("Créer mon compte sécurisé", type="primary", width='stretch'):
                     _otp_pending = bool(st.session_state.get("otp_hash")) and (st.session_state.get("otp_email") == reg_email.strip().lower())
                     _cap_ok, _cap_msg = (True, "OK") if _otp_pending else _cap_sec.verify_visual_captcha(_cap_user)
@@ -998,15 +1164,19 @@ if "auth_user" not in st.session_state or st.session_state["auth_user"] is None:
             pass
         import visitor_analytics as _va_ck; _va_ck.render_cookie_banner()
         legal_footer.render_legal_footer()
+        st.markdown((lambda _sq, _cp: f"""<nav class="bvmt-mobile-tabbar"><a class="{'active' if _cp in ('', 'Accueil') else ''}" href="?page=Accueil{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9.5 20v-6h5v6"/></svg><span>Accueil</span></a><a class="{'active' if 'IA' in _cp else ''}" href="?page=IA%20Pr%C3%A9visionnelle{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83"/><circle cx="12" cy="12" r="3"/></svg><span>IA Pro</span></a><a class="{'active' if _cp in ('Simulateur', 'Compte Virtuel') else ''}" href="?page=Simulateur{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><rect x="4" y="2" width="16" height="20" rx="3"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="10" y2="11"/><line x1="14" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="10" y2="15"/><line x1="14" y1="15" x2="16" y2="15"/></svg><span>Simulateur</span></a><a class="{'active' if _cp == 'Mon_Compte' else ''}" href="?page=IA%20Pr%C3%A9visionnelle{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.8-3.8 5-5.5 8-5.5s6.2 1.7 8 5.5"/></svg><span>Mon Compte</span></a></nav>""")(f"&sid={st.query_params.get('sid')}" if st.query_params.get('sid') else "", str(st.query_params.get('page', ''))), unsafe_allow_html=True)
         st.stop()
 
     else:
-        if st.button("⬅️ Retour à la page d'accueil"):
-            st.session_state["public_view"] = "landing"
-            st.rerun()
         col_l1, col_l2, col_l3 = st.columns([1, 1.4, 1])
         with col_l2:
             st.markdown("## 🔐 Connexion à votre espace")
+            if st.session_state.get("_show_fp_box"):
+                import account_recovery as _ar_fp
+                _ar_fp.render_forgot_password_ui()
+                if st.button("← Retour à la connexion", key="btn_back_login", use_container_width=True):
+                    st.session_state.pop("_show_fp_box", None)
+                    st.rerun()
             with st.form("login_form"):
                 u_in = st.text_input("Identifiant, E-mail ou T\u00e9l\u00e9phone", placeholder="Utilisateur, e-mail ou t\u00e9l\u00e9phone")
                 p_in = st.text_input("Mot de passe", type="password")
@@ -1020,6 +1190,16 @@ if "auth_user" not in st.session_state or st.session_state["auth_user"] is None:
                     else:
                         db_security.log_security_event(str(u_in or "inconnu")[:40], "LOGIN_FAILURE", "Echec authentification")
                         st.error("Identifiant ou mot de passe incorrect (ou compte suspendu).")
+            c_fp, c_reg = st.columns(2)
+            with c_fp:
+                if st.button("🔑 Mot de passe oublié ?", key="btn_fp_open", use_container_width=True):
+                    st.session_state["_show_fp_box"] = True
+                    st.rerun()
+            with c_reg:
+                if st.button("✨ S'inscrire (Gratuit)", key="btn_reg_open", use_container_width=True):
+                    st.session_state["public_view"] = "register"
+                    st.rerun()
+        st.markdown((lambda _sq, _cp: f"""<nav class="bvmt-mobile-tabbar"><a class="{'active' if _cp in ('', 'Accueil') else ''}" href="?page=Accueil{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9.5 20v-6h5v6"/></svg><span>Accueil</span></a><a class="{'active' if 'IA' in _cp else ''}" href="?page=IA%20Pr%C3%A9visionnelle{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83"/><circle cx="12" cy="12" r="3"/></svg><span>IA Pro</span></a><a class="{'active' if _cp in ('Simulateur', 'Compte Virtuel') else ''}" href="?page=Simulateur{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><rect x="4" y="2" width="16" height="20" rx="3"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="10" y2="11"/><line x1="14" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="10" y2="15"/><line x1="14" y1="15" x2="16" y2="15"/></svg><span>Simulateur</span></a><a class="{'active' if _cp == 'Mon_Compte' else ''}" href="?page=IA%20Pr%C3%A9visionnelle{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.8-3.8 5-5.5 8-5.5s6.2 1.7 8 5.5"/></svg><span>Mon Compte</span></a></nav>""")(f"&sid={st.query_params.get('sid')}" if st.query_params.get('sid') else "", str(st.query_params.get('page', ''))), unsafe_allow_html=True)
         st.stop()
 
 current_user = st.session_state["auth_user"]
@@ -1041,19 +1221,16 @@ except Exception:
     pass
 user_role = current_user["role"] if current_user.get("role") in ("admin", "moderator", "pro", "free") else "free"
 ROLE_BADGES = {"admin": "🛡️ Administrateur", "moderator": "🛠️ Modérateur", "institutionnel": "🏛️ Institutionnel", "pro": "⭐ Abonné Pro", "free": "👤 Visiteur"}
-st.sidebar.success(f"**{current_user['full_name']}**\n\nRôle : {ROLE_BADGES.get(user_role, user_role)}")
-if st.sidebar.button("🚪 Déconnexion", width='stretch'):
-    _clear_persistent_session()
-    st.session_state["auth_user"] = None
-    st.session_state["public_view"] = "landing"
-    try:
-        st.query_params.clear()
-        st.query_params["page"] = "Accueil"
-    except Exception:
-        pass
-    st.rerun()
-st.sidebar.markdown("---")
+st.markdown("""<style>@media(max-width:768px){div[data-testid="stVerticalBlock"] > div:has(.ct-menu-anchor) + div{display:none!important;}}div[data-testid="stVerticalBlock"] > div:has(.ct-menu-anchor) + div{position:fixed!important;top:52px!important;left:16px!important;right:auto!important;bottom:auto!important;z-index:999999!important;width:fit-content!important}div[data-testid="stVerticalBlock"] > div:has(.ct-menu-anchor) + div div[data-testid="stPopover"] > button{border:1.5px solid rgba(212,175,55,0.75)!important;border-radius:10px!important;background:rgba(255,255,255,0.88)!important;backdrop-filter:blur(10px)!important;-webkit-backdrop-filter:blur(10px)!important;color:#0B192C!important;font-weight:700!important;padding:5px 12px!important;box-shadow:0 4px 14px rgba(11,25,44,0.16)!important}div:has(> div > .ct-menu-anchor) + div, div:has(> .ct-menu-anchor) + div, div:has(> div > div > .ct-menu-anchor) + div{position:fixed!important;top:52px!important;left:16px!important;right:auto!important;bottom:auto!important;z-index:999999!important;width:fit-content!important}div:has(> div > .ct-menu-anchor) + div button, div:has(> .ct-menu-anchor) + div button, div:has(> div > div > .ct-menu-anchor) + div button{border:1.5px solid rgba(212,175,55,0.75)!important;border-radius:10px!important;background:rgba(255,255,255,0.88)!important;backdrop-filter:blur(10px)!important;-webkit-backdrop-filter:blur(10px)!important;color:#0B192C!important;font-weight:700!important;padding:5px 12px!important;box-shadow:0 4px 14px rgba(11,25,44,0.16)!important}div[data-testid="stElementContainer"]:has(.ct-menu-anchor)+div[data-testid="stElementContainer"],div[data-testid="stElementContainer"]:has(.ct-menu-anchor)+div[data-testid="stElementContainer"] div[data-testid="stPopover"]{position:fixed!important;top:52px!important;left:16px!important;right:auto!important;bottom:auto!important;z-index:999999!important;width:fit-content!important}div[data-testid="stElementContainer"]:has(.ct-menu-anchor)+div[data-testid="stElementContainer"] div[data-testid="stPopover"]>button{border:1.5px solid rgba(212,175,55,0.75)!important;border-radius:10px!important;background:rgba(255,255,255,0.88)!important;backdrop-filter:blur(10px)!important;-webkit-backdrop-filter:blur(10px)!important;color:#0B192C!important;font-weight:700!important;padding:5px 12px!important;box-shadow:0 4px 14px rgba(11,25,44,0.16)!important}div[data-testid="stAppViewContainer"] :is(h1,h2,h3,h4):not(.main-header *),div[data-testid="stHeading"] :is(h1,h2,h3,h4,span,p),div[data-testid="stSubheader"],div[data-testid="stExpander"] summary p,div[data-testid="stMarkdownContainer"] > :is(h1,h2,h3,h4),table th,caption{color:#0B192C!important;font-weight:700!important}
+div[data-testid="stAppViewContainer"] [data-testid="stWidgetLabel"] :is(p,span,label),div[data-testid="stAppViewContainer"] [data-testid="stExpander"] summary,div[data-testid="stAppViewContainer"] [data-testid="stExpander"] summary *,div[data-testid="stAppViewContainer"] [data-testid="stCaptionContainer"] p,div[data-testid="stAppViewContainer"] [data-testid="stMarkdownContainer"]:not(.main-header *) strong{color:#0B192C!important;font-weight:700!important}
 
+section[data-testid="stSidebar"],[data-testid="collapsedControl"],[data-testid="stExpandSidebarButton"],[data-testid="stSidebarCollapsedControl"]{display:none!important}
+div:has(.ct-menu-anchor) + div div[data-testid="stPopover"], div:has(> .ct-menu-anchor) ~ div div[data-testid="stPopover"]:first-of-type{position:fixed!important;top:52px!important;left:16px!important;right:auto!important;bottom:auto!important;z-index:999999!important;width:fit-content!important}
+div[data-testid="stPopover"] button,div[data-testid="stPopover"] button > div{background:rgba(255,255,255,0.15)!important;backdrop-filter:blur(8px)!important;-webkit-backdrop-filter:blur(8px)!important}
+div[data-testid="stPopoverBody"],div[data-testid="stPopoverBody"] > div{background:rgba(255,255,255,0.65)!important;backdrop-filter:blur(12px)!important;-webkit-backdrop-filter:blur(12px)!important}
+div:has(> .ct-menu-anchor) ~ div div[data-testid="stPopover"] > button, div:has(.ct-menu-anchor) + div div[data-testid="stPopover"] > button{border:1.5px solid rgba(212,175,55,0.65)!important;border-radius:10px!important;font-weight:700!important;padding:5px 12px!important;background:rgba(255,255,255,0.88)!important;backdrop-filter:blur(10px)!important;-webkit-backdrop-filter:blur(10px)!important;color:#0B192C!important;box-shadow:0 4px 14px rgba(11,25,44,0.16)!important}
+div[data-testid="stPopoverBody"]:not(:has(input)){width:270px!important;min-width:270px!important;max-width:270px!important;max-height:82vh!important;overflow-y:auto!important}
+</style>""", unsafe_allow_html=True)
 def _is_bvmt_session_open() -> tuple[bool, str]:
     from datetime import datetime
     try:
@@ -1067,7 +1244,7 @@ def _is_bvmt_session_open() -> tuple[bool, str]:
 
 _bvmt_open, _tunis_time = _is_bvmt_session_open()
 if _bvmt_open:
-    _auto_live = st.sidebar.toggle("🟢 Séance BVMT · Auto-refresh 30s", value=True, key="bvmt_auto_refresh_30s")
+    _auto_live = False
     st.sidebar.caption(f"Heure Tunis : `{_tunis_time}` · Flux direct actif")
 
     @st.fragment(run_every=30)
@@ -1091,88 +1268,127 @@ if _bvmt_open:
     if _auto_live:
         _bvmt_live_ticker_pulse()
 else:
-    st.sidebar.caption(f"⚪ Séance BVMT clôturée (`{_tunis_time}` Tunis)")
-if user_role != "admin":
-    with st.sidebar.expander("🔐 Changer mon mot de passe"):
-        old_p = st.text_input("Mot de passe actuel", type="password", key="self_old_p")
-        new_p = st.text_input("Nouveau mot de passe", type="password", key="self_new_p")
-        if st.button("Valider le changement", key="btn_self_pwd", width='stretch'):
-            if not auth_manager.authenticate_user(current_user["username"], old_p):
-                st.error("Mot de passe actuel incorrect.")
-            else:
-                ok_c, msg_c = auth_manager.change_user_password(int(current_user["id"]), new_p)
-                if ok_c:
-                    st.success(msg_c)
-                else:
-                    st.error(msg_c)
-
-with st.sidebar:
-    st.markdown("### 🧭 Navigation")
+    pass
+import messaging as _msg_mod
+_unread_msg = _msg_mod.get_unread_count(int(current_user["id"]), user_role)
+_msg_label = f"\U0001f4e9 Messagerie ({_unread_msg})" if _unread_msg > 0 else "\U0001f4e9 Messagerie"
+pages_map = {
+    "🏠 Accueil & Vue d'ensemble": "Accueil",
+    "📈 Marché & risque": "Marché & risque",
+    "🏛️ Statistiques Sectorielles": "Statistiques Sectorielles",
+    "🏦 OPCVM & SICAV": "OPCVM & SICAV",
+    "📰 Point de Presse & Actualité": "Point de Presse & Actualité",
+    "🔔 Alertes & Exports PDF/Excel": "Alertes & Exports PDF/Excel",
+    "🤖 Agent IA Financier": "Agent IA Financier",
+    "🎓 Académie Finance CFA": "Académie Finance CFA",
+    "🕯️ Analyse technique": "Analyse technique",
+    "⚖️ Comparaison": "Comparaison",
+    "📑 Analyse fondamentale": "Analyse fondamentale",
+    "🔍 Screening": "Screening",
+    "💼 Portefeuille": "Portefeuille",
+"🧪 Simulateur Virtuel (CTO / CEA)": "Compte Virtuel",
+_msg_label: "Messagerie",
+    "🤖 IA Analytique & Prévisionnelle": "IA Prévisionnelle",
+    "\U0001f464 Mon Compte": "Mon_Compte", "💳 Abonnement & Paiement": "Abonnement",
+**({"👥 Gestion Équipe & Clients": "Admin_Clients", "💳 Abonnements & Messagerie": "Admin_Paiements", "📊 Suivi des Internautes": "Admin_Visiteurs", "⚙️ Administration & Données": "Admin_Data", "💾 Sauvegardes (PC / Cloud / USB)": "Admin_Backup", "🛡️ Sécurité & Anti-Brute Force": "Admin_Securite"} if str((current_user or {}).get("role", "")).lower() == "admin" else {})
+}
+_ROLE_ALLOWED = {
+    'admin': None,
+    'moderator': ['Accueil', 'Marché & risque', 'Statistiques Sectorielles', 'OPCVM & SICAV', 'Point de Presse & Actualité', 'Alertes & Exports PDF/Excel', 'Agent IA Financier', 'Alertes & Exports PDF/Excel', 'Agent IA Financier', 'Académie Finance CFA', 'Analyse technique', 'Comparaison', 'Analyse fondamentale', 'Screening', 'Portefeuille', 'IA Prévisionnelle', 'Import des données', 'Compte Virtuel', 'Messagerie', 'Mon_Compte', 'Abonnement'],
+    'pro': ['Accueil', 'Marché & risque', 'Statistiques Sectorielles', 'OPCVM & SICAV', 'Point de Presse & Actualité', 'Alertes & Exports PDF/Excel', 'Agent IA Financier', 'Académie Finance CFA', 'Analyse technique', 'Comparaison', 'Analyse fondamentale', 'Screening', 'Portefeuille', 'IA Prévisionnelle', 'Compte Virtuel', 'Messagerie', 'Mon_Compte', 'Abonnement'],
+    'free': ['Accueil', 'Marché & risque', 'Statistiques Sectorielles', 'OPCVM & SICAV', 'Point de Presse & Actualité', 'Académie Finance CFA', 'Portefeuille', 'Compte Virtuel', 'Messagerie', 'Mon_Compte', 'Abonnement']
+}
+_allow = _ROLE_ALLOWED.get(user_role)
+if _allow is not None:
     import messaging as _msg_mod
     _unread_msg = _msg_mod.get_unread_count(int(current_user["id"]), user_role)
     _msg_label = f"\U0001f4e9 Messagerie ({_unread_msg})" if _unread_msg > 0 else "\U0001f4e9 Messagerie"
-    pages_map = {
-        "🏠 Accueil & Vue d'ensemble": "Accueil",
-        "📈 Marché & risque": "Marché & risque",
-        "🏛️ Statistiques Sectorielles": "Statistiques Sectorielles",
-        "🏦 OPCVM & SICAV": "OPCVM & SICAV",
-        "📰 Point de Presse & Actualité": "Point de Presse & Actualité",
-        "🔔 Alertes & Exports PDF/Excel": "Alertes & Exports PDF/Excel",
-        "🤖 Agent IA Financier": "Agent IA Financier",
-        "🎓 Académie Finance CFA": "Académie Finance CFA",
-        "🕯️ Analyse technique": "Analyse technique",
-        "⚖️ Comparaison": "Comparaison",
-        "📑 Analyse fondamentale": "Analyse fondamentale",
-        "🔍 Screening": "Screening",
-        "💼 Portefeuille": "Portefeuille",
-    "\U0001f3ae Compte Virtuel (CTO / CEA)": "Compte Virtuel",
-    _msg_label: "Messagerie",
-        "🤖 IA Analytique & Prévisionnelle": "IA Prévisionnelle",
-        "💳 Abonnement & Paiement": "Abonnement",
-    **({"👥 Gestion Équipe & Clients": "Admin_Clients", "💳 Abonnements & Messagerie": "Admin_Paiements", "📊 Suivi des Internautes": "Admin_Visiteurs", "⚙️ Administration & Données": "Admin_Data", "💾 Sauvegardes (PC / Cloud / USB)": "Admin_Backup", "🛡️ Sécurité & Anti-Brute Force": "Admin_Securite"} if str((current_user or {}).get("role", "")).lower() == "admin" else {})
-    }
-    _ROLE_ALLOWED = {
-        'admin': None,
-        'moderator': ['Accueil', 'Marché & risque', 'Statistiques Sectorielles', 'OPCVM & SICAV', 'Point de Presse & Actualité', 'Alertes & Exports PDF/Excel', 'Agent IA Financier', 'Alertes & Exports PDF/Excel', 'Agent IA Financier', 'Académie Finance CFA', 'Analyse technique', 'Comparaison', 'Analyse fondamentale', 'Screening', 'Portefeuille', 'IA Prévisionnelle', 'Import des données', 'Compte Virtuel', 'Messagerie', 'Abonnement'],
-        'pro': ['Accueil', 'Marché & risque', 'Statistiques Sectorielles', 'OPCVM & SICAV', 'Point de Presse & Actualité', 'Alertes & Exports PDF/Excel', 'Agent IA Financier', 'Académie Finance CFA', 'Analyse technique', 'Comparaison', 'Analyse fondamentale', 'Screening', 'Portefeuille', 'IA Prévisionnelle', 'Compte Virtuel', 'Messagerie', 'Abonnement'],
-        'free': ['Accueil', 'Marché & risque', 'Statistiques Sectorielles', 'OPCVM & SICAV', 'Point de Presse & Actualité', 'Académie Finance CFA', 'Compte Virtuel', 'Messagerie', 'Abonnement']
-    }
-    _allow = _ROLE_ALLOWED.get(user_role)
-    if _allow is not None:
-        import messaging as _msg_mod
-        _unread_msg = _msg_mod.get_unread_count(int(current_user["id"]), user_role)
-        _msg_label = f"\U0001f4e9 Messagerie ({_unread_msg})" if _unread_msg > 0 else "\U0001f4e9 Messagerie"
-        pages_map = {k: v for k, v in pages_map.items() if v in _allow}
+    pages_map = {k: v for k, v in pages_map.items() if v in _allow}
+if user_role == "admin":
+    _adm_codes = {"Admin_Clients", "Admin_Paiements", "Admin_Visiteurs", "Admin_Data", "Admin_Backup", "Admin_Securite"}
+    _qp_raw = st.query_params.get("page", "")
+    _in_mkt = (_qp_raw != "Menu_Mobile") and any((_clean_pg_title(k) == _clean_pg_title(_qp_raw) or v == _qp_raw) and v not in _adm_codes for k, v in pages_map.items()) if _qp_raw else False
+    _adm_opts = ["\U0001f6e1\ufe0f Console Administration", "\U0001f4ca Espace March\u00e9"]
+    import streamlit.components.v1 as _stc_adm
+    _conn_ap = sqlite3.connect(DB_PATH if "DB_PATH" in globals() else "data/bvmt.db")
+    _prows = _conn_ap.execute("SELECT username, amount_tnd, plan FROM payments WHERE LOWER(COALESCE(status,'')) IN ('pending','en_attente','en attente') ORDER BY id DESC").fetchall()
+    _conn_ap.close()
+    if _prows:
+        _nb_p = len(_prows)
+        _tot_p = sum(float(r[1] or 0) for r in _prows)
+        _last_u = str(_prows[0][0] or "Client")
+        _sid_a = f"&sid={st.query_params.get('sid')}" if st.query_params.get("sid") else ""
+        if not st.session_state.get("_adm_pend_toasted"):
+            st.toast(f"🔔 {_nb_p} achat(s) en attente de validation ({_tot_p:.3f} TND) !", icon="💳")
+            st.session_state["_adm_pend_toasted"] = True
+        _stc_adm.html(f"""<script>(function(){{var d=window.parent.document,id='btaq-adm-float-ticket',el=d.getElementById(id);if(!el){{el=d.createElement('a');el.id=id;d.body.appendChild(el);}}el.href='?adm_space=admin&page=Abonnements+%26+Messagerie{_sid_a}';el.target='_self';el.style.cssText='position:fixed;bottom:24px;right:24px;z-index:999999;text-decoration:none;background:linear-gradient(135deg,#991b1b 0%,#b45309 100%);color:#fff;border:2px solid #fde047;border-radius:14px;padding:12px 18px;box-shadow:0 12px 30px rgba(0,0,0,0.42);display:flex;align-items:center;gap:12px;font-family:sans-serif;max-width:370px;';el.innerHTML='<span style="font-size:24px;">🔔</span><span style="display:flex;flex-direction:column;gap:2px;"><span style="font-size:10.5px;font-weight:900;color:#fde047;letter-spacing:.6px;">ALERTE ENCAISSEMENT ADMIN</span><span style="font-size:13.5px;font-weight:800;">{_nb_p} achat(s) en attente ({_tot_p:.3f} TND)</span><span style="font-size:11.5px;color:#fef3c7;">Dernier : <b>{_last_u}</b> • Cliquer pour valider →</span></span>';}})();</script>""", height=0)
+    else:
+        _stc_adm.html("<script>var el=window.parent.document.getElementById('btaq-adm-float-ticket');if(el)el.remove();</script>", height=0)
+    if st.query_params.get("adm_space") in ("admin", "market"):
+        st.session_state["admin_space_switch"] = _adm_opts[0] if st.query_params.get("adm_space") == "admin" else _adm_opts[1]
+        st.session_state.pop("main_mod_radio", None)
+    _adm_opts = ["\U0001f6e1\ufe0f Console Administration", "\U0001f4ca Espace March\u00e9"]; _adm_mode = st.session_state.get("admin_space_switch", _adm_opts[1 if _in_mkt else 0])
+    if _adm_mode == "🛡️ Console Administration":
+        pages_map = {k: v for k, v in pages_map.items() if v in _adm_codes}
+    else:
+        pages_map = {k: v for k, v in pages_map.items() if v not in _adm_codes}
+_qp_pg = _clean_pg_title(st.query_params.get("page", ""))
+_opts_pg = list(pages_map.keys())
+_def_idx = next((idx for idx, k in enumerate(_opts_pg) if _clean_pg_title(k) == _qp_pg or pages_map.get(k) == st.query_params.get("page", "")), 0)
+if st.query_params.get("page") and st.session_state.get("_last_qp_pg") != _qp_pg:
+    _lbl_u = next((k for k in _opts_pg if _clean_pg_title(k) == _qp_pg or pages_map.get(k) == st.query_params.get("page", "")), None)
+    if _lbl_u: st.session_state["main_mod_radio"] = _lbl_u
+if st.session_state.get("main_mod_radio") not in _opts_pg:
+    st.session_state["main_mod_radio"] = _opts_pg[_def_idx]
+selected_label = st.session_state["main_mod_radio"]
+page = pages_map[selected_label]
+if st.query_params.get("page") == "Logout_Mobile":
+    st.query_params.clear()
+    st.session_state.clear()
+    st.rerun()
+if st.query_params.get("page") == "Menu_Mobile":
+    import urllib.parse as _up_m
+    _sq_m = f"&sid={st.query_params.get('sid')}" if st.query_params.get("sid") else ""
+    _cards_m = "".join(f"<a href='?page={_up_m.quote(_clean_pg_title(_k))}{_sq_m}' target='_self' style='display:flex;align-items:center;background:#FFFFFF;border:1px solid #CBD5E1;border-radius:10px;padding:9px 10px;color:#0F172A;box-shadow:0 1px 2px rgba(15,23,42,0.05);text-decoration:none;font-weight:600;font-size:12px;line-height:1.25;'>{_k}</a>" for _k in _opts_pg if _clean_pg_title(_k) != "Mon Compte") + "<a href='?page=Logout_Mobile' target='_self' style='display:flex;align-items:center;background:#FEF2F2;border:1px solid #FECACA;border-radius:10px;padding:9px 10px;color:#B91C1C;text-decoration:none;font-weight:700;font-size:12px;line-height:1.25;'>🚪 Se déconnecter</a>"
+    _adm_bar = ""
     if user_role == "admin":
-        _adm_codes = {"Admin_Clients", "Admin_Paiements", "Admin_Visiteurs", "Admin_Data", "Admin_Backup", "Admin_Securite"}
-        _qp_raw = st.query_params.get("page", "")
-        _in_mkt = any((_clean_pg_title(k) == _clean_pg_title(_qp_raw) or v == _qp_raw) and v not in _adm_codes for k, v in pages_map.items()) if _qp_raw else False
-        _adm_mode = st.radio("Espace :", ["🛡️ Console Administration", "📊 Espace Marché"], index=(1 if _in_mkt else 0), horizontal=True, label_visibility="collapsed", key="admin_space_switch")
-        if _adm_mode == "🛡️ Console Administration":
-            pages_map = {k: v for k, v in pages_map.items() if v in _adm_codes}
-        else:
-            pages_map = {k: v for k, v in pages_map.items() if v not in _adm_codes}
-    _qp_pg = _clean_pg_title(st.query_params.get("page", ""))
-    _opts_pg = list(pages_map.keys())
-    _def_idx = next((idx for idx, k in enumerate(_opts_pg) if _clean_pg_title(k) == _qp_pg or pages_map.get(k) == st.query_params.get("page", "")), 0)
-    if st.query_params.get("page") and st.session_state.get("_last_qp_pg") != _qp_pg:
-        _lbl_u = next((k for k in _opts_pg if _clean_pg_title(k) == _qp_pg or pages_map.get(k) == st.query_params.get("page", "")), None)
-        if _lbl_u: st.session_state["main_mod_radio"] = _lbl_u
-    selected_label = st.radio("Choisir un module :", _opts_pg, index=_def_idx, label_visibility="collapsed", key="main_mod_radio")
-    page = pages_map[selected_label]
+        _is_adm_on = (st.session_state.get("admin_space_switch") == _adm_opts[0])
+        _s_adm = "background:#0F172A;color:#FFFFFF;font-weight:700;" if _is_adm_on else "background:#0f172a;color:#e2e8f0;border:1px solid #334155;"
+        _s_mkt = "background:#0F172A;color:#FFFFFF;font-weight:700;" if not _is_adm_on else "background:#0f172a;color:#e2e8f0;border:1px solid #334155;"
+        _adm_bar = f"<div style='display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;'><a href='?page=Menu_Mobile&adm_space=admin{_sq_m}' target='_self' style='{_s_adm}border-radius:10px;padding:9px 8px;text-align:center;text-decoration:none;font-size:12px;'>🛡️ Console Admin</a><a href='?page=Menu_Mobile&adm_space=market{_sq_m}' target='_self' style='{_s_mkt}border-radius:10px;padding:9px 8px;text-align:center;text-decoration:none;font-size:12px;'>📊 Espace Marché</a></div>"
+    st.markdown(f"{_adm_bar}<div style='background:linear-gradient(135deg,#F8FAFC 0%,#E2E8F0 100%);border:1.5px solid #CBD5E1;border-radius:14px;padding:10px 12px;margin-bottom:8px;color:#0F172A;display:flex;justify-content:space-between;align-items:center;'><span style='font-size:11px;color:#0F172A;font-weight:800;'>MENU PRINCIPAL</span><span style='font-size:12px;font-weight:700;'>👤 {current_user.get('full_name', '')}</span></div><div style='display:grid;grid-template-columns:1fr 1fr;gap:7px;padding-bottom:95px;'>{_cards_m}</div>", unsafe_allow_html=True)
+    st.markdown((lambda _sq, _cp: f"""<nav class="bvmt-mobile-tabbar"><a class="{'active' if _cp in ('', 'Accueil') else ''}" href="?page=Accueil{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9.5 20v-6h5v6"/></svg><span>Accueil</span></a><a class="{'active' if 'IA' in _cp else ''}" href="?page=IA%20Pr%C3%A9visionnelle{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83"/><circle cx="12" cy="12" r="3"/></svg><span>IA Pro</span></a><a class="{'active' if _cp == 'Mon_Compte' else ''}" href="?page=IA%20Pr%C3%A9visionnelle{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.8-3.8 5-5.5 8-5.5s6.2 1.7 8 5.5"/></svg><span>Mon Compte</span></a><a class="{'active' if _cp == 'Menu_Mobile' else ''}" href="?page=Menu_Mobile{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg><span>Menu</span></a></nav>""")(f"&sid={st.query_params.get('sid')}" if st.query_params.get('sid') else "", str(st.query_params.get('page', ''))), unsafe_allow_html=True)
+    st.stop()
+st.markdown("<div class=\"ct-menu-anchor\" style=\"display:none;\"></div>", unsafe_allow_html=True)
+st.components.v1.html("""<script>(function(){function pin(){const btns=Array.from(window.parent.document.querySelectorAll("button"));const b=btns.find(x=>x.innerText&&x.innerText.includes("Menu")&&x.closest("[data-testid=stPopover]"));if(!b)return;const pop=b.closest("[data-testid=stPopover]");if(window.parent.innerWidth<=768){pop.style.cssText="position:fixed!important;bottom:10px!important;right:10px!important;top:auto!important;left:auto!important;width:25vw!important;height:60px!important;z-index:1000002!important;opacity:1!important;";b.style.cssText="width:100%!important;height:60px!important;";return;}pop.style.cssText="position:fixed!important;top:52px!important;left:16px!important;z-index:999999!important;width:fit-content!important;";b.style.cssText="border:1.5px solid rgba(212,175,55,0.75)!important;border-radius:10px!important;background:rgba(255,255,255,0.88)!important;backdrop-filter:blur(10px)!important;-webkit-backdrop-filter:blur(10px)!important;color:#0B192C!important;font-weight:700!important;padding:5px 12px!important;box-shadow:0 4px 14px rgba(11,25,44,0.16)!important;";}pin();setInterval(pin,400);})();</script>""", height=0, width=0)
+with st.popover("\u2630 Menu"):
+    st.markdown(f"**\U0001f464 {current_user['full_name']}** · {ROLE_BADGES.get(user_role, user_role)}")
+    if user_role == "admin":
+        c1, c2 = st.columns(2)
+        if c1.button("\U0001f6e1\ufe0f Admin", key="ct_sw_adm", type="primary" if _adm_mode == _adm_opts[0] else "secondary", use_container_width=True):
+            st.session_state["admin_space_switch"] = _adm_opts[0]; st.session_state.pop("main_mod_radio", None); st.rerun()
+        if c2.button("\U0001f4ca Marché", key="ct_sw_mkt", type="primary" if _adm_mode != _adm_opts[0] else "secondary", use_container_width=True):
+            st.session_state["admin_space_switch"] = _adm_opts[1]; st.session_state.pop("main_mod_radio", None); st.rerun()
+    for i, lbl in enumerate(_opts_pg):
+        if st.button(lbl, key=f"ct_nav_{i}", type="primary" if lbl == selected_label else "secondary", use_container_width=True):
+            st.session_state["main_mod_radio"] = lbl; st.query_params["page"] = _clean_pg_title(lbl); st.rerun()
+    if st.button("\U0001f6aa Déconnexion", key="ct_nav_logout", use_container_width=True):
+        _clear_persistent_session(); st.session_state["auth_user"] = None; st.session_state["public_view"] = "landing"; st.rerun()
     _real_pg = _clean_pg_title(selected_label)
     if st.query_params.get("page") != _real_pg: st.query_params["page"] = _real_pg
+    _pg_title_slot = st.empty()
     st.session_state["_last_qp_pg"] = _real_pg
     try:
         import visitor_analytics as _va_tr
         _va_tr.track_visit(_real_pg, str(user_role))
     except Exception:
         pass
-    _pg_title_slot.markdown(f"<div style='padding-top:6px;font-size:17px;font-weight:800;color:#0B192C;'>📌 {_real_pg}</div>", unsafe_allow_html=True)
     if st.session_state.get("_scroll_sig") != str(page):
         st.session_state["_scroll_sig"] = str(page)
         import time as _tm_sc
         st.components.v1.html("<!-- " + str(_tm_sc.time_ns()) + " -->" + '''<script>try{var p=window.parent;function up(){p.scrollTo(0,0);var ta=p.document.querySelector("[data-testid=stChatInputTextArea]");if(ta)ta.blur();p.document.querySelectorAll("div,section,main").forEach(function(e){if(!e.closest("[data-testid=stSidebar]")&&e.scrollTop>0)e.scrollTop=0;});}[0,80,250,600].forEach(function(t){setTimeout(up,t);});if(!p._btaqPop){p._btaqPop=true;p.addEventListener("popstate",function(){p.location.reload();});}if(p.location.href!==p._btaqLastUrl){if(p._btaqLastUrl){p.history.pushState({},"",p.location.href);}p._btaqLastUrl=p.location.href;}}catch(e){}</script>''', height=0)
+if not _is_pf_pg:
+    st.markdown(f"<h1 style='margin:8px 0 6px 0;padding:0;font-size:24px;font-weight:800;color:#0B192C;'>📌 {_real_pg}</h1>", unsafe_allow_html=True)
     st.divider()
 
 @st.cache_data(ttl=900)
@@ -1251,7 +1467,6 @@ if user_role in ("admin", "moderator"):
         si = st.session_state["last_sync_info"]
         mac = si.get("macro", {})
         if mac.get("ok"):
-            # st.sidebar.success(f"🏛️ **TUNINDEX :** {mac['tunindex']} ({mac['tunindex_var']})")
             _m_dict = (locals().get("sync_res") or locals().get("res") or {}).get("macro", {})
             if isinstance(_m_dict, dict) and _m_dict.get("tunindex20"):
                 st.sidebar.info(f"TN **TUNINDEX20 : {_m_dict['tunindex20']}** ({_m_dict.get('tunindex20_var', 0)}%)")
@@ -1311,9 +1526,16 @@ if _live_sb.get("tunindex") and _live_sb.get("tunindex20"):
     _p20_s = str(_live_sb.get("tunindex20_var", "0,00 %")).replace("%", "").strip()
 else:
     _t1_v, _t1_p, _v20_s, _p20_s = get_cached_market_indices()
-st.sidebar.success(f"📈 **TUNINDEX : {_t1_v}** ({_t1_p}%)")
-st.sidebar.info(f"📊 **TUNINDEX20 : {_v20_s}** ({_p20_s}%)")
-
+def _render_idx_card(label, val, pct):
+    _v = str(val).replace(" ", "\u00a0")
+    _ps = str(pct).strip()
+    _neg = _ps.startswith("-")
+    _col = "#DC2626" if _neg else "#16A34A"
+    _arr = "▼" if _neg else "▲"
+    _p_fmt = _ps if _ps.startswith(("+", "-")) else f"+{_ps}"
+    st.sidebar.markdown(f"<div style=\"background:#F8FAFC;border:1px solid #CBD5E1;border-left:4px solid {_col};border-radius:10px;padding:10px 12px;margin-bottom:8px;\"><div style=\"font-size:12px;font-weight:700;color:#0B192C;letter-spacing:0.4px;margin-bottom:4px;\">{label}</div><div style=\"font-size:16px;font-weight:800;color:#0B192C;white-space:nowrap;\">{_v} <span style=\"font-size:13px;font-weight:700;color:{_col} !important;\">{_arr} {_p_fmt}%</span></div></div>", unsafe_allow_html=True)
+_render_idx_card("📈 TUNINDEX", _t1_v, _t1_p)
+_render_idx_card("📊 TUNINDEX20", _v20_s, _p20_s)
 
 
 if st.session_state.get("_prev_nav_page") != page:
@@ -1324,18 +1546,57 @@ if st.session_state.get("_prev_nav_page") != page:
         height=0,
     )
 
+if user_role in ("admin", "moderator"):
+    try:
+        import bvmt_guardrails as _bg_sys
+        _pend_df = _bg_sys.get_pending_anomalies("data/bvmt.db")
+        if not _pend_df.empty:
+            _tk_list = ", ".join([f"{r['ticker']} ({r['pct_change']:+.2f}%)" for _, r in _pend_df.iterrows()])
+            _c_al1, _c_al2 = st.columns([4, 1])
+            _c_al1.error(f"🚨 ALERTE SYSTÈME BVMT (±6,10 %) : {len(_pend_df)} valeur(s) bloquée(s) en quarantaine — {_tk_list}")
+            if _c_al2.button("🔍 Vérifier & Valider", key="btn_goto_quarantine", width="stretch"):
+                st.session_state["admin_space_switch"] = "\U0001f6e1\ufe0f Console Administration"; st.query_params["page"] = "Admin_Data"
+                st.rerun()
+    except Exception:
+        pass
+
 if page == "Messagerie":
     _msg_mod.render_messaging_page(int(current_user["id"]), str(current_user.get("full_name") or current_user.get("username") or "Utilisateur"), user_role)
 
 elif page == "Compte Virtuel":
     import virtual_portfolio as vp
-    vp.render_virtual_account_page(int(current_user["id"]), tickers)
+    import importlib as _il; _il.reload(vp); vp.render_virtual_account_page(int(current_user["id"]), tickers)
     st.divider()
     import order_engine as oe, importlib; importlib.reload(oe)
     oe.render_advanced_order_ticket("data/bvmt.db", int(current_user["id"]), tickers)
 
 elif page == "Accueil":
-    st.subheader("🏛️ Tableau de bord général – Bourse de Tunis (BVMT)")
+    _acc_left, _acc_right = st.columns([1.35, 1])
+    with _acc_left:
+        st.subheader("🏛️ Tableau de bord général – Bourse de Tunis (BVMT)")
+        if current_user and current_user.get("id"):
+            try:
+                import company_accounting as _ca_dash
+                _dbc = sqlite3.connect(DB_PATH if "DB_PATH" in globals() else "data/bvmt.db")
+                _tdoc = _dbc.execute("SELECT doc_code, doc_type, amount_ttc, created_at FROM billing_documents WHERE user_id=? AND doc_type IN ('TCK','FAC') ORDER BY id DESC LIMIT 1", (int(current_user["id"]),)).fetchone()
+                _dbc.close()
+                if _tdoc:
+                    _t_html = _ca_dash.render_signed_document_html(_tdoc[0], DB_PATH if "DB_PATH" in globals() else "data/bvmt.db")
+                    _tc1, _tc2 = st.columns([2.2, 1])
+                    _tc1.success(f"🎟️ **Dernier justificatif officiel disponible :** `{_tdoc[0]}` (**{float(_tdoc[2]):.3f} TND** — émis le {str(_tdoc[3])[:16]})")
+                    _tc2.download_button("⬇️ Télécharger mon Ticket / Facture QR", data=_t_html, file_name=f"{_tdoc[0]}_SIGNE_QR.html", mime="text/html", key=f"dl_dash_{_tdoc[0]}", use_container_width=True)
+            except Exception:
+                pass
+        _u_pend = auth_manager.list_payments(username=current_user["username"]) if current_user else None
+        if _u_pend is not None and not _u_pend.empty and "status" in _u_pend.columns:
+            _p_rows = _u_pend[_u_pend["status"].astype(str).str.lower().isin(["pending", "en_attente", "en attente"])]
+            if not _p_rows.empty:
+                _last_p = _p_rows.iloc[0]
+                _sq_d = f"&sid={st.query_params.get('sid')}" if st.query_params.get("sid") else ""
+                st.warning(f"⏳ **Suivi de votre commande :** `{_last_p.get('plan', 'Pass Pro')}` (**{float(_last_p.get('amount', 0)):.3f} TND**) — Statut : **En attente de validation Admin**. [Voir le détail dans Abonnement & Paiement →](?page=Abonnement+%26+Paiement{_sq_d})")
+    with _acc_right:
+        _sid_q = f"&sid={st.query_params.get('sid')}" if st.query_params.get("sid") else ""
+        st.markdown(f'<a href="?page=Abonnement+%26+Paiement{_sid_q}" target="_self" style="display:flex;align-items:center;justify-content:space-between;gap:12px;text-decoration:none;background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 55%,#78350f 100%);border:2px solid #f59e0b;border-radius:14px;padding:12px 16px;color:#fff;box-shadow:0 6px 22px rgba(245,158,11,.35);"><span style="display:flex;flex-direction:column;gap:3px;"><span style="align-self:flex-start;background:#f59e0b;color:#111827;font-size:10px;font-weight:900;padding:2px 8px;border-radius:999px;">⚡ PASS PRO DÈS 7,900 TND</span><span style="font-size:14px;font-weight:800;color:#fff;">Débloquez l\'IA Prévisionnelle, Top 10 &amp; UCITS</span><span style="font-size:11.5px;color:#e2e8f0;">Pass 48h, 7j ou 30j • <b>100 % déductible</b> de l\'abonnement Pro</span></span><span style="background:#fde047;color:#0f172a;font-weight:800;font-size:12px;padding:8px 12px;border-radius:10px;white-space:nowrap;">Voir les offres →</span></a>', unsafe_allow_html=True)
     @st.cache_data(ttl=900)
     def get_market_summary(tickers_list):
         if not tickers_list:
@@ -1356,8 +1617,11 @@ elif page == "Accueil":
 
     exclure_us = {"NVDA", "KO", "JPM", "AAPL", "MSFT", "GOOGL", "AMZN", "TSLA", "META"}
     bvmt_only = st.toggle("🏛️ Afficher uniquement les valeurs cotées à la BVMT (Tunis)", value=True)
-    active_tickers = [t for t in tickers if t.upper() not in exclure_us] if bvmt_only else tickers
+    indices_excl = {"PX1", "PX2", "TUNINDEX", "TUNINDEX20"}
+    active_tickers = [t for t in tickers if t.upper() not in exclure_us and t.upper() not in indices_excl] if bvmt_only else [t for t in tickers if t.upper() not in indices_excl]
     df_summary = get_market_summary(active_tickers)
+    if bvmt_only and not df_summary.empty and "Valeur" in df_summary.columns:
+        active_tickers = sorted(df_summary["Valeur"].astype(str).unique().tolist())
     col1, col2, col3, col4 = st.columns(4)
     _nb_act = len(df_summary) if not df_summary.empty else len([x for x in active_tickers if str(x).upper() not in ("PX1", "PX2", "TUNINDEX", "TUNINDEX20")])
     try:
@@ -1391,32 +1655,25 @@ elif page == "Accueil":
             st.plotly_chart(fig_l, width='stretch', config={"displayModeBar": False})
 
     st.markdown("---")
-    with st.expander(f"📋 Annuaire & Fiches Boursières des {len(tickers)} valeurs disponibles", expanded=True):
-        if tickers:
+    with st.expander(f"📋 Annuaire & Fiches Boursières des {len(active_tickers)} valeurs disponibles", expanded=True):
+        if active_tickers:
             if "accueil_fiche_ticker" not in st.session_state:
-                st.session_state["accueil_fiche_ticker"] = "BIAT" if "BIAT" in tickers else sorted(tickers)
+                st.session_state["accueil_fiche_ticker"] = "BIAT" if "BIAT" in active_tickers else sorted(active_tickers)
 
+            fiche_ticker = st.selectbox("Recherche rapide BVMT :", options=sorted(active_tickers), key="accueil_fiche_ticker", placeholder="Ex: BIAT, SFBT...", format_func=_fmt_tk)
             clicked_btn = False
-            cols = st.columns(6)
-            for idx, tk in enumerate(sorted(tickers)):
-                if cols[idx % 6].button(f"📈 {tk}", key=f"btn_tk_{tk}", width='stretch'):
-                    st.session_state["accueil_fiche_ticker"] = tk
-                    clicked_btn = True
-
+            with st.popover(f"📋 Grille complète des {len(active_tickers)} tickers BVMT"):
+                cols = st.columns(6)
+                for idx, tk in enumerate(sorted(active_tickers)):
+                    if cols[idx % 6].button(tk, key=f"btn_tk_{tk}", width="stretch"):
+                        st.session_state["accueil_fiche_ticker"] = tk
+                        clicked_btn = True
             st.markdown("---")
-            st.markdown('<div id="fiche-resultat"></div>', unsafe_allow_html=True)
-            st.markdown("#### 🔎 Fiche boursière détaillée de la valeur sélectionnée")
+            st.markdown("<div id=fiche-resultat></div>", unsafe_allow_html=True)
+            st.markdown("##### Fiche boursiere detaillee de la valeur selectionnee")
             if clicked_btn:
                 import streamlit.components.v1 as components
-                components.html(
-                    "<script>window.parent.document.getElementById('fiche-resultat').scrollIntoView({behavior: 'smooth', block: 'start'});</script>",
-                    height=0
-                )
-            fiche_ticker = st.selectbox(
-                "Cliquez sur un bouton ci-dessus ou choisissez une action dans la liste :",
-                options=sorted(tickers),
-                key="accueil_fiche_ticker"
-            )
+                components.html("<script>window.parent.document.getElementById('fiche-resultat').scrollIntoView({behavior:'smooth',block:'start'});</script>", height=0)
 
             if fiche_ticker:
                 conn_f = sqlite3.connect(os.path.join("data", "bvmt.db"))
@@ -1493,7 +1750,8 @@ elif page == "Marché & risque":
     with st.container(border=True):
         _cm1, _cm2 = st.columns(2)
         with _cm1:
-            t = st.selectbox("Valeur", tickers)
+            t = st.selectbox("Valeur", tickers, format_func=_fmt_tk)
+            _render_recap(t)
         with _cm2:
             rf = st.number_input("Taux sans risque annuel (%)", 0.0, 30.0, 7.0, 0.25) / 100
     close = pick_range(an.load_prices(t)["close"])
@@ -1602,8 +1860,52 @@ elif page == "Marché & risque":
         _em2.metric('Cours Break-Even (0% net)', f'{_px_be:.3f} TND', f'+{_be_ratio:.2f}% frais A/R')
         _em3.metric(f'Cible Prise de Profit (+{_obj_pct:.1f}% net)', f'{_px_net_obj:.3f} TND', f'+{((_px_net_obj/_px_ref - 1)*100 if _px_ref>0 else 0):.2f}% brut')
 
+    st.markdown("---")
+    with st.container(border=True):
+        st.subheader("\U0001f4e1 Radar d'anomalies & Activit\u00e9 inhabituelle (5 derni\u00e8res s\u00e9ances)")
+        try:
+            import risque_bvmt as _rb_rad
+            _anomalies = _rb_rad.radar_anomalies_bvmt(jours_recents=5)
+            if _anomalies:
+                _df_rad = pd.DataFrame(_anomalies)
+                _rc1, _rc2, _rc3 = st.columns(3)
+                _rc1.metric("Signaux d\u00e9tect\u00e9s (5j)", len(_df_rad))
+                _rc2.metric("Pics de volume (\u22652.5x)", int((_df_rad["rvol"] >= 2.5).sum()))
+                _rc3.metric("Variations atypiques (|Z|\u22652)", int((_df_rad["z_score"].abs() >= 2.0).sum()))
+                def _cat_anom(s):
+                    if "Pic volume" in s and "Variation" in s: return "\U0001f525\u26a1 Volume + Prix"
+                    if "Pic volume" in s: return "\U0001f525 Pic de volume"
+                    if "Variation" in s: return "\u26a1 Variation prix"
+                    return "\U0001f4a4 R\u00e9veil dormant"
+                _df_rad["Type"] = _df_rad["signaux"].apply(_cat_anom)
+                _fc1, _fc2 = st.columns([1.5, 1.5])
+                _sel_type = _fc1.selectbox("Type d'anomalie", ["Toutes les anomalies"] + sorted(_df_rad["Type"].unique().tolist()), key="rad_type_sel")
+                _sel_tks = _fc2.multiselect("Filtrer par valeur(s)", options=sorted(_df_rad["ticker"].unique().tolist()), default=[], placeholder="Toutes les valeurs...", key="rad_filter_tks", format_func=_fmt_tk)
+                if _sel_type != "Toutes les anomalies": _df_rad = _df_rad[_df_rad["Type"] == _sel_type]
+                if _sel_tks: _df_rad = _df_rad[_df_rad["ticker"].isin(_sel_tks)]
+                _df_rad = _df_rad.sort_values(["ticker", "date"], ascending=[True, False])
+                _df_show = pd.DataFrame({"Valeur": _df_rad["ticker"], "Soci\u00e9t\u00e9": _df_rad["nom"], "Type d'anomalie": _df_rad["Type"], "S\u00e9ance & Cours": _df_rad.apply(lambda r: f"{r['date']} | {r['cours']:.3f} TND ({r['var_pct']:+.2f}%)", axis=1), "Explication": _df_rad["signaux"]})
+                st.caption("\U0001f4a1 **L\u00e9gende :** \U0001f525 Volume \u2265 2.5x la moyenne 20j | \u26a1 Variation brutale (|Z| \u2265 2.0) | \U0001f4a4 R\u00e9veil d'un titre peu actif")
+                st.dataframe(
+                    _df_show,
+                    width="stretch",
+                    hide_index=True,
+                    height=min(420, 42 + 35 * len(_df_show)),
+                    column_config={
+                        "Valeur": st.column_config.TextColumn(width="small"),
+                        "Soci\u00e9t\u00e9": st.column_config.TextColumn(width="medium"),
+                        "Type d'anomalie": st.column_config.TextColumn(width="medium"),
+                        "S\u00e9ance & Cours": st.column_config.TextColumn(width="medium"),
+                        "Explication": st.column_config.TextColumn(width="large"),
+                    },
+                )
+            else:
+                st.info("Aucune anomalie significative de volume ou de prix d\u00e9tect\u00e9e sur les 5 derni\u00e8res s\u00e9ances.")
+        except Exception as _e_rad:
+            st.warning(f"Radar d'anomalies indisponible : {_e_rad}")
+
 elif page == "Statistiques Sectorielles":
-    import sector_analytics
+    import sector_analytics, importlib; importlib.reload(sector_analytics)
     sector_analytics.render_sector_analytics_page("data/bvmt.db")
 
 elif page == "OPCVM & SICAV":
@@ -1615,7 +1917,7 @@ elif page == "Point de Presse & Actualité":
     press_and_news.render_press_and_news_page("data/bvmt.db", is_admin=(user_role == "admin"))
 
 elif page == "Alertes & Exports PDF/Excel":
-    import alerts_and_exports
+    import alerts_and_exports, importlib; importlib.reload(alerts_and_exports)
     alerts_and_exports.render_alerts_and_exports_page("data/bvmt.db", username=st.session_state.get("username", "invité"))
 
 elif page == "Agent IA Financier":
@@ -1623,12 +1925,13 @@ elif page == "Agent IA Financier":
     st.session_state["active_uid"] = int(current_user["id"]); ai_financial_agent.render_ai_agent_page("data/bvmt.db")
 
 elif page == "Académie Finance CFA":
-    import cfa_academy
+    import cfa_academy, importlib; importlib.reload(cfa_academy)
     import cfa_academy; cfa_academy.render_cfa_academy_page(username=str(current_user.get("username", "etudiant")))
 
 elif page == "Analyse technique":
     with st.container(border=True):
-        t = st.selectbox("Valeur", tickers)
+        t = st.selectbox("Valeur", tickers, format_func=_fmt_tk)
+        _render_recap(t)
     df = an.load_prices(t)
     close = pick_range(df["close"])
     df = df.loc[close.index]
@@ -1683,9 +1986,10 @@ elif page == "Comparaison":
     _cmp_tks = [t for t in tickers if not an.load_prices(t).empty]
     _cmp_def = [t for t in ['BIAT', 'AB', 'SFBT', 'DH'] if t in _cmp_tks] or _cmp_tks[:4]
     with st.container(border=True):
-        sel = st.multiselect("Valeurs", _cmp_tks, default=_cmp_def)
+        sel = st.multiselect("Valeurs", _cmp_tks, default=_cmp_def, format_func=_fmt_tk)
     if len(sel) < 2:
         st.info("Sélectionnez au moins deux valeurs.")
+        st.markdown((lambda _sq, _cp: f"""<nav class="bvmt-mobile-tabbar"><a class="{'active' if _cp in ('', 'Accueil') else ''}" href="?page=Accueil{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9.5 20v-6h5v6"/></svg><span>Accueil</span></a><a class="{'active' if 'IA' in _cp else ''}" href="?page=IA%20Pr%C3%A9visionnelle{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83"/><circle cx="12" cy="12" r="3"/></svg><span>IA Pro</span></a><a class="{'active' if _cp in ('Simulateur', 'Compte Virtuel') else ''}" href="?page=Simulateur{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><rect x="4" y="2" width="16" height="20" rx="3"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="10" y2="11"/><line x1="14" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="10" y2="15"/><line x1="14" y1="15" x2="16" y2="15"/></svg><span>Simulateur</span></a><a class="{'active' if _cp == 'Mon_Compte' else ''}" href="?page=IA%20Pr%C3%A9visionnelle{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.8-3.8 5-5.5 8-5.5s6.2 1.7 8 5.5"/></svg><span>Mon Compte</span></a></nav>""")(f"&sid={st.query_params.get('sid')}" if st.query_params.get('sid') else "", str(st.query_params.get('page', ''))), unsafe_allow_html=True)
         st.stop()
     px = an.load_close_matrix(sel).dropna(how="all")
     px = pick_range(px.dropna(how="all"))  # période commune
@@ -1705,6 +2009,7 @@ elif page == "Analyse fondamentale":
     fin = an.load_financials()
     if fin.empty:
         st.warning("Aucun état financier. Importez-les d'abord.")
+        st.markdown((lambda _sq, _cp: f"""<nav class="bvmt-mobile-tabbar"><a class="{'active' if _cp in ('', 'Accueil') else ''}" href="?page=Accueil{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9.5 20v-6h5v6"/></svg><span>Accueil</span></a><a class="{'active' if 'IA' in _cp else ''}" href="?page=IA%20Pr%C3%A9visionnelle{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83"/><circle cx="12" cy="12" r="3"/></svg><span>IA Pro</span></a><a class="{'active' if _cp in ('Simulateur', 'Compte Virtuel') else ''}" href="?page=Simulateur{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><rect x="4" y="2" width="16" height="20" rx="3"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="10" y2="11"/><line x1="14" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="10" y2="15"/><line x1="14" y1="15" x2="16" y2="15"/></svg><span>Simulateur</span></a><a class="{'active' if _cp == 'Mon_Compte' else ''}" href="?page=IA%20Pr%C3%A9visionnelle{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.8-3.8 5-5.5 8-5.5s6.2 1.7 8 5.5"/></svg><span>Mon Compte</span></a></nav>""")(f"&sid={st.query_params.get('sid')}" if st.query_params.get('sid') else "", str(st.query_params.get('page', ''))), unsafe_allow_html=True)
         st.stop()
     last = {tk: float(_dfp["close"].iloc[-1]) for tk in tickers for _dfp in [an.load_prices(tk)] if not _dfp.empty and "close" in _dfp.columns}
     ratios = an.fundamental_ratios(fin, last)
@@ -1717,7 +2022,8 @@ elif page == "Analyse fondamentale":
     st.dataframe(_df_disp, width='stretch')
 
     with st.container(border=True):
-        t = st.selectbox("Valeur", sorted(ratios.ticker.unique()))
+        t = st.selectbox("Valeur", sorted(ratios.ticker.unique()), format_func=_fmt_tk)
+        _render_recap(t)
     d = ratios[ratios.ticker == t].set_index("year")
 
     if user_role in ("admin", "moderator"):
@@ -1805,173 +2111,8 @@ elif page == "Screening":
 
 # ---------------------------------------------------------------- Portefeuille
 elif page == "Portefeuille":
-    tx = pf.load_transactions()
-    tab_pos, tab_perf, tab_tx = st.tabs(["Positions & allocation", "Performance", "Transactions"])
-
-    with tab_tx:
-        st.subheader("Ajouter une transaction")
-        with st.form("tx_form", clear_on_submit=True):
-            c = st.columns(6)
-            d = c[0].date_input("Date")
-            tk = c[1].selectbox("Valeur", tickers)
-            side = c[2].selectbox("Sens", ["ACHAT", "VENTE"])
-            q = c[3].number_input("Quantité", min_value=0.0, step=1.0)
-            px = c[4].number_input("Prix", min_value=0.0, step=0.001, format="%.3f")
-            fees = next(reversed(c)).number_input("Frais (0 = auto 0,6%)", min_value=0.0, step=0.001, format="%.3f")
-            if st.form_submit_button("Enregistrer"):
-                if q <= 0 or px <= 0:
-                    st.error("Quantité et prix doivent être positifs.")
-                elif side == "VENTE" and q > pf.holding_qty(tx, tk):
-                    st.error(f"Vente supérieure à la quantité détenue ({pf.holding_qty(tx, tk):g}).")
-                else:
-                    final_fees = round(q * px * 0.006, 3) if fees == 0.0 else fees
-                    pf.add_transaction(d, tk, side, q, px, final_fees)
-                    st.rerun()
-        f = st.file_uploader("Ou importer un fichier (date, valeur, sens, quantité, prix, frais)",
-                             type=["csv", "xlsx", "xls"], key="tx_file")
-        if f and st.button("Importer les transactions"):
-            try:
-                st.success(f"{imp.import_transactions(f)} transactions importées.")
-                st.rerun()
-            except Exception as e:
-                st.error(e)
-        st.dataframe(tx, width='stretch')
-        if not tx.empty:
-            rid = st.selectbox("Supprimer la transaction n°", tx["id"])
-            if st.button("Supprimer"):
-                pf.delete_transaction(rid)
-                st.rerun()
-
-    if tx.empty:
-        with tab_pos:
-            st.info("Aucune transaction. Ajoutez-en dans l'onglet « Transactions ».")
-
-        st.markdown("---")
-        with st.expander("Simulateur d'ordre d'Achat / Vente avant execution (Frais 0,6 % & Cible +7 %)", expanded=True):
-            _sc1, _sc2, _sc3, _sc4 = st.columns([1.2, 1, 1.2, 1.2])
-            _sim_tk = _sc1.selectbox("Titre BVMT", sorted(tickers), key="sim_ord_tk")
-            _sim_side = _sc2.radio("Sens de l'ordre", ["ACHAT", "VENTE"], horizontal=True, key="sim_ord_side")
-
-            pos_strat = pos_strat if "pos_strat" in locals() else pd.DataFrame(columns=["Valeur","Quantité","PRU","Dernier cours"])
-            _cur_row = pos_strat[pos_strat["Valeur"] == _sim_tk] if not pos_strat.empty else None
-            _cur_qty = float(_cur_row["Quantité"].iloc[0]) if (_cur_row is not None and not _cur_row.empty) else 0.0
-            _cur_pru = float(_cur_row["PRU"].iloc[0]) if (_cur_row is not None and not _cur_row.empty and pd.notna(_cur_row["PRU"].iloc[0])) else 0.0
-            _mkt_df = an.load_prices(_sim_tk)
-            _mkt_px = float(_mkt_df["close"].iloc[-1]) if (not _mkt_df.empty and "close" in _mkt_df.columns and float(_mkt_df["close"].iloc[-1]) > 0) else 10.0
-            _def_px = float(_cur_row["Dernier cours"].iloc[0]) if (_cur_row is not None and not _cur_row.empty and pd.notna(_cur_row["Dernier cours"].iloc[0]) and _cur_row["Dernier cours"].iloc[0] > 0) else _mkt_px
-
-            _sim_px = _sc3.number_input(f"Cours limite envisage (Marche : {_mkt_px:.3f} DT)", min_value=0.001, value=round(_def_px, 3), step=0.010, format="%.3f", key=f"sim_ord_px_{_sim_tk}")
-            _def_qty = float(max(1, round(1000.0 / _sim_px))) if _sim_side == "ACHAT" else max(1.0, _cur_qty)
-            _sim_qty = _sc4.number_input("Quantite d'actions", min_value=1.0, value=_def_qty, step=1.0, format="%.0f", key="sim_ord_qty")
-
-            _brut = _sim_qty * _sim_px
-            _frais = round(_brut * 0.006, 3)
-
-            if _sim_side == "ACHAT":
-                _total_debit = _brut + _frais
-                _new_qty = _cur_qty + _sim_qty
-                _new_cost = (_cur_qty * _cur_pru) + _total_debit
-                _new_pru = _new_cost / _new_qty if _new_qty > 0 else 0.0
-                _target_sell_px = (_new_pru * 1.07) / 0.994
-
-                _m1, _m2, _m3, _m4 = st.columns(4)
-                _m1.metric("Montant brut (DT)", f"{_brut:,.2f}")
-                _m2.metric("Frais courtage 0,6 %", f"{_frais:,.3f} DT")
-                _m3.metric("Nouveau PRU net", f"{_new_pru:,.3f} DT", f"Actuel : {_cur_pru:,.3f}" if _cur_qty > 0 else "Nouvelle ligne")
-                _m4.metric("Objectif vente (+7 % net)", f"{_target_sell_px:,.3f} DT", f"+{((_target_sell_px/_sim_px)-1)*100:.2f} % vs cours")
-
-                _warns = []
-                if _total_debit > 1050:
-                    _warns.append(f"Montant engage ({_total_debit:,.0f} DT) superieur a votre ordre type de 1 000 DT.")
-                if _new_cost > 4500:
-                    _warns.append(f"La ligne {_sim_tk} atteindra {_new_cost:,.0f} DT (plafond conseille : 4 500 DT).")
-                val_tot = val_tot if "val_tot" in locals() else 0.0
-                if (val_tot + _total_debit) > 50000:
-                    _warns.append(f"Le portefeuille total depassera le budget de 50 000 DT ({val_tot + _total_debit:,.0f} DT).")
-                for _w in _warns:
-                    st.warning(_w)
-                if not _warns:
-                    st.success(f"Ordre conforme a vos regles (Cout total : {_total_debit:,.2f} DT | Ligne totale : {_new_cost:,.0f} DT).")
-            else:
-                _net_credit = _brut - _frais
-                _cout_cede = _sim_qty * _cur_pru
-                _pnl_net = _net_credit - _cout_cede if _cur_qty > 0 else 0.0
-                _pnl_pct = (_pnl_net / _cout_cede) * 100 if _cout_cede > 0 else 0.0
-
-                _m1, _m2, _m3, _m4 = st.columns(4)
-                _m1.metric("Frais de vente (0,6 %)", f"{_frais:,.3f} DT")
-                _m2.metric("Liquidite nette recuperee", f"{_net_credit:,.2f} DT")
-                _m3.metric("Gain / Perte net(te)", f"{_pnl_net:+,.2f} DT", f"{_pnl_pct:+.2f} %")
-                _m4.metric("Capacite reinvestissement", f"{int(_net_credit // 1000)} ordre(s) de 1 000 DT", f"Reliquat : {_net_credit % 1000:,.0f} DT")
-
-                if _cur_qty <= 0:
-                    st.info("Vous ne detenez actuellement aucune action de ce titre en portefeuille.")
-                elif _sim_qty > _cur_qty:
-                    st.error(f"Quantite superieure a votre position detenue ({_cur_qty:.0f} actions).")
-                elif _pnl_pct >= 7.0:
-                    st.success(f"Objectif atteint ({_pnl_pct:+.2f} % net >= +7 %) : prise de benefices optimale !")
-                else:
-                    st.warning(f"Rendement net actuel de {_pnl_pct:+.2f} % (inferieur a votre seuil de +7 % net).")
-
-            if st.button("Valider et enregistrer cette simulation d'ordre", type="primary", key="btn_valider_sim_ordre"):
-                st.success(f"Simulation enregistree : {_sim_side} de {_sim_qty:.0f} {_sim_tk} a {_sim_px:.3f} DT (Total : {_brut:,.2f} DT).")
-
-        with tab_perf:
-            st.info("Aucune transaction.")
-    else:
-        last = {t: float(df_p["close"].iloc[-1]) for t in tickers for df_p in [an.load_prices(t)] if not df_p.empty and "close" in df_p.columns}
-        pos = pf.positions(tx, last)
-        with tab_pos:
-            held = pos.loc[pos["Quantité"] > 0].copy()
-            pos_strat = pos.copy()
-            pos_strat["Cible +7% net"] = np.where(pos_strat["Quantité"] > 0, pos_strat["PRU"] * 1.07 / 0.994, np.nan)
-            pos_strat["Gain net %"] = np.where(pos_strat["Quantité"] > 0, ((pos_strat["Dernier cours"] * 0.994) - pos_strat["PRU"]) / pos_strat["PRU"], np.nan)
-            def _sig(r):
-                if r["Quantité"] <= 0: return "Cloturee"
-                g = r["Gain net %"]
-                tags = list()
-                if pd.notna(g) and g >= 0.07: tags.append("OBJECTIF +7% ATTEINT (Vendre)")
-                elif pd.notna(g): tags.append(f"En cours ({g*100:+.1f}% net)")
-                if r["Valeur de marché"] > 4500: tags.append("Ligne > 4 500 DT")
-                return " | ".join(tags)
-            pos_strat["Signal Strategie"] = pos_strat.apply(_sig, axis=1)
-            m = st.columns(5)
-            val_tot = held["Valeur de marché"].sum()
-            m.__getitem__(0).metric("Valeur de marche (DT)", f"{val_tot:,.0f}")
-            m.__getitem__(1).metric("Cout de revient (DT)", f"{held['Coût de revient'].sum():,.0f}")
-            m.__getitem__(2).metric("+/- value latente (DT)", f"{held['+/- value latente'].sum():,.0f}")
-            m.__getitem__(3).metric("+/- value realisee (DT)", f"{pos['+/- value réalisée'].sum():,.0f}")
-            m.__getitem__(4).metric("Budget 50k restant (DT)", f"{max(0.0, 50000.0 - val_tot):,.0f}")
-            to_sell = pos_strat.loc[(pos_strat["Quantité"] > 0) & (pos_strat["Gain net %"] >= 0.07)]
-            if not to_sell.empty:
-                cash_freed = (to_sell["Valeur de marché"] * 0.994).sum()
-                st.success(f"{len(to_sell)} ligne(s) ont atteint +7% net : {', '.join(to_sell['Valeur'])}. Vente = {cash_freed:,.0f} DT nets ({int(cash_freed//1000)} ordres de 1 000 DT).")
-            _num_cols = ["Dernier cours", "Valeur de march\u00e9", "+/- value latente", "+/- value latente %", "Gain net %", "Poids"]
-            _disp_pos = pos_strat.copy()
-            for _c in _num_cols:
-                if _c in _disp_pos.columns:
-                    _disp_pos[_c] = pd.to_numeric(_disp_pos[_c], errors="coerce")
-            st.dataframe(_disp_pos.fillna("\u2014").style.format({"Quantit\u00e9": lambda v: f"{v:,.0f}" if isinstance(v, (int, float)) and pd.notna(v) else "\u2014", "PRU": lambda v: f"{v:,.3f}" if isinstance(v, (int, float)) and pd.notna(v) else "\u2014", "Cible +7% net": lambda v: f"{v:,.3f}" if isinstance(v, (int, float)) and pd.notna(v) else "\u2014", "Co\u00fbt de revient": lambda v: f"{v:,.0f}" if isinstance(v, (int, float)) and pd.notna(v) else "\u2014", "Dernier cours": lambda v: f"{v:,.3f}" if isinstance(v, (int, float)) and pd.notna(v) else "\u2014", "Valeur de march\u00e9": lambda v: f"{v:,.0f}" if isinstance(v, (int, float)) and pd.notna(v) else "\u2014", "+/- value latente": lambda v: f"{v:+,.0f}" if isinstance(v, (int, float)) and pd.notna(v) else "\u2014", "+/- value latente %": lambda v: f"{v:+.2%}" if isinstance(v, (int, float)) and pd.notna(v) else "\u2014", "Gain net %": lambda v: f"{v:+.2%}" if isinstance(v, (int, float)) and pd.notna(v) else "\u2014", "+/- value r\u00e9alis\u00e9e": lambda v: f"{v:,.0f}" if isinstance(v, (int, float)) and pd.notna(v) else "\u2014", "Poids": lambda v: f"{v:.1%}" if isinstance(v, (int, float)) and pd.notna(v) else "\u2014"}), width='stretch')
-            if not held.empty:
-                st.plotly_chart(go.Figure(go.Pie(labels=held["Valeur"], values=held["Valeur de marché"], hole=.45))
-                                .update_layout(title="Allocation (valeur de marché)", height=380),
-                                width='stretch')
-        with tab_perf:
-            perf = pf.performance(tx, an.load_close_matrix(sorted(tx.ticker.unique())))
-            if perf.empty:
-                st.info("Pas de cours disponibles pour les valeurs du portefeuille.")
-            else:
-                rf = st.number_input("Taux sans risque annuel (%)", 0.0, 30.0, 7.0, 0.25, key="rf_pf") / 100
-                s = an.risk_summary(perf["indice"], rf)
-                if s:
-                    for c, (k, v) in zip(st.columns(len(s)), s.items()):
-                        c.metric(k, f"{v:.2f}" if k == "Ratio de Sharpe" else pct(v))
-                st.plotly_chart(go.Figure(go.Scatter(x=perf.index, y=perf["indice"])).update_layout(
-                    title="Indice de performance du portefeuille (base 100, hors flux)", height=380),
-                    width='stretch')
-                st.plotly_chart(go.Figure(go.Scatter(x=perf.index, y=perf["valeur"], fill="tozeroy")).update_layout(
-                    title="Valeur du portefeuille", height=300), width='stretch')
-
+    import real_portfolio as rp
+    import importlib as _il; _il.reload(rp); rp.render_real_portfolio_page(int(current_user["id"]), tickers)
     st.markdown("---")
     with st.expander("🧠 Optimisation Quantitative de Portefeuille (Markowitz Strict – Normes UCITS)", expanded=True):
         st.caption("Optimisation mathématique exacte (SLSQP) sous contraintes strictes de diversification internationale : somme des poids = 100%, positions longues uniquement (w ≥ 0), et plafond strict par émetteur (w ≤ W_max).")
@@ -1980,24 +2121,50 @@ elif page == "Portefeuille":
             default_sel = tickers[:5]
         
         c_opt1, c_opt2, c_opt3, c_opt4 = st.columns(4)
-        sel_tickers = c_opt1.multiselect("Panier de valeurs BVMT (min. 2)", options=sorted(tickers), default=default_sel, key="mk_tickers")
-        capital_inv = c_opt2.number_input("Capital (TND)", min_value=500.0, value=10000.0, step=500.0, key="mk_cap")
+        sel_tickers = c_opt1.multiselect("Panier de valeurs BVMT (min. 2)", options=sorted(tickers), default=default_sel, key="mk_tickers", format_func=_fmt_tk)
+        _acc_s = st.session_state.get("active_real_account_summary", {})
+        _acc_cash_mk = float(_acc_s.get("cash_dt", 0.0))
+        _def_cap_mk = max(500.0, round(_acc_cash_mk, 2)) if _acc_cash_mk >= 500.0 else 10000.0
+        capital_inv = c_opt2.number_input(f"Capital (TND) • {_acc_s.get('name', 'Compte actif')}", min_value=500.0, value=_def_cap_mk, step=1.0, key=f"mk_cap_{_acc_s.get('id', 0)}")
         rf_mk = c_opt3.number_input("Taux sans risque (%)", min_value=0.0, max_value=25.0, value=7.0, step=0.25, key="mk_rf") / 100.0
         
         n_sel = len(sel_tickers)
         min_possible_cap = int(np.ceil(100.0 / max(n_sel, 1)))
         default_cap = max(35, min_possible_cap)
         min_possible_cap = min(99, max(1, int(min_possible_cap)))
-        max_weight_pct = c_opt4.slider(
+        if "mk_max_w_val" not in st.session_state:
+            st.session_state["mk_max_w_val"] = int(default_cap)
+        st.session_state["mk_max_w_val"] = max(int(min_possible_cap), min(100, int(st.session_state["mk_max_w_val"])))
+        def _sync_mk_num():
+            st.session_state["mk_max_w_val"] = int(st.session_state["mk_max_w_num"])
+            st.session_state["mk_max_w_sld"] = int(st.session_state["mk_max_w_num"])
+        def _sync_mk_sld():
+            st.session_state["mk_max_w_val"] = int(st.session_state["mk_max_w_sld"])
+            st.session_state["mk_max_w_num"] = int(st.session_state["mk_max_w_sld"])
+        max_weight_pct = c_opt4.number_input(
             "Plafond max / action (%)",
-            min_value=min_possible_cap,
+            min_value=int(min_possible_cap),
             max_value=100,
-            value=default_cap,
-            step=5,
+            value=int(st.session_state["mk_max_w_val"]),
+            step=1,
             help="Norme prudentielle UCITS : limite l'exposition maximale sur un seul émetteur (ex. 25% ou 35%).",
-            key="mk_max_w"
+            key="mk_max_w_num",
+            on_change=_sync_mk_num,
         )
+        c_opt4.slider(
+            "Ajustement rapide (%)",
+            min_value=int(min_possible_cap),
+            max_value=100,
+            value=int(st.session_state["mk_max_w_val"]),
+            step=1,
+            label_visibility="collapsed",
+            key="mk_max_w_sld",
+            on_change=_sync_mk_sld,
+        )
+        _max_floor = max(0, int(100 // max(1, n_sel)))
+        min_weight_pct = st.number_input("Plancher min / action choisie (%) — 0% = libre, >0% = inclut tous vos titres", min_value=0, max_value=_max_floor, value=min(5, _max_floor), step=1, key="mk_min_w")
         w_max = max_weight_pct / 100.0
+        w_min = min_weight_pct / 100.0
 
         if n_sel >= 2:
             mat_mk = an.load_close_matrix(sorted(sel_tickers)).dropna()
@@ -2009,16 +2176,16 @@ elif page == "Portefeuille":
                 n_assets = len(tickers_sorted)
 
                 # Projection mathématique exacte sur le simplexe plafonné : sum(w)=1 et 0 <= w_i <= w_max
-                def project_capped_simplex(v, cap):
+                def project_capped_simplex(v, cap, floor_w=w_min):
                     lo, hi = np.min(v) - 1.0, np.max(v)
                     for _ in range(60):
                         mid = 0.5 * (lo + hi)
-                        s = np.sum(np.clip(v - mid, 0.0, cap))
+                        s = np.sum(np.clip(v - mid, floor_w, cap))
                         if s > 1.0:
                             lo = mid
                         else:
                             hi = mid
-                    w = np.clip(v - 0.5 * (lo + hi), 0.0, cap)
+                    w = np.clip(v - 0.5 * (lo + hi), floor_w, cap)
                     return w / np.sum(w)
 
                 def port_vol_fn(w):
@@ -2161,9 +2328,37 @@ elif page == "Portefeuille":
             st.rerun()
 elif page == "IA Prévisionnelle":
     st.subheader("🤖 Intelligence Artificielle Analytique & Prévisionnelle")
-    st.caption("Modélisation stochastique Monte Carlo (1 000 trajectoires), détection d'Anomalies (Z-Score) et scoring prédictif multi-facteurs.")
+    st.caption("Modélisation stochastique Monte Carlo (1 500 trajectoires), détection d'Anomalies (Z-Score) et scoring prédictif multi-facteurs.")
+    try:
+        import bvmt_guardrails as _bg_top
+        _df_top_gc = _bg_top.scan_recent_bvmt_crosses("data/bvmt.db", lookback=15)
+        with st.expander(f"📡 Scanner Golden Cross & Death Cross BVMT — {len(_df_top_gc)} signal(aux) valide(s) sur 15 seances (point de depart)", expanded=True):
+            if _df_top_gc.empty:
+                st.caption("Aucun nouveau croisement valide par les 3 verrous (Volume > MM20, RSI14, +/-6,10%).")
+            else:
+                _df_gold = _df_top_gc[_df_top_gc["Signal"] == "GOLDEN CROSS"].drop(columns=["Signal"])
+                _df_death = _df_top_gc[_df_top_gc["Signal"] == "DEATH CROSS"].drop(columns=["Signal"])
+                _cg, _cd = st.columns(2)
+                _cg.markdown(f"**🟢 Golden Cross ({len(_df_gold)}) — Haussier**")
+                if not _df_gold.empty:
+                    _cg.dataframe(_df_gold, width="stretch", hide_index=True)
+                else:
+                    _cg.caption("Aucun Golden Cross recent.")
+                _cd.markdown(f"**🔴 Death Cross ({len(_df_death)}) — Baissier**")
+                if not _df_death.empty:
+                    _cd.dataframe(_df_death, width="stretch", hide_index=True)
+                else:
+                    _cd.caption("Aucun Death Cross recent.")
+                _opts = [f"{'🟢' if r['Signal']=='GOLDEN CROSS' else '🔴'} {r['Valeur']} ({r['Signal']} — {r['Date']})" for _, r in _df_top_gc.iterrows()]
+                _sc1, _sc2 = st.columns([3, 1])
+                _sel_lbl = _sc1.selectbox("Selectionner une cible detectee :", _opts, key="sel_gc_ia_target", label_visibility="collapsed")
+                if _sc2.button("🔍 Analyser la cible", key="btn_gc_ia_go", type="primary", width="stretch"):
+                    st.session_state["ai_tk"] = _sel_lbl.split()[1]
+                    st.rerun()
+    except Exception:
+        pass
     c1, c2 = st.columns(2)
-    ai_tk = c1.selectbox("Valeur BVMT", sorted(tickers), index=sorted(tickers).index("BIAT") if "BIAT" in tickers else 0, key="ai_tk")
+    ai_tk = c1.selectbox("Valeur BVMT", sorted(tickers), index=sorted(tickers).index("BIAT") if "BIAT" in tickers else 0, key="ai_tk", format_func=_fmt_tk)
     ai_hor = c2.slider("Horizon de prévision (séances)", 5, 30, 15, 5, key="ai_hor")
     import ai_engine
     r = ai_engine.run_ai_analysis(ai_tk, ai_hor)
@@ -2179,6 +2374,15 @@ elif page == "IA Prévisionnelle":
         g1, g2 = st.columns(2)
         g1.success(f"**Régime de marché :** {r['regime']}")
         g2.warning(f"**Radar d'anomalies :** {r['anomalie']}")
+        _tk_gc = str(r.get("ticker", ""))
+        try:
+            import bvmt_guardrails as _bg_ia_p
+            _df_p_gc = an.load_prices(_tk_gc).reset_index() if _tk_gc else None
+            if _df_p_gc is not None and not _df_p_gc.empty:
+                _gci = _bg_ia_p.analyze_bvmt_cross_df(_df_p_gc, ticker=_tk_gc)
+                st.info(f"📡 **Signal Golden / Death Cross BVMT ({_tk_gc}) :** {_gci['regime']} (EMA20: `{_gci['ema_fast']}` | EMA50: `{_gci['ema_slow']}` | RSI14: `{_gci['rsi14']}` | Vol: `{_gci['vol']}` vs MM20 `{_gci['vol_ma20']}`)")
+        except Exception:
+            pass
         hl = min(60, len(r['closes'])); hx = list(range(-hl+1, 1)); fx = list(range(0, ai_hor+1)); lp = r['last_price']
         fig = go.Figure()
         fig.add_trace(go.Scatter(x=fx, y=[lp]+list(r['p95_path']), mode="lines", line=dict(width=0), showlegend=False))
@@ -2187,7 +2391,7 @@ elif page == "IA Prévisionnelle":
         fig.add_trace(go.Scatter(x=fx, y=[lp]+list(r['p16_path']), mode="lines", line=dict(width=0), fill="tonexty", fillcolor="rgba(16, 185, 129, 0.28)", name="Probable 68%"))
         fig.add_trace(go.Scatter(x=hx, y=r['closes'][-hl:], mode="lines", line=dict(color="#1E3A8A", width=2.5), name="Historique (60 séances)"))
         fig.add_trace(go.Scatter(x=fx, y=[lp]+list(r['median_path']), mode="lines+markers", line=dict(color="#059669", width=2.5, dash="dash"), name="Projection Médiane IA"))
-        fig.update_layout(title=dict(text=f"Projection Prévisionnelle IA - {r['ticker']} (J+{ai_hor}) séances)", y=0.97), xaxis_title="Séances (0 = Dernière clôture)", yaxis_title="Cours (TND)", height=430, template="plotly_white", margin=dict(l=20, r=20, t=105, b=30), legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0))
+        fig.update_layout(title=dict(text=f"Projection Prévisionnelle IA - {r['ticker']} (J+{ai_hor}) séances)", y=0.97), xaxis_title="Séances (0 = Dernière clôture)", yaxis_title="Cours (TND)", height=430, template="plotly_white", margin=dict(l=16, r=16, t=132, b=32), legend=dict(orientation="h", yanchor="top", y=1.18, xanchor="left", x=0))
         st.plotly_chart(fig, width='stretch', config=dict(displayModeBar=False))
         _c_arr = np.asarray(r.get("closes", []), dtype=float)
         _lr = np.diff(np.log(np.maximum(_c_arr, 1e-6))) if len(_c_arr) > 1 else np.array([0.0])
@@ -2244,7 +2448,15 @@ elif page in ("Admin_Clients", "Admin_Paiements", "Admin_Visiteurs", "Admin_Data
     _bo_mod.render_embedded_backoffice(_bo_map[page], current_user)
     if page == "Admin_Clients":
         st.markdown("---")
+        import institutional_org as _inst_adm
         _inst_adm.render_admin_org_billing(DB_PATH if "DB_PATH" in globals() else "data/bvmt.db")
+elif page == "Mon_Compte":
+    import user_account as _uacc, importlib as _imp_ua; _imp_ua.reload(_uacc)
+    def _on_acc_deleted():
+        st.session_state.pop("auth_user", None)
+        st.query_params.clear()
+        st.rerun()
+    _uacc.render_mon_compte(current_user, on_deleted=_on_acc_deleted)
 elif page == "Abonnement":
     if current_user and (str(current_user.get("role", "")).lower() in ("institutionnel", "admin") or str(current_user.get("username", "")).lower() == "instit.test@btaq.tn" or bool(current_user.get("org_id"))):
         import institutional_org as _inst_sub
@@ -2254,11 +2466,56 @@ elif page == "Abonnement":
     real_role, exp_date = auth_manager.get_user_subscription_info(current_user["id"])
     st.session_state["auth_user"]["role"] = real_role
 
-    if real_role == "pro":
+    import importlib as _imp_am; _imp_am.reload(auth_manager); auth_manager.ensure_pass_columns()
+    _pconn = sqlite3.connect(DB_PATH if "DB_PATH" in globals() else "data/bvmt.db")
+    _prow = _pconn.execute("SELECT pass_quota, last_pass_amount FROM users WHERE id=?", (int(current_user["id"]),)).fetchone()
+    _pconn.close()
+    _p_quota = int(_prow[0]) if (_prow and _prow[0] is not None) else -1
+    _p_credit = float(_prow[1]) if (_prow and _prow[1] is not None) else 0.0
+    _pro_discounted = max(0.0, round(49.0 - _p_credit, 3))
+    if real_role == "pro" and _p_quota > 0:
+        st.success(f"⚡ **Pass Pro Actif : {_p_quota} simulation(s) restante(s)** — Valable jusqu'au **{exp_date or '—'}** • Crédit déductible sur Mensuel Pro : **{_p_credit:.3f} TND** (Mensuel Pro à **{_pro_discounted:.1f} TND**).")
+    elif real_role == "pro":
         st.success(f"⭐ **Statut actif : Abonné Investisseur Pro** — Valide jusqu'au **{exp_date or 'Illimité'}**")
     elif real_role == "free":
-        st.info("👤 **Statut actuel : Compte Découverte (Gratuit)** — Passez à l'offre Pro pour débloquer l'IA Prévisionnelle, le Palmarès Top 10 et l'Optimiseur UCITS.")
-    else:
+        _cred_txt = f" • Crédit Pass déductible : **{_p_credit:.3f} TND** (Mensuel Pro à **{_pro_discounted:.1f} TND**)" if _p_credit > 0 else ""
+        st.info(f"👤 **Statut actuel : Compte Découverte (Gratuit)** — Testez nos Pass sans engagement dès 7,900 TND ou passez à l'offre Pro{_cred_txt}.")
+    st.markdown("#### ⚡ Paliers Pass Évolutifs — Pay-As-You-Go → Abonnement Pro")
+    st.caption("Testez l'IA Prévisionnelle, le Palmarès Top 10 et l'Optimiseur UCITS sans engagement. Le montant de votre dernier Pass est intégralement déduit si vous migrez vers l'abonnement Mensuel Pro !")
+    st.markdown("""<style>
+    @keyframes btaqShine { 0% { left: -75%; } 100% { left: 135%; } }
+    @keyframes btaqPulse { 0%,100% { box-shadow: 0 6px 20px rgba(245,158,11,0.18); } 50% { box-shadow: 0 10px 28px rgba(245,158,11,0.38); } }
+    .btaq-ad-card { position:relative; overflow:hidden; border-radius:16px; padding:18px 16px 14px 16px; color:#f8fafc; transition:transform .25s ease, box-shadow .25s ease; min-height:215px; }
+    .btaq-ad-card:hover { transform:translateY(-5px) scale(1.01); }
+    .btaq-ad-card::after { content:""; position:absolute; top:0; left:-75%; width:50%; height:100%; background:linear-gradient(120deg,transparent,rgba(255,255,255,0.16),transparent); transform:skewX(-22deg); animation:btaqShine 4.5s infinite; pointer-events:none; }
+    .btaq-ad-1 { background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 100%); border:1.5px solid #38bdf8; }
+    .btaq-ad-2 { background:linear-gradient(135deg,#1e1b4b 0%,#78350f 100%); border:2px solid #f59e0b; animation:btaqPulse 3s infinite; }
+    .btaq-ad-3 { background:linear-gradient(135deg,#064e3b 0%,#0f172a 100%); border:1.5px solid #10b981; }
+    .btaq-badge { display:inline-block; font-size:11px; font-weight:800; letter-spacing:.6px; padding:3px 10px; border-radius:999px; margin-bottom:8px; text-transform:uppercase; }
+    .btaq-price { font-size:26px; font-weight:900; margin:4px 0 8px 0; color:#fde047; }
+    .btaq-list { margin:0; padding-left:16px; font-size:13.5px; line-height:1.55; color:#e2e8f0; }
+    </style>""", unsafe_allow_html=True)
+    p1, p2, p3 = st.columns(3)
+    with p1:
+        st.markdown("""<div class="btaq-ad-card btaq-ad-1"><span class="btaq-badge" style="background:#0284c7;color:#fff;">⚡ DÉCOUVERTE RAPIDE</span><div style="font-size:17px;font-weight:800;">Pass Flash 48h</div><div class="btaq-price">7,900 <span style="font-size:13px;font-weight:600;">TND</span></div><ul class="btaq-list"><li><b>10 simulations IA Pro</b> (48h)</li><li>Palmarès Top 10 &amp; UCITS inclus</li><li>Mensuel Pro ensuite à <b>41,1 TND</b></li></ul></div>""", unsafe_allow_html=True)
+        if st.button("⚡ Commander Pass Flash (7,9 TND) →", key="btn_pass_0", type="primary", use_container_width=True):
+            st.session_state["selected_pass_idx"] = 0
+            st.session_state["scroll_to_pay"] = True
+            st.rerun()
+    with p2:
+        st.markdown("""<div class="btaq-ad-card btaq-ad-2"><span class="btaq-badge" style="background:#f59e0b;color:#111827;">🔥 LE PLUS POPULAIRE</span><div style="font-size:17px;font-weight:800;">Pass Semaine Active 7j</div><div class="btaq-price">19,900 <span style="font-size:13px;font-weight:600;">TND</span></div><ul class="btaq-list"><li><b>35 simulations IA Pro</b> (7 jours)</li><li>Idéal suivi hebdomadaire BVMT</li><li>Mensuel Pro ensuite à <b>29,1 TND</b></li></ul></div>""", unsafe_allow_html=True)
+        if st.button("🚀 Commander Pass Semaine (19,9 TND) →", key="btn_pass_1", type="primary", use_container_width=True):
+            st.session_state["selected_pass_idx"] = 1
+            st.session_state["scroll_to_pay"] = True
+            st.rerun()
+    with p3:
+        st.markdown("""<div class="btaq-ad-card btaq-ad-3"><span class="btaq-badge" style="background:#10b981;color:#052e16;">💎 MEILLEURE VALEUR</span><div style="font-size:17px;font-weight:800;">Pass Mois Découverte 30j</div><div class="btaq-price">34,900 <span style="font-size:13px;font-weight:600;">TND</span></div><ul class="btaq-list"><li><b>80 simulations IA Pro</b> (30 jours)</li><li>Accès complet sans engagement</li><li>Mensuel Pro ensuite à <b>14,1 TND</b></li></ul></div>""", unsafe_allow_html=True)
+        if st.button("💎 Commander Pass Mois (34,9 TND) →", key="btn_pass_2", type="primary", use_container_width=True):
+            st.session_state["selected_pass_idx"] = 2
+            st.session_state["scroll_to_pay"] = True
+            st.rerun()
+    st.markdown("---")
+    if real_role not in ('pro', 'free'):
         st.info(f"🛡️ **Compte Équipe ({real_role.upper()})** — Aperçu complet des offres et des 5 moyens de paiement disponibles pour vos clients.")
 
     if real_role in ("free", "pro", "admin", "moderator", "moderateur"):
@@ -2289,17 +2546,34 @@ elif page == "Abonnement":
 - **RIB :** `{pay_info['rib_number']}`
 - **Titulaire :** {pay_info['beneficiary']}""")
 
-        st.markdown("#### 🧾 Souscrire ou renouveler mon abonnement")
+        st.markdown('<div id="btaq-pay-anchor"></div>', unsafe_allow_html=True)
+        st.markdown("#### 🔄 Renouvellement ou Migration d'offre")
+        if st.session_state.get("selected_pass_idx") is not None:
+            _chosen_names = ["Pass Flash 48h (7,900 TND)", "Pass Semaine Active 7j (19,900 TND)", "Pass Mois Découverte 30j (34,900 TND)"]
+            st.success(f"🎯 **Offre sélectionnée : {_chosen_names[st.session_state['selected_pass_idx']]}** — Choisissez votre moyen de paiement (Flouci, D17 ou Virement), indiquez la référence et cliquez sur **Confirmer ma demande** ci-dessous.")
+        if st.session_state.pop("scroll_to_pay", False):
+            import streamlit.components.v1 as _stc_scroll
+            _stc_scroll.html("<script>setTimeout(function(){var el=window.parent.document.getElementById('btaq-pay-anchor');if(el){el.scrollIntoView({behavior:'smooth',block:'start'});}},180);</script>", height=0)
+        _pro_lbl = f"Mensuel Pro ({_pro_discounted:.1f} TND / 30 jours - Crédit Pass déduit)" if _p_credit > 0 else "Mensuel Pro (49 TND / 30 jours)"
+        _plans = [
+            "Pass Flash 48h (7.9 TND / 48h - 10 simulations Pro)",
+            "Pass Semaine Active 7j (19.9 TND / 7j - 35 simulations Pro)",
+            "Pass Mois Découverte 30j (34.9 TND / 30j - 80 simulations Pro)",
+            "Pack Étudiant -50 % (24.5 TND / 30 jours - Carte étudiant requise)",
+            _pro_lbl,
+            "Annuel Pro (450 TND / 365 jours)",
+            "Pack Institutionnel / Trimestriel (390 TND / 90 jours)",
+        ]
+        _cp_raw = str(current_user.get("plan") or current_user.get("subscription_plan") or "").lower()
+        _pass_sel = st.session_state.get("selected_pass_idx")
+        _def_i = int(_pass_sel) if _pass_sel in (0, 1, 2) else (3 if ("etudiant" in _cp_raw or "étudiant" in _cp_raw) else (5 if "annuel" in _cp_raw else (6 if ("institutionnel" in _cp_raw or "trimestriel" in _cp_raw) else 4)))
         with st.form("payment_sub_form"):
-            sel_plan = st.selectbox(
-                "Formule choisie",
-                [
-                    "Pack Étudiant -50 % (24.5 TND / 30 jours — Carte étudiant requise)",
-                    "Mensuel Pro (49 TND / 30 jours)",
-                    "Annuel Pro (450 TND / 365 jours)",
-                    "Pack Institutionnel / Trimestriel (390 TND / 90 jours)"
-                ]
-            )
+            op_type = st.selectbox("Type d'opération", ["🔁 Renouveler mon abonnement actuel (cumul des jours restants)", "🚀 Migrer vers une autre offre (changement de formule)"])
+            _is_mig = op_type.startswith("🚀")
+            sel_plan = st.selectbox("Formule souhaitée (renouvellement ou nouvelle offre)", _plans, index=_def_i)
+            amt = 7.9 if "Pass Flash" in sel_plan else (19.9 if "Pass Semaine" in sel_plan else (34.9 if "Pass Mois" in sel_plan else (450.0 if "Annuel" in sel_plan else (390.0 if ("Institutionnel" in sel_plan or "Trimestriel" in sel_plan) else (24.5 if "Étudiant" in sel_plan else _pro_discounted)))))
+            _days = 2 if "Pass Flash" in sel_plan else (7 if "Pass Semaine" in sel_plan else (365 if "Annuel" in sel_plan else (90 if ("Institutionnel" in sel_plan or "Trimestriel" in sel_plan) else 30)))
+            st.caption(f"💳 **Tarifs & durées :** Mensuel 49 TND (30j) • Trimestriel 390 TND (90j) • Annuel 450 TND (365j) • Étudiant 24.5 TND (30j). Votre solde restant est cumulé automatiquement.")
             sel_method = st.selectbox(
                 "Moyen de règlement (Cartes bancaires acceptées via Flouci & D17)",
                 [
@@ -2312,10 +2586,11 @@ elif page == "Abonnement":
             )
             ref_in = st.text_input("Référence de transaction / N° de reçu", placeholder="ex: FLOUCI-94821 ou D17-849201")
             proof_file = st.file_uploader("📎 Joindre votre reçu de paiement (et votre Carte d'Étudiant pour le Pack Étudiant -50 %) [JPG, PNG, PDF]", type=["png", "jpg", "jpeg", "pdf"])
-            if st.form_submit_button("Confirmer ma demande d'activation", type="primary", width='stretch'):
-                amt = 450.0 if "Annuel" in sel_plan else (390.0 if ("Institutionnel" in sel_plan or "Trimestriel" in sel_plan) else (24.5 if "Étudiant" in sel_plan else 49.0))
+            if st.form_submit_button("✅ Confirmer ma demande (Renouvellement / Migration)", type="primary", width="stretch"):
+                amt = 7.9 if "Pass Flash" in sel_plan else (19.9 if "Pass Semaine" in sel_plan else (34.9 if "Pass Mois" in sel_plan else (450.0 if "Annuel" in sel_plan else (390.0 if ("Institutionnel" in sel_plan or "Trimestriel" in sel_plan) else (24.5 if "Étudiant" in sel_plan else _pro_discounted)))))
                 if "Étudiant" in sel_plan and proof_file is None:
                     st.error("🎓 Pour bénéficier du Pack Étudiant à moitié prix (-50 %), veuillez obligatoirement joindre une copie lisible de votre carte d'étudiant en cours de validité.")
+                    st.markdown((lambda _sq, _cp: f"""<nav class="bvmt-mobile-tabbar"><a class="{'active' if _cp in ('', 'Accueil') else ''}" href="?page=Accueil{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9.5 20v-6h5v6"/></svg><span>Accueil</span></a><a class="{'active' if 'IA' in _cp else ''}" href="?page=IA%20Pr%C3%A9visionnelle{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83"/><circle cx="12" cy="12" r="3"/></svg><span>IA Pro</span></a><a class="{'active' if _cp in ('Simulateur', 'Compte Virtuel') else ''}" href="?page=Simulateur{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><rect x="4" y="2" width="16" height="20" rx="3"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="10" y2="11"/><line x1="14" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="10" y2="15"/><line x1="14" y1="15" x2="16" y2="15"/></svg><span>Simulateur</span></a><a class="{'active' if _cp == 'Mon_Compte' else ''}" href="?page=IA%20Pr%C3%A9visionnelle{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.8-3.8 5-5.5 8-5.5s6.2 1.7 8 5.5"/></svg><span>Mon Compte</span></a></nav>""")(f"&sid={st.query_params.get('sid')}" if st.query_params.get('sid') else "", str(st.query_params.get('page', ''))), unsafe_allow_html=True)
                     st.stop()
                 _proof_tag = ""
                 if proof_file is not None:
@@ -2326,16 +2601,29 @@ elif page == "Abonnement":
                     _ext = os.path.splitext(proof_file.name)[1].lower()
                     if _ext not in (".png", ".jpg", ".jpeg", ".pdf"): _ext = ".png"
                     _safe_u = _re_sec.sub(r"[^a-zA-Z0-9_-]", "", str(current_user.get("username", "user")))[:30] or "user"
-                    _fname = f"proof_{_safe_u}_{datetime.now().strftime('%Y%m%d_%H%M%S')}{_ext}"
+                    _fname = f"proof_{_safe_u}_{__import__('datetime').datetime.now().strftime('%Y%m%d_%H%M%S')}{_ext}"
                     with open(os.path.join("data/payment_proofs", _fname), "wb") as _fp:
                         _fp.write(_raw_bytes)
                     _proof_tag = f" [Reçu: {_fname}]"
-                ok_p, msg_p = auth_manager.submit_payment_request(current_user["id"], current_user["username"], sel_plan, amt, sel_method, (ref_in or "").strip() + _proof_tag)
+                ok_p, msg_p = auth_manager.submit_payment_request(current_user["id"], current_user["username"], sel_plan, amt, sel_method, ("[MIGRATION] " if _is_mig else "[RENOUVELLEMENT] ") + (ref_in or "").strip() + _proof_tag)
                 if ok_p:
-                    st.success(msg_p)
+                    st.session_state['selected_pass_idx'] = None
+                    st.session_state['btaq_purchase_modal'] = {'plan': sel_plan, 'amount': f'{amt:.3f} TND', 'method': sel_method, 'ref': (ref_in or 'Non renseignée').strip(), 'date': __import__('datetime').datetime.now().strftime('%d/%m/%Y à %H:%M')}
+                    st.rerun()
                 else:
                     st.error(msg_p)
 
+    if st.session_state.get('btaq_purchase_modal'):
+        _pm = st.session_state['btaq_purchase_modal']
+        @st.dialog('🧾 Confirmation de votre commande — βTAQ.AI')
+        def _show_btaq_purchase_modal():
+            st.success('✅ **Votre demande d\'achat a bien été enregistrée !**')
+            st.markdown(f"- **Offre commandée :** `{_pm['plan']}`\n- **Montant TTC :** **`{_pm['amount']}`**\n- **Moyen de paiement :** {_pm['method']}\n- **Référence transmise :** `{_pm['ref']}`\n- **Date & heure :** {_pm['date']}\n- **État actuel :** ⏳ **`En attente de validation Admin`**")
+            st.info('📌 **Prochaine étape :** Dès vérification de votre règlement par l\'équipe **βTAQ.AI**, votre Pass ou abonnement sera activé automatiquement et votre **Ticket de caisse / Facture avec QR Code officiel** apparaîtra dans votre espace.')
+            if st.button('✅ J\'ai lu et compris — Fermer cette fenêtre', type='primary', use_container_width=True):
+                st.session_state.pop('btaq_purchase_modal', None)
+                st.rerun()
+        _show_btaq_purchase_modal()
         st.markdown("#### 📜 Historique de mes paiements")
         df_my_pay = auth_manager.list_payments(username=current_user["username"])
         if not df_my_pay.empty:
@@ -2518,3 +2806,5 @@ st.markdown('''<style>
 
 from legal_footer import render_legal_footer
 render_legal_footer()
+st.markdown("""<style>@media(max-width:768px){div[data-testid="stVerticalBlock"] > div:has(.ct-menu-anchor) + div{display:block!important;position:fixed!important;bottom:10px!important;right:calc(1rem + 6px)!important;top:auto!important;left:auto!important;width:22vw!important;height:62px!important;z-index:1000020!important;}div[data-testid="stVerticalBlock"] > div:has(.ct-menu-anchor) + div div[data-testid="stPopover"]{display:block!important;opacity:0.02!important;pointer-events:auto!important;width:100%!important;height:62px!important;}div[data-testid="stVerticalBlock"] > div:has(.ct-menu-anchor) + div div[data-testid="stPopover"] button{width:100%!important;height:62px!important;}}</style>""", unsafe_allow_html=True)
+st.markdown((lambda _sq, _cp: f"""<nav class="bvmt-mobile-tabbar"><a class="{'active' if _cp in ('', 'Accueil') else ''}" href="?page=Accueil{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9.5 20v-6h5v6"/></svg><span>Accueil</span></a><a class="{'active' if 'IA' in _cp else ''}" href="?page=IA%20Pr%C3%A9visionnelle{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83"/><circle cx="12" cy="12" r="3"/></svg><span>IA Pro</span></a><a class="{'active' if _cp == 'Mon_Compte' else ''}" href="?page=IA%20Pr%C3%A9visionnelle{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.8-3.8 5-5.5 8-5.5s6.2 1.7 8 5.5"/></svg><span>Mon Compte</span></a><a class="{'active' if _cp == 'Menu_Mobile' else ''}" href="?page=Menu_Mobile{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg><span>Menu</span></a></nav>""")(f"&sid={st.query_params.get('sid')}" if st.query_params.get('sid') else "", str(st.query_params.get('page', ''))), unsafe_allow_html=True)
