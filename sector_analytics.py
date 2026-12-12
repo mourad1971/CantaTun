@@ -18,6 +18,8 @@ def _compute_sector_metrics(db_path: str = "data/bvmt.db", lookback_days: int = 
     if comp.empty or prices.empty:
         return pd.DataFrame(), pd.DataFrame(), 0.0
 
+    from bvmt_ost_adjuster import apply_ost_adjustments_bulk
+    prices = apply_ost_adjustments_bulk(prices, price_cols=("close",), db_path=db_path)
     prices["close"] = pd.to_numeric(prices["close"], errors="coerce")
     prices["volume"] = pd.to_numeric(prices["volume"], errors="coerce").fillna(0.0)
     prices = prices.dropna(subset=["close"])
@@ -69,13 +71,26 @@ def _compute_sector_metrics(db_path: str = "data/bvmt.db", lookback_days: int = 
         return pd.DataFrame(), pd.DataFrame(), tun_perf
 
     sec_rows = []
+    if abs(tun_perf) < 1e-6 and float(df_stocks["cap_period"].sum()) > 0:
+        _w_mkt = df_stocks["cap_period"].clip(lower=0.0)
+        _p_mkt = df_stocks["perf_period"].clip(lower=-60.0, upper=60.0)
+        tun_perf = float((_p_mkt * _w_mkt).sum() / _w_mkt.sum())
+
     for sec, grp in df_stocks.groupby("sector"):
         leader_row = grp.sort_values("perf_period", ascending=False).iloc[0]
-        perf_m = float(grp["perf_period"].mean())
-        vol_m = float(grp["volatility"].mean())
         cap_s = float(grp["cap_period"].sum())
-        var_d = float(grp["var_day"].mean())
-        mom_s = float(grp["mom_short"].mean())
+        _w = grp["cap_period"].clip(lower=0.0)
+        _p_clean = grp["perf_period"].clip(lower=-60.0, upper=60.0)
+        if float(_w.sum()) > 0:
+            perf_m = float((_p_clean * _w).sum() / _w.sum())
+            vol_m = float((grp["volatility"] * _w).sum() / _w.sum())
+            var_d = float((grp["var_day"] * _w).sum() / _w.sum())
+            mom_s = float((grp["mom_short"].clip(lower=-40.0, upper=40.0) * _w).sum() / _w.sum())
+        else:
+            perf_m = float(_p_clean.mean())
+            vol_m = float(grp["volatility"].mean())
+            var_d = float(grp["var_day"].mean())
+            mom_s = float(grp["mom_short"].mean())
         rs_vs_tun = perf_m - tun_perf
 
         sec_rows.append({
@@ -150,14 +165,15 @@ def render_sector_analytics_page(db_path: str = "data/bvmt.db"):
 
     st.markdown("---")
 
-    t_tree, t_rrg, t_tab, t_zoom = st.tabs([
+    _opts_sector_analytics_py = [
         "🗺️ Carte Thermique des Flux (Treemap)",
         "🔄 Matrice de Rotation vs TUNINDEX",
         "📊 Classement Complet (17 Secteurs)",
         "🔍 Explorateur par Secteur"
-    ])
+    ]
+    _sel_sector_analytics_py = st.selectbox("Vue Sectorielle", _opts_sector_analytics_py, key="mob_sector_analytics_py")
 
-    with t_tree:
+    if _opts_sector_analytics_py.index(_sel_sector_analytics_py) == 0:
         st.markdown("#### Répartition des Capitaux Échangés (Taille) et Performance (Couleur)")
         df_tree = df_sec.copy()
         df_tree["Taille_Flux"] = df_tree["Capitaux Période (TND)"].clip(lower=1000)
@@ -169,7 +185,7 @@ def render_sector_analytics_page(db_path: str = "data/bvmt.db"):
         fig_tree.update_layout(margin=dict(t=10, l=10, r=10, b=10), height=460, paper_bgcolor="white")
         st.plotly_chart(fig_tree, width='stretch')
 
-    with t_rrg:
+    if _opts_sector_analytics_py.index(_sel_sector_analytics_py) == 1:
         st.markdown("#### Matrice de Rotation Sectorielle (Force Relative vs TUNINDEX & Momentum)")
         fig_rrg = px.scatter(
             df_sec, x="Force Relative vs TUNINDEX (%)", y="Momentum Court Terme (%)",
@@ -183,11 +199,11 @@ def render_sector_analytics_page(db_path: str = "data/bvmt.db"):
         st.plotly_chart(fig_rrg, width='stretch')
         st.caption("Lecture : **En haut à droite** = Secteurs Leaders | **En haut à gauche** = En amélioration (rattrapage) | **En bas à droite** = En affaiblissement | **En bas à gauche** = Retardataires.")
 
-    with t_tab:
+    if _opts_sector_analytics_py.index(_sel_sector_analytics_py) == 2:
         st.markdown("#### Comparatif Détaillé des 17 Secteurs de la Bourse de Tunis")
         st.dataframe(df_sec, width='stretch', hide_index=True)
 
-    with t_zoom:
+    if _opts_sector_analytics_py.index(_sel_sector_analytics_py) == 3:
         sel_sec = st.selectbox("Choisir un secteur pour inspecter ses sociétés :", df_sec["Secteur"].tolist(), key="zoom_sec_sel")
         sub_s = df_stocks[df_stocks["sector"] == sel_sec].sort_values("perf_period", ascending=False).copy()
         sub_display = sub_s[["ticker", "name", "close", "var_day", "perf_period", "volatility", "cap_period"]].rename(columns={

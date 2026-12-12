@@ -1,3 +1,4 @@
+from bvmt_labels import fmt_tk as _fmt_tk
 import sqlite3
 import numpy as np
 import pandas as pd
@@ -21,6 +22,8 @@ def _load_returns_matrix(db_path: str, tickers: tuple):
         conn.close()
     if df.empty:
         return pd.DataFrame(), {}
+    from bvmt_ost_adjuster import apply_ost_adjustments_bulk
+    df = apply_ost_adjustments_bulk(df, price_cols=("close",), db_path=db_path)
     df["close"] = pd.to_numeric(df["close"], errors="coerce")
     df["volume"] = pd.to_numeric(df["volume"], errors="coerce").fillna(0.0)
     df = df.dropna(subset=["close"])
@@ -72,7 +75,7 @@ def render_ucits_markowitz_tab(db_path: str = "data/bvmt.db", current_positions_
     if hasattr(c_sel1, "pills"):
         sel_tks = c_sel1.pills("Panier de valeurs BVMT", options=all_tks, default=_def_tks, selection_mode="multi", label_visibility="collapsed", key="ucits_tks_pills")
     else:
-        sel_tks = c_sel1.multiselect("Panier de valeurs BVMT", options=all_tks, default=_def_tks, label_visibility="collapsed", key="ucits_tks_sel")
+        sel_tks = c_sel1.multiselect("Panier de valeurs BVMT", options=all_tks, default=_def_tks, label_visibility="collapsed", key="ucits_tks_sel", format_func=_fmt_tk)
     max_cap_pct = c_sel2.slider("Plafond max par ligne UCITS (%)", 5, 25, 10, 1, key="ucits_max_cap")
 
     if len(sel_tks) < 3:

@@ -182,6 +182,7 @@ _seo_comp.html("""<script>
     setMeta("name", "twitter:title", "βTAQ.AI — Bourse de Tunis (BVMT), Simulateur CEA & OPCVM");
     setMeta("name", "twitter:description", "Analyse quantitative des marchés tunisiens (BVMT, TUNINDEX, OPCVM, Simulateur CEA).");
     setMeta("name", "twitter:image", "https://btaq.tn");
+    if (!d.querySelector("link[rel='canonical']")) { var ln = d.createElement("link"); ln.rel = "canonical"; ln.href = "https://btaq.tn"; head.appendChild(ln); }
     if (!d.querySelector("link[rel='canonical']")) {
       var lnk = d.createElement("link"); lnk.setAttribute("rel", "canonical"); lnk.setAttribute("href", "https://btaq.tn"); head.appendChild(lnk);
     }
@@ -248,22 +249,20 @@ st.markdown('''
 @media (max-width: 768px) { div:has(.ct-menu-anchor) + div div[data-testid="stPopover"] { position: fixed !important; bottom: 10px !important; right: 10px !important; top: auto !important; left: auto !important; width: 24vw !important; height: 64px !important; z-index: 1000002 !important; opacity: 1 !important; } div[data-testid="stVerticalBlock"] > div:has(.ct-menu-anchor) + div div[data-testid="stPopover"] button { height: 64px !important; padding-top: 24px !important; width: 100% !important; height: 64px !important; } }
 @media (max-width: 768px) {
   [data-testid="stHorizontalBlock"]:has([data-testid="stMetric"]) {
-    position: relative; background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 10px;
-    padding: 34px 8px 6px 8px !important; margin-bottom: 6px !important; cursor: pointer;
+    display: grid !important; grid-template-columns: repeat(2, 1fr) !important;
+    gap: 8px !important; margin-bottom: 8px !important;
   }
-  [data-testid="stHorizontalBlock"]:has([data-testid="stMetric"])::before {
-    content: "▸  " attr(data-btaq-kpi-title) " (Cliquer pour déplier)";
-    position: absolute; top: 8px; left: 12px; right: 12px; font-size: 12px; font-weight: 700; color: #0F172A;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  [data-testid="stHorizontalBlock"]:has([data-testid="stMetric"]) > [data-testid="stColumn"] {
+    width: 100% !important; min-width: 0 !important;
   }
-  [data-testid="stHorizontalBlock"]:has([data-testid="stMetric"]).btaq-kpi-open::before {
-    content: "▾  " attr(data-btaq-kpi-title) " (Cliquer pour replier)";
-  }
-  [data-testid="stHorizontalBlock"]:has([data-testid="stMetric"]):not(.btaq-kpi-open) > [data-testid="stColumn"] {
+  [data-testid="stHorizontalBlock"]:has([data-testid="stMetric"]) > [data-testid="stColumn"]:nth-child(5) {
     display: none !important;
   }
-  [data-testid="stHorizontalBlock"]:has([data-testid="stMetric"]):not(.btaq-kpi-open) {
-    padding-bottom: 2px !important;
+  [data-testid="stHorizontalBlock"]:has([data-testid="stMetric"]) [data-testid="stMetric"] {
+    padding: 8px 10px !important;
+  }
+  [data-testid="stHorizontalBlock"]:has([data-testid="stMetric"]) [data-testid="stMetricValue"] {
+    font-size: 1.15rem !important;
   }
   .btaq-mob-banner { display: block !important; padding: 10px 14px !important; }
   .btaq-mob-banner-body { display: none; }
@@ -501,7 +500,7 @@ div.stButton > button[kind="secondary"] {
 
 # --- CONFIGURATION MOBILE / PWA ---
 st.markdown('''
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="BVMT Pro">
@@ -1551,10 +1550,10 @@ if user_role in ("admin", "moderator"):
         import bvmt_guardrails as _bg_sys
         _pend_df = _bg_sys.get_pending_anomalies("data/bvmt.db")
         if not _pend_df.empty:
-            _tk_list = ", ".join([f"{r['ticker']} ({r['pct_change']:+.2f}%)" for _, r in _pend_df.iterrows()])
-            _c_al1, _c_al2 = st.columns([4, 1])
-            _c_al1.error(f"🚨 ALERTE SYSTÈME BVMT (±6,10 %) : {len(_pend_df)} valeur(s) bloquée(s) en quarantaine — {_tk_list}")
-            if _c_al2.button("🔍 Vérifier & Valider", key="btn_goto_quarantine", width="stretch"):
+            _pills = ''.join([f"<span style='display:inline-block;background:{'#FEE2E2' if r['pct_change']<0 else '#FEF3C7'};color:{'#991B1B' if r['pct_change']<0 else '#92400E'};border:1px solid {'#FCA5A5' if r['pct_change']<0 else '#FCD34D'};font-weight:700;font-size:12px;padding:2px 8px;border-radius:999px;margin-left:6px;'>{r['ticker']} ({r['pct_change']:+.2f}%)</span>" for _, r in _pend_df.iterrows()])
+            _c_al1, _c_al2 = st.columns([4.2, 1], vertical_alignment='center')
+            _c_al1.markdown(f"<div style='display:flex;align-items:center;flex-wrap:wrap;gap:6px;background:linear-gradient(90deg,#FFF5F5 0%,#FEF2F2 100%);border:1px solid #FECACA;border-left:5px solid #DC2626;border-radius:10px;padding:10px 14px;color:#7F1D1D;font-size:13.5px;'><span style='background:#DC2626;color:#FFF;font-weight:800;font-size:11px;padding:2px 8px;border-radius:6px;letter-spacing:0.4px;'>🚨 BVMT ±6,10%</span><b>{len(_pend_df)} valeur(s) en quarantaine :</b>{_pills}</div>", unsafe_allow_html=True)
+            if _c_al2.button('🔍 Vérifier & Valider', type='primary', key='btn_goto_quarantine', use_container_width=True):
                 st.session_state["admin_space_switch"] = "\U0001f6e1\ufe0f Console Administration"; st.query_params["page"] = "Admin_Data"
                 st.rerun()
     except Exception:
@@ -1597,6 +1596,17 @@ elif page == "Accueil":
     with _acc_right:
         _sid_q = f"&sid={st.query_params.get('sid')}" if st.query_params.get("sid") else ""
         st.markdown(f'<a href="?page=Abonnement+%26+Paiement{_sid_q}" target="_self" style="display:flex;align-items:center;justify-content:space-between;gap:12px;text-decoration:none;background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 55%,#78350f 100%);border:2px solid #f59e0b;border-radius:14px;padding:12px 16px;color:#fff;box-shadow:0 6px 22px rgba(245,158,11,.35);"><span style="display:flex;flex-direction:column;gap:3px;"><span style="align-self:flex-start;background:#f59e0b;color:#111827;font-size:10px;font-weight:900;padding:2px 8px;border-radius:999px;">⚡ PASS PRO DÈS 7,900 TND</span><span style="font-size:14px;font-weight:800;color:#fff;">Débloquez l\'IA Prévisionnelle, Top 10 &amp; UCITS</span><span style="font-size:11.5px;color:#e2e8f0;">Pass 48h, 7j ou 30j • <b>100 % déductible</b> de l\'abonnement Pro</span></span><span style="background:#fde047;color:#0f172a;font-weight:800;font-size:12px;padding:8px 12px;border-radius:10px;white-space:nowrap;">Voir les offres →</span></a>', unsafe_allow_html=True)
+    try:
+        _un_al = current_user.get('username') if current_user else None
+        _sq_al = f"&sid={st.query_params.get('sid')}" if st.query_params.get('sid') else ''
+        _cal = sqlite3.connect('data/bvmt.db')
+        _nb_al = _cal.execute('SELECT COUNT(*) FROM user_alerts WHERE username=?', (_un_al,)).fetchone()[0] if _un_al else 0
+        _last_al = _cal.execute("SELECT ticker, detail, sent_at FROM alert_dispatch_logs WHERE username=? AND status='OK' ORDER BY id DESC LIMIT 1", (_un_al,)).fetchone() if _un_al else None
+        _cal.close()
+        _al_msg = f'🔔 **Mes Alertes BVMT** : **{_nb_al}** alerte(s) active(s)' + (f' • Dernier déclenchement : **{_last_al[0]}** ({_last_al[1]} — {str(_last_al[2])[:16]})' if _last_al else ' • Aucun déclenchement récent')
+        st.info(f'{_al_msg} — [Gérer mes alertes Email & WhatsApp →](?page=Alertes+%26+Exports+PDF%2FExcel{_sq_al})')
+    except Exception:
+        pass
     @st.cache_data(ttl=900)
     def get_market_summary(tickers_list):
         if not tickers_list:
@@ -2402,6 +2412,23 @@ elif page == "IA Prévisionnelle":
         _p84_end = float(r["p84_path"][-1]) if len(r.get("p84_path", [])) > 0 else r["target_median"]
         _p05_end = float(r["p05_path"][-1]) if len(r.get("p05_path", [])) > 0 else r["target_median"]
         _p95_end = float(r["p95_path"][-1]) if len(r.get("p95_path", [])) > 0 else r["target_median"]
+        _ch_r = sqlite3.connect('data/bvmt.db')
+        _h_px = [float(x[0]) for x in _ch_r.execute('SELECT close FROM prices WHERE ticker=? AND close IS NOT NULL ORDER BY date ASC', (r['ticker'],)).fetchall()]
+        _ch_r.close()
+        if len(_h_px) >= 15:
+            _p_cur, _p_hi = _h_px[-1], max(_h_px[-250:])
+            _dd_hist = ((_p_cur / _p_hi) - 1.0) * 100.0 if _p_hi > 0 else 0.0
+            _w20 = _h_px[-20:] if len(_h_px) >= 20 else _h_px
+            _rng20 = ((max(_w20) - min(_w20)) / max(0.001, min(_w20))) * 100.0
+            _var20 = ((_p_cur / _w20[0]) - 1.0) * 100.0 if _w20[0] > 0 else 0.0
+            if _dd_hist <= -20.0 or (_var20 <= -12.0 and r['rsi_14'] < 35):
+                st.error(f"🚨 **Diagnostic Historique — ÉTAT DE KRACH / BAISSE SÉVÈRE** (Repli de **{_dd_hist:.1f} %** vs plus haut 1 an | Var. 20j : **{_var20:+.1f} %** | RSI : **{r['rsi_14']:.1f}**).\n\n**Conseil de gestion :** Prudence maximale — Évitez d'acheter précipitamment en pleine chute ; attendez une stabilisation confirmée et un franchissement de la MM20 ({r['mm20']:.3f} TND) avant toute entrée.")
+            elif _rng20 <= 6.5 and abs((_p_cur / max(0.001, r['mm20'])) - 1.0) * 100.0 <= 3.0:
+                st.info(f"⚖️ **Diagnostic Historique — PHASE DE CONSOLIDATION (RANGE)** (Canal 20j étroit : **{min(_w20):.3f} – {max(_w20):.3f} TND**, amplitude **{_rng20:.1f} %** | Repli vs sommet : **{_dd_hist:.1f} %**).\n\n**Conseil de gestion :** Le titre digère ses mouvements dans une zone d'équilibre — Privilégiez une accumulation fractionnée près du bas du canal ({min(_w20):.3f} TND) ou attendez la cassure haussière de {max(_w20):.3f} TND.")
+            elif _p_cur >= r['mm20'] >= r['mm50'] and _dd_hist > -10.0:
+                st.success(f"📈 **Diagnostic Historique — TENDANCE HAUSSIÈRE ÉTABLIE** (Cours > MM20 > MM50 | Repli vs sommet : **{_dd_hist:.1f} %** | Var. 20j : **{_var20:+.1f} %**).\n\n**Conseil de gestion :** Dynamique constructive — Accompagnement de tendance envisageable tant que le cours préserve le support dynamique MM20 ({r['mm20']:.3f} TND).")
+            else:
+                st.warning(f"📉 **Diagnostic Historique — CORRECTION TECHNIQUE MODÉRÉE** (Repli de **{_dd_hist:.1f} %** vs sommet | Var. 20j : **{_var20:+.1f} %** | Amplitude 20j : **{_rng20:.1f} %**).\n\n**Conseil de gestion :** Phase de repli intermédiaire — Surveillez le comportement du titre au contact de la MM50 ({r['mm50']:.3f} TND) avant de renforcer.")
         with st.expander(f"\U0001f4d0 M\u00e9thodologie Quantitative & Application Chiffr\u00e9e sur {r['ticker']} (J+{ai_hor})", expanded=True):
             st.markdown(
                 "**1. Formule du moteur pr\u00e9visionnel \u03b2TAQ.AI (Monte-Carlo MBG contraint BVMT \u00b16,09 %, 1 500 trajectoires, graine fixe `42`) :**\n"

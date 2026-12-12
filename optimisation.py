@@ -16,6 +16,8 @@ valid = set(pd.read_sql_query("SELECT ticker FROM companies", conn)["ticker"])
 df = pd.read_sql_query("SELECT ticker, date, close, volume FROM prices", conn)
 conn.close()
 
+from bvmt_ost_adjuster import apply_ost_adjustments_bulk
+df = apply_ost_adjustments_bulk(df, price_cols=("close",), db_path=DB_PATH)
 df["date"] = pd.to_datetime(df["date"], errors="coerce")
 df = df.dropna(subset=["date", "close"]).drop_duplicates(["ticker", "date"])
 

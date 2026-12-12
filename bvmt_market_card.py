@@ -77,9 +77,9 @@ def render_bvmt_market_card():
         ("Valeurs actives", d["actives"], "#F8FAFC", "#E2E8F0", "#475569", "#0F172A"),
     ]
     grid_html = "".join(
-        f'<div style="background:{bg};border:1px solid {brd};border-radius:8px;padding:7px 9px;">'
-        f'<div style="font-size:10.5px;color:{lc};font-weight:700;">{lbl}</div>'
-        f'<div style="font-size:13px;font-weight:800;color:{vc};margin-top:2px;">{val}</div></div>'
+        f'<div style="background:{bg};border:1px solid {brd};border-radius:8px;padding:7px 8px;min-width:0;">'
+        f'<div style="font-size:10.5px;color:{lc};font-weight:700;white-space:nowrap;">{lbl}</div>'
+        f'<div style="font-size:12.5px;font-weight:800;color:{vc};margin-top:2px;white-space:nowrap;">{val}</div></div>'
         for lbl, val, bg, brd, lc, vc in cells
     )
     html = f"""
@@ -106,6 +106,7 @@ def render_bvmt_market_card():
           </div>
         </div>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:7px;">{grid_html}</div>
+      <div class="bvmt-kpi-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:7px;">{grid_html}</div>
     </div>"""
+    st.markdown("<style>@media (max-width:640px){.bvmt-kpi-grid>div:nth-child(7){display:none!important;}}</style>", unsafe_allow_html=True)
     st.markdown(html, unsafe_allow_html=True)
