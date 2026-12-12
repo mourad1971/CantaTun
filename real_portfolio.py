@@ -1,4 +1,4 @@
-import io, os, sqlite3
+﻿import io, os, sqlite3
 from datetime import datetime
 import pandas as pd
 import plotly.express as px
@@ -343,6 +343,8 @@ def render_real_portfolio_page(user_id: int, tickers: list, user_plan: str = "pr
         else:
             st.success("✅ Aucune alerte active selon vos seuils personnalisés.")
 
+    from formula_composer import render_formula_composer
+    render_formula_composer(sel_acc_id, pos_df, snap, patrimoine_tot, DB_PATH, compute_real_fees, _fmt_tk)
     _rp_secs = (
         "📊 Positions & Vente Rapide",
         "🛒 Ordres & Simulateur d'Impact",
@@ -831,4 +833,5 @@ def render_real_portfolio_page(user_id: int, tickers: list, user_plan: str = "pr
             c.commit(); c.close(); st.rerun()
         if not div_df.empty:
             st.dataframe(div_df, use_container_width=True, hide_index=True)
+
 
