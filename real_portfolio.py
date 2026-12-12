@@ -372,12 +372,44 @@ def render_real_portfolio_page(user_id: int, tickers: list, user_plan: str = "pr
             f_s = compute_real_fees(qs_qty * qs_px, is_opcvm=str(sel_sell_tk).startswith("OPCVM:"))["total_fees"]
             net_s = qs_qty * qs_px - f_s
             q4.markdown("<div style='height:28px;'></div>", unsafe_allow_html=True)
-            if q4.button(f"🔴 VENDRE ({net_s:,.2f} DT net)", type="primary", use_container_width=True, key="rp_qs_btn"):
-                c = sqlite3.connect(DB_PATH)
-                c.execute("INSERT INTO real_transactions (account_id, tx_date, ticker, side, qty, price, fees, note, created_at) VALUES (?, ?, ?, 'VENTE', ?, ?, ?, 'Vente rapide', ?)",
-                          (int(sel_acc_id), datetime.now().strftime("%Y-%m-%d"), str(sel_sell_tk), float(qs_qty), float(qs_px), float(f_s), datetime.now().strftime("%Y-%m-%d %H:%M:%S")))
-                c.execute("UPDATE real_accounts SET cash_dt = cash_dt + ? WHERE id=?", (float(net_s), int(sel_acc_id)))
-                c.commit(); c.close(); st.rerun()
+        if q4.button(f"\U0001f534 VENDRE ({net_s:,.2f} DT net)", type="primary", use_container_width=True, key="rp_qs_btn"):
+            c = sqlite3.connect(DB_PATH)
+            _now_dt = datetime.now()
+            _cur_ins = c.execute("INSERT INTO real_transactions (account_id, tx_date, ticker, side, qty, price, fees, note, created_at) VALUES (?, ?, ?, 'VENTE', ?, ?, ?, 'Vente rapide', ?)",
+                      (int(sel_acc_id), _now_dt.strftime("%Y-%m-%d"), str(sel_sell_tk), float(qs_qty), float(qs_px), float(f_s), _now_dt.strftime("%Y-%m-%d %H:%M:%S")))
+            _tx_new_id = _cur_ins.lastrowid or 0
+            c.execute("UPDATE real_accounts SET cash_dt = cash_dt + ? WHERE id=?", (float(net_s), int(sel_acc_id)))
+            c.commit(); c.close()
+            _is_opc_qs = str(sel_sell_tk).startswith("OPCVM:")
+            _gross_qs = round(float(qs_qty) * float(qs_px), 3)
+            _fee_qs = 0.0 if _is_opc_qs else round(float(f_s) / 1.19, 3)
+            _tva_qs = 0.0 if _is_opc_qs else round(float(f_s) - _fee_qs, 3)
+            _ref_qs = f"ORD-{_now_dt.year}-{_tx_new_id:04d}"
+            st.session_state["last_quick_sell_order"] = (
+                f"=== BON D'ORDRE DE BOURSE (BVMT) ===\n"
+                f"R\u00e9f. Irr\u00e9versible : {_ref_qs} | Date : {_now_dt.strftime('%Y-%m-%d')} | Interm\u00e9diaire : {acc_broker}\n"
+                f"Compte : {acc_name}" + (f" ({acc_env})" if str(acc_env) not in str(acc_name) else "") + "\n"
+                f"Sens : VENTE | Valeur : {_fmt_tk(sel_sell_tk)}\n"
+                f"Quantit\u00e9 : {float(qs_qty):g} | Modalit\u00e9 : LIMITE (Cours Limit\u00e9) | Cours : {float(qs_px):.3f} DT\n"
+                f"Validit\u00e9 : Jour (S\u00e9ance BVMT)\n"
+                f"Montant Brut : {_gross_qs:,.3f} DT | Courtage : {_fee_qs:,.3f} DT | TVA (19%) : {_tva_qs:,.3f} DT\n"
+                f"Montant Net \u00e0 cr\u00e9diter : {float(net_s):,.3f} DT\n"
+                f"===================================="
+            )
+            st.rerun()
+    if st.session_state.get("last_quick_sell_order"):
+        st.success("\u2705 Ordre de vente rapide enregistr\u00e9 ! Votre Bon d'Ordre Officiel est pr\u00eat ci-dessous.")
+        with st.expander("\U0001f4cb Bon d'Ordre Officiel de Vente pr\u00eat \u00e0 transmettre \u00e0 l'interm\u00e9diaire", expanded=True):
+            st.code(st.session_state["last_quick_sell_order"], language="text")
+            _qs_c1, _qs_c2 = st.columns([2, 1])
+            _qs_mail = _qs_c1.text_input("Email du courtier pour envoi imm\u00e9diat", value="ordres@courtier.tn", key="qs_broker_mail")
+            if _qs_c2.button("\U0001f4e8 Envoyer l'ordre au courtier", key="qs_send_mail_btn", use_container_width=True):
+                import alert_dispatcher as _ad
+                _ok_m, _msg_m = _ad.send_email_alert(_qs_mail, "Bon d'Ordre BVMT - VENTE", st.session_state["last_quick_sell_order"])
+                if _ok_m:
+                    st.success("Ordre transmis par email au courtier.")
+                else:
+                    st.info("Bon d'ordre pr\u00eat \u00e0 copier-coller (SMTP non configur\u00e9 ou en attente).")
         # --- Bloc importe du moteur Virtuel (Tunindex + Donut + Historique) ---
         from virtual_portfolio import _build_valuation_history as _vp_build_hist
         import plotly.graph_objects as _go
