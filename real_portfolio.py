@@ -344,7 +344,7 @@ def render_real_portfolio_page(user_id: int, tickers: list, user_plan: str = "pr
             st.success("✅ Aucune alerte active selon vos seuils personnalisés.")
 
     from formula_composer import render_formula_composer
-    render_formula_composer(sel_acc_id, pos_df, snap, patrimoine_tot, DB_PATH, compute_real_fees, _fmt_tk)
+    render_formula_composer(sel_acc_id, pos_df, snap, patrimoine_tot, DB_PATH, compute_real_fees, _fmt_tk, opcvm_map)
     _rp_secs = (
         "📊 Positions & Vente Rapide",
         "🛒 Ordres & Simulateur d'Impact",
@@ -833,5 +833,6 @@ def render_real_portfolio_page(user_id: int, tickers: list, user_plan: str = "pr
             c.commit(); c.close(); st.rerun()
         if not div_df.empty:
             st.dataframe(div_df, use_container_width=True, hide_index=True)
+
 
 
