@@ -827,14 +827,16 @@ if "auth_user" not in st.session_state or st.session_state["auth_user"] is None:
         import datetime as _dt_hdr
         _now_tn = _dt_hdr.datetime.now()
         _is_open = (_now_tn.weekday() < 5) and ((9, 0) <= (_now_tn.hour, _now_tn.minute) <= (14, 10))
-        _badge_bg = "#DCFCE7" if _is_open else "#F1F5F9"
-        _badge_col = "#15803D" if _is_open else "#475569"
-        _badge_dot = "#16A34A" if _is_open else "#94A3B8"
-        _badge_txt = "Séance BVMT ouverte" if _is_open else "Séance BVMT clôturée"
+        _badge_bg = "#DCFCE7" if _is_open else "#FEF2F2"
+        _badge_brd = "#86EFAC" if _is_open else "#FECACA"
+        _badge_col = "#15803D" if _is_open else "#B91C1C"
+        _badge_dot = "#16A34A" if _is_open else "#DC2626"
+        _hm_tn = _now_tn.strftime("%H:%M")
+        _badge_txt = f"S\u00e9ance BVMT : OUVERTE ({_hm_tn} Tunis)" if _is_open else f"S\u00e9ance BVMT : FERM\u00c9E ({_hm_tn} Tunis)"
         st.markdown(f'''
         <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding-top:2px;">
             <span style="display:inline-flex;align-items:center;font-size:1.9rem;font-weight:800;color:#0F172A;letter-spacing:-0.02em;"><svg width="34" height="34" viewBox="0 0 64 64" xmlns="http://w3.org" style="vertical-align:middle;margin-right:8px;"><rect width="64" height="64" rx="14" fill="#0B192C" stroke="#D4AF37" stroke-width="2.5"/><text x="11" y="47" font-family="Georgia, serif" font-size="44" font-weight="bold" fill="#D4AF37">&#946;</text><line x1="39" y1="15" x2="39" y2="31" stroke="#10B981" stroke-width="2"/><rect x="36.5" y="19" width="5" height="8" fill="#10B981" rx="1"/><line x1="47" y1="21" x2="47" y2="43" stroke="#D4AF37" stroke-width="2"/><rect x="44.5" y="26" width="5" height="11" fill="#D4AF37" rx="1"/></svg>βTAQ.AI</span>
-            <span style="display:inline-flex; align-items:center; gap:6px; background:{_badge_bg}; color:{_badge_col}; border:1px solid #CBD5E1; border-radius:999px; padding:3px 10px; font-size:11.5px; font-weight:700;">
+            <span style="display:inline-flex; align-items:center; gap:6px; background:{_badge_bg}; color:{_badge_col}; border:1.5px solid {_badge_brd}; border-radius:999px; padding:4px 12px; box-shadow:0 1px 4px rgba(15,23,42,0.06); font-size:11.5px; font-weight:700;">
                 <span style="width:7px; height:7px; border-radius:50%; background:{_badge_dot}; display:inline-block;"></span>
                 {_badge_txt}
             </span>
@@ -1015,6 +1017,7 @@ if "auth_user" not in st.session_state or st.session_state["auth_user"] is None:
             if _off_book.get("actives"):
                 _actives_str = _off_book["actives"].replace("/", " / ")
 
+        st.markdown("<style>div[data-testid=\"stMetric\"]{min-height:114px;display:flex;flex-direction:column;justify-content:space-between;}</style>", unsafe_allow_html=True)
         _mc1, _mc2, _mc3, _mc4, _mc5 = st.columns(5)
         _mc1.metric("\U0001f4c8 TUNINDEX", f"{_tun_val}", f"{_tun_var}")
         _mc2.metric("\U0001f4b0 Volume S\u00e9ance (MDT)", (f"{_vol_tot / 1_000_000:,.2f}" if _vol_tot > 100000 else (f"{_vol_tot / 1000:,.2f}" if _vol_tot > 200 else f"{_vol_tot:,.2f}")).replace(",", " ").replace(".", ",") + " MDT" if _vol_tot > 0 else "Cl\u00f4ture EOD")
@@ -1030,8 +1033,13 @@ if "auth_user" not in st.session_state or st.session_state["auth_user"] is None:
         except Exception:
             pass
         if _sync_dt:
-            st.caption(f"\u23f1\ufe0f Derni\u00e8re synchronisation : {_sync_dt}  \u2022  \u2139\ufe0f Cotations en synchronisation diff\u00e9r\u00e9e de 10 \u00e0 15 minutes")
+            _etat_lbl = "\U0001f7e2 S\u00e9ance en cours : les valeurs s'affichent en direct (flux diff\u00e9r\u00e9 10 \u00e0 15 min)" if _is_open else "\U0001f512 March\u00e9 cl\u00f4tur\u00e9 : les valeurs affich\u00e9es repr\u00e9sentent l'\u00e9tat de cl\u00f4ture de la derni\u00e8re s\u00e9ance"
+            _dot_e = "#10B981" if _is_open else "#D4AF37"
+            st.markdown(f'<div style="background:#F8FAFC;border:1px solid #CBD5E1;border-left:4px solid {_dot_e};color:#0B192C;border-radius:8px;padding:7px 12px;margin:4px 0 8px 0;font-size:12.5px;font-weight:600;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;"><span>{_etat_lbl}</span><span style="font-size:12px;font-weight:600;color:#334155;">\u23f1\ufe0f Derni\u00e8re mise \u00e0 jour : <b>{_sync_dt}</b> &nbsp;\u2022&nbsp; \u2139\ufe0f Cotations en diff\u00e9r\u00e9 de 10 \u00e0 15 min</span></div>', unsafe_allow_html=True)
 
+        import importlib, bvmt_market_card
+        importlib.reload(bvmt_market_card)
+        bvmt_market_card.render_bvmt_market_card()
         import landing_page
         import importlib; importlib.reload(landing_page)
         landing_page.render_public_vitrine()
