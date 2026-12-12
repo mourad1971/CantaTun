@@ -99,11 +99,18 @@ def render_accounts_and_subscriptions_admin(validator_name: str = "admin"):
                     ref_txt = row_p[p_ref_col] if p_ref_col else "N/A"
                     st.caption(f"Aucun fichier justificatif uploadé pour {uname} (Référence déclarée : {ref_txt}).")
 
+                if st.session_state.get("_sub_flash_msg"):
+                    st.success(st.session_state.pop("_sub_flash_msg"))
                 b1, b2 = st.columns(2)
                 if b1.button("✅ Valider & Activer l'abonnement Pro", type="primary", width="stretch", key="btn_app_pay"):
                     auth_manager.approve_payment(int(sel_pid), validator_name, DB_PATH)
                     _purge_proofs(uname)
-                    st.success(f"Paiement #{sel_pid} validé ! Le compte {uname} est désormais Pro.")
+                    _c_chk = sqlite3.connect(DB_PATH)
+                    _new_exp = (_c_chk.execute("SELECT subscription_end FROM users WHERE LOWER(username)=LOWER(?)", (str(uname),)).fetchone() or ["N/A"])[0]
+                    _ref_v = str(row_p[p_ref_col]) if p_ref_col else ""
+                    _c_chk.close()
+                    _cumul_txt = " (jours restants cumulés)" if (("[RENOUVELLEMENT]" in _ref_v or "[MIGRATION]" in _ref_v) and str(df_users.loc[df_users["id"].astype(str)==str(row_p.get("user_id", "")), "subscription_end"].values[:1] or [""])[0] > datetime.now().strftime("%Y-%m-%d")) else ""
+                    st.session_state["_sub_flash_msg"] = f"Paiement #{sel_pid} validé ! Compte {uname} actif jusqu'au {_new_exp}{_cumul_txt}."
                     st.rerun()
                 if b2.button("❌ Rejeter la demande", width="stretch", key="btn_rej_pay"):
                     auth_manager.reject_payment(int(sel_pid), validator_name, DB_PATH)

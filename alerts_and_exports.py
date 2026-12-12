@@ -177,9 +177,11 @@ def render_alerts_and_exports_page(db_path: str = "data/bvmt.db", username: str 
     df_hold = get_client_holdings(db_path, price_map, name_map)
     hold_map = df_hold.set_index('Code / ISIN').to_dict(orient='index') if not df_hold.empty else {}
 
-    t_al, t_exp = st.tabs(["🔔 Mes Alertes de Marché", "📥 Export Excel & Fiches PDF"])
+    _sel_ae = st.selectbox("Rubrique Alertes & Exports", ["🔔 Mes Alertes de Marché", "📥 Export Excel & Fiches PDF"], key="ae_mob_sel")
 
-    with t_al:
+    if _sel_ae == "🔔 Mes Alertes de Marché":
+        import alert_dispatcher as _ad_top
+        _ad_top.render_notification_settings(username, db_path)
         conn = sqlite3.connect(db_path)
         alerts = conn.execute(
             "SELECT id, ticker, condition_type, target_value, note, created_at FROM user_alerts WHERE username = ? ORDER BY id DESC",
@@ -214,14 +216,51 @@ def render_alerts_and_exports_page(db_path: str = "data/bvmt.db", username: str 
         if not df_hold.empty:
             with st.expander(f'\U0001f4bc Mes lignes r\u00e9elles & virtuelles d\u00e9tenues ({len(df_hold)} positions)', expanded=True):
                 st.dataframe(df_hold, width='stretch', hide_index=True)
-        _opts_sc = (['\U0001f3af Mes lignes d\u00e9tenues'] if not df_hold.empty else []) + ['\U0001f4c8 Soci\u00e9t\u00e9s cot\u00e9es BVMT', '\U0001f3e6 OPCVM (SICAV / FCP)']
-        scope_al = st.radio('Triage / Univers des titres \u00e0 surveiller', _opts_sc, horizontal=True, key='al_scope_rad')
-        if 'Mes lignes' in scope_al and not df_hold.empty:
-            choices_tk = df_hold['Code / ISIN'].unique().tolist()
-        elif 'OPCVM' in scope_al and not df_opc.empty:
-            choices_tk = df_opc.sort_values('Soci\u00e9t\u00e9')['Code'].tolist()
-        else:
-            choices_tk = df_bvmt['Code'].tolist()
+            _sc1, _sc2, _sc3 = st.columns([1.1, 1.1, 1.8])
+            _sl_thr = _sc1.number_input("Seuil Stop-Loss (%)", min_value=-50.0, max_value=-0.5, value=-5.0, step=0.5, key="al_sl_thr")
+            _tp_thr = _sc2.number_input("Seuil Take-Profit (%)", min_value=0.5, max_value=100.0, value=10.0, step=0.5, key="al_tp_thr")
+            if _sc3.button("\U0001f6e1\ufe0f G\u00e9n\u00e9rer alertes (-5% / +10%) sur mes positions", key="btn_auto_hold_al"):
+                _con_a = sqlite3.connect(db_path)
+                _exist = {(r[0], r[1]) for r in _con_a.execute("SELECT ticker, condition_type FROM user_alerts WHERE username = ?", (username,)).fetchall()}
+                _added = 0
+                for _, _hr in df_hold.iterrows():
+                    _tk_h, _pru_h = str(_hr["Code / ISIN"]), float(_hr["PRU (TND)"])
+                    if _pru_h <= 0: continue
+                    for _ct, _tv, _nt in [("Prix <= Cible (TND)", round(_pru_h * (1 + _sl_thr / 100.0), 3), f"Stop-Loss {_sl_thr:+.1f}% (PRU {_pru_h:.3f})"), ("Prix >= Cible (TND)", round(_pru_h * (1 + _tp_thr / 100.0), 3), f"Take-Profit {_tp_thr:+.1f}% (PRU {_pru_h:.3f})")]:
+                        if (_tk_h, _ct) not in _exist:
+                            _con_a.execute("INSERT INTO user_alerts (username, ticker, condition_type, target_value, note, created_at) VALUES (?, ?, ?, ?, ?, datetime('now'))", (username, _tk_h, _ct, _tv, _nt))
+                            _exist.add((_tk_h, _ct)); _added += 1
+                _con_a.commit(); _con_a.close()
+                st.success(f"{_added} alerte(s) cr\u00e9\u00e9e(s) sur vos positions d\u00e9tenues."); st.rerun()
+            _auto_trig = []
+            for _, _hr in df_hold.iterrows():
+                _pnl = float(_hr["+/- Value (%)"])
+                if _pnl <= _sl_thr: _auto_trig.append(f"\U0001f534 **{_hr['Code / ISIN']}** ({_hr['Classe']} - {_hr['Portefeuille']}) : Moins-value latente **{_pnl:+.2f}%** (\u2264 {_sl_thr:+.1f}%)")
+                elif _pnl >= _tp_thr: _auto_trig.append(f"\U0001f7e2 **{_hr['Code / ISIN']}** ({_hr['Classe']} - {_hr['Portefeuille']}) : Plus-value latente **{_pnl:+.2f}%** (\u2265 {_tp_thr:+.1f}%)")
+    _auto_trig = locals().get('_auto_trig', [])
+    try:
+        import risque_bvmt as _rb_al
+        _held_set = set(df_hold["Code / ISIN"].astype(str).str.upper())
+        for _an in _rb_al.radar_anomalies_bvmt(jours_recents=2):
+            if _an["ticker"] in _held_set:
+                _auto_trig.append(f"\U0001f4e1 **{_an['ticker']}** (Position d\u00e9tenue) : {_an['signaux']} ({_an['date']})")
+    except Exception: pass
+    for _msg_a in _auto_trig: st.warning(_msg_a)
+    _opts_sc = (['\U0001f3af Mes lignes d\u00e9tenues'] if not df_hold.empty else []) + ['\U0001f4c8 Soci\u00e9t\u00e9s cot\u00e9es BVMT', '\U0001f3e6 OPCVM (SICAV / FCP)']
+    scope_al = st.radio('Triage / Univers des titres \u00e0 surveiller', _opts_sc, horizontal=True, key='al_scope_rad')
+    if 'Mes lignes' in scope_al and not df_hold.empty:
+        choices_tk = df_hold['Code / ISIN'].unique().tolist()
+    elif 'OPCVM' in scope_al and not df_opc.empty:
+        choices_tk = df_opc.sort_values('Soci\u00e9t\u00e9')['Code'].tolist()
+    else:
+        choices_tk = df_bvmt['Code'].tolist()
+        try:
+            import alert_dispatcher
+            alert_dispatcher.dispatch_triggered_alerts(df_bvmt, db_path)
+            alert_dispatcher.dispatch_daily_recap_15h(df_bvmt, db_path)
+            pass
+        except Exception:
+            pass
         st.markdown('###### \u2795 Cr\u00e9er une nouvelle alerte personnalis\u00e9e')
         st.markdown('<style>div[data-testid="stNumberInput"] button{display:none!important;} div[data-testid="stNumberInput"] input{padding:6px 10px!important;font-variant-numeric:tabular-nums;}</style>', unsafe_allow_html=True)
         a_tk = st.selectbox('Titre / Fonds OPCVM', choices_tk, key='al_tk_sel', format_func=lambda x: f"{x} \u2014 {name_map.get(x, x)}" + (f" [PRU {hold_map[x]['PRU (TND)']:.3f}]" if x in hold_map else ''))
@@ -256,7 +295,7 @@ def render_alerts_and_exports_page(db_path: str = "data/bvmt.db", username: str 
                     c_del.close()
                     st.rerun()
 
-    with t_exp:
+    if _sel_ae == "📥 Export Excel & Fiches PDF":
         st.markdown("###### 📊 Exportation du Classeur Excel Complet (Multi-Onglets)")
         st.write("Téléchargez en un clic l'ensemble des cotations BVMT, le classement des 17 secteurs et le baromètre OPCVM.")
         st.download_button(

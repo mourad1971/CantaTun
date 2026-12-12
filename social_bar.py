@@ -25,8 +25,8 @@ def get_social_bar_html() -> str:
     url_enc = quote("https://btaq.tn")
     share_html = (
         f'<div style="margin-top:8px;text-align:center;font-size:11.5px;color:#64748B;">Partager la plateforme : '
-        f'<a href="https://linkedin.com{url_enc}" target="_blank" rel="noopener noreferrer" style="color:#0B192C;font-weight:600;text-decoration:none;">LinkedIn</a> &bull; '
-        f'<a href="https://x.com{msg}" target="_blank" rel="noopener noreferrer" style="color:#0B192C;font-weight:600;text-decoration:none;">X</a> &bull; '
-        f'<a href="https://wa.me{msg}" target="_blank" rel="noopener noreferrer" style="color:#10B981;font-weight:600;text-decoration:none;">WhatsApp</a></div>'
+        f'<a href="https://www.linkedin.com/feed/?shareActive=true&text={msg}" target="_blank" rel="noopener noreferrer" style="color:#0B192C;font-weight:600;text-decoration:none;">LinkedIn</a> &bull; '
+        f'<a href="https://x.com/intent/tweet?text={msg}" target="_blank" rel="noopener noreferrer" style="color:#0B192C;font-weight:600;text-decoration:none;">X</a> &bull; '
+        f'<a href="https://web.whatsapp.com/send?text={msg}" target="_blank" rel="noopener noreferrer" style="color:#10B981;font-weight:600;text-decoration:none;">WhatsApp</a></div>'
     )
     return f'<div style="margin:12px 0 6px 0;display:flex;justify-content:center;flex-wrap:wrap;gap:8px;">{"".join(btns)}</div>{share_html}'

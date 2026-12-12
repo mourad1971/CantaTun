@@ -1,4 +1,4 @@
-﻿import db_security
+import db_security
 import analytics as an
 import os, sys, sqlite3
 from datetime import datetime, date, timedelta
@@ -10,7 +10,7 @@ import sqlite3, json
 from datetime import datetime, timedelta
 
 def _bo_init_sessions():
-    conn = sqlite3.connect("data/bvmt.db")
+    conn = sqlite3.connect("data/bvmt.db", timeout=15)
     conn.execute("CREATE TABLE IF NOT EXISTS bo_sessions (slot TEXT PRIMARY KEY, user_json TEXT, expires_at TEXT)")
     conn.commit()
     conn.close()
@@ -18,14 +18,14 @@ def _bo_init_sessions():
 def _bo_save_session(usr):
     _bo_init_sessions()
     exp = (datetime.now() + timedelta(hours=24)).isoformat()
-    conn = sqlite3.connect("data/bvmt.db")
+    conn = sqlite3.connect("data/bvmt.db", timeout=15)
     conn.execute("INSERT OR REPLACE INTO bo_sessions (slot, user_json, expires_at) VALUES ('active_local', ?, ?)", (json.dumps(usr, ensure_ascii=False), exp))
     conn.commit()
     conn.close()
 
 def _bo_restore_session():
     _bo_init_sessions()
-    conn = sqlite3.connect("data/bvmt.db")
+    conn = sqlite3.connect("data/bvmt.db", timeout=15)
     row = conn.execute("SELECT user_json, expires_at FROM bo_sessions WHERE slot = 'active_local'").fetchone()
     conn.close()
     if row and row[1] > datetime.now().isoformat():
@@ -34,7 +34,7 @@ def _bo_restore_session():
 
 def _bo_clear_session():
     _bo_init_sessions()
-    conn = sqlite3.connect("data/bvmt.db")
+    conn = sqlite3.connect("data/bvmt.db", timeout=15)
     conn.execute("DELETE FROM bo_sessions WHERE slot = 'active_local'")
     conn.commit()
     conn.close()
@@ -43,9 +43,9 @@ def _bo_clear_session():
 st.set_page_config(page_title="βTAQ.AI — Bourse, Technologie & Analyse Quantitative — Back-Office Admin", page_icon="🛡️", layout="wide", initial_sidebar_state="expanded")
 st.markdown("""
 <style>
-section[data-testid="stSidebar"] {
-    width: 280px !important;
-    min-width: 280px !important;
+# section[data-testid="stSidebar"] {
+#     width: 280px !important;
+#     min-width: 280px !important;
     transform: translateX(0px) !important;
     visibility: visible !important;
     display: flex !important;
@@ -55,7 +55,7 @@ section[data-testid="stSidebar"] {
 st.markdown("""
 <style>
 [data-testid="collapsedControl"] { display: flex !important; visibility: visible !important; z-index: 999999 !important; }
-section[data-testid="stSidebar"] { min-width: 260px !important; }
+# section[data-testid="stSidebar"] { min-width: 260px !important; }
 [data-testid="stHeader"] { background: transparent !important; }
 </style>
 """, unsafe_allow_html=True)
@@ -73,7 +73,7 @@ div[data-testid="stMetric"] {
     border-top: 3px solid #1e3a8a !important; border-radius: 10px !important; padding: 14px !important;
 }
 button[kind="primary"] {
-    background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%) !important;
+    background: linear-gradient(135deg, #F8FAFC 0%, #E2E8F0 100%) !important; color: #0F172A !important; border: 1px solid #CBD5E1 !important; border-left: 5px solid #1E40AF !important;
     color: #ffffff !important; border: none !important; border-radius: 8px !important; font-weight: 700 !important;
 }
 button[kind="secondary"], div[data-testid="stDownloadButton"] button {
@@ -119,24 +119,12 @@ if __name__ == "__main__":
     user_role = user.get("role", "moderator")
 
     st.sidebar.markdown(f"""
-    <div style="background:linear-gradient(135deg,#1e3a8a,#1d4ed8);color:#fff;padding:14px;border-radius:10px;margin-bottom:12px;">
+    <div style="background:linear-gradient(135deg,#F8FAFC,#E2E8F0);color:#0F172A;border:1px solid #CBD5E1;border-left:5px solid #1E40AF;padding:14px;border-radius:10px;margin-bottom:12px;">
       <div style="font-weight:800;font-size:14px;">🛡️ BACK-OFFICE PRIVÉ</div>
       <div style="font-size:12px;margin-top:4px;">Connecté : <b>{user.get("full_name") or user.get("username")}</b> ({user_role.upper()})</div>
     </div>
     """, unsafe_allow_html=True)
 
-    _bo_space = st.sidebar.radio("Espace :", ["🛡️ Console Administration", "📊 Espace Marché"], horizontal=True, label_visibility="collapsed", key="bo_space_switch")
-    if _bo_space == "📊 Espace Marché":
-        st.session_state["auth_user"] = user
-        st.session_state["admin_space_switch"] = "📊 Espace Marché"
-        _orig_spc = st.set_page_config
-        st.set_page_config = lambda *a, **kw: None
-        try:
-            with open("app.py", encoding="utf-8") as _f_app:
-                exec(compile(_f_app.read(), "app.py", "exec"), {"__name__": "__embedded_market__"})
-        finally:
-            st.set_page_config = _orig_spc
-        st.stop()
     _bo_menus = (
         ["👥 Gestion Équipe & Clients", "💳 Abonnements & Messagerie", "📊 Suivi des Internautes", "⚙️ Administration & Importation des Données", "💾 Sauvegardes (PC / Cloud / USB)", "🛡️ Sécurité & Anti-Brute Force"]
         if user_role == "admin" else
@@ -153,7 +141,64 @@ if __name__ == "__main__":
         st.session_state["bo_user"] = None
         st.rerun()
 
+st.markdown("<style>[data-testid=\"stSidebar\"],[data-testid=\"collapsedControl\"]{display:none !important;}</style>", unsafe_allow_html=True)
+def render_quarantine_panel(current_user):
+    import bvmt_guardrails as _bg_q
+    st.markdown("### 🚨 Quarantaine & Anomalies BVMT (Plafond ±6,10 % / séance)")
+    st.caption("Toute variation séance-à-séance dépassant ±6,10 % est automatiquement bloquée lors des mises à jour et écartée des calculs.")
+    df_q = _bg_q.get_pending_anomalies("data/bvmt.db")
+    if df_q.empty:
+        st.success("✅ Aucune anomalie de cours en attente de validation manuelle.")
+        import sqlite3 as _sq, pandas as _pd
+        _c=_sq.connect("data/bvmt.db"); _df=_pd.read_sql_query("SELECT ticker AS Ticker, session_date AS \"Séance\", printf(\"%.3f TND\", prev_close) AS \"Cours préc.\", printf(\"%.3f TND\", candidate_close) AS \"Cours détecté\", printf(\"%+.2f %%\", pct_change) AS \"Variation\", CASE status WHEN 'REJECTED' THEN 'Rejetée' WHEN 'APPROVED' THEN 'Approuvée' ELSE status END AS \"Statut\", COALESCE(reviewed_by, '-') AS \"Validé par\" FROM price_anomalies_quarantine WHERE status != 'PENDING' ORDER BY id DESC LIMIT 20",_c); _c.close()
+        if not _df.empty:
+            with st.expander(f"Historique des anomalies BVMT traitées ({len(_df)})", expanded=False):
+                st.dataframe(_df, use_container_width=True, hide_index=True)
+                st.markdown("##### ✏️ Rectifier & Valider manuellement un cours en quarantaine")
+                _c2 = _sq.connect("data/bvmt.db")
+                _rows_all = _c2.execute("SELECT id, ticker, session_date, prev_close, candidate_close, status FROM price_anomalies_quarantine ORDER BY id DESC LIMIT 30").fetchall()
+                _c2.close()
+                if _rows_all:
+                    _opts = {f"{r[1]} | Séance {r[2]} | Préc: {r[3]:.3f} TND | Détecté: {r[4]:.3f} TND ({r[5]})": r for r in _rows_all}
+                    _sel_k = st.selectbox("Sélectionner la ligne d'anomalie à corriger :", list(_opts.keys()), key="q_manual_sel")
+                    _sel_r = _opts[_sel_k]
+                    _col_in, _col_bt = st.columns([2, 1])
+                    _exact_v = _col_in.number_input("Cours officiel exact (TND)", min_value=0.001, value=float(_sel_r[4]), step=0.010, format="%.3f", key=f"q_val_{_sel_r[0]}")
+                    if _col_bt.button("Enregistrer & Mettre à jour les calculs", key=f"q_save_{_sel_r[0]}", type="primary", use_container_width=True):
+                        from datetime import datetime as _dt
+                        _rev = str((current_user or {}).get("username") or (current_user or {}).get("full_name") or "Admin")
+                        _cu = _sq.connect("data/bvmt.db", timeout=15)
+                        _cu.execute("DELETE FROM prices WHERE UPPER(ticker)=? AND date=?", (_sel_r[1].upper(), _sel_r[2]))
+                        _cu.execute("INSERT INTO prices (ticker, date, open, high, low, close, volume) VALUES (?, ?, ?, ?, ?, ?, 0)", (_sel_r[1].upper(), _sel_r[2], _exact_v, _exact_v, _exact_v, _exact_v))
+                        _cu.execute("UPDATE price_anomalies_quarantine SET candidate_close=?, pct_change=CASE WHEN prev_close>0 THEN ((?-prev_close)/prev_close)*100 ELSE 0 END, status='APPROVED', reviewed_by=?, reviewed_at=? WHERE id=?", (_exact_v, _exact_v, _rev, _dt.now().strftime("%Y-%m-%d %H:%M:%S"), _sel_r[0]))
+                        _cu.commit()
+                        _cu.close()
+                        st.cache_data.clear()
+                        st.success(f"Cours officiel {_exact_v:.3f} TND enregistré pour {_sel_r[1]} ({_sel_r[2]}).")
+                        st.rerun()
+        st.markdown("<style>[data-testid=\"stSidebar\"],[data-testid=\"collapsedControl\"]{display:none !important;}</style>", unsafe_allow_html=True)
+        return
+    reviewer = str((current_user or {}).get("username") or (current_user or {}).get("full_name") or "Admin")
+    for _, row in df_q.iterrows():
+        aid = int(row["id"])
+        with st.container(border=True):
+            c1, c2, c3 = st.columns([3, 1, 1])
+            c1.markdown(f"**{row['ticker']}** — Séance `{row['session_date']}` | Précédent (`{row['prev_date']}`) : **{row['prev_close']:.3f} TND** → Candidat : **{row['candidate_close']:.3f} TND** (**{row['pct_change']:+.2f} %**) • Source : `{row['source']}`")
+            if c2.button("✅ Approuver", key=f"q_app_{aid}", width="stretch"):
+                _bg_q.approve_anomaly("data/bvmt.db", aid, reviewer)
+                st.cache_data.clear()
+                st.rerun()
+            if c3.button("❌ Rejeter", key=f"q_rej_{aid}", width="stretch"):
+                _bg_q.reject_anomaly("data/bvmt.db", aid, reviewer)
+                st.cache_data.clear()
+                st.rerun()
+
 def render_embedded_backoffice(bo_tab, current_user):
+    st.markdown("<style>section[data-testid='stMain'],section[data-testid='stMain'] > div,[data-testid='stMainBlockContainer'],.block-container,.stMainBlockContainer{max-width:100% !important;width:100% !important;margin-left:0 !important;margin-right:0 !important;padding-left:1rem !important;padding-right:1rem !important;}</style>", unsafe_allow_html=True)
+    user = current_user or {}
+    if "Importation" in str(bo_tab) or "Quarantaine" in str(bo_tab):
+        render_quarantine_panel(user)
+        st.divider()
     import sqlite3
     user_role = str((current_user or {}).get("role", "")).lower()
     bo_user = current_user or {}
@@ -168,7 +213,7 @@ def render_embedded_backoffice(bo_tab, current_user):
 
 
     st.markdown("""
-    <div style="background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 100%);color:#ffffff;padding:14px 22px;border-radius:10px;margin-bottom:16px;box-shadow:0 3px 10px rgba(15,23,42,0.08);">
+    <div style="background:linear-gradient(135deg,#F8FAFC 0%,#E2E8F0 100%);color:#0F172A;border:1px solid #CBD5E1;border-left:5px solid #1E40AF;padding:14px 22px 14px 118px;border-radius:10px;margin-bottom:16px;box-shadow:0 3px 10px rgba(15,23,42,0.08);">
       <div style="font-size:18px;font-weight:800;letter-spacing:-0.01em;">🛡️ βTAQ.AI — Bourse, Technologie & Analyse Quantitative — Console d'Administration & Opérations</div>
       <div style="font-size:12.5px;opacity:0.88;margin-top:2px;">Environnement cloisonné • Gestion abonnés, validation paiements, support et données marché</div>
     </div>
@@ -297,7 +342,7 @@ def render_embedded_backoffice(bo_tab, current_user):
 
     elif bo_tab == "💳 Abonnements & Messagerie":
         st.subheader("💳 Validation des Paiements & Centre Support Messagerie")
-        _tab_pay, _tab_msg = st.tabs(["💳 Validation Paiements D17 / Virement", "📩 Messagerie & Support Abonnés"])
+        _tab_pay, _tab_msg, _tab_cpt = st.tabs(["💳 Validation Paiements D17 / Virement", "📩 Messagerie & Support Abonnés", "📒 Facturation QR, Pub & Comptabilité"])
         with _tab_pay:
             st.markdown("#### 🛡️ Espace Équipe : Validation des Paiements Clients")
             st.caption("Vérifiez la référence D17, Flouci, carte ou virement reçu puis validez en un clic pour activer automatiquement l'accès Pro du client.")
@@ -357,7 +402,7 @@ def render_embedded_backoffice(bo_tab, current_user):
                                 auth_manager.approve_payment(int(_sel_pid), user.get("username", "admin"))
                                 st.success(f"✅ Paiement #{_sel_pid} validé et compte client activé en Abonné Pro !")
                             else:
-                                _c_p = sqlite3.connect("data/bvmt.db")
+                                _c_p = sqlite3.connect("data/bvmt.db", timeout=15)
                                 _row_p = _c_p.execute("SELECT user_id, plan, amount FROM payments WHERE id=?", (int(_sel_pid),)).fetchone()
                                 if _row_p:
                                     _days = 365 if float(_row_p[2] or 0) >= 300 else 30
@@ -374,7 +419,7 @@ def render_embedded_backoffice(bo_tab, current_user):
                                 auth_manager.reject_payment(int(_sel_pid), user.get("username", "admin"))
                                 st.warning(f"Demande #{_sel_pid} rejetée.")
                             else:
-                                _c_p = sqlite3.connect("data/bvmt.db")
+                                _c_p = sqlite3.connect("data/bvmt.db", timeout=15)
                                 _c_p.execute("UPDATE payments SET status='rejected' WHERE id=?", (int(_sel_pid),))
                                 _c_p.commit()
                                 _c_p.close()
@@ -392,6 +437,9 @@ def render_embedded_backoffice(bo_tab, current_user):
             except Exception as _e_msg:
                 st.error("Erreur chargement messagerie : " + str(_e_msg))
 
+        with _tab_cpt:
+            import importlib, admin_accounting_ui; importlib.reload(admin_accounting_ui)
+            admin_accounting_ui.render_accounting_hub((current_user.get("username") if isinstance(current_user, dict) else str(current_user or "admin")), "data/bvmt.db")
     elif bo_tab == "📊 Suivi des Internautes":
         import importlib as _imp_va, visitor_analytics as _va_mod
         _imp_va.reload(_va_mod)
@@ -466,7 +514,7 @@ def render_embedded_backoffice(bo_tab, current_user):
         st.caption("Journal des exécutions planifiées (Lundi au Vendredi à 15h30) et manuelles.")
         try:
             import sqlite3, pandas as _pd_log
-            with sqlite3.connect("data/bvmt.db") as _c_log:
+            with sqlite3.connect("data/bvmt.db", timeout=15) as _c_log:
                 _df_logs = _pd_log.read_sql_query("SELECT * FROM sync_logs ORDER BY id DESC LIMIT 15", _c_log)
             if not _df_logs.empty:
                 st.dataframe(_df_logs, width='stretch', hide_index=True)
@@ -474,6 +522,9 @@ def render_embedded_backoffice(bo_tab, current_user):
                 st.info("Aucune exécution enregistrée dans le journal.")
         except Exception as _e_log:
             st.info(f"Journal en attente de première exécution ({_e_log}).")
+        st.divider()
+        import social_admin_ui as _sau, importlib as _imp_sau; _imp_sau.reload(_sau)
+        _sau.render_social_publisher_panel()
 
 
 
@@ -499,7 +550,7 @@ def render_embedded_backoffice(bo_tab, current_user):
                 if st.button("🔒 Lancer la Sauvegarde Base (PC + Cloud + USB)", type="primary", width='stretch'):
                     os.makedirs(r"C:\Users\DELL\Desktop\Sauvegardes_BVMT\DB_Backups", exist_ok=True)
                     dst_pc = rf"C:\Users\DELL\Desktop\Sauvegardes_BVMT\DB_Backups\bvmt_{ts}.db"
-                    src_conn = sqlite3.connect("data/bvmt.db")
+                    src_conn = sqlite3.connect("data/bvmt.db", timeout=15)
                     dst_conn = sqlite3.connect(dst_pc)
                     src_conn.backup(dst_conn)
                     dst_conn.close()
@@ -533,9 +584,9 @@ def render_embedded_backoffice(bo_tab, current_user):
                 if st.button("📦 Créer un Point de Restauration Complet", type="primary", width='stretch'):
                     target_dir = rf"C:\Users\DELL\Desktop\Sauvegardes_BVMT\BVMT_Propre_{ts}"
                     shutil.copytree(
-                        r"C:\Users\DELL\Desktop\bvmt_app\bvmt_app",
+                        os.path.dirname(os.path.abspath(__file__)),
                         target_dir,
-                        ignore=shutil.ignore_patterns("venv", "__pycache__", "*.pyc"),
+                        ignore=shutil.ignore_patterns("venv", ".git", "__pycache__", "*.pyc", "*.bak*"),
                         dirs_exist_ok=True
                     )
                     st.success(f"✅ Sauvegarde complète créée : {target_dir}")
@@ -547,7 +598,7 @@ def render_embedded_backoffice(bo_tab, current_user):
 
     elif bo_tab == "🛡️ Sécurité & Anti-Brute Force" and user_role == "admin":
         st.subheader("🛡️ Contrôle Anti-Brute Force & Journal d'Audit")
-        _c_sec = sqlite3.connect("data/bvmt.db")
+        _c_sec = sqlite3.connect("data/bvmt.db", timeout=15)
         _cur_sec = _c_sec.cursor()
         _cur_sec.execute("CREATE TABLE IF NOT EXISTS login_attempts (username TEXT PRIMARY KEY, fail_count INTEGER DEFAULT 0, locked_until REAL DEFAULT 0)")
         _locks = pd.read_sql("SELECT username AS Identifiant, fail_count AS Echecs, datetime(locked_until, 'unixepoch', 'localtime') AS Verrouille_Jusqua FROM login_attempts WHERE fail_count > 0", _c_sec)
@@ -572,3 +623,5 @@ def render_embedded_backoffice(bo_tab, current_user):
 
 if __name__ == "__main__":
     render_embedded_backoffice(bo_tab, st.session_state.get("bo_user", {}))
+
+

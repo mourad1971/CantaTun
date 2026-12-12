@@ -1,4 +1,4 @@
-﻿import time as _am_time
+import time as _am_time
 _FAILED_LOGINS = {}
 
 def _check_rate_limit(ident):
@@ -43,7 +43,19 @@ def verify_password(password: str, stored: str) -> bool:
         return False
 
 def init_auth_db(db_path: str = "data/bvmt.db"):
-    conn = sqlite3.connect(db_path)
+    import os, shutil
+    os.makedirs(os.path.dirname(db_path) or ".", exist_ok=True)
+    try:
+        conn = sqlite3.connect(db_path)
+        conn.execute("PRAGMA integrity_check").fetchone()
+    except sqlite3.DatabaseError:
+        try:
+            conn.close()
+        except Exception:
+            pass
+        if os.path.exists(db_path):
+            shutil.move(db_path, db_path + ".corrupt")
+        conn = sqlite3.connect(db_path)
     cur = conn.cursor()
     cur.execute("""
         CREATE TABLE IF NOT EXISTS users (
@@ -92,8 +104,18 @@ def authenticate_user(username: str, password: str, db_path: str = "data/bvmt.db
         conn.close()
         return None
 
+    _tel_q = "".join(c for c in uname if c.isdigit())
+    if _tel_q.startswith("00216") and len(_tel_q) == 13: _tel_q = _tel_q[5:]
+    elif _tel_q.startswith("216") and len(_tel_q) == 11: _tel_q = _tel_q[3:]
+    _tel_sql = "REPLACE(REPLACE(REPLACE(REPLACE(COALESCE(phone, ''), ' ', ''), '+216', ''), '00216', ''), '-', '')"
     cur.execute("SELECT id, username, full_name, role, password_hash, is_active FROM users WHERE LOWER(username) = ? OR LOWER(COALESCE(email, '')) = ?", (uname, uname))
     row = cur.fetchone()
+    if not row and len(_tel_q) >= 8:
+        for _r in cur.execute("SELECT id, username, full_name, role, password_hash, is_active, COALESCE(phone, '') FROM users WHERE COALESCE(phone, '') <> ''"):
+            _p_dig = "".join(c for c in str(_r[6]) if c.isdigit())
+            if len(_p_dig) >= 8 and _p_dig[-8:] == _tel_q[-8:]:
+                row = _r[:6]
+                break
     if row:
         uid, u_name, f_name, u_role, p_hash, is_act = row
         if is_act == 1 and verify_password(password, p_hash):
@@ -185,7 +207,20 @@ def submit_payment_request(user_id: int, username: str, plan: str, amount_tnd: f
     )
     conn.commit()
     conn.close()
-    return True, "Votre demande de paiement a été enregistrée. Elle sera activée après vérification."
+    try:
+        import company_accounting as _ca
+        _ca.sync_actor_matricules(db_path)
+        _c = sqlite3.connect(db_path)
+        _u = _c.execute("SELECT full_name, tax_id, address, matricule_code, company_name FROM users WHERE id=?", (user_id,)).fetchone()
+        _c.close()
+        _cname = (_u[4] or _u[0] or username) if _u else username
+        _tax = (_u[1] or "") if _u else ""
+        _addr = (_u[2] or "") if _u else ""
+        _ccode = (_u[3] or f"CLI-{user_id:04d}") if _u else f"CLI-{user_id:04d}"
+        _ca.issue_billing_document("PRF", "B2B" if _tax else "B2C", _ccode, _cname, "ABONNEMENT", f"{plan} ({reference.strip()})", float(amount_tnd), "SYS-0000", _ccode, user_id, _tax, _addr, payment_method=method, db_path=db_path)
+    except Exception:
+        pass
+    return True, "Votre demande de paiement a été enregistrée et une facture Proforma signée a été générée."
 
 def list_payments(username: str = None, db_path: str = "data/bvmt.db") -> pd.DataFrame:
     init_billing_db(db_path)
@@ -203,21 +238,124 @@ def list_payments(username: str = None, db_path: str = "data/bvmt.db") -> pd.Dat
     conn.close()
     return df
 
+def ensure_pass_columns(db_path: str = "data/bvmt.db"):
+    conn = sqlite3.connect(db_path)
+    cols = [r[1] for r in conn.execute("PRAGMA table_info(users)").fetchall()]
+    if "pass_quota" not in cols:
+        conn.execute("ALTER TABLE users ADD COLUMN pass_quota INTEGER DEFAULT -1")
+    if "last_pass_amount" not in cols:
+        conn.execute("ALTER TABLE users ADD COLUMN last_pass_amount REAL DEFAULT 0.0")
+    conn.commit()
+    conn.close()
+
+def consume_pass_quota(user_id: int, db_path: str = "data/bvmt.db") -> tuple:
+    ensure_pass_columns(db_path)
+    conn = sqlite3.connect(db_path)
+    row = conn.execute("SELECT role, subscription_end, pass_quota FROM users WHERE id=?", (int(user_id),)).fetchone()
+    if not row:
+        conn.close()
+        return False, "Utilisateur introuvable."
+    q = row[2] if row[2] is not None else -1
+    if q == -1:
+        conn.close()
+        return True, "Illimité"
+    if q <= 0:
+        conn.execute("UPDATE users SET role='free', pass_quota=0 WHERE id=?", (int(user_id),))
+        conn.commit()
+        conn.close()
+        return False, "Quota de simulations de votre Pass épuisé. Passez au palier supérieur ou à l'abonnement Pro !"
+    conn.execute("UPDATE users SET pass_quota=? WHERE id=?", (q - 1, int(user_id)))
+    conn.commit()
+    conn.close()
+    return True, f"{q - 1} simulation(s) restante(s) sur votre Pass"
+
 def approve_payment(payment_id: int, validator_name: str, db_path: str = "data/bvmt.db"):
     from datetime import timedelta
     init_billing_db(db_path)
     conn = sqlite3.connect(db_path)
     cur = conn.cursor()
-    cur.execute("SELECT user_id, plan, status FROM payments WHERE id = ?", (payment_id,))
+    cur.execute("SELECT user_id, plan, status, reference, amount_tnd, method FROM payments WHERE id = ?", (payment_id,))
     row = cur.fetchone()
     if row and row[2] == "pending":
-        uid, plan, _ = row
-        days = 365 if "Annuel" in plan else (90 if ("Trimestriel" in plan or "Institutionnel" in plan) else 30)
-        exp_date = (datetime.now() + timedelta(days=days)).strftime("%Y-%m-%d")
+        uid, plan, _, ref, amt_tnd, pay_meth = row
+        ref_str = str(ref or "")
+        ensure_pass_columns(db_path)
+        is_pass = "Pass " in plan
+        p_quota = 10 if "Pass Flash" in plan else (35 if "Pass Semaine" in plan else (80 if "Pass Mois" in plan else -1))
+        days = 2 if "Pass Flash" in plan else (7 if "Pass Semaine" in plan else (365 if "Annuel" in plan else (90 if ("Trimestriel" in plan or "Institutionnel" in plan) else 30)))
+        base_dt = datetime.now()
+        if "[RENOUVELLEMENT]" in ref_str or "[MIGRATION]" in ref_str:
+            cur.execute("SELECT subscription_end FROM users WHERE id = ?", (uid,))
+            u_row = cur.fetchone()
+            if u_row and u_row[0]:
+                try:
+                    cur_exp = datetime.strptime(str(u_row[0])[:10], "%Y-%m-%d")
+                    if cur_exp > base_dt:
+                        base_dt = cur_exp
+                except Exception:
+                    pass
+        exp_date = (base_dt + timedelta(days=days)).strftime("%Y-%m-%d")
         cur.execute("UPDATE payments SET status = 'approved', validated_by = ? WHERE id = ?", (validator_name, payment_id))
-        cur.execute("UPDATE users SET role = 'pro', subscription_end = ? WHERE id = ?", (exp_date, uid))
+        if is_pass:
+            cur.execute("UPDATE users SET role = 'pro', subscription_end = ?, pass_quota = ?, last_pass_amount = ? WHERE id = ?", (exp_date, p_quota, float(amt_tnd), uid))
+        else:
+            cur.execute("UPDATE users SET role = 'pro', subscription_end = ?, pass_quota = -1, last_pass_amount = 0.0 WHERE id = ?", (exp_date, uid))
         conn.commit()
+        try:
+            import company_accounting as _ca
+            _ca.sync_actor_matricules(db_path)
+            _u = conn.execute("SELECT username, full_name, tax_id, address, matricule_code, company_name FROM users WHERE id=?", (uid,)).fetchone()
+            _cname = (_u[5] or _u[1] or _u[0]) if _u else f"User#{uid}"
+            _tax, _addr = ((_u[2] or ""), (_u[3] or "")) if _u else ("", "")
+            _ccode = (_u[4] or f"CLI-{uid:04d}") if _u else f"CLI-{uid:04d}"
+            _seg = "B2C" if "Pass " in plan else ("B2B" if str(_tax).strip() else "B2C")
+            if _seg == "B2C":
+                _tck = _ca.issue_billing_document("TCK", "B2C", _ccode, _cname, "ABONNEMENT", f"{plan} ({ref})", float(amt_tnd or 0), validator_name, _ccode, uid, "", _addr, payment_method=str(pay_meth or ""), db_path=db_path)
+                _ca.issue_billing_document("FAC", "B2C", _ccode, _cname, "ABONNEMENT_FACTURE_B2C", f"{plan} ({ref})", float(amt_tnd or 0), validator_name, _ccode, uid, "", _addr, payment_method="", linked_doc_code=_tck["doc_code"], db_path=db_path)
+                _dispatch_ticket_email(uid, _tck["doc_code"], plan, float(amt_tnd or 0), _ca.render_signed_document_html(_tck["doc_code"], db_path), db_path)
+            else:
+                _bfac = _ca.issue_billing_document("FAC", "B2B", _ccode, _cname, "ABONNEMENT", f"{plan} ({ref})", float(amt_tnd or 0), validator_name, _ccode, uid, _tax, _addr, payment_method=str(pay_meth or ""), db_path=db_path)
+                _dispatch_ticket_email(uid, _bfac["doc_code"], plan, float(amt_tnd or 0), _ca.render_signed_document_html(_bfac["doc_code"], db_path), db_path)
+        except Exception:
+            pass
     conn.close()
+
+def _dispatch_ticket_email(user_id: int, doc_code: str, plan: str, amt_tnd: float, html_body: str, db_path: str = "data/bvmt.db"):
+    try:
+        import os, smtplib, tomllib
+        from email.message import EmailMessage
+        cfg = {}
+        if os.path.exists(".streamlit/secrets.toml"):
+            with open(".streamlit/secrets.toml", "rb") as sf:
+                cfg = tomllib.load(sf)
+        host = os.environ.get("SMTP_HOST") or cfg.get("SMTP_HOST", "")
+        port = int(os.environ.get("SMTP_PORT") or cfg.get("SMTP_PORT", 587))
+        suser = os.environ.get("SMTP_USER") or cfg.get("SMTP_USER", "")
+        spass = os.environ.get("SMTP_PASS") or cfg.get("SMTP_PASS", "")
+        adm_mail = os.environ.get("ADMIN_SALES_EMAIL") or cfg.get("ADMIN_SALES_EMAIL", "")
+        if not (host and suser and spass):
+            return False
+        c = sqlite3.connect(db_path)
+        row = c.execute("SELECT email, username FROM users WHERE id=?", (int(user_id),)).fetchone()
+        c.close()
+        to_mail = (row[0] or "").strip() if row else ""
+        if not to_mail and not adm_mail:
+            return False
+        msg = EmailMessage()
+        msg["Subject"] = f"Votre justificatif officiel βTAQ.AI — {doc_code} ({amt_tnd:.3f} TND)"
+        msg["From"] = suser
+        msg["To"] = to_mail or adm_mail
+        if to_mail and adm_mail and adm_mail != to_mail:
+            msg["Bcc"] = adm_mail
+        msg.set_content(f"Bonjour {row[1] if row else ''},\n\nVotre règlement pour {plan} ({amt_tnd:.3f} TND) est validé.\nVotre justificatif signé QR Code ({doc_code}) est joint à ce message.\n\nÉquipe βTAQ.AI")
+        msg.add_attachment(html_body.encode("utf-8"), maintype="text", subtype="html", filename=f"{doc_code}_SIGNE_QR.html")
+        with smtplib.SMTP(host, port, timeout=8) as srv:
+            srv.starttls()
+            srv.login(suser, spass)
+            srv.send_message(msg)
+        return True
+    except Exception:
+        return False
 
 def reject_payment(payment_id: int, validator_name: str, db_path: str = "data/bvmt.db"):
     init_billing_db(db_path)

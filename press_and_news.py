@@ -159,7 +159,8 @@ def render_press_and_news_page(db_path: str, is_admin: bool = False):
                     else:
                         st.warning("Veuillez saisir le titre et le résumé.")
 
-    tab_recent, tab_archive = st.tabs(["📰 Fil d'Actualités Récentes", "🗄️ Archives & Historique Complet"])
+    _opts_press_and_news_py = ["📰 Fil d'Actualités Récentes", "🗄️ Archives & Historique Complet"]
+    _sel_press_and_news_py = st.selectbox("Rubrique Presse", _opts_press_and_news_py, key="mob_press_and_news_py")
 
     def _render_list(rows, tag):
         if not rows:
@@ -179,7 +180,7 @@ def render_press_and_news_page(db_path: str, is_admin: bool = False):
                 st.markdown(res)
 
     conn_r = sqlite3.connect(db_path, timeout=20.0)
-    with tab_recent:
+    if _opts_press_and_news_py.index(_sel_press_and_news_py) == 0:
         f1, f2 = st.columns([0.62, 0.38])
         kw = f1.text_input("🔍 Rechercher (valeur, secteur, mot-clé...)", key="ed_kw_rec")
         rub_f = f2.selectbox("Filtrer par rubrique", ["Toutes"] + [r for r in conn_r.execute("SELECT DISTINCT rubrique FROM editorial_news").fetchall() if r], key="ed_rub_rec")
@@ -196,7 +197,7 @@ def render_press_and_news_page(db_path: str, is_admin: bool = False):
         sql += " ORDER BY id DESC LIMIT 20"
         _render_list(conn_r.execute(sql, prm).fetchall(), "rec")
 
-    with tab_archive:
+    if _opts_press_and_news_py.index(_sel_press_and_news_py) == 1:
         a1, a2, a3 = st.columns([0.28, 0.36, 0.36])
         yrs = [r for r in conn_r.execute("SELECT DISTINCT substr(created_at, 1, 4) FROM editorial_news ORDER BY 1 DESC").fetchall() if r]
         sel_y = a1.selectbox("Année", ["Toutes"] + yrs, key="ed_arch_y")

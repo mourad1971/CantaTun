@@ -1,10 +1,13 @@
-﻿import base64, os, shutil, sqlite3, requests
+import base64, os, shutil, sqlite3, requests
 from datetime import datetime
 
 BASE_DIR = r"C:\Users\DELL\Desktop\CantaTun"
-TOKEN_FILE = os.path.join(BASE_DIR, ".github_token")
-with open(TOKEN_FILE, "r", encoding="utf-8") as f:
-    TOKEN = f.read().strip()
+TOKEN_FILE = os.environ.get("BTAQ_GH_TOKEN", "")
+if not TOKEN_FILE and os.path.exists(".streamlit/secrets.toml"):
+    import tomllib
+    with open(".streamlit/secrets.toml", "rb") as _sf:
+        TOKEN_FILE = tomllib.load(_sf).get("GH_TOKEN", "")
+TOKEN = TOKEN_FILE.strip()
 
 REPO = "mourad1971/CantaTun"
 HEADERS = {
@@ -66,6 +69,8 @@ if __name__ == "__main__":
         (os.path.join(BASE_DIR, "account_subscription_admin.py"), "account_subscription_admin.py"),
         (os.path.join(BASE_DIR, "landing_page.py"), "landing_page.py"),
         (os.path.join(BASE_DIR, "bvmt_market_card.py"), "bvmt_market_card.py"),
+        (os.path.join(BASE_DIR, "alert_dispatcher.py"), "alert_dispatcher.py"),
+    (os.path.join(BASE_DIR, "admin_accounting_ui.py"), "admin_accounting_ui.py"),
         (os.path.join(BASE_DIR, "admin_backoffice.py"), "admin_backoffice.py"),
         (os.path.join(BASE_DIR, "cfa_library.py",
     "institutional_org.py"), "cfa_library.py",
@@ -86,6 +91,10 @@ if __name__ == "__main__":
 
 
 push_file("bvmt_guardrails.py", "bvmt_guardrails.py")
+for _f in ["bvmt_ost_adjuster.py", "device_guard.py", "virtual_portfolio.py", "real_portfolio.py", "opcvm_ui.py", "opcvm_sync.py", "bvmt_eod_updater.py", "risque_bvmt.py", "optimisation.py", "qaoa_selection.py", "selection_exacte.py", "sector_analytics.py", "ucits_markowitz_optimizer.py"]:
+    push_file(os.path.join(BASE_DIR, _f), _f)
+push_file(os.path.join(BASE_DIR, "static", "robots.txt"), "static/robots.txt")
+push_file(os.path.join(BASE_DIR, "static", "sitemap.xml"), "static/sitemap.xml")
 push_file("bvmt_labels.py", "bvmt_labels.py")
 push_file("ucits_markowitz_optimizer.py", "ucits_markowitz_optimizer.py")
 push_file("analytics.py", "analytics.py")

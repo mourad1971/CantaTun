@@ -4,49 +4,47 @@ import streamlit as st
 
 
 def render_public_vitrine():
-    # === 1. BLOC HERO INSTITUTIONNEL ===
+    # === 1. BLOC HERO INSTITUTIONNEL (2 PANNEAUX) ===
+    st.markdown('<div id="sec-hero" style="scroll-margin-top:64px;"></div>', unsafe_allow_html=True)
+    _mb = {"BCT_RATE": ("7,00 %", "Maintenu (Conseil BCT)"), "TN_INFL": ("5,6 %", "Glissement annuel (IPC)"), "TN_PIB": ("+1,9 % | 88 j", "23,2 Mds TND devises"), "EUR_TND": ("3,38 TND", "Cours moyen BCT"), "TN_TMM": ("7,99 %", "Réf. Marché Monétaire"), "TN_BUDGET": ("78,2 Mrd TND", "Loi de Finances • Min. Fin."), "USD_TND": ("3,12 TND", "Cours moyen BCT")}
+    try:
+        _cm = sqlite3.connect("data/bvmt.db")
+        for _rc, _rv, _rn in _cm.execute("SELECT code, valeur, note FROM macro_benchmarks").fetchall():
+            _mb[str(_rc)] = (str(_rv), str(_rn or ""))
+        _cm.close()
+    except Exception:
+        pass
     st.markdown(
-        '<div style="background:linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); color:#ffffff; '
-        'padding:26px 28px; border-radius:14px; margin-bottom:14px; box-sizing:border-box; width:100%; '
-        'box-shadow:0 6px 18px rgba(15,23,42,0.12);">'
-        '<div style="display:inline-block; background:#1d4ed8; color:#ffffff; font-size:11px; '
-        'font-weight:700; letter-spacing:0.6px; padding:4px 12px; border-radius:20px; margin-bottom:10px;">'
-        '<div style="display:flex; align-items:center; gap:14px; margin-bottom:6px;"><svg width="46" height="46" viewBox="0 0 64 64" xmlns="http://w3.org"><rect width="64" height="64" rx="14" fill="#0B192C" stroke="#D4AF37" stroke-width="2.5"/><text x="11" y="47" font-family="Georgia, serif" font-size="44" font-weight="bold" fill="#D4AF37">&#946;</text><line x1="39" y1="15" x2="39" y2="31" stroke="#10B981" stroke-width="2"/><rect x="36.5" y="19" width="5" height="8" fill="#10B981" rx="1"/><line x1="47" y1="21" x2="47" y2="43" stroke="#D4AF37" stroke-width="2"/><rect x="44.5" y="26" width="5" height="11" fill="#D4AF37" rx="1"/></svg><div><div style="font-size:28px; font-weight:900; letter-spacing:0.8px; line-height:1.1;"><span style="color:#D4AF37;">&#946;</span><span style="color:#FFFFFF;">TAQ</span><span style="color:#10B981;">.AI</span></div><div style="font-size:12.5px; font-weight:600; color:#CBD5E1; letter-spacing:0.4px;">Bourse, Technologie &amp; Analyse Quantitative &bull; Tunisie &bull; MENA &bull; Afrique</div></div></div><div style="display:inline-block; background:rgba(212,175,55,0.18); border:1px solid #D4AF37; color:#FDE68A; font-size:11px; font-weight:700; letter-spacing:0.6px; padding:4px 12px; border-radius:20px; margin:8px 0 10px 0;">PLACE FINANCI&Egrave;RE DE TUNIS (BVMT) &bull; OPCVM &bull; MENA &amp; AFRIQUE</div>'
-        '<p style="color:#e2e8f0 !important; -webkit-text-fill-color:#e2e8f0 !important; font-size:14px; '
-        'margin:0 0 16px 0; line-height:1.55;">'
-        'Terminal complet d\'aide à la décision dédié aux investisseurs tunisiens : '
-        '<strong>IA Prévisionnelle calibrée BVMT &amp; backtestée</strong>, optimisation sous contraintes '
-        '<strong>UCITS (5/10/40)</strong>, simulation fiscale réelle <strong>CTO / CEA</strong> et '
-        '<strong>Académie Finance CFA</strong>.</p>'
-        '<div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:10px; width:100%; box-sizing:border-box;">'
-        '<div style="background:rgba(255,255,255,0.14); border:1px solid rgba(255,255,255,0.28); border-radius:8px; padding:10px 14px;">'
-        '<div style="font-size:14.5px; font-weight:800; color:#1e3a8a !important; -webkit-text-fill-color:#1e3a8a !important;">100 % BVMT</div>'
-        '<div style="font-size:11.5px; color:#475569 !important; -webkit-text-fill-color:#475569 !important;">Actions, Indices &amp; OPCVM Tunisiens</div></div>'
-        '<div style="background:rgba(255,255,255,0.14); border:1px solid rgba(255,255,255,0.28); border-radius:8px; padding:10px 14px;">'
-        '<div style="font-size:14.5px; font-weight:800; color:#059669 !important; -webkit-text-fill-color:#059669 !important;">17 Secteurs</div>'
-        '<div style="font-size:11.5px; color:#475569 !important; -webkit-text-fill-color:#475569 !important;">Rotation &amp; Force Relative</div></div>'
-        '<div style="background:rgba(255,255,255,0.14); border:1px solid rgba(255,255,255,0.28); border-radius:8px; padding:10px 14px;">'
-        '<div style="font-size:14.5px; font-weight:800; color:#1e3a8a !important; -webkit-text-fill-color:#1e3a8a !important;">CTO &amp; CEA</div>'
-        '<div style="font-size:11.5px; color:#475569 !important; -webkit-text-fill-color:#475569 !important;">Fiscalité &amp; frais (0,80 %) intégrés</div></div>'
-        '<div style="background:rgba(255,255,255,0.14); border:1px solid rgba(255,255,255,0.28); border-radius:8px; padding:10px 14px;">'
-        '<div style="font-size:14.5px; font-weight:800; color:#d97706 !important; -webkit-text-fill-color:#d97706 !important;">IA Backtestée</div>'
-        '<div style="font-size:11.5px; color:#475569 !important; -webkit-text-fill-color:#475569 !important;">1 500 trajectoires calibrées BVMT</div></div>'
-        '</div></div>',
+        '<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(360px, 1fr)); gap:16px; width:100%; margin-bottom:16px; box-sizing:border-box;">'
+        '<div style="background:linear-gradient(135deg, #F8FAFC 0%, #E2E8F0 100%); color:#0F172A; border:1px solid #CBD5E1; border-left:5px solid #1E40AF; padding:22px 24px; border-radius:14px; box-sizing:border-box; box-shadow:0 4px 14px rgba(15,23,42,0.06);">'
+        '<div style="display:flex; align-items:center; gap:12px; margin-bottom:8px;"><svg width="42" height="42" viewBox="0 0 64 64" xmlns="http://w3.org"><rect width="64" height="64" rx="14" fill="#0B192C" stroke="#D4AF37" stroke-width="2.5"/><text x="11" y="47" font-family="Georgia, serif" font-weight="bold" fill="#D4AF37">&#946;</text><line x1="39" y1="15" x2="39" y2="31" stroke="#10B981" stroke-width="2"/><rect x="36.5" y="19" width="5" height="8" fill="#10B981" rx="1"/><line x1="47" y1="21" x2="47" y2="43" stroke="#D4AF37" stroke-width="2"/><rect x="44.5" y="26" width="5" height="11" fill="#D4AF37" rx="1"/></svg><div><div style="font-size:24px; font-weight:900; letter-spacing:0.6px; line-height:1.1;"><span style="color:#B45309;">&#946;</span><span style="color:#0F172A;">TAQ</span><span style="color:#059669;">.AI</span></div><div style="font-size:12px; font-weight:600; color:#475569;">Bourse, Technologie &amp; Analyse Quantitative &bull; Tunisie &bull; MENA &bull; Afrique</div></div></div>'
+        '<div style="display:inline-block; background:#EFF6FF; border:1px solid #93C5FD; color:#1E40AF; font-size:10.5px; font-weight:800; letter-spacing:0.5px; padding:4px 11px; border-radius:20px; margin:4px 0 10px 0;">PLACE FINANCI&Egrave;RE DE TUNIS (BVMT) &bull; OPCVM &bull; MENA &amp; AFRIQUE</div>'
+        '<p style="color:#334155 !important; -webkit-text-fill-color:#334155 !important; font-size:13.5px; margin:0 0 14px 0; line-height:1.5;">Terminal complet d\'aide &agrave; la d&eacute;cision d&eacute;di&eacute; aux investisseurs tunisiens : <strong>IA Pr&eacute;visionnelle calibr&eacute;e BVMT &amp; backtest&eacute;e</strong>, optimisation sous contraintes <strong>UCITS (5/10/40)</strong>, simulation fiscale r&eacute;elle <strong>CTO / CEA</strong> et <strong>Acad&eacute;mie Finance CFA</strong>.</p>'
+        '<div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:9px; width:100%;">'
+        '<div style="background:#FFFFFF; border:1px solid #CBD5E1; border-radius:8px; padding:9px 12px;"><div style="font-size:13.5px; font-weight:800; color:#1E3A8A;">100 % BVMT</div><div style="font-size:11px; color:#475569;">Actions, Indices &amp; OPCVM Tunisiens</div></div>'
+        '<div style="background:#FFFFFF; border:1px solid #CBD5E1; border-radius:8px; padding:9px 12px;"><div style="font-size:13.5px; font-weight:800; color:#059669;">17 Secteurs</div><div style="font-size:11px; color:#475569;">Rotation &amp; Force Relative</div></div>'
+        '<div style="background:#FFFFFF; border:1px solid #CBD5E1; border-radius:8px; padding:9px 12px;"><div style="font-size:13.5px; font-weight:800; color:#1E3A8A;">CTO &amp; CEA</div><div style="font-size:11px; color:#475569;">Fiscalit&eacute; &amp; frais (0,80 %) int&eacute;gr&eacute;s</div></div>'
+        '<div style="background:#FFFFFF; border:1px solid #CBD5E1; border-radius:8px; padding:9px 12px;"><div style="font-size:13.5px; font-weight:800; color:#B45309;">IA Backtest&eacute;e</div><div style="font-size:11px; color:#475569;">1 500 trajectoires calibr&eacute;es BVMT</div></div>'
+        '</div></div>'
+        '<div style="background:linear-gradient(135deg, #F8FAFC 0%, #E2E8F0 100%); color:#0F172A; border:1px solid #CBD5E1; border-left:5px solid #059669; padding:22px 24px; border-radius:14px; box-sizing:border-box; box-shadow:0 4px 14px rgba(15,23,42,0.06);">'
+        '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">'
+        '<div style="font-size:19px; font-weight:900; color:#0F172A;">&#127481;&#127475; Tunisie &Eacute;conomique en Chiffres</div>'
+        '<span style="background:#ECFDF5; border:1px solid #6EE7B7; color:#065F46; font-size:10.5px; font-weight:800; padding:3px 10px; border-radius:999px;">REP&Egrave;RES MACRO &bull; BCT / INS / MF</span>'
+        '</div>'
+        '<p style="color:#334155 !important; -webkit-text-fill-color:#334155 !important; font-size:13px; margin:0 0 13px 0; line-height:1.45;">Indicateurs cl&eacute;s de conjoncture mon&eacute;taire, budg&eacute;taire et externe orientant l\'allocation d\'actifs et les rendements obligataires en Tunisie :</p>'
+        '<div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:9px; width:100%;">'
+        f'<div style="background:#FFFFFF; border:1px solid #CBD5E1; border-radius:8px; padding:9px 12px;"><div style="font-size:11px; font-weight:700; color:#64748B; text-transform:uppercase;">TMM (March&eacute; Mon&eacute;taire)</div><div style="font-size:16px; font-weight:900; color:#1E40AF;">{_mb["TN_TMM"][0]} <span style="font-size:11px; font-weight:600; color:#475569;">({_mb["TN_TMM"][1]})</span></div></div>'
+        f'<div style="background:#FFFFFF; border:1px solid #CBD5E1; border-radius:8px; padding:9px 12px;"><div style="font-size:11px; font-weight:700; color:#64748B; text-transform:uppercase;">Taux Directeur BCT</div><div style="font-size:16px; font-weight:900; color:#0F172A;">{_mb["BCT_RATE"][0]} <span style="font-size:11px; font-weight:600; color:#475569;">({_mb["BCT_RATE"][1]})</span></div></div>'
+        f'<div style="background:#FFFFFF; border:1px solid #CBD5E1; border-radius:8px; padding:9px 12px;"><div style="font-size:11px; font-weight:700; color:#64748B; text-transform:uppercase;">Inflation (Glissement Annuel)</div><div style="font-size:16px; font-weight:900; color:#B45309;">{_mb["TN_INFL"][0]} <span style="font-size:11px; font-weight:600; color:#475569;">({_mb["TN_INFL"][1]})</span></div></div>'
+        f'<div style="background:#FFFFFF; border:1px solid #CBD5E1; border-radius:8px; padding:9px 12px;"><div style="font-size:11px; font-weight:700; color:#64748B; text-transform:uppercase;">Croissance PIB &amp; R&eacute;serves</div><div style="font-size:15px; font-weight:900; color:#059669;">{_mb["TN_PIB"][0]} <span style="font-size:11px; font-weight:600; color:#475569;">({_mb["TN_PIB"][1]})</span></div></div>'
+        f'<div style="background:#FFFFFF; border:1px solid #CBD5E1; border-radius:8px; padding:9px 12px;"><div style="font-size:11px; font-weight:700; color:#64748B; text-transform:uppercase;">Budget de l\'&Eacute;tat (LF 2026)</div><div style="font-size:16px; font-weight:900; color:#1E3A8A;">{_mb["TN_BUDGET"][0]} <span style="font-size:11px; font-weight:600; color:#475569;">({_mb["TN_BUDGET"][1]})</span></div></div>'
+        f'<div style="background:#FFFFFF; border:1px solid #CBD5E1; border-radius:8px; padding:9px 12px;"><div style="font-size:11px; font-weight:700; color:#64748B; text-transform:uppercase;">Parit&eacute;s de R&eacute;f&eacute;rence BCT</div><div style="font-size:14.5px; font-weight:900; color:#0F172A;">{_mb["EUR_TND"][0]} <span style="color:#94A3B8;">|</span> {_mb["USD_TND"][0]}</div></div>'
+        '</div></div></div>',
         unsafe_allow_html=True
     )
 
-    cta1, cta2, _ = st.columns([1.4, 1.4, 2.2])
-    if cta1.button("✨ Créer un compte gratuit (Free)", type="primary", width='stretch'):
-        st.session_state["public_view"] = "register"
-        st.rerun()
-    if cta2.button("🔑 Accéder à mon espace", width='stretch'):
-        st.session_state["public_view"] = "login"
-        st.rerun()
-
-    st.markdown("<div style='height:8px;'></div>", unsafe_allow_html=True)
-
     # === 2. ARCHITECTURE & PILIERS DE VALEUR (GRILLE 2x2 UNIFIEE) ===
-    st.markdown("<div style='font-size:18.5px; font-weight:800; color:#1e3a8a; background-color:#f8fafc; border-left:4px solid #1e3a8a; padding:6px 12px; border-radius:0 6px 6px 0; line-height:1.3; margin-top:14px; margin-bottom:4px;'>💎 Architecture Analytique &amp; Piliers de Valeur</div>", unsafe_allow_html=True)
+    st.markdown("<div id='sec-piliers' style='scroll-margin-top:64px; font-size:18.5px; font-weight:800; color:#1e3a8a; background-color:#f8fafc; border-left:4px solid #1e3a8a; padding:6px 12px; border-radius:0 6px 6px 0; line-height:1.3; margin-top:14px; margin-bottom:4px;'>💎 Architecture Analytique &amp; Piliers de Valeur</div>", unsafe_allow_html=True)
     st.caption("Une ingénierie financière conçue sur mesure pour la micro-structure, la liquidité et la fiscalité de la Bourse de Tunis.")
 
     c1, c2 = st.columns(2)
@@ -78,6 +76,7 @@ def render_public_vitrine():
         )
 
     # === 3. APERCU EN DIRECT DU PALMARES IA BVMT ===
+    st.markdown('<div id=\"sec-palmares\" style=\"scroll-margin-top:64px;\"></div>', unsafe_allow_html=True)
     try:
         import ai_engine
         conn_v = sqlite3.connect("data/bvmt.db")
@@ -91,9 +90,10 @@ def render_public_vitrine():
     except Exception:
         pass
 
-    st.markdown("---")
+    st.markdown("<hr style='margin:6px 0; border:none; border-top:1px solid #E2E8F0;'>", unsafe_allow_html=True)
 
     # === 4. BAROMETRE DES OPCVM ===
+    st.markdown('<div id=\"sec-opcvm\" style=\"scroll-margin-top:64px;\"></div>', unsafe_allow_html=True)
     try:
         co = sqlite3.connect("data/bvmt.db")
         opcvm_rows = co.execute("SELECT name, perf_1y, perf_3y FROM opcvm WHERE date = (SELECT MAX(date) FROM opcvm) AND perf_1y IS NOT NULL ORDER BY perf_1y DESC LIMIT 4").fetchall()
@@ -115,10 +115,10 @@ def render_public_vitrine():
                 f'</div></div>',
                 unsafe_allow_html=True
             )
-        st.markdown("---")
+        st.markdown("<hr style='margin:6px 0; border:none; border-top:1px solid #E2E8F0;'>", unsafe_allow_html=True)
 
     # === 5. A LA UNE ("LIRE PLUS ->") ===
-    st.markdown("<div style='font-size:18.5px; font-weight:800; color:#1e3a8a; background-color:#f8fafc; border-left:4px solid #1e3a8a; padding:6px 12px; border-radius:0 6px 6px 0; line-height:1.3; margin-top:14px; margin-bottom:4px;'>📰 À la Une — Point de Presse, Lois &amp; Analyse Macro-Économique</div>", unsafe_allow_html=True)
+    st.markdown("<div id='sec-alaune' style='scroll-margin-top:64px; font-size:18.5px; font-weight:800; color:#1e3a8a; background-color:#f8fafc; border-left:4px solid #1e3a8a; padding:6px 12px; border-radius:0 6px 6px 0; line-height:1.3; margin-top:14px; margin-bottom:4px;'>📰 À la Une — Point de Presse, Lois &amp; Analyse Macro-Économique</div>", unsafe_allow_html=True)
     st.caption("Dernières analyses économiques, veille réglementaire et conjoncture financière. Cliquez sur « Lire plus » pour créer un accès gratuit.")
     try:
         import press_and_news
@@ -144,28 +144,27 @@ def render_public_vitrine():
     except Exception:
         pass
 
-    st.markdown("---")
+    st.markdown("<hr style='margin:6px 0; border:none; border-top:1px solid #E2E8F0;'>", unsafe_allow_html=True)
 
-    # === 6. FORMULES D'ACCES (5 OFFRES ALIGNEES) ===
-    st.markdown("<div style='font-size:18.5px; font-weight:800; color:#1e3a8a; background-color:#f8fafc; border-left:4px solid #1e3a8a; padding:6px 12px; border-radius:0 6px 6px 0; line-height:1.3; margin-top:14px; margin-bottom:8px;'>💳 Formules d'Accès</div>", unsafe_allow_html=True)
-    cols = st.columns(5)
+    # === 6. FORMULES D'ACCES (6 OFFRES AVEC PASS PRO 48H/7J/30J) ===
+    st.markdown("<div id='sec-offres' style='scroll-margin-top:64px; font-size:18.5px; font-weight:800; color:#1e3a8a; background-color:#f8fafc; border-left:4px solid #1e3a8a; padding:6px 12px; border-radius:0 6px 6px 0; line-height:1.3; margin-top:14px; margin-bottom:8px;'>&#128179; Formules d'Acc&egrave;s (Abonnements &amp; Pass Pro 48h / 7j / 30j)</div>", unsafe_allow_html=True)
+    st.markdown("<style>.btaq-plans-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;} .btaq-partners-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:14px;} @media(max-width:768px){.btaq-plans-grid{grid-template-columns:repeat(2,1fr)!important;gap:8px!important;} .btaq-partners-grid{grid-template-columns:repeat(2,1fr)!important;gap:8px!important;}}</style>", unsafe_allow_html=True)
     plans = [
-        ("👤 DÉCOUVERTE", "Accès Gratuit", "0 TND", "/ mois", ["Vue d'ensemble & 17 secteurs", "Point de Presse, Lois & Macro", "Cotations & indicateurs de risque"], "Démarrer", False),
-        ("🎓 ÉTUDIANT (-50 %)", "Pack Étudiant", "24,5 TND", "/ mois", ["Accès complet Pro + CFA", "Carte d'étudiant valide requise", "Idéal étudiants & chercheurs"], "Offre Étudiant", False),
-        ("⭐ POPULAIRE", "Pro Mensuel", "49 TND", "/ mois", ["Toutes les sociétés cotées", "IA Prévisionnelle & Top 10", "Optimiseur UCITS & Screening"], "Offre Mensuelle", True),
-        ("🏆 ÉCONOMIE", "Pro Annuel", "450 TND", "/ an (2 mois offerts)", ["Tous les avantages Pro", "Économie de 138 TND / an", "Support prioritaire & nouveautés"], "Offre Annuelle", False),
-        ("\U0001f3db\ufe0f INSTITUTIONNEL", "Pack Institutionnel", "149 TND", "/ mois", ["Multi-portefeuilles & API", "Analyse liquidit\u00e9 & OPCVM", "Visibilit\u00e9 Partenaire"], "Offre Pro Desk", False),
+        ("&#127793; D&Eacute;COUVERTE", "Acc&egrave;s Gratuit", "0 TND", "/ mois", ["Vue d'ensemble &amp; 17 secteurs", "Point de Presse, Lois &amp; Macro", "Cotations &amp; indicateurs de risque"], "D&eacute;marrer", False),
+        ("&#9889; PASS PRO FLEXIBLE", "Pass Pro 48h / 7j / 30j", "7,9 TND", "d&egrave;s 48h", ["48h (7,9 TND) &bull; 7j (19,9 TND) &bull; 30j (29,9 TND)", "Acc&egrave;s Pro &amp; IA complet sans engagement", "100 % d&eacute;ductible sur le Pro Mensuel"], "Choisir un Pass Pro", True),
+        ("&#127891; &Eacute;TUDIANT (-50 %)", "Pack &Eacute;tudiant", "24,5 TND", "/ mois", ["Acc&egrave;s complet Pro + CFA", "Carte d'&eacute;tudiant valide requise", "Id&eacute;al &eacute;tudiants &amp; chercheurs"], "Offre &Eacute;tudiant", False),
+        ("&#11088; POPULAIRE", "Pro Mensuel", "49 TND", "/ mois", ["Toutes les soci&eacute;t&eacute;s cot&eacute;es", "IA Pr&eacute;visionnelle &amp; Top 10", "Optimiseur UCITS &amp; Screening"], "Offre Mensuelle", True),
+        ("&#127942; &Eacute;CONOMIE", "Pro Annuel", "450 TND", "/ an (2 mois offerts)", ["Tous les avantages Pro", "&Eacute;conomie de 138 TND / an", "Support prioritaire &amp; nouveaut&eacute;s"], "Offre Annuelle", False),
+        ("&#127963; INSTITUTIONNEL", "Pack Institutionnel", "149 TND", "/ mois", ["Multi-portefeuilles &amp; API", "Analyse liquidit&eacute; &amp; OPCVM", "Visibilit&eacute; Partenaire"], "Offre Pro Desk", False),
     ]
-    for idx, (badge, titre, prix, unite, feats, btn_txt, is_primary) in enumerate(plans):
-        with cols[idx]:
-            with st.container(border=True):
-                st.markdown(f"<div style='font-size:11px; font-weight:700; color:#1e3a8a;'>{badge}</div>", unsafe_allow_html=True)
-                st.markdown(f"**{titre}**")
-                st.markdown(f"<span style='font-size:17px; font-weight:800; color:#0f172a;'>{prix}</span> <span style='font-size:12px; color:#64748b;'>{unite}</span>", unsafe_allow_html=True)
-                st.markdown("<div style='min-height:138px; font-size:13.5px; line-height:1.55;'><ul style='padding-left:18px; margin:4px 0;'>" + "".join([f"<li style='margin-bottom:4px;'>{x}</li>" for x in feats]) + "</ul></div>", unsafe_allow_html=True)
-                if st.button(btn_txt, key=f"plan_5_{idx}", type="primary" if is_primary else "secondary", width='stretch'):
-                    st.session_state["public_view"] = "register"
-                    st.rerun()
+    cards_html = ""
+    for badge, titre, prix, unite, feats, btn_txt, is_primary in plans:
+        b_bg = "#0F172A" if is_primary else "#F8FAFC"
+        b_col = "#FFFFFF" if is_primary else "#0F172A"
+        b_brd = "#0F172A" if is_primary else "#CBD5E1"
+        lis = "".join([f"<li style='margin-bottom:3px;'>{x}</li>" for x in feats])
+        cards_html += f"<div style='background:#FFFFFF;border:1px solid #CBD5E1;border-radius:10px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 1px 3px rgba(15,23,42,0.05);'><div><div style='font-size:10.5px;font-weight:700;color:#1e3a8a;margin-bottom:3px;'>{badge}</div><div style='font-size:14.5px;font-weight:800;color:#0f172a;margin-bottom:3px;'>{titre}</div><div style='margin-bottom:6px;'><span style='font-size:16.5px;font-weight:800;color:#0f172a;'>{prix}</span> <span style='font-size:11.5px;color:#64748b;'>{unite}</span></div><ul style='padding-left:16px;margin:4px 0 10px 0;font-size:12.5px;line-height:1.45;color:#334155;'>{lis}</ul></div><a href='?view=register' target='_self' style='display:block;text-align:center;background:{b_bg};color:{b_col};border:1px solid {b_brd};border-radius:7px;padding:7px 8px;font-size:12px;font-weight:700;text-decoration:none;'>{btn_txt}</a></div>"
+    st.markdown(f"<div class='btaq-plans-grid'>{cards_html}</div>", unsafe_allow_html=True)
 
     # === 7. PIED DE PAGE INSTITUTIONNEL EN 3 COLONNES ===
     st.markdown(
@@ -181,9 +180,10 @@ def render_public_vitrine():
     )
 
     # === 8. ESPACE PARTENAIRES INSTITUTIONNELS & FOOTER COMPLET ===
+    st.markdown('<div id=\"sec-partenaires\" style=\"scroll-margin-top:64px;\"></div>', unsafe_allow_html=True)
     st.markdown('''<div style="margin-top:16px;padding:18px 22px;background:#F8FAFC;border:1px solid #CBD5E1;border-radius:12px;">
     <div style="text-align:center;font-size:12px;font-weight:800;color:#0B192C;letter-spacing:0.6px;margin-bottom:12px;text-transform:uppercase;">Espace Partenaires Institutionnels &amp; Sponsors Officiels (4 Emplacements Disponibles)</div>
-    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:14px;">
+    <div class="btaq-partners-grid">
       <div style="background:#FFFFFF;border:1.5px dashed #CBD5E1;border-radius:10px;padding:14px 10px;text-align:center;"><div style="font-size:11px;font-weight:800;color:#D4AF37;">EMPLACEMENT 01</div><div style="font-size:13px;font-weight:700;color:#0B192C;margin:4px 0;">Banque Partenaire</div><div style="font-size:11px;color:#64748B;">Présentation institutionnelle</div></div>
       <div style="background:#FFFFFF;border:1.5px dashed #CBD5E1;border-radius:10px;padding:14px 10px;text-align:center;"><div style="font-size:11px;font-weight:800;color:#D4AF37;">EMPLACEMENT 02</div><div style="font-size:13px;font-weight:700;color:#0B192C;margin:4px 0;">Soci&eacute;t&eacute; de Gestion OPCVM</div><div style="font-size:11px;color:#64748B;">Présentation institutionnelle</div></div>
       <div style="background:#FFFFFF;border:1.5px dashed #CBD5E1;border-radius:10px;padding:14px 10px;text-align:center;"><div style="font-size:11px;font-weight:800;color:#D4AF37;">EMPLACEMENT 03</div><div style="font-size:13px;font-weight:700;color:#0B192C;margin:4px 0;">Interm&eacute;diaire en Bourse</div><div style="font-size:11px;color:#64748B;">Information institutionnelle</div></div>
@@ -191,7 +191,7 @@ def render_public_vitrine():
     </div>
     <div style="text-align:center;padding-top:10px;border-top:1px solid #E2E8F0;color:#475569;font-size:0.84rem;"><strong><span style="color:#D4AF37;">&#946;</span>TAQ<span style="color:#10B981;">.AI</span> &mdash; Bourse, Technologie &amp; Analyse Quantitative</strong><br><span style="font-size:0.78rem;color:#64748B;">&copy; 2026 &beta;TAQ.AI &mdash; Tous droits r&eacute;serv&eacute;s &bull; 01 Rue 13 Ao&ucirc;t 1956, Carthage Byrsa, 2025 Tunis &bull; <a href="https://btaq.tn" target="_blank" style="color:#0B192C;font-weight:600;text-decoration:none;">www.btaq.tn</a> &bull; contact@btaq.tn</span></div>
     </div>''', unsafe_allow_html=True)
-    from social_bar import get_social_bar_html
+    import importlib, social_bar; importlib.reload(social_bar); from social_bar import get_social_bar_html
     st.markdown(get_social_bar_html(), unsafe_allow_html=True)
     from legal_footer import render_legal_footer
     render_legal_footer()

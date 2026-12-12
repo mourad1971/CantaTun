@@ -1,4 +1,5 @@
-﻿import os, sqlite3
+import bvmt_guardrails as _bg
+import os, sqlite3
 import numpy as np, pandas as pd, plotly.express as px, streamlit as st, market_sync
 
 @st.cache_data(ttl=45, show_spinner=False)
@@ -75,6 +76,8 @@ def render_bvm_analytics_pro():
         if os.path.exists(db_path):
             conn = sqlite3.connect(db_path)
             dh = pd.read_sql_query("SELECT ticker, date, close FROM prices WHERE close > 0 ORDER BY date", conn)
+            if not dh.empty:
+                dh["close"] = dh.groupby("ticker")["close"].transform(lambda s: _bg.sanitize_close_series(s, ticker=str(dh.loc[s.index[0], "ticker"])))
             conn.close()
             tks = sorted(dh["ticker"].unique())
             defs = [t for t in ["BIAT", "SFBT", "PGH", "TJARI", "BT", "AB", "TPR", "DH"] if t in tks]

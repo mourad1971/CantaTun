@@ -261,9 +261,10 @@ def render_messaging_page(user_id: int, user_name: str, user_role: str) -> None:
     k2.metric("🔔 Réponses tickets non lues", int(unread_t or 0))
     k3.metric("✉️ Messages directs non lus", int(unread_dm or 0))
 
-    tab_tickets, tab_dm, tab_news = st.tabs([f"🎫 Support & Réclamations ({int(unread_t or 0)})", f"✉️ Chat Direct ({int(unread_dm or 0)})", "📢 Annonces & Radar BVMT"])
+    _opts_messaging_py = [f"🎫 Support & Réclamations ({int(unread_t or 0)})", f"✉️ Chat Direct ({int(unread_dm or 0)})", "📢 Annonces & Radar BVMT"]
+    _sel_messaging_py = st.selectbox("Messagerie", _opts_messaging_py, key="mob_messaging_py")
 
-    with tab_tickets:
+    if _opts_messaging_py.index(_sel_messaging_py) == 0:
         if not is_staff:
             with st.expander("➕ Ouvrir une nouvelle demande d'assistance", expanded=False):
                 with st.form("new_ticket_form", clear_on_submit=True):
@@ -290,6 +291,12 @@ def render_messaging_page(user_id: int, user_name: str, user_role: str) -> None:
                                     (cur.lastrowid, user_name, body.strip(), att_path, now),
                                 )
                                 conn.commit()
+                            try:
+                                import company_accounting as _ca
+                                _cc = _ca.resolve_actor_code(uid, "data/bvmt.db", "CLI")
+                                _ca.register_indexed_act("TKT", "SUPPORT", _cc, "SYS-0000", 0.0, "support_threads", str(cur.lastrowid), f"{category}: {subject.strip()}", "nouveau")
+                            except Exception:
+                                pass
                             st.success("Votre ticket a été enregistré avec succès.")
                             st.rerun()
 
@@ -406,7 +413,7 @@ def render_messaging_page(user_id: int, user_name: str, user_role: str) -> None:
                             conn.commit()
                         st.success(f"Ticket #{selected_tid} supprimé définitivement.")
                         st.rerun()
-    with tab_dm:
+    if _opts_messaging_py.index(_sel_messaging_py) == 1:
         target_uid, target_uname = uid, user_name
         if is_staff:
             with _get_conn() as conn:
@@ -473,7 +480,7 @@ def render_messaging_page(user_id: int, user_name: str, user_role: str) -> None:
                         st.success(f"Conversation avec {target_uname} purgée.")
                         st.rerun()
 
-    with tab_news:
+    if _opts_messaging_py.index(_sel_messaging_py) == 2:
         if is_staff:
             with st.expander("📣 Diffuser une note de marché ou le Radar BVMT", expanded=True):
                 c_btn1, c_btn2 = st.columns(2)

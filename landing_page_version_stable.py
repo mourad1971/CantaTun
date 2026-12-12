@@ -34,13 +34,6 @@ def render_public_vitrine():
         unsafe_allow_html=True
     )
 
-    cta1, cta2, _ = st.columns([1.4, 1.4, 2.2])
-    if cta1.button("✨ Créer un compte gratuit (Free)", type="primary", width='stretch'):
-        st.session_state["public_view"] = "register"
-        st.rerun()
-    if cta2.button("🔑 Accéder à mon espace", width='stretch'):
-        st.session_state["public_view"] = "login"
-        st.rerun()
 
     st.markdown("<div style='height:8px;'></div>", unsafe_allow_html=True)
 

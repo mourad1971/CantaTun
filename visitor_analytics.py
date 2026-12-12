@@ -108,6 +108,19 @@ def track_visit(page_name: str = "Accueil", user_role: str = "visiteur"):
         if "visitor_sid" not in st.session_state:
             st.session_state["visitor_sid"] = uuid.uuid4().hex[:16]
         sid = st.session_state["visitor_sid"]
+        ip = _get_client_ip()
+        hdrs = (st.context.headers or {}) if hasattr(st, "context") else {}
+        ua = str(hdrs.get("User-Agent") or hdrs.get("user-agent") or "")
+        uname = (st.session_state.get("auth_user") or {}).get("username") or "anonyme"
+        role = (st.session_state.get("auth_user") or {}).get("role") or "visiteur"
+        import device_guard as _dg
+        dev_seed = st.query_params.get("btaq_dev", "") or sid
+        if not st.query_params.get("btaq_dev"):
+            try: st.query_params["btaq_dev"] = dev_seed
+            except Exception: pass
+        dfp = _dg.compute_device_fp(ua, dev_seed)
+        st.session_state["_btaq_dfp"] = dfp
+        _dg.update_presence_and_check_multi_ip(sid, uname, role, ip, dfp, page_name, DB_PATH)
         if st.session_state.get("_last_tracked_page") == page_name:
             return
         st.session_state["_last_tracked_page"] = page_name
@@ -126,10 +139,38 @@ def track_visit(page_name: str = "Accueil", user_role: str = "visiteur"):
         pass
 def render_audience_dashboard():
     _init_table()
-    st.markdown("<div style='background:linear-gradient(135deg,#0f294a,#1a4b84);padding:1.2rem 1.5rem;border-radius:12px;color:#fff;margin-bottom:1rem;'><h3 style='margin:0;color:#fff;'>🛡️ Suivi Réglementaire & Audience des Internautes</h3><div style='opacity:0.9;font-size:0.88rem;'>Traçabilité IP exacte, empreinte navigateur/OS, consentements cookies (INPDP) & géolocalisation</div></div>", unsafe_allow_html=True)
+    st.markdown("<div style='background:linear-gradient(135deg,#F8FAFC,#E2E8F0);border:1px solid #CBD5E1;border-left:5px solid #1E40AF;padding:1.2rem 1.5rem;border-radius:12px;color:#0F172A;margin-bottom:1rem;'><h3 style='margin:0;color:#fff;'>🛡️ Suivi Réglementaire & Audience des Internautes</h3><div style='opacity:0.9;font-size:0.88rem;'>Traçabilité IP exacte, empreinte navigateur/OS, consentements cookies (INPDP) & géolocalisation</div></div>", unsafe_allow_html=True)
     conn = sqlite3.connect(DB_PATH, timeout=5)
     df = pd.read_sql_query("SELECT * FROM visitor_logs ORDER BY id DESC LIMIT 2000", conn)
     conn.close()
+    import importlib, device_guard as _dg_d
+    importlib.reload(_dg_d)
+    _sid_now = st.session_state.get("visitor_sid") or st.query_params.get("sid", "") or uuid.uuid4().hex[:16]
+    st.session_state["visitor_sid"] = _sid_now
+    _bo_u = st.session_state.get("bo_user") or st.session_state.get("auth_user") or {}
+    _u_now = (_bo_u.get("username") if isinstance(_bo_u, dict) else "") or "anonyme"
+    _r_now = (_bo_u.get("role") if isinstance(_bo_u, dict) else "") or "visiteur"
+    _ip_now = _get_client_ip()
+    _hdr_now = (st.context.headers or {}) if hasattr(st, "context") else {}
+    _ua_now = str(_hdr_now.get("User-Agent") or _hdr_now.get("user-agent") or "")
+    _dg_d.update_presence_and_check_multi_ip(_sid_now, _u_now, _r_now, _ip_now, _dg_d.compute_device_fp(_ua_now, _sid_now), st.query_params.get("page", "Suivi des Internautes"), DB_PATH)
+    online = _dg_d.get_online_users(300, DB_PATH)
+    nb_auth = sum(1 for r in online if r[1] and r[1] != "anonyme")
+    o1, o2, o3 = st.columns(3)
+    o1.metric("\U0001f7e2 Connect\u00e9s en ligne (< 5 min)", len(online))
+    o2.metric("\U0001f464 Abonn\u00e9s authentifi\u00e9s en ligne", nb_auth)
+    o3.metric("\U0001f310 Visiteurs anonymes en ligne", len(online) - nb_auth)
+    if online:
+        st.dataframe(pd.DataFrame(online, columns=["Session", "Utilisateur", "R\u00f4le", "Adresse IP", "Page active", "Derni\u00e8re activit\u00e9"]), use_container_width=True, hide_index=True)
+    with sqlite3.connect(DB_PATH, timeout=5) as _cf:
+        df_flg = pd.read_sql_query("SELECT username AS Compte, distinct_ips_24h AS IPs_24h, flagged_at AS Date_Alerte, reason AS Motif FROM account_security_flags WHERE multi_ip_flagged=1 ORDER BY flagged_at DESC", _cf)
+        df_dev = pd.read_sql_query("SELECT username AS Compte, device_label AS Appareil, ip_address AS Derniere_IP, last_seen AS Vu_le FROM user_devices ORDER BY last_seen DESC", _cf)
+    if not df_flg.empty:
+        st.warning(f"?? {len(df_flg)} compte(s) sous surveillance anti-partage multi-IP (enregistrement d'appareils obligatoire) :")
+        st.dataframe(df_flg, use_container_width=True, hide_index=True)
+    if not df_dev.empty:
+        st.markdown("#### ?? Appareils autoris\u00e9s enregistr\u00e9s par les abonn\u00e9s")
+        st.dataframe(df_dev, use_container_width=True, hide_index=True)
     if df.empty:
         st.info("Aucune visite enregistrée pour le moment.")
         return

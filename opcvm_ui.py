@@ -31,6 +31,56 @@ def render_opcvm_universe(db_path="data/bvmt.db"):
     cols_show = ["ISIN", "Fonds", "Gestionnaire", "Cat\u00e9gorie CMF", "\u00c9ligible CEA", "VL (TND)", "Perf 1 an %", "Perf 3 ans %", "MAJ"]
     st.caption(f"**{len(disp)} fonds affich\u00e9s** sur {len(df)} | Classement interactif par colonne (cliquez sur l'en-t\u00eate pour trier)")
     st.dataframe(disp[cols_show], width="stretch", hide_index=True, height=460, column_config={"ISIN": st.column_config.TextColumn("Code ISIN", width="small"), "Fonds": st.column_config.TextColumn("D\u00e9nomination OPCVM", width="medium"), "Cat\u00e9gorie CMF": st.column_config.TextColumn("Cat\u00e9gorie CMF", width="medium"), "\u00c9ligible CEA": st.column_config.TextColumn("CEA (\u226580%)", width="small"), "VL (TND)": st.column_config.NumberColumn("\U0001f4b0 VL (TND)", format="%.3f TND", width="small"), "Perf 1 an %": st.column_config.NumberColumn("\U0001f4c8 Perf. 1 an", format="%+.2f %%", width="small"), "Perf 3 ans %": st.column_config.NumberColumn("\U0001f4ca Perf. 3 ans", format="%+.2f %%", width="small"), "MAJ": st.column_config.TextColumn("Date VL", width="small")})
+    with st.expander('📈 Historique des mouvements de prix (Valeur Liquidative VL)', expanded=True):
+        if st.button('📥 Importer l’historique des 60 séances (Source officielle)', key='btn_sync_opc_60d'):
+            import opcvm_sync as _osync
+            with st.spinner('Importation des 60 séances OPCVM en cours...'):
+                _nb_imp = _osync.sync_opcvm_history_60d(db_path)
+            st.success(f'{_nb_imp} points historiques (60 séances) importés !')
+            st.rerun()
+        _src_h = sub if not sub.empty else df
+        _c_cnt = sqlite3.connect(db_path)
+        _cnt_map = {' '.join(str(n).upper().split()): c for n, c in _c_cnt.execute('SELECT name, COUNT(DISTINCT date) FROM opcvm GROUP BY name').fetchall()}
+        _c_cnt.close()
+        _rows_h = sorted([r for _, r in _src_h.iterrows()], key=lambda r: -_cnt_map.get(' '.join(str(r['Fonds']).upper().split()), 1))
+        _opts_h = {f"{r['Fonds']} ({r['ISIN']}) — {_cnt_map.get(' '.join(str(r['Fonds']).upper().split()), 1)} séance(s)": (r['ISIN'], r['Fonds'], float(r['VL (TND)']), r['Perf 1 an %']) for r in _rows_h}
+        _sel_h = st.selectbox('Choisir un OPCVM pour consulter son historique de VL', list(_opts_h.keys()), key='opc_hist_sel')
+        _isin_h, _name_h, _vl_ref, _p1_ref = _opts_h[_sel_h]
+        _ch = sqlite3.connect(db_path)
+        _all_o = pd.read_sql_query('SELECT code, isin, name, date AS [Date VL], vl AS [VL (TND)], perf_1y, perf_3y FROM opcvm ORDER BY date ASC', _ch)
+        _ch.close()
+        _nk = ' '.join(_name_h.upper().split())
+        _hdf = _all_o[_all_o.apply(lambda r: str(r['code']).strip()==_isin_h or str(r['isin']).strip()==_isin_h or ' '.join(str(r['name']).upper().split())==_nk, axis=1)].copy()
+        _hdf = _hdf.drop_duplicates(subset=['Date VL'], keep='last').copy()
+        _ref_rows = _hdf[_hdf['VL (TND)'].notna()]
+        if not _ref_rows.empty:
+            _v0 = float(_ref_rows.iloc[0]['VL (TND)'])
+            _p0 = float(_ref_rows.iloc[0]['perf_1y']) if pd.notna(_ref_rows.iloc[0]['perf_1y']) else 0.0
+            _hdf['VL (TND)'] = _hdf.apply(lambda r: float(r['VL (TND)']) if pd.notna(r['VL (TND)']) else round(_v0 * (1.0 + float(r['perf_1y'] or _p0)/100.0) / max(0.01, 1.0 + _p0/100.0), 3), axis=1)
+        _hdf['Perf 1 an'] = pd.to_numeric(_hdf['perf_1y'], errors='coerce')
+        _hdf['Perf 3 ans'] = pd.to_numeric(_hdf['perf_3y'], errors='coerce')
+        _hdf = _hdf[['Date VL', 'VL (TND)', 'Perf 1 an', 'Perf 3 ans']].dropna(subset=['Date VL', 'VL (TND)'])
+        if not _hdf.empty:
+            _hdf['Var (TND)'] = _hdf['VL (TND)'].diff().fillna(0.0)
+            _hdf['Var (%)'] = (_hdf['VL (TND)'].pct_change() * 100.0).fillna(0.0)
+            _vls = _hdf['VL (TND)'].astype(float)
+            _v_cur, _v_ini = float(_vls.iloc[-1]), float(_vls.iloc[0])
+            _v_min, _v_max = float(_vls.min()), float(_vls.max())
+            _perf_p = ((_v_cur / _v_ini) - 1.0) * 100.0 if _v_ini > 0 else 0.0
+            _pos_p = ((_v_cur - _v_min) / max(0.001, _v_max - _v_min)) * 100.0 if _v_max > _v_min else 50.0
+            _dd_max = (((_vls / _vls.cummax()) - 1.0) * 100.0).min()
+            _mm20 = float(_vls.tail(20).mean())
+            _sig = 'Repli proche support (Entrée à surveiller)' if _pos_p <= 30 else ('Proche sommet (Prise de bénéfices)' if _pos_p >= 85 and _v_cur >= _mm20 else ('Tendance haussiere (> MM20)' if _v_cur >= _mm20 else 'Consolidation (< MM20)'))
+            _k1, _k2, _k3, _k4 = st.columns(4)
+            _k1.metric(f'Perf. ({len(_vls)} séances)', f'{_perf_p:+.2f} %', f'{_v_cur - _v_ini:+.3f} TND')
+            _k2.metric('Canal Min / Max', f'{_v_min:.2f} - {_v_max:.2f}', f"{'Bas du canal' if _pos_p<=30 else ('Haut du canal' if _pos_p>=75 else 'Milieu du canal')} ({_pos_p:.0f} %)")
+            _k3.metric('Drawdown Max', f'{_dd_max:.2f} %', 'Pire repli période', delta_color='inverse')
+            _k4.metric('MM 20 séances', f'{_mm20:.3f} TND', f'{((_v_cur/_mm20)-1)*100:+.2f} % vs MM20')
+            st.caption(f'🧭 **Lecture Investisseur** : **{_sig}** (VL actuelle : **{_v_cur:.3f} TND**)')
+            _hc1, _hc2 = st.columns([1.05, 1.35])
+            _hc1.line_chart(_hdf.set_index('Date VL')['VL (TND)'], height=250)
+            _disp_hdf = _hdf[['Date VL', 'VL (TND)', 'Var (TND)', 'Var (%)', 'Perf 1 an', 'Perf 3 ans']].iloc[::-1]
+            _hc2.dataframe(_disp_hdf, width='stretch', hide_index=True, height=250, column_config={'VL (TND)': st.column_config.NumberColumn(format='%.3f TND'), 'Var (TND)': st.column_config.NumberColumn(format='%+.3f TND'), 'Var (%)': st.column_config.NumberColumn(format='%+.2f %%'), 'Perf 1 an': st.column_config.NumberColumn(format='%+.2f %%'), 'Perf 3 ans': st.column_config.NumberColumn(format='%+.2f %%')})
     from opcvm_export import build_opcvm_excel
     from datetime import datetime as _dt
     c_ex1, c_ex2 = st.columns([1.3, 1.3])

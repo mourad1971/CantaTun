@@ -56,3 +56,27 @@ def sync_all_opcvm(db_path="data/bvmt.db"):
 
 if __name__ == "__main__":
     print("Fonds OPCVM synchronises:", sync_all_opcvm())
+
+def sync_opcvm_history_60d(db_path="data/bvmt.db", only_code=None, length=60):
+    from datetime import date, timedelta
+    s = requests.Session()
+    s.headers.update({"User-Agent": "Mozilla/5.0", "Referer": BASE + "/opcvm", "Content-Type": "application/json;charset=UTF-8"})
+    con = sqlite3.connect(db_path)
+    q = "SELECT DISTINCT code, name, manager, risk, isin, perf_1y, perf_3y, cmf_category, cea_eligible FROM opcvm WHERE code LIKE 'TN%'"
+    funds = con.execute(q + (" AND code=?" if only_code else ""), (only_code,) if only_code else ()).fetchall()
+    ins_rows = []
+    for code, name, mgr, risk, isin, p1y, p3y, cat, cea in funds:
+        try:
+            r = s.get(BASE + "/api/charting/GetTicksEOD", params={"symbol": code, "length": length, "period": 0}, timeout=10).json()
+            for pt in r.get("QuoteTab") or []:
+                dt_s = (date(1970, 1, 1) + timedelta(days=int(pt["d"]))).isoformat()
+                vl_v = float(pt["c"])
+                if vl_v > 0:
+                    ins_rows.append((code, name, mgr, risk, dt_s, isin or code, vl_v, p1y, p3y, cat, cea))
+        except Exception:
+            continue
+    if ins_rows:
+        con.executemany("INSERT OR REPLACE INTO opcvm (code, name, manager, risk, date, isin, vl, perf_1y, perf_3y, cmf_category, cea_eligible) VALUES (?,?,?,?,?,?,?,?,?,?,?)", ins_rows)
+        con.commit()
+    con.close()
+    return len(ins_rows)

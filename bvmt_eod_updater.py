@@ -1,4 +1,5 @@
-﻿import os
+import bvmt_guardrails as _bg
+import os
 import time
 from io import StringIO
 import requests
@@ -133,10 +134,12 @@ def save_all_to_sqlite(prices_df: pd.DataFrame, opcvm_df: pd.DataFrame):
         conn.executemany("INSERT OR REPLACE INTO companies (ticker, name, sector) VALUES (?, ?, ?)", comp_rows)
         if not prices_df.empty:
             p_rows = list(prices_df[["ticker", "date", "open", "high", "low", "close", "volume"]].itertuples(index=False, name=None))
-            conn.executemany("INSERT OR REPLACE INTO prices (ticker, date, open, high, low, close, volume) VALUES (?, ?, ?, ?, ?, ?, ?)", p_rows)
+            p_rows = _bg.filter_price_tuples(conn, p_rows, source="EOD_UPDATER")
+        conn.executemany("INSERT OR REPLACE INTO prices (ticker, date, open, high, low, close, volume) VALUES (?, ?, ?, ?, ?, ?, ?)", p_rows)
         if not opcvm_df.empty:
-            o_rows = list(opcvm_df[["code", "name", "manager", "risk", "date", "perf_1y", "perf_3y"]].itertuples(index=False, name=None))
-            conn.executemany("INSERT OR REPLACE INTO opcvm (code, name, manager, risk, date, perf_1y, perf_3y) VALUES (?, ?, ?, ?, ?, ?, ?)", o_rows)
+            if "vl" not in opcvm_df.columns: opcvm_df["vl"] = None
+            o_rows = list(opcvm_df[["code", "name", "manager", "risk", "date", "vl", "perf_1y", "perf_3y"]].itertuples(index=False, name=None))
+            conn.executemany("INSERT OR REPLACE INTO opcvm (code, name, manager, risk, date, vl, perf_1y, perf_3y) VALUES (?, ?, ?, ?, ?, ?, ?, ?)", o_rows)
         conn.commit()
     finally:
         conn.close()
@@ -176,3 +179,16 @@ if __name__ == "__main__":
         scheduler.start()
     except (KeyboardInterrupt, SystemExit):
         print("\nArret.")
+
+
+def fetch_opcvm_data():
+    res = sync_all_opcvm()
+    if isinstance(res, pd.DataFrame):
+        return res
+    try:
+        conn = get_conn()
+        df = pd.read_sql_query("SELECT * FROM opcvm", conn)
+        conn.close()
+        return df
+    except Exception:
+        return pd.DataFrame()

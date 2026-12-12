@@ -200,14 +200,9 @@ def render_cfa_academy_page(db_path: str = "data/bvmt.db", username: str = "etud
     else:
         c_l3.warning("🔒 **CFA Level III** — Verrouillé (Requiert ≥ 50/60 au Level II)")
 
-    t_cours, t_lib, t_exam, t_lab, t_sim = st.tabs([
-        "📚 Cours CFA (Levels I, II & III)",
-        "📖 Bibliothèque & Références", "📝 Examen Progressif (60 Questions — Seuil 50/60)",
-        "📊 Laboratoire Réel BVMT (Données PFE / TD)",
-        "🧮 Simulateurs Financiers CFA"
-    ])
+    _sel_cfa = st.selectbox("Module Académie CFA", ("📘 Cours CFA (Levels I, II & III)", "📚 Bibliothèque & Références", "📝 Examen Progressif (60 Questions - Seuil 50/60)", "📊 Laboratoire Réel BVMT (Données PFE / TD)", "🧮 Simulateurs Financiers CFA"), key="cfa_mob_sel")
 
-    with t_cours:
+    if _sel_cfa == "📘 Cours CFA (Levels I, II & III)":
         sel_lvl_c = st.radio('Sélectionnez le niveau du programme :', [1, 2, 3], format_func=lambda x: f'CFA Level {x}', horizontal=True)
         if sel_lvl_c > unlocked:
             st.error(f"🔒 **Accès verrouillé :** Obtenez au moins **50 / 60** à l'examen du **CFA Level {sel_lvl_c - 1}** pour débloquer le Level {sel_lvl_c}.")
@@ -220,12 +215,12 @@ def render_cfa_academy_page(db_path: str = "data/bvmt.db", username: str = "etud
                     st.info(f"**Formule de référence :** `{mod_f}`")
                     st.markdown(f"**Application BVMT :** {mod_ex}")
 
-    with t_lib:
+    if _sel_cfa == "📚 Bibliothèque & Références":
         import importlib, cfa_library
         importlib.reload(cfa_library)
         cfa_library.render_cfa_library_tab(unlocked)
 
-    with t_exam:
+    if _sel_cfa == "📝 Examen Progressif (60 Questions - Seuil 50/60)":
         avail_levels = [lvl for lvl in range(1,4) if lvl <= unlocked]
         ex_lvl = st.selectbox("Choisissez l'examen à passer :", avail_levels, format_func=lambda x: f"Examen Officiel CFA Level {x} (60 questions progressives • Seuil : 50/60)")
         exam_key = f"cfa_exam_paper_L{ex_lvl}"
@@ -275,13 +270,13 @@ def render_cfa_academy_page(db_path: str = "data/bvmt.db", username: str = "etud
             cp3.markdown("<div style='height:28px;'></div>", unsafe_allow_html=True)
             cp3.download_button(f"📄 Certificat PDF Level {ex_lvl}", data=_build_cfa_diploma_pdf(st_fullname or username, st_univ, ex_lvl, best_for_lvl), file_name=f"Certificat_CFA_Level_{ex_lvl}_{username}.pdf", mime="application/pdf", type="primary", width='stretch')
 
-    with t_lab:
+    if _sel_cfa == "📊 Laboratoire Réel BVMT (Données PFE / TD)":
         st.markdown("###### 📊 Laboratoire Empirique BVMT — Données Réelles pour vos TD, Stages & Mémoires (PFE)")
         df_lab = _get_bvmt_student_lab(db_path)
         if not df_lab.empty:
             st.dataframe(df_lab, width='stretch', hide_index=True)
 
-    with t_sim:
+    if _sel_cfa == "🧮 Simulateurs Financiers CFA":
         c1, c2 = st.columns(2)
         with c1:
             with st.container(border=True):

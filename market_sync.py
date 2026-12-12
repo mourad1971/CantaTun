@@ -1,4 +1,5 @@
-﻿import re
+import bvmt_guardrails as _bg
+import re
 import re
 import ssl
 import sqlite3
@@ -189,6 +190,8 @@ def sync_all_sources(known_tickers: list, db_path: str = "data/bvmt.db") -> dict
         cur = conn.cursor()
         for row in res_eq["rows"]:
             tk, dt, op, hi, lo, cl, vol = row
+            if not _bg.check_and_quarantine_price(conn, tk, dt, cl, source="MARKET_SYNC"):
+                continue
             cur.execute("DELETE FROM prices WHERE UPPER(ticker) = ? AND date = ?", (tk.upper(), dt))
             cur.execute(
                 "INSERT INTO prices (ticker, date, open, high, low, close, volume) VALUES (?, ?, ?, ?, ?, ?, ?)",
