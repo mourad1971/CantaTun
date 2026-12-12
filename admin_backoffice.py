@@ -522,6 +522,9 @@ def render_embedded_backoffice(bo_tab, current_user):
                 st.info("Aucune exécution enregistrée dans le journal.")
         except Exception as _e_log:
             st.info(f"Journal en attente de première exécution ({_e_log}).")
+        st.divider()
+        import social_admin_ui as _sau, importlib as _imp_sau; _imp_sau.reload(_sau)
+        _sau.render_social_publisher_panel()
 
 
 
@@ -620,4 +623,5 @@ def render_embedded_backoffice(bo_tab, current_user):
 
 if __name__ == "__main__":
     render_embedded_backoffice(bo_tab, st.session_state.get("bo_user", {}))
+
 
