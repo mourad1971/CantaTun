@@ -860,7 +860,7 @@ if "auth_user" not in st.session_state or st.session_state["auth_user"] is None:
 
     _pv_top = st.session_state.get("public_view", "landing")
     if _pv_top == "landing":
-        st.markdown('<style>@media(max-width:768px){div[data-testid="stHorizontalBlock"]:has(#top_pub_login_anchor){display:none!important;}}</style><span id="top_pub_login_anchor" style="display:none;"></span>', unsafe_allow_html=True)
+        st.markdown('<style>@media(max-width:768px){.st-key-top_pub_login,.st-key-top_pub_reg,.st-key-top_pub_sim,.st-key-top_pub_home,div[data-testid="stHorizontalBlock"]:has(.st-key-top_pub_login){display:none!important;}}</style>', unsafe_allow_html=True)
     _qb1, _qb2, _qb3 = st.columns([1.2, 1.2, 1.0])
     if _qb1.button("\U0001f510 Se connecter (Espace Abonn\u00e9)", key="top_pub_login", type="primary" if _pv_top != "login" else "secondary", use_container_width=True):
         st.session_state["public_view"] = "login"; st.session_state["_last_qp_view"] = "login"; st.query_params["view"] = "login"; st.rerun()
