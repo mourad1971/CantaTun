@@ -831,7 +831,7 @@ if "auth_user" not in st.session_state or st.session_state["auth_user"] is None:
     top_c1, top_c2, top_c3 = st.columns([3.8, 0.2, 1.2])
     with top_c1:
         import datetime as _dt_hdr
-        _now_tn = _dt_hdr.datetime.now()
+        _now_tn = _dt_hdr.datetime.now(_dt_hdr.timezone(_dt_hdr.timedelta(hours=1)))
         _is_open = (_now_tn.weekday() < 5) and ((9, 0) <= (_now_tn.hour, _now_tn.minute) <= (14, 10))
         _badge_bg = "#DCFCE7" if _is_open else "#FEF2F2"
         _badge_brd = "#86EFAC" if _is_open else "#FECACA"
