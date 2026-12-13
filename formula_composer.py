@@ -1,3 +1,4 @@
+import html as _ht_fc
 import sqlite3, hashlib, io, base64
 try:
     import qrcode
@@ -147,7 +148,7 @@ def render_formula_composer(sel_acc_id, pos_df, snap, patrimoine_tot, DB_PATH, c
                         qr_url = f"data:image/png;base64,{qr_b64}"
                         qr_bytes = base64.b64decode(qr_url.split(",", 1)[1])
                         verif_url = f"https://btaq.tn{ah}&ref={r['ref_code']}"
-                        html_body = f"<pre style='font-family:monospace;white-space:pre-wrap;background:#F8FAFC;padding:14px;border-left:4px solid #D4AF37;'>{signed_txt}</pre><div style='margin-top:10px;'><img src='cid:qr_btaq' width='140' height='140' alt='QR Certificat'/><br><b>Certificat SHA-256 : AUTH-BTAQ-{ah}</b><br><a href='{verif_url}'>V\u00e9rifier l'authenticit\u00e9 de cet ordre sur btaq.tn</a></div>"
+                        html_body = f"<pre style='font-family:monospace;white-space:pre-wrap;background:#F8FAFC;padding:14px;border-left:4px solid #D4AF37;'>{_ht_fc.escape(str(signed_txt))}</pre><div style='margin-top:10px;'><img src='cid:qr_btaq' width='140' height='140' alt='QR Certificat'/><br><b>Certificat SHA-256 : AUTH-BTAQ-{ah}</b><br><a href='{verif_url}'>V\u00e9rifier l'authenticit\u00e9 de cet ordre sur btaq.tn</a></div>"
                         import alert_dispatcher as _ad, importlib as _il_ad; _il_ad.reload(_ad)
                         ok_s, msg_s = _ad.send_alert_email(m_ed, f"[ORDRE BVMT AUTHENTIFIE #{ah}] {u_name}", html_body, qr_png_bytes=qr_bytes)
                         c.execute("CREATE TABLE IF NOT EXISTS broker_scheduled_orders (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, account_id INTEGER, broker_email TEXT, send_at TEXT, order_body TEXT, auth_hash TEXT, status TEXT)")
@@ -188,7 +189,7 @@ def render_formula_composer(sel_acc_id, pos_df, snap, patrimoine_tot, DB_PATH, c
                     import alert_dispatcher as _ad, importlib as _il_ad; _il_ad.reload(_ad)
                     qr_c_bytes = base64.b64decode(qr_c.split(",", 1)[1])
                     verif_c = f"https://btaq.tn{ah_c}&ref=ANN-{r_c['ref_code']}"
-                    html_c = f"<pre style='font-family:monospace;white-space:pre-wrap;background:#FEF2F2;padding:14px;border-left:4px solid #DC2626;'>{c_slip}</pre><div style='margin-top:10px;'><img src='cid:qr_btaq' width='140' height='140' alt='QR Annulation'/><br><b>Certificat Annulation SHA-256 : AUTH-BTAQ-{ah_c}</b><br><a href='{verif_c}'>V\u00e9rifier l'authenticit\u00e9 sur btaq.tn</a></div>"
+                    html_c = f"<pre style='font-family:monospace;white-space:pre-wrap;background:#FEF2F2;padding:14px;border-left:4px solid #DC2626;'>{_ht_fc.escape(str(c_slip))}</pre><div style='margin-top:10px;'><img src='cid:qr_btaq' width='140' height='140' alt='QR Annulation'/><br><b>Certificat Annulation SHA-256 : AUTH-BTAQ-{ah_c}</b><br><a href='{verif_c}'>V\u00e9rifier l'authenticit\u00e9 sur btaq.tn</a></div>"
                     ok_c, msg_c = _ad.send_alert_email(can_ml, f"[ANNULATION BVMT AUTHENTIFIEE #{ah_c}] {u_name}", html_c, qr_png_bytes=qr_c_bytes)
                     st.session_state["last_mail_status"] = (ok_c, f"Annulation {r_c['ref_code']} [AUTH-BTAQ-{ah_c}] -> {can_ml} : {msg_c}", c_slip, qr_c)
                     st.rerun()

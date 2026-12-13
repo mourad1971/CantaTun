@@ -1,3 +1,4 @@
+import html as _ht_rp
 import io, os, sqlite3
 from datetime import datetime
 import pandas as pd
@@ -417,7 +418,7 @@ def render_real_portfolio_page(user_id: int, tickers: list, user_plan: str = "pr
             _qs_mail = _qs_c1.text_input("Email du courtier pour envoi imm\u00e9diat", value="ordres@courtier.tn", key="qs_broker_mail")
             if _qs_c2.button("\U0001f4e8 Envoyer l'ordre au courtier", key="qs_send_mail_btn", use_container_width=True):
                 import alert_dispatcher as _ad
-                _q_html = f"<pre style='font-family:monospace;white-space:pre-wrap;background:#F8FAFC;padding:14px;border-left:4px solid #D4AF37;'>{_q_signed}</pre><div style='margin-top:10px;'><img src='cid:qr_btaq' width='140' height='140'/><br><b>Certificat SHA-256 : AUTH-BTAQ-{_q_ah}</b><br><a href='https://btaq.tn{_q_ah}'>V\u00e9rifier l'authenticit\u00e9 sur btaq.tn</a></div>"; _ok_m, _msg_m = _ad.send_alert_email(_qs_mail, f"[ORDRE BVMT AUTHENTIFIE #{_q_ah}] VENTE RAPIDE", _q_html, qr_png_bytes=_q_buf.getvalue())
+                _q_html = f"<pre style='font-family:monospace;white-space:pre-wrap;background:#F8FAFC;padding:14px;border-left:4px solid #D4AF37;'>{_ht_rp.escape(str(_q_signed))}</pre><div style='margin-top:10px;'><img src='cid:qr_btaq' width='140' height='140'/><br><b>Certificat SHA-256 : AUTH-BTAQ-{_q_ah}</b><br><a href='https://btaq.tn{_q_ah}&ref=VENTE-RAPIDE'>V\u00e9rifier l'authenticit\u00e9 sur btaq.tn</a></div>"; _ok_m, _msg_m = _ad.send_alert_email(_qs_mail, f"[ORDRE BVMT AUTHENTIFIE #{_q_ah}] VENTE RAPIDE", _q_html, qr_png_bytes=_q_buf.getvalue())
                 if _ok_m:
                     st.success("Ordre transmis par email au courtier.")
                 else:
@@ -608,11 +609,10 @@ def render_real_portfolio_page(user_id: int, tickers: list, user_plan: str = "pr
         import hashlib, alert_dispatcher as _ad
         _cb = sqlite3.connect(DB_PATH); _cb.execute("CREATE TABLE IF NOT EXISTS broker_scheduled_orders (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, account_id INTEGER, broker_email TEXT, send_at TEXT, order_body TEXT, auth_hash TEXT, status TEXT)")
         _uinfo = _cb.execute("SELECT username, email, phone FROM users WHERE id=?", (int(user_id),)).fetchone() or ("Client", "", "")
-        _now_s = datetime.now().strftime("%Y-%m-%d %H:%M")
-        for _oid, _bmail, _sat, _obody, _ahash in _cb.execute("SELECT id, broker_email, send_at, order_body, auth_hash FROM broker_scheduled_orders WHERE user_id=? AND status='PLANIFIE' AND send_at<=?", (int(user_id), _now_s)).fetchall():
-            _ok, _ = _ad.send_alert_email(_bmail, f"[ORDRE BVMT AUTHENTIFIE #{_ahash}] {_uinfo[0]}", f"<pre style='font-family:monospace;background:#F8FAFC;padding:12px;border-left:4px solid #D4AF37;'>{_obody}</pre>")
-            if _ok: _cb.execute("UPDATE broker_scheduled_orders SET status='ENVOYE' WHERE id=?", (_oid,))
-        _cb.commit()
+        from datetime import timezone as _tz_rp, timedelta as _td_rp
+        import order_engine as _oe_rp
+        _oe_rp.process_due_scheduled_orders(DB_PATH)
+        _now_s = datetime.now(_tz_rp(_td_rp(hours=1))).strftime('%Y-%m-%d %H:%M')
         bc1, bc2, bc3 = st.columns([1.4, 1.0, 1.0])
         brk_mail = bc1.text_input("Email du courtier (Intermédiaire)", placeholder="ordres@courtier.tn", key=f"rp_bmail_{sel_acc_id}")
         send_mode = bc2.selectbox("Programmation", ["Envoi immédiat", "Programmé (Date & Heure)"], key=f"rp_smode_{sel_acc_id}")
@@ -625,7 +625,7 @@ def render_real_portfolio_page(user_id: int, tickers: list, user_plan: str = "pr
                 _target_t = _now_s if send_mode == "Envoi immédiat" else sched_dt.strip()
                 _st_init = "PLANIFIE"
                 if send_mode == "Envoi immédiat":
-                    _ok, _msg = _ad.send_alert_email(brk_mail.strip(), f"[ORDRE BVMT AUTHENTIFIE #{_ah}] {_uinfo[0]}", f"<pre style='font-family:monospace;background:#F8FAFC;padding:12px;border-left:4px solid #D4AF37;'>{_signed_txt}</pre>")
+                    _ok, _msg = _ad.send_alert_email(brk_mail.strip(), f"[ORDRE BVMT AUTHENTIFIE #{_ah}] {_uinfo[0]}", f"<pre style='font-family:monospace;background:#F8FAFC;padding:12px;border-left:4px solid #D4AF37;'>{_ht_rp.escape(str(_signed_txt))}</pre>")
                     _st_init = "ENVOYE" if _ok else "ERREUR"
                     st.success(f"Ordre transmis au courtier ({brk_mail}) — Certificat AUTH-BTAQ-{_ah}") if _ok else st.error(_msg)
                 else:

@@ -305,3 +305,26 @@ def render_advanced_order_ticket(db_path: str, user_id: int, tickers_list: list)
 
 
     _render_ped_notice()
+
+def process_due_scheduled_orders(db_path: str = "data/bvmt.db") -> int:
+    import sqlite3, html as _ht
+    from datetime import datetime, timezone, timedelta
+    import alert_dispatcher as _ad
+    now_tn = datetime.now(timezone(timedelta(hours=1))).strftime("%Y-%m-%d %H:%M")
+    con = sqlite3.connect(db_path, timeout=15)
+    con.execute("CREATE TABLE IF NOT EXISTS broker_scheduled_orders (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, account_id INTEGER, broker_email TEXT, sent_at TEXT, send_at TEXT, order_body TEXT, auth_hash TEXT, status TEXT)")
+    due = con.execute("SELECT id, user_id, broker_email, order_body, auth_hash FROM broker_scheduled_orders WHERE status='PLANIFIE' AND send_at<=?", (now_tn,)).fetchall()
+    sent_cnt = 0
+    for oid, uid, bmail, obody, ahash in due:
+        cur = con.execute("UPDATE broker_scheduled_orders SET status='EN_COURS' WHERE id=? AND status='PLANIFIE'", (oid,))
+        con.commit()
+        if cur.rowcount != 1:
+            continue
+        u = con.execute("SELECT username FROM users WHERE id=?", (uid,)).fetchone()
+        uname = u[0] if u else "Client"
+        ok, _ = _ad.send_alert_email(bmail, f"[ORDRE BVMT AUTHENTIFIE #{ahash}] {uname}", f"<pre style='font-family:monospace;white-space:pre-wrap;background:#F8FAFC;padding:12px;border-left:4px solid #D4AF37;'>{_ht.escape(str(obody))}</pre>")
+        con.execute("UPDATE broker_scheduled_orders SET status=? WHERE id=?", ("ENVOYE" if ok else "ERREUR", oid))
+        con.commit()
+        if ok: sent_cnt += 1
+    con.close()
+    return sent_cnt

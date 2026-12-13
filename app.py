@@ -114,6 +114,19 @@ st.markdown("""<meta name="google" content="notranslate"><link rel="manifest" hr
 st.markdown("<style>[data-testid=\"InputInstructions\"]{display:none !important;}</style>", unsafe_allow_html=True)
 import streamlit.components.v1 as _stc_af
 _stc_af.html("""<script>(function(){const d=window.parent.document;function cl(){d.querySelectorAll('form').forEach(f=>f.setAttribute('autocomplete','off'));d.querySelectorAll('input').forEach(i=>{if(!i.dataset.noaf){i.dataset.noaf='1';i.setAttribute('autocomplete','new-password');i.setAttribute('autocorrect','off');i.setAttribute('spellcheck','false');}});}cl();new MutationObserver(cl).observe(d.body,{childList:true,subtree:true});})();</script>""", height=0, width=0)
+@st.cache_resource
+def _start_btaq_scheduler():
+    import threading, time, order_engine as _oe
+    def _loop():
+        while True:
+            try: _oe.process_due_scheduled_orders("data/bvmt.db")
+            except Exception: pass
+            time.sleep(20)
+    t = threading.Thread(target=_loop, daemon=True)
+    t.start()
+    return True
+_start_btaq_scheduler()
+
 st.set_page_config(
     page_title="βTAQ.AI — Bourse de Tunis (BVMT), Simulateur CEA & OPCVM",
     page_icon="📈",
