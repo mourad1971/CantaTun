@@ -1,4 +1,8 @@
-import sqlite3, hashlib, io, base64, qrcode
+import sqlite3, hashlib, io, base64
+try:
+    import qrcode
+except ImportError:
+    qrcode = None
 
 def _make_qr_b64(payload: str) -> str:
     img = qrcode.make(payload)
