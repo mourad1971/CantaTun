@@ -70,13 +70,52 @@ def render_formula_composer(sel_acc_id, pos_df, snap, patrimoine_tot, DB_PATH, c
         pk = c1.selectbox("Valeur BVMT / OPCVM", options=tks, format_func=_lbl, key=f"ob_pk_{sel_acc_id}")
         sn = c2.selectbox("Sens", ["ACHAT", "VENTE"], key=f"ob_sn_{sel_acc_id}")
         pq = c3.number_input("Quantit\u00e9", min_value=1.0, value=10.0, step=1.0, key=f"ob_pq_{sel_acc_id}")
-        p1, p2, p3, p4 = st.columns([1.2, 1.1, 1.2, 1.4])
+        p1, p_px, p2, p3, p4 = st.columns([1.15, 0.95, 1.05, 1.05, 1.25])
         md = p1.selectbox("Modalit\u00e9", ["LIMITE (Cours Limit\u00e9)", "ATP (Au Prix du March\u00e9)", "SEUIL (Stop)"], key=f"ob_md_{sel_acc_id}")
+        _ref_px = float(_px(pk))
+        if md.startswith("ATP"):
+            p_px.text_input("Prix d'ex\u00e9cution", value="Fix\u00e9 \u00e0 l'ex\u00e9cution", disabled=True, key=f"ob_px_atp_{sel_acc_id}_{pk}")
+            pxn = _ref_px
+        else:
+            _px_lbl = "Cours Limit\u00e9 (DT)" if md.startswith("LIMITE") else "Cours Seuil (DT)"
+            pxn = float(p_px.number_input(_px_lbl, min_value=0.010, value=max(0.010, round(_ref_px, 3)), step=0.010, format="%.3f", key=f"ob_px_{sel_acc_id}_{pk}"))
         vl = p2.selectbox("Validit\u00e9", ["Jour (S\u00e9ance BVMT)", "\u00c0 R\u00e9vocation (GTC)", "Fin de Semaine"], key=f"ob_vl_{sel_acc_id}")
         ds = p3.text_input("Interm\u00e9diaire", value=acc_br, key=f"ob_ds_{sel_acc_id}")
         ml = p4.text_input("Email Courtier", value="ordres@tunisievaleurs.com", key=f"ob_ml_{sel_acc_id}")
-        pxn = _px(pk); gs, bvs, tvs, fcs = _calc(pk, pq, pxn); net_op = round(-(gs + fcs) if sn == "ACHAT" else max(0.0, gs - fcs), 3)
-        st.caption(f"Aper\u00e7u : Cours = **{pxn:.3f} DT** | Brut = **{gs:,.3f} DT** | Courtage+BVMT = **{bvs:,.3f} DT** | TVA 19% = **{tvs:,.3f} DT** | Net = **{abs(net_op):,.3f} DT**")
+        gs, bvs, tvs, fcs = _calc(pk, pq, pxn); net_op = round(-(gs + fcs) if sn == "ACHAT" else max(0.0, gs - fcs), 3)
+        if not str(pk).startswith("OPCVM:"):
+            try:
+                import market_sync as _ms_bk
+                _bk_list = _ms_bk.fetch_optiq_market_snapshot()
+                _bk = next((x for x in _bk_list if str(x.get("ticker") or (x.get("referentiel") or {}).get("ticker") or "").upper() == str(pk).upper()), None)
+                if _bk:
+                    _bid, _bqty, _bord, _btot = float(_bk.get("bid") or 0), int(_bk.get("bidQty") or 0), int(_bk.get("bidOrd") or 0), int(_bk.get("bidsQty") or 0)
+                    _ask, _aqty, _aord, _atot = float(_bk.get("ask") or 0), int(_bk.get("askQty") or 0), int(_bk.get("askOrd") or 0), int(_bk.get("asksQty") or 0)
+                    _smin, _smax = float(_bk.get("staticMin") or 0), float(_bk.get("staticMax") or 0)
+                    _spr = ((_ask - _bid) / _bid * 100.0) if (_bid > 0 and _ask > 0) else 0.0
+                    with st.container(border=True):
+                        st.markdown(f"**Carnet d'Ordres Reel BVMT ({pk})** | Seuils : `{_smin:.3f}` - `{_smax:.3f} DT` | Spread : `{_spr:.2f}%`")
+                        bc1, bc2 = st.columns(2)
+                        bc1.info(f"Meilleur Achat (Bid) : **{_bid:.3f} DT** ({_bqty:,} titres / {_bord} ord.) | Total demande : {_btot:,}")
+                        bc2.warning(f"Meilleure Vente (Ask) : **{_ask:.3f} DT** ({_aqty:,} titres / {_aord} ord.) | Total offre : {_atot:,}")
+                        if sn == "ACHAT":
+                            if _aqty == 0 or _ask <= 0:
+                                st.warning(f"Carnet vendeur vide a la meilleure limite : privilegiez un ordre A Cours Limite (<= {_smax:.3f} DT) pour eviter tout slippage.")
+                            elif int(pq) > _aqty:
+                                st.error(f"Risque de Slippage : votre demande ({int(pq):,} titres) depasse la meilleure offre ({_aqty:,} titres a {_ask:.3f} DT). Les {int(pq)-_aqty:,} titres excedentaires risquent un decalage de cours.")
+                            else:
+                                st.success(f"Liquidite suffisante : {_aqty:,} titres disponibles a {_ask:.3f} DT pour couvrir vos {int(pq):,} titres sans slippage.")
+                        else:
+                            if _bqty == 0 or _bid <= 0:
+                                st.warning(f"Carnet acheteur vide a la meilleure limite : privilegiez un ordre A Cours Limite (>= {_smin:.3f} DT) pour eviter tout slippage.")
+                            elif int(pq) > _bqty:
+                                st.error(f"Risque de Slippage : votre offre ({int(pq):,} titres) depasse la meilleure demande ({_bqty:,} titres a {_bid:.3f} DT). Les {int(pq)-_bqty:,} titres excedentaires risquent un decalage de cours.")
+                            else:
+                                st.success(f"Liquidite suffisante : {_bqty:,} titres demandes a {_bid:.3f} DT pour absorber vos {int(pq):,} titres sans slippage.")
+            except Exception:
+                pass
+        _atp_note = " *(ATP : prix exact fix\u00e9 \u00e0 l'ex\u00e9cution ? provision estim\u00e9e sur cours indicatif)*" if md.startswith("ATP") else ""
+        st.caption(f"Aper\u00e7u : Cours = **{pxn:.3f} DT**{_atp_note} | Brut = **{gs:,.3f} DT** | Courtage+BVMT = **{bvs:,.3f} DT** | TVA 19% = **{tvs:,.3f} DT** | Net = **{abs(net_op):,.3f} DT**")
         c4.markdown("<div style='height:28px;'></div>", unsafe_allow_html=True)
         if c4.button("\u2795 Cr\u00e9er l'ordre (Instance)", type="primary", key=f"ob_add_{sel_acc_id}", use_container_width=True):
             if sn == "ACHAT" and abs(net_op) > pdispo + 0.001: st.error(f"Provision insuffisante : manque {(abs(net_op) - pdispo):,.3f} DT.")
