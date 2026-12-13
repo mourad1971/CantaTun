@@ -2357,7 +2357,17 @@ elif page == "Portefeuille":
         st.caption("Cette action supprime définitivement toutes vos transactions enregistrées dans votre Portefeuille Réel (n'affecte pas votre Compte Virtuel CTO/CEA).")
         confirm_rst = st.checkbox("Je confirme vouloir supprimer tout l'historique de mon portefeuille réel", key="chk_rst_real_pf")
         if st.button("🗑️ Réinitialiser mon portefeuille réel", type="secondary", disabled=not confirm_rst, key="btn_rst_real_pf"):
-            import importlib, portfolio as _pf_raw; importlib.reload(_pf_raw); _pf_raw.reset_portfolio(int(current_user["id"]))
+            import sqlite3 as _sq_rst
+            _c_rst = _sq_rst.connect("data/bvmt.db")
+            _uid_rst = int(current_user["id"])
+            _accs_rst = [r[0] for r in _c_rst.execute("SELECT id FROM real_accounts WHERE user_id=?", (_uid_rst,)).fetchall()]
+            for _aid_rst in _accs_rst:
+                for _tbl_rst in ("real_transactions", "real_dividends", "real_cash_movements", "real_accounting_journal", "rp_order_blotter", "broker_scheduled_orders"):
+                    _c_rst.execute(f"DELETE FROM {_tbl_rst} WHERE account_id=?", (_aid_rst,))
+            _c_rst.execute("DELETE FROM broker_scheduled_orders WHERE user_id=?", (_uid_rst,))
+            _c_rst.execute("UPDATE real_accounts SET cash_dt=0.0 WHERE user_id=?", (_uid_rst,))
+            _c_rst.commit(); _c_rst.close()
+            st.session_state["last_mail_status"] = None
             st.success("✅ Votre portefeuille réel a été réinitialisé à zéro.")
             st.rerun()
 elif page == "IA Prévisionnelle":

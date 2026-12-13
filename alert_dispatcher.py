@@ -37,16 +37,22 @@ def _norm_phone(phone: str) -> str:
     elif d.startswith("00"): d = d[2:]
     return d
 
-def send_alert_email(to_email: str, subject: str, html_body: str) -> tuple[bool, str]:
+def send_alert_email(to_email: str, subject: str, html_body: str, qr_png_bytes: bytes = None) -> tuple[bool, str]:
     host, port = _cfg("SMTP_HOST"), int(_cfg("SMTP_PORT", "587") or 587)
     user, pwd = _cfg("SMTP_USER"), _cfg("SMTP_PASS")
     sender = _cfg("SMTP_FROM") or user
     if not (host and user and pwd and to_email):
         return False, "SMTP non configure (SMTP_HOST/USER/PASS) ou email vide"
-    msg = MIMEMultipart("alternative")
+    msg = MIMEMultipart("related" if qr_png_bytes else "alternative")
     msg["Subject"], msg["From"], msg["To"] = subject, f"BTAQ.AI Alertes <{sender}>", to_email
     msg.attach(MIMEText(html_body, "html", "utf-8"))
     try:
+        if qr_png_bytes:
+            from email.mime.image import MIMEImage
+            _img = MIMEImage(qr_png_bytes, _subtype="png")
+            _img.add_header("Content-ID", "<qr_btaq>")
+            _img.add_header("Content-Disposition", "inline", filename="certificat_btaq_qr.png")
+            msg.attach(_img)
         ctx = ssl.create_default_context()
         if port == 465:
             with smtplib.SMTP_SSL(host, port, timeout=10, context=ctx) as s:
