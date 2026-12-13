@@ -211,8 +211,11 @@ def render_formula_composer(sel_acc_id, pos_df, snap, patrimoine_tot, DB_PATH, c
                 s1, s2, s3, s4 = st.columns([1.4, 0.7, 1.4, 1.2])
                 sh = s1.text_input("Serveur SMTP", value=os.environ.get("SMTP_HOST", "https://gmail.com"), key=f"sh_{sel_acc_id}")
                 sp = s2.text_input("Port", value=os.environ.get("SMTP_PORT", "587"), key=f"sp_{sel_acc_id}")
-                su = s3.text_input("Email exp\u00e9diteur (SMTP_USER)", value=os.environ.get("SMTP_USER", ""), key=f"su_{sel_acc_id}")
-                pw = s4.text_input("Mot de passe d'application", value=os.environ.get("SMTP_PASS", ""), type="password", key=f"pw_{sel_acc_id}")
+            su = s3.text_input("Email exp\u00e9diteur (SMTP_USER)", value="", placeholder="Configur\u00e9 c\u00f4t\u00e9 serveur", key=f"su_{sel_acc_id}")
+            pw = s4.text_input("Mot de passe d'application", value="", placeholder="******** (Prot\u00e9g\u00e9)", type="password", key=f"pw_{sel_acc_id}")
                 if st.button("\U0001f4be Activer la configuration SMTP", key=f"sv_smtp_{sel_acc_id}"):
-                    os.environ["SMTP_HOST"] = sh; os.environ["SMTP_PORT"] = sp; os.environ["SMTP_USER"] = su; os.environ["SMTP_PASS"] = pw; os.environ["SMTP_FROM"] = su
+                if sh: os.environ["SMTP_HOST"] = sh
+                if sp: os.environ["SMTP_PORT"] = sp
+                if su: os.environ["SMTP_USER"] = su; os.environ["SMTP_FROM"] = su
+                if pw: os.environ["SMTP_PASS"] = pw
                 st.success("Configuration SMTP activ\u00e9e pour cette session.")
