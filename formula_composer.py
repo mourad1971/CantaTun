@@ -205,7 +205,7 @@ def render_formula_composer(sel_acc_id, pos_df, snap, patrimoine_tot, DB_PATH, c
             q1, q2 = st.columns([3.0, 1.0])
             q1.code(slp_st, language="text")
             if qr_st: q2.image(qr_st, caption="QR Code Certificat BVMT", width=140)
-        if u_role == "admin":
+        if False and u_role == "admin":
             with st.expander("\u2699\ufe0f Param\u00e8tres SMTP d'envoi d'ordres (Admin uniquement)", expanded=False):
                 import os
                 s1, s2, s3, s4 = st.columns([1.4, 0.7, 1.4, 1.2])
