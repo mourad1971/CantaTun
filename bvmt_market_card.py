@@ -39,6 +39,10 @@ def get_bvmt_summary() -> dict:
         if cb.get("transactions"): d["transactions"] = str(cb["transactions"])
         if cb.get("tunindex"): d["tunindex"] = str(cb["tunindex"])
         if cb.get("tunindex_var"): d["tunindex_var"] = str(cb["tunindex_var"])
+        if cb.get("tunindex20"): d["tunindex20"] = str(cb["tunindex20"])
+        if cb.get("tunindex20_var"): d["tunindex20_var"] = str(cb["tunindex20_var"])
+        if cb.get("tunindex_low"): d["tunindex_range"] = f"{cb['tunindex_low']:,.1f} - {cb['tunindex_high']:,.1f}".replace(",", " ").replace(".", ",")
+        if cb.get("tunindex20_low"): d["tunindex20_range"] = f"{cb['tunindex20_low']:,.1f} - {cb['tunindex20_high']:,.1f}".replace(",", " ").replace(".", ",")
         if cb.get("capitaux"): d["capitaux"] = f"{cb['capitaux']} MDT"
         if cb.get("capi_md"): d["capitalisation"] = f"{cb['capi_md']:,.2f}".replace(",", " ").replace(".", ",")
         if cb.get("quantite"): d["quantite"] = f"{cb['quantite']:,}".replace(",", " ")

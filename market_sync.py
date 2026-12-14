@@ -332,13 +332,8 @@ def fetch_bvmt_live_indices(force_refresh: bool = False) -> dict:
             pass
 
     if True:
-        m = fetch_macro_indices()
-        if m.get("ok") and m.get("tunindex"):
-            out["tunindex"] = m["tunindex"]
-            out["tunindex_var"] = m.get("tunindex_var") or out.get("tunindex_var", "+0,00 %")
-        else:
-            import bvmt_ws_official
-            out.update(bvmt_ws_official.compute_live_tunindex())
+        import bvmt_ws_official
+        out.update(bvmt_ws_official.compute_live_tunindex())
     if out:
         _INDEX_CACHE["ts"] = now_ts
         _INDEX_CACHE["data"] = out
@@ -411,7 +406,7 @@ def fetch_bvmt_central_book() -> dict:
             m = fetch_macro_indices()
             cap_md = round(float(str(st.get("capi") or 0).strip()) / 1_000_000.0, 2)
             tnd = float(st.get("capitaux") or 0)
-            return {"ok": True, "capi_md": cap_md, "capitaux": round(tnd / 1_000_000.0, 2), "capitaux_tnd": int(round(tnd)), "quantite": int(round(float(st.get("quantite") or 0))), "transactions": int(st.get("transactions") or 0), "hausses": int(st.get("hausses") or 0), "baisses": int(st.get("baisses") or 0), "actives": f"{st.get('nbSocieteActives', 0)} / {st.get('nbSocieteCote', 75)}", "tunindex": m.get("tunindex") or bvmt_ws_official.compute_live_tunindex(ws_d)["tunindex"], "tunindex_var": m.get("tunindex_var") or bvmt_ws_official.compute_live_tunindex(ws_d)["tunindex_var"]}
+            return {"ok": True, "capi_md": cap_md, "capitaux": round(tnd / 1_000_000.0, 2), "capitaux_tnd": int(round(tnd)), "quantite": int(round(float(st.get("quantite") or 0))), "transactions": int(st.get("transactions") or 0), "hausses": int(st.get("hausses") or 0), "baisses": int(st.get("baisses") or 0), "actives": f"{st.get('nbSocieteActives', 0)} / {st.get('nbSocieteCote', 75)}", **bvmt_ws_official.compute_live_tunindex(ws_d)}
     except Exception: pass
     return _fetch_bvmt_central_book_legacy()
 
