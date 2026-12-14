@@ -37,6 +37,9 @@ def get_bvmt_summary() -> dict:
         if cb.get("tunindex"): d["tunindex"] = str(cb["tunindex"])
         if cb.get("tunindex_var"): d["tunindex_var"] = str(cb["tunindex_var"])
         if cb.get("capitaux"): d["capitaux"] = f"{cb['capitaux']} MDT"
+        if cb.get("capi_md"): d["capi"] = f"{cb['capi_md']:,.2f}".replace(",", " ").replace(".", ",")
+        if cb.get("quantite"): d["quantite"] = f"{cb['quantite']:,}".replace(",", " ")
+        if cb.get("transactions"): d["transactions"] = str(cb["transactions"])
         snap = market_sync.fetch_optiq_market_snapshot() or []
         if snap:
             q_tot = sum(int(it.get("quantity") or 0) for it in snap)

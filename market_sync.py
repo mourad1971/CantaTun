@@ -108,6 +108,24 @@ def fetch_macro_indices() -> dict:
     return {"ok": False}
 
 def fetch_equities_quotes(known_tickers: list = None, db_path: str = "data/bvmt.db") -> dict:
+    try:
+        import bvmt_ws_official
+        acts = bvmt_ws_official.fetch_official_bvmt_ws().get("actions") or []
+        if acts:
+            wanted = {t.upper() for t in (tickers or [])}
+            rows = []
+            for a in acts:
+                tk = str(a.get("marketMnemo") or "").strip().upper()
+                cl = float(a.get("marketLastTradePrice") or a.get("marketReferencePrice") or 0)
+                if not tk or cl <= 0 or (wanted and tk not in wanted): continue
+                op = float(a.get("marketOpenPrice") or cl)
+                dt = str(a.get("marketTime") or "")[:10] or datetime.now().strftime("%Y-%m-%d")
+                rows.append({"ticker": tk, "date": dt, "open": op, "high": float(a.get("marketPHaut") or max(op, cl)), "low": float(a.get("marketPBas") or min(op, cl)), "close": cl, "prev_close": float(a.get("marketReferencePrice") or cl), "volume": float(a.get("marketQuantity") or 0), "change_pct": float(a.get("marketVarPrevClose") or 0)})
+            if rows: return {"ok": True, "source": "BVMT Officiel WS", "rows": rows, "updated_count": len(rows), "date": rows[0]["date"]}
+    except Exception: pass
+    return _fetch_equities_quotes_legacy(tickers)
+
+def _fetch_equities_quotes_legacy(known_tickers: list = None, db_path: str = "data/bvmt.db") -> dict:
     """Recupere les cotations intraday en direct et les associe aux tickers officiels BVMT (SYMBOLS)."""
     import urllib.request, re, html as _html
     from datetime import datetime
@@ -382,6 +400,18 @@ def fetch_optiq_market_snapshot(force_refresh: bool = False) -> list:
 
 
 def fetch_bvmt_central_book() -> dict:
+    try:
+        import bvmt_ws_official
+        st = bvmt_ws_official.fetch_official_bvmt_ws().get("stats") or {}
+        if st and st.get("nbSocieteCote"):
+            m = fetch_macro_indices()
+            cap_md = round(float(str(st.get("capi") or 0).strip()) / 1_000_000.0, 2)
+            tnd = float(st.get("capitaux") or 0)
+            return {"ok": True, "capi_md": cap_md, "capitaux": round(tnd / 1_000_000.0, 2), "capitaux_tnd": int(round(tnd)), "quantite": int(round(float(st.get("quantite") or 0))), "transactions": int(st.get("transactions") or 0), "hausses": int(st.get("hausses") or 0), "baisses": int(st.get("baisses") or 0), "actives": f"{st.get('nbSocieteActives', 0)} / {st.get('nbSocieteCote', 75)}", "tunindex": m.get("tunindex", ""), "tunindex_var": m.get("tunindex_var", "")}
+    except Exception: pass
+    return _fetch_bvmt_central_book_legacy()
+
+def _fetch_bvmt_central_book_legacy() -> dict:
     res = {"ok": False, "capitaux": 0.0, "hausses": None, "baisses": None, "actives": None}
     try:
         items = fetch_optiq_market_snapshot()
