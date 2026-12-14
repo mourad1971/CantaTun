@@ -189,7 +189,7 @@ def sync_all_sources(known_tickers: list, db_path: str = "data/bvmt.db") -> dict
         conn = sqlite3.connect(db_path)
         cur = conn.cursor()
         for row in res_eq["rows"]:
-            tk, dt, op, hi, lo, cl, vol = row
+            tk, dt, op, hi, lo, cl, vol = (row['ticker'], row['date'], row['open'], row['high'], row['low'], row['close'], row['volume']) if isinstance(row, dict) else row
             if not _bg.check_and_quarantine_price(conn, tk, dt, cl, source="MARKET_SYNC"):
                 continue
             cur.execute("DELETE FROM prices WHERE UPPER(ticker) = ? AND date = ?", (tk.upper(), dt))
@@ -400,7 +400,20 @@ def fetch_bvmt_central_book() -> dict:
                 "baisses": b,
                 "actives": f"{act} / {len(items)}",
             }
+            if act == 0:
+                rows_live = fetch_equities_quotes().get("rows") or []
+                if rows_live:
+                    act = sum(1 for r in rows_live if float(r.get("volume") or 0) > 0)
+                    h = sum(1 for r in rows_live if float(r.get("change_pct") or 0) > 0.0001)
+                    b = sum(1 for r in rows_live if float(r.get("change_pct") or 0) < -0.0001)
+                    tot_tnd = sum(float(r.get("close") or 0) * float(r.get("volume") or 0) for r in rows_live)
+                    res.update({"capitaux": round(tot_tnd / 1_000_000.0, 2), "hausses": h, "baisses": b, "actives": f"{act} / {len(items)}"})
             res.update(idx_data)
+            if not res.get("tunindex_var") or res.get("tunindex_var") == "+0,00 %":
+                m_live = fetch_macro_indices()
+                if m_live.get("ok") and m_live.get("tunindex"):
+                    res["tunindex"] = m_live["tunindex"]
+                    res["tunindex_var"] = m_live.get("tunindex_var") or res.get("tunindex_var", "")
     except Exception:
         pass
     return res
