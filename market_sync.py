@@ -107,12 +107,12 @@ def fetch_macro_indices() -> dict:
             continue
     return {"ok": False}
 
-def fetch_equities_quotes(known_tickers: list = None, db_path: str = "data/bvmt.db") -> dict:
+def fetch_equities_quotes(*args, **kwargs):
     try:
         import bvmt_ws_official
         acts = bvmt_ws_official.fetch_official_bvmt_ws().get("actions") or []
         if acts:
-            wanted = {t.upper() for t in (symbols or [])}
+            wanted = {t.upper() for t in ((args[0] if args else next(iter(kwargs.values()), None)) or [])}
             rows = []
             for a in acts:
                 tk = str(a.get("marketMnemo") or "").strip().upper()
@@ -123,7 +123,7 @@ def fetch_equities_quotes(known_tickers: list = None, db_path: str = "data/bvmt.
                 rows.append({"ticker": tk, "date": dt, "open": op, "high": float(a.get("marketPHaut") or max(op, cl)), "low": float(a.get("marketPBas") or min(op, cl)), "close": cl, "prev_close": float(a.get("marketReferencePrice") or cl), "volume": float(a.get("marketQuantity") or 0), "change_pct": float(a.get("marketVarPrevClose") or 0)})
             if rows: return {"ok": True, "source": "BVMT Officiel WS", "rows": rows, "updated_count": len(rows), "date": rows[0]["date"]}
     except Exception: pass
-    return _fetch_equities_quotes_legacy(symbols)
+    return _fetch_equities_quotes_legacy(*args, **kwargs)
 
 def _fetch_equities_quotes_legacy(known_tickers: list = None, db_path: str = "data/bvmt.db") -> dict:
     """Recupere les cotations intraday en direct et les associe aux tickers officiels BVMT (SYMBOLS)."""
