@@ -336,6 +336,9 @@ def fetch_bvmt_live_indices(force_refresh: bool = False) -> dict:
         if m.get("ok") and m.get("tunindex"):
             out["tunindex"] = m["tunindex"]
             out["tunindex_var"] = m.get("tunindex_var") or out.get("tunindex_var", "+0,00 %")
+        else:
+            import bvmt_ws_official
+            out.update(bvmt_ws_official.compute_live_tunindex())
     if out:
         _INDEX_CACHE["ts"] = now_ts
         _INDEX_CACHE["data"] = out
