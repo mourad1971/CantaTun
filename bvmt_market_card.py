@@ -34,13 +34,13 @@ def get_bvmt_summary() -> dict:
         if cb.get("hausses") is not None: d["hausses"] = str(cb["hausses"])
         if cb.get("baisses") is not None: d["baisses"] = str(cb["baisses"])
         if cb.get("actives"): d["actives"] = str(cb["actives"]).replace("/", " / ")
-        if cb.get("capi_md"): d["capi"] = f"{cb['capi_md']:,.2f}".replace(",", " ").replace(".", ",")
+        if cb.get("capi_md"): d["capitalisation"] = f"{cb['capi_md']:,.2f}".replace(",", " ").replace(".", ",")
         if cb.get("quantite"): d["quantite"] = f"{cb['quantite']:,}".replace(",", " ")
         if cb.get("transactions"): d["transactions"] = str(cb["transactions"])
         if cb.get("tunindex"): d["tunindex"] = str(cb["tunindex"])
         if cb.get("tunindex_var"): d["tunindex_var"] = str(cb["tunindex_var"])
         if cb.get("capitaux"): d["capitaux"] = f"{cb['capitaux']} MDT"
-        if cb.get("capi_md"): d["capi"] = f"{cb['capi_md']:,.2f}".replace(",", " ").replace(".", ",")
+        if cb.get("capi_md"): d["capitalisation"] = f"{cb['capi_md']:,.2f}".replace(",", " ").replace(".", ",")
         if cb.get("quantite"): d["quantite"] = f"{cb['quantite']:,}".replace(",", " ")
         if cb.get("transactions"): d["transactions"] = str(cb["transactions"])
         snap = market_sync.fetch_optiq_market_snapshot() or []
@@ -57,7 +57,7 @@ def get_bvmt_summary() -> dict:
             if q_tot > 0: d["quantite"] = _fmt_num(q_tot, 0)
             if c_tot > 0: d["capitaux"] = _fmt_num(c_tot, 0)
             if tr_tot > 0: d["transactions"] = _fmt_num(tr_tot, 0)
-            if cap_tot > 1e8: d["capitalisation"] = _fmt_num(cap_tot / 1_000_000.0, 2)
+            if cap_tot > 1e8 and not cb.get("capi_md"): d["capitalisation"] = _fmt_num(cap_tot / 1_000_000.0, 2)
     except Exception:
         pass
     try:
