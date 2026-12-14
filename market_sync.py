@@ -331,7 +331,7 @@ def fetch_bvmt_live_indices(force_refresh: bool = False) -> dict:
         except Exception:
             pass
 
-    if not out.get("tunindex_var") or out.get("tunindex_var") in ("+0,00 %", "0,00 %"):
+    if True:
         m = fetch_macro_indices()
         if m.get("ok") and m.get("tunindex"):
             out["tunindex"] = m["tunindex"]
