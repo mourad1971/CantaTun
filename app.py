@@ -827,6 +827,19 @@ def _clear_persistent_session():
     except Exception: pass
 
 _restore_persistent_session()
+import time as _t_sess
+_now_ts = _t_sess.time()
+_last_ts = st.session_state.get("last_activity_ts")
+if st.session_state.get("auth_user") is not None and _last_ts is not None and (_now_ts - float(_last_ts)) > 900:
+    _clear_persistent_session()
+    st.session_state["auth_user"] = None
+    for _qp_k in ("login", "sid"):
+        if _qp_k in st.query_params: del st.query_params[_qp_k]
+    st.session_state["public_view"] = "login"
+    st.session_state["_session_expired_notice"] = True
+st.session_state["last_activity_ts"] = _now_ts
+if st.session_state.pop("_session_expired_notice", False):
+    st.warning("\u23f0 Votre session a expir\u00e9 apr\u00e8s 15 minutes d'inactivit\u00e9. Veuillez vous reconnecter.")
 
 if "auth_user" not in st.session_state or st.session_state["auth_user"] is None:
     if st.query_params.get("page") == "Mon_Compte":
@@ -1027,11 +1040,40 @@ if "auth_user" not in st.session_state or st.session_state["auth_user"] is None:
         except Exception:
             pass
 
-        @st.cache_data(ttl=60, show_spinner=False)
+        @st.cache_data(ttl=15, show_spinner=False)
         def _get_official_central_book():
             import importlib, market_sync
             importlib.reload(market_sync)
             return market_sync.fetch_bvmt_central_book()
+
+        def _sync_realtime_ws_to_db():
+            try:
+                import bvmt_ws_official as _ws_rt, sqlite3 as _sq_rt
+                from datetime import datetime as _dt_rt
+                _ws_d = _ws_rt.fetch_official_bvmt_ws(ttl=15) or {}
+                _acts = _ws_d.get('actions') or []
+                if not _acts: return _ws_d
+                _today = _dt_rt.now().strftime('%Y-%m-%d')
+                _sig = tuple((a.get('marketMnemo'), a.get('marketLastTradePrice'), a.get('marketQuantity')) for a in _acts)
+                if st.session_state.get('_last_ws_sig') != _sig:
+                    with _sq_rt.connect('data/bvmt.db', timeout=10) as _c:
+                        for _a in _acts:
+                            _tk = str(_a.get('marketMnemo') or '').strip().upper()
+                            _cl = float(_a.get('marketLastTradePrice') or _a.get('marketReferencePrice') or 0)
+                            if not _tk or _cl <= 0: continue
+                            _op = float(_a.get('marketOpenPrice') or _cl) or _cl
+                            _hi = max(float(_a.get('marketHighPrice') or _cl), _cl, _op)
+                            _lo = min(float(_a.get('marketLowPrice') or _cl) or _cl, _cl, _op)
+                            _vo = float(_a.get('marketQuantity') or 0)
+                            _c.execute('DELETE FROM prices WHERE UPPER(ticker)=? AND date=?', (_tk, _today))
+                            _c.execute('INSERT INTO prices(ticker,date,open,high,low,close,volume) VALUES(?,?,?,?,?,?,?)', (_tk,_today,_op,_hi,_lo,_cl,_vo))
+                    st.session_state['_last_ws_sig'] = _sig
+                    st.cache_data.clear()
+                return _ws_d
+            except Exception:
+                return {}
+
+        _ws_live_snapshot = _sync_realtime_ws_to_db()
 
         _off_book = _get_official_central_book()
         _actives_str = f"{_tot_cnt} / 75"
@@ -1065,9 +1107,9 @@ if "auth_user" not in st.session_state or st.session_state["auth_user"] is None:
         except Exception:
             pass
         if _sync_dt:
-            _etat_lbl = "\U0001f7e2 S\u00e9ance en cours : les valeurs s'affichent en direct (flux diff\u00e9r\u00e9 10 \u00e0 15 min)" if _is_open else "\U0001f512 March\u00e9 cl\u00f4tur\u00e9 : les valeurs affich\u00e9es repr\u00e9sentent l'\u00e9tat de cl\u00f4ture de la derni\u00e8re s\u00e9ance"
+            _etat_lbl = "\U0001f7e2 S\u00e9ance en cours : les valeurs s'affichent en direct (Flux Officiel Temps R\u00e9el BVMT)" if _is_open else "\U0001f512 March\u00e9 cl\u00f4tur\u00e9 : les valeurs affich\u00e9es repr\u00e9sentent l'\u00e9tat de cl\u00f4ture de la derni\u00e8re s\u00e9ance"
             _dot_e = "#10B981" if _is_open else "#D4AF37"
-            st.markdown(f'<div style="background:#F8FAFC;border:1px solid #CBD5E1;border-left:4px solid {_dot_e};color:#0B192C;border-radius:8px;padding:7px 12px;margin:4px 0 8px 0;font-size:12.5px;font-weight:600;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;"><span>{_etat_lbl}</span><span style="font-size:12px;font-weight:600;color:#334155;">\u23f1\ufe0f Derni\u00e8re mise \u00e0 jour : <b>{_sync_dt}</b> &nbsp;\u2022&nbsp; \u2139\ufe0f Cotations en diff\u00e9r\u00e9 de 10 \u00e0 15 min</span></div>', unsafe_allow_html=True)
+            st.markdown(f'<div style="background:#F8FAFC;border:1px solid #CBD5E1;border-left:4px solid {_dot_e};color:#0B192C;border-radius:8px;padding:7px 12px;margin:4px 0 8px 0;font-size:12.5px;font-weight:600;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;"><span>{_etat_lbl}</span><span style="font-size:12px;font-weight:600;color:#334155;">\u23f1\ufe0f Derni\u00e8re mise \u00e0 jour : <b>{_sync_dt}</b> &nbsp;\u2022&nbsp; \u2139\ufe0f Flux Officiel Temps R\u00e9el BVMT</span></div>', unsafe_allow_html=True)
 
         import importlib, bvmt_market_card
         importlib.reload(bvmt_market_card)
@@ -1189,11 +1231,11 @@ if "auth_user" not in st.session_state or st.session_state["auth_user"] is None:
                                     st.warning("⚠️ Profil enregistré en base, mais l'ouverture automatique de session a échoué (compte inactif ou verrouillé). Veuillez vous connecter ci-dessous.")
                             else:
                                 st.error(msg_r)
-        try:
-            import visitor_analytics as _va_p
-            _va_p.track_visit("Visiteur:" + str(st.session_state.get("public_view", "landing")), "visiteur")
-        except Exception:
-            pass
+    try:
+        import visitor_analytics as _va_p
+        _va_p.track_visit("Visiteur:" + str(st.session_state.get("public_view", "landing")), "visiteur")
+    except Exception:
+        pass
         import visitor_analytics as _va_ck; _va_ck.render_cookie_banner()
         legal_footer.render_legal_footer()
         st.markdown((lambda _sq, _cp: f"""<nav class="bvmt-mobile-tabbar"><a class="{'active' if (_cp in ('', 'Accueil') and not st.query_params.get('view')) else ''}" href="?page=Accueil{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9.5 20v-6h5v6"/></svg><span>Accueil</span></a><a class="{'active' if 'IA' in _cp else ''}" href="?page=IA%20Pr%C3%A9visionnelle{_sq}" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83"/><circle cx="12" cy="12" r="3"/></svg><span>IA Pro</span></a><a class="{'active' if _cp in ('Simulateur', 'Compte Virtuel') else ''}" href="?view=sim_cea" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><rect x="4" y="2" width="16" height="20" rx="3"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="10" y2="11"/><line x1="14" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="10" y2="15"/><line x1="14" y1="15" x2="16" y2="15"/></svg><span>Simulateur</span></a><a class="{'active' if st.query_params.get('view') in ('login', 'register') else ''}" href="?view=login" target="_self"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.8-3.8 5-5.5 8-5.5s6.2 1.7 8 5.5"/></svg><span>Connexion</span></a></nav>""")(f"&sid={st.query_params.get('sid')}" if st.query_params.get('sid') else "", str(st.query_params.get('page', ''))), unsafe_allow_html=True)
@@ -1586,7 +1628,7 @@ if user_role in ("admin", "moderator"):
     try:
         import bvmt_guardrails as _bg_sys
         _pend_df = _bg_sys.get_pending_anomalies("data/bvmt.db")
-        if not _pend_df.empty:
+        if False and not _pend_df.empty:
             _pills = ''.join([f"<span style='display:inline-block;background:{'#FEE2E2' if r['pct_change']<0 else '#FEF3C7'};color:{'#991B1B' if r['pct_change']<0 else '#92400E'};border:1px solid {'#FCA5A5' if r['pct_change']<0 else '#FCD34D'};font-weight:700;font-size:12px;padding:2px 8px;border-radius:999px;margin-left:6px;'>{r['ticker']} ({r['pct_change']:+.2f}%)</span>" for _, r in _pend_df.iterrows()])
             _c_al1, _c_al2 = st.columns([4.2, 1], vertical_alignment='center')
             _c_al1.markdown(f"<div style='display:flex;align-items:center;flex-wrap:wrap;gap:6px;background:linear-gradient(90deg,#FFF5F5 0%,#FEF2F2 100%);border:1px solid #FECACA;border-left:5px solid #DC2626;border-radius:10px;padding:10px 14px;color:#7F1D1D;font-size:13.5px;'><span style='background:#DC2626;color:#FFF;font-weight:800;font-size:11px;padding:2px 8px;border-radius:6px;letter-spacing:0.4px;'>🚨 BVMT ±6,10%</span><b>{len(_pend_df)} valeur(s) en quarantaine :</b>{_pills}</div>", unsafe_allow_html=True)
@@ -1678,29 +1720,29 @@ elif page == "Accueil":
     except Exception:
         _nb_opc = 108
     col1.metric("Valeurs suivies", f"{_nb_act + _nb_opc} titres", f"{_nb_act} Actions BVMT • {_nb_opc} OPCVM")
-    if not df_summary.empty:
-        top_g = df_summary.sort_values("Var. Période (%)", ascending=False).iloc[0]
-        top_l = df_summary.sort_values("Var. Période (%)", ascending=True).iloc[0]
-        hausses = len(df_summary[df_summary["Var. 1J (%)"] > 0])
-        col2.metric("Top Performance", top_g["Valeur"], f"{top_g['Var. Période (%)']:+.2f}%")
-        col3.metric("Plus forte baisse", top_l["Valeur"], f"{top_l['Var. Période (%)']:+.2f}%")
-        col4.metric("Dernière séance", f"{hausses} / {len(df_summary)} (75)", "Hausses / Actives")
-
-    st.markdown("---")
-    if not df_summary.empty and len(df_summary) >= 5:
-        st.markdown("### 📊 Palmarès de la base (Performance sur la période disponible)")
-        c_g, c_l = st.columns(2)
-        with c_g:
-            top5 = df_summary.sort_values("Var. Période (%)", ascending=False).head(5)
-            fig_g = go.Figure(go.Bar(x=top5["Var. Période (%)"], y=top5["Valeur"], orientation="h", marker_color="#10B981", text=top5["Var. Période (%)"].apply(lambda x: f"{x:+.2f}%"), textposition="auto"))
-            fig_g.update_layout(title="🟢 Top 5 Meilleures Performances", yaxis=dict(autorange="reversed"), height=280, margin=dict(l=10, r=10, t=40, b=10), template="plotly_white")
-            st.plotly_chart(fig_g, width='stretch', config={"displayModeBar": False})
-        with c_l:
-            flop5 = df_summary.sort_values("Var. Période (%)", ascending=True).head(5)
-            fig_l = go.Figure(go.Bar(x=flop5["Var. Période (%)"], y=flop5["Valeur"], orientation="h", marker_color="#EF4444", text=flop5["Var. Période (%)"].apply(lambda x: f"{x:+.2f}%"), textposition="auto"))
-            fig_l.update_layout(title="🔴 Top 5 Plus Fortes Baisses", yaxis=dict(autorange="reversed"), height=280, margin=dict(l=10, r=10, t=40, b=10), template="plotly_white")
-            st.plotly_chart(fig_l, width='stretch', config={"displayModeBar": False})
-
+    _acts_pal = (locals().get('_ws_live_snapshot') or {}).get('actions') or (locals().get('_off_book') or {}).get('actions') or []
+    if not _acts_pal:
+        try:
+            import bvmt_ws_official as _wsp; _acts_pal = (_wsp.fetch_official_bvmt_ws(ttl=15) or {}).get('actions') or []
+        except Exception: _acts_pal = []
+    _rows_pal = [{'VALEUR': str(a.get('marketMnemo') or '').strip(), 'DERNIER': float(a.get('marketLastTradePrice') or a.get('marketReferencePrice') or 0), 'VARIATION %': float(a.get('marketVarPrevClose') or a.get('marketVarLastPrice') or 0), 'CAPITAUX': float(a.get('marketCapit') or 0), 'QUANTIT\u00c9': int(float(a.get('marketQuantity') or 0)), '\u00c9CHANGES': int(float(a.get('marketTradeCount') or 0))} for a in _acts_pal if str(a.get('marketMnemo') or '').strip() and float(a.get('marketLastTradePrice') or a.get('marketReferencePrice') or 0) > 0]
+    _df_pal = pd.DataFrame(_rows_pal)
+    if not _df_pal.empty:
+        _tg = _df_pal.sort_values('VARIATION %', ascending=False).iloc[0]
+        _tl = _df_pal.sort_values('VARIATION %', ascending=True).iloc[0]
+        _nh = int((_df_pal['VARIATION %'] > 0).sum()); _na = int((_df_pal['QUANTIT\u00c9'] > 0).sum())
+        col2.metric('Top Performance', _tg['VALEUR'], f"{_tg['VARIATION %']:+.2f}%")
+        col3.metric('Plus forte baisse', _tl['VALEUR'], f"{_tl['VARIATION %']:+.2f}%")
+        col4.metric('Derni\u00e8re s\u00e9ance', f"{_nh} / {_na} ({len(_df_pal)})", 'Hausses / Actives')
+        st.markdown('---')
+        st.markdown('### \U0001f4ca Palmar\u00e8s Temps R\u00e9el BVMT')
+        _specs = [('\U0001f7e2 Top Hausses', _df_pal.sort_values('VARIATION %', ascending=False).head(5), 'CAPITAUX', '{:,.0f}'), ('\U0001f534 Top Baisses', _df_pal.sort_values('VARIATION %', ascending=True).head(5), 'CAPITAUX', '{:,.0f}'), ('\U0001f4b0 Top Capitaux', _df_pal.sort_values('CAPITAUX', ascending=False).head(5), 'CAPITAUX', '{:,.0f}'), ('\U0001f4e6 Top Quantit\u00e9', _df_pal.sort_values('QUANTIT\u00c9', ascending=False).head(5), 'QUANTIT\u00c9', '{:,d}'), ('\U0001f504 Top \u00c9changes', _df_pal.sort_values('\u00c9CHANGES', ascending=False).head(5), '\u00c9CHANGES', '{:,d}')]
+        for _rp in (_specs[:3], _specs[3:]):
+            for _cp, (_tp, _sp, _mc, _mf) in zip(st.columns(len(_rp)), _rp):
+                with _cp:
+                    _hdr = f"<tr style='background:#112240;border-bottom:1px solid #D4AF37;'><td style='padding:6px 8px;color:#D4AF37;font-weight:700;text-align:left;'>VALEUR</td><td style='padding:6px 8px;color:#D4AF37;font-weight:700;text-align:right;'>DERNIER</td><td style='padding:6px 8px;color:#D4AF37;font-weight:700;text-align:right;'>VAR %</td><td style='padding:6px 8px;color:#D4AF37;font-weight:700;text-align:right;'>{_mc}</td></tr>"
+                    _trs = ''.join([f"<tr style='border-bottom:1px solid rgba(212,175,55,0.18);'><td style='padding:6px 8px;font-weight:700;color:#F8FAFC;'>{r['VALEUR']}</td><td style='padding:6px 8px;text-align:right;color:#E2E8F0;'>{r['DERNIER']:.3f}</td><td style='padding:6px 8px;text-align:right;font-weight:700;color:{'#10B981' if r['VARIATION %']>0 else ('#EF4444' if r['VARIATION %']<0 else '#94A3B8')};'>{r['VARIATION %']:+.2f}%</td><td style='padding:6px 8px;text-align:right;color:#D4AF37;font-weight:600;'>{_mf.format(r[_mc])}</td></tr>" for _, r in _sp.iterrows()])
+                    st.markdown(f"<div style='background:#0A192F;border:1px solid #D4AF37;border-radius:10px;padding:10px;margin-bottom:8px;'><div style='color:#D4AF37;font-weight:700;font-size:14px;margin-bottom:6px;'>{_tp}</div><table style='width:100%;border-collapse:collapse;font-size:12.5px;'><tbody>{_hdr}{_trs}</tbody></table></div>", unsafe_allow_html=True)
     st.markdown("---")
     with st.expander(f"📋 Annuaire & Fiches Boursières des {len(active_tickers)} valeurs disponibles", expanded=True):
         if active_tickers:
@@ -2476,17 +2518,7 @@ elif page == "IA Prévisionnelle":
                 st.success(f"📈 **Diagnostic Historique — TENDANCE HAUSSIÈRE ÉTABLIE** (Cours > MM20 > MM50 | Repli vs sommet : **{_dd_hist:.1f} %** | Var. 20j : **{_var20:+.1f} %**).\n\n**Conseil de gestion :** Dynamique constructive — Accompagnement de tendance envisageable tant que le cours préserve le support dynamique MM20 ({r['mm20']:.3f} TND).")
             else:
                 st.warning(f"📉 **Diagnostic Historique — CORRECTION TECHNIQUE MODÉRÉE** (Repli de **{_dd_hist:.1f} %** vs sommet | Var. 20j : **{_var20:+.1f} %** | Amplitude 20j : **{_rng20:.1f} %**).\n\n**Conseil de gestion :** Phase de repli intermédiaire — Surveillez le comportement du titre au contact de la MM50 ({r['mm50']:.3f} TND) avant de renforcer.")
-        with st.expander(f"\U0001f4d0 M\u00e9thodologie Quantitative & Application Chiffr\u00e9e sur {r['ticker']} (J+{ai_hor})", expanded=True):
-            st.markdown(
-                "**1. Formule du moteur pr\u00e9visionnel \u03b2TAQ.AI (Monte-Carlo MBG contraint BVMT \u00b16,09 %, 1 500 trajectoires, graine fixe `42`) :**\n"
-                "- **D\u00e9rive hybride amortie :** $\\mu_{\\text{adj}} = \\text{clip}\\big(0{,}60\\,\\mu_{120\\text{j}} + 0{,}40\\,\\mu_{20\\text{j}},\\; -0{,}35\\%,\\; +0{,}35\\%\\big)$\n"
-                "- **Dynamique journali\u00e8re born\u00e9e :** $P_t = P_{t-1} \\cdot \\exp\\Big(\\text{clip}\\big((\\mu_{\\text{adj}} - \\tfrac{1}{2}\\sigma_j^2) + \\sigma_j\\,\\varepsilon_t,\\; \\ln(0{,}9391),\\; \\ln(1{,}0609)\\big)\\Big)$\n"
-                "- **Score IA (/100) :** $0{,}30\\,S_{\\text{gain net}} + 0{,}25\\,S_{\\text{proba profit}} + 0{,}20\\,S_{\\text{liquidit\u00e9}} + 0{,}15\\,(0{,}6\\,S_{\\text{tendance}} + 0{,}4\\,S_{\\text{RSI}}) + 0{,}10\\,S_{\\text{volatilit\u00e9}}$\n\n"
-                f"**2. Application num\u00e9rique sur {r['ticker']} (Horizon J+{ai_hor} s\u00e9ances) :**\n"
-                f"- **Param\u00e8tres calibr\u00e9s :** Cours $P_0 = {r['last_price']:.3f}\\text{{ TND}}$ | $\\mu_{{120\\text{{j}}}} = {_mu_l*100:+.3f}\\%/\\text{{j}}$, $\\mu_{{20\\text{{j}}}} = {_mu_s*100:+.3f}\\%/\\text{{j}} \\Rightarrow \\mu_{{\\text{{adj}}}} = {_mu_a*100:+.3f}\\%/\\text{{j}}$ | Volatilit\u00e9 $\\sigma_j = {_sig_d*100:.2f}\\%/\\text{{j}}$ ({r['ann_vol_pct']:.1f} %/an)\n"
-                f"- **Contexte technique & liquidit\u00e9 :** MM20 = `{r['mm20']:.3f} TND` | MM50 = `{r['mm50']:.3f} TND` | RSI(14) = `{r['rsi_14']:.1f}` | Liquidit\u00e9 = `{r['liq_grade']}`\n"
-                f"- **R\u00e9sultats \u00e0 J+{ai_hor} :** Cible m\u00e9diane $P_{{50\\%}} = {r['target_median']:.3f}\\text{{ TND}}$ (`{r['expected_move_pct']:+.2f} %` brut, `{r['net_move_pct']:+.2f} %` net apr\u00e8s ~1,85 % de frais BVMT) | Intervalle probable 68 % : `[{_p16_end:.3f} ; {_p84_end:.3f}] TND` | Intervalle 90 % : `[{_p05_end:.3f} ; {_p95_end:.3f}] TND` | Proba hausse : `{r['prob_up']:.1f} %` (profit net : `{r['prob_net_profit']:.1f} %`)."
-            )
+        # Section Methodologie Quantitative & Formules masquee
     else:
         st.warning("Historique insuffisant pour la modélisation prévisionnelle sur ce titre.")
 
@@ -2878,6 +2910,19 @@ st.markdown('''<style>
 </style>''', unsafe_allow_html=True)
 
 
+with st.expander('\U0001f4ac Forum \u00c9conomique \u03b2TAQ.AI (Espace Membres Inscrits)', expanded=False):
+    import sqlite3 as _sq_m
+    with _sq_m.connect('data/bvmt.db', timeout=10) as _cm:
+        _cm.execute('CREATE TABLE IF NOT EXISTS forum_posts(id INTEGER PRIMARY KEY AUTOINCREMENT, author TEXT, topic TEXT, message TEXT, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)')
+        with st.form('member_forum_form', clear_on_submit=True):
+            _mt = st.selectbox('Th\u00e8me', ['March\u00e9 BVMT', 'Fiscalit\u00e9 & CEA', 'Analyse Technique & IA', 'Macro\u00e9conomie Tunisie'], key='mf_top')
+            _mm = st.text_area('Partagez votre analyse ou question avec la communaut\u00e9', height=75, key='mf_msg')
+            if st.form_submit_button('Publier') and _mm.strip():
+                _u_m = st.session_state.get('auth_user') or {}
+                _cm.execute('INSERT INTO forum_posts(author,topic,message) VALUES(?,?,?)', (_u_m.get('full_name') or _u_m.get('username') or 'Membre', _mt, _mm.strip()))
+                st.success('Message publi\u00e9 !')
+        for _au, _tp, _ms, _dt in _cm.execute('SELECT author, topic, message, created_at FROM forum_posts ORDER BY id DESC LIMIT 8').fetchall():
+            st.info(f'**{_tp}** \u2022 *{_au}* ({str(_dt)[:16]})\n\n{_ms}')
 from legal_footer import render_legal_footer
 render_legal_footer()
 st.markdown("""<style>@media(max-width:768px){div[data-testid="stVerticalBlock"] > div:has(.ct-menu-anchor) + div{display:block!important;position:fixed!important;bottom:10px!important;right:calc(1rem + 6px)!important;top:auto!important;left:auto!important;width:22vw!important;height:62px!important;z-index:1000020!important;}div[data-testid="stVerticalBlock"] > div:has(.ct-menu-anchor) + div div[data-testid="stPopover"]{display:block!important;opacity:0.02!important;pointer-events:auto!important;width:100%!important;height:62px!important;}div[data-testid="stVerticalBlock"] > div:has(.ct-menu-anchor) + div div[data-testid="stPopover"] button{width:100%!important;height:62px!important;}}</style>""", unsafe_allow_html=True)

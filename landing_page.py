@@ -179,6 +179,40 @@ def render_public_vitrine():
         unsafe_allow_html=True
     )
 
+    st.markdown('---')
+    with st.expander('\U0001f310 Espace Communautaire, Guide D\u00e9butant & Newsletter \u03b2TAQ.AI', expanded=False):
+        _tf, _tg, _tn = st.tabs(['\U0001f4ac Forum \u00c9conomique (Membres)', '\U0001f4d6 Guide D\u00e9butant & Plan du Site', '\U0001f4e8 Newsletter BVMT'])
+        with _tf:
+            _u_ok = st.session_state.get('auth_user')
+            if not _u_ok:
+                st.warning('\U0001f512 Le Forum \u00c9conomique est r\u00e9serv\u00e9 aux membres inscrits. Connectez-vous ou cr\u00e9ez un compte gratuit pour acc\u00e9der aux discussions.')
+            else:
+                import sqlite3 as _sqf
+                with _sqf.connect('data/bvmt.db', timeout=10) as _cf:
+                    _cf.execute('CREATE TABLE IF NOT EXISTS forum_posts(id INTEGER PRIMARY KEY AUTOINCREMENT, author TEXT, topic TEXT, message TEXT, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)')
+                    with st.form('lp_forum_form', clear_on_submit=True):
+                        _ft = st.selectbox('Th\u00e8me', ['March\u00e9 BVMT', 'Fiscalit\u00e9 & CEA', 'Analyse Technique & IA', 'Macro\u00e9conomie Tunisie'])
+                        _fm = st.text_area('Votre analyse ou question', height=80)
+                        if st.form_submit_button('Publier sur le forum') and _fm.strip():
+                            _au_n = _u_ok.get('full_name') or _u_ok.get('username') or 'Membre'
+                            _cf.execute('INSERT INTO forum_posts(author,topic,message) VALUES(?,?,?)', (_au_n, _ft, _fm.strip()))
+                            st.success('Message publi\u00e9 !')
+                    for _au, _tp, _ms, _dt in _cf.execute('SELECT author, topic, message, created_at FROM forum_posts ORDER BY id DESC LIMIT 8').fetchall():
+                        st.info(f'**{_tp}** \u2022 *{_au}* ({str(_dt)[:16]})\n\n{_ms}')
+        with _tg:
+            st.markdown('#### \U0001f9ed Manuel D\u00e9butant : Premiers Pas sur \u03b2TAQ.AI (Web & Mobile)\n1. **Suivre le march\u00e9 en direct** : Consultez le bandeau officiel BVMT (TUNINDEX, TUNINDEX20) et les **5 tableaux Palmar\u00e8s** en haut de page.\n2. **Analyser une action** : Ouvrez l\u2019**Annuaire & Fiches Boursi\u00e8res** ou la **Projection IA** (Golden/Death Cross et sc\u00e9narios probabilistes).\n3. **Optimiser sa fiscalit\u00e9 (CEA)** : Utilisez le **Simulateur CEA** pour calculer votre \u00e9conomie d\u2019imp\u00f4t en Tunisie.\n4. **S\u2019entra\u00eener sans risque** : Testez vos ordres sur le **Compte Virtuel** avant le **Portefeuille R\u00e9el**.\n5. **Synchronisation Mobile** : Retrouvez vos alertes et ordres sur l\u2019application mobile **\u03b2TAQ.AI**.\n\n#### \U0001f5fa\ufe0f Plan du Site (Sitemap)\n- **Accueil & March\u00e9 Live** : Synth\u00e8se BVMT, Macro Tunisie, 5 Palmar\u00e8s, Fiches Valeurs, Forum & Newsletter.\n- **Espace Analyse & IA** : Projection IA (1\u201330 jours), Scanner Golden/Death Cross, Indicateurs Techniques (RSI, MACD, Bollinger, ATR).\n- **Gestion de Portefeuille** : Simulateur Fiscal CEA, Compte Virtuel, Portefeuille R\u00e9el, Carnet d\u2019Ordres & Frais BVMT.\n- **Espace Client & Mobile** : Profil utilisateur, Alertes temps r\u00e9el, S\u00e9curit\u00e9 & D\u00e9connexion auto (15 min).')
+        with _tn:
+            with st.form('lp_newsletter_form', clear_on_submit=True):
+                _n1, _n2 = st.columns([2, 1])
+                _ne = _n1.text_input('Votre adresse e-mail', placeholder='exemple@domaine.tn')
+                _nf = _n2.selectbox('Fr\u00e9quence', ['Briefing Quotidien BVMT', 'Synth\u00e8se Hebdomadaire IA'])
+                if st.form_submit_button('S\u2019inscrire \u00e0 la Newsletter') and '@' in _ne:
+                    import sqlite3 as _sqn
+                    with _sqn.connect('data/bvmt.db', timeout=10) as _cn:
+                        _cn.execute('CREATE TABLE IF NOT EXISTS newsletter_subscribers(id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT UNIQUE, frequency TEXT, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)')
+                        _cn.execute('INSERT OR REPLACE INTO newsletter_subscribers(email, frequency) VALUES(?, ?)', (_ne.strip().lower(), _nf))
+                    st.success('Inscription confirm\u00e9e \u00e0 la Newsletter \u03b2TAQ.AI !')
+
     # === 8. ESPACE PARTENAIRES INSTITUTIONNELS & FOOTER COMPLET ===
     st.markdown('<div id=\"sec-partenaires\" style=\"scroll-margin-top:64px;\"></div>', unsafe_allow_html=True)
     st.markdown('''<div style="margin-top:16px;padding:18px 22px;background:#F8FAFC;border:1px solid #CBD5E1;border-radius:12px;">
