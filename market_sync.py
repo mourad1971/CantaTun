@@ -405,12 +405,13 @@ def fetch_optiq_market_snapshot(force_refresh: bool = False) -> list:
 def fetch_bvmt_central_book() -> dict:
     try:
         import bvmt_ws_official
-        st = bvmt_ws_official.fetch_official_bvmt_ws().get("stats") or {}
+        ws_d = bvmt_ws_official.fetch_official_bvmt_ws()
+        st = ws_d.get("stats") or {}
         if st and st.get("nbSocieteCote"):
             m = fetch_macro_indices()
             cap_md = round(float(str(st.get("capi") or 0).strip()) / 1_000_000.0, 2)
             tnd = float(st.get("capitaux") or 0)
-            return {"ok": True, "capi_md": cap_md, "capitaux": round(tnd / 1_000_000.0, 2), "capitaux_tnd": int(round(tnd)), "quantite": int(round(float(st.get("quantite") or 0))), "transactions": int(st.get("transactions") or 0), "hausses": int(st.get("hausses") or 0), "baisses": int(st.get("baisses") or 0), "actives": f"{st.get('nbSocieteActives', 0)} / {st.get('nbSocieteCote', 75)}", "tunindex": m.get("tunindex", ""), "tunindex_var": m.get("tunindex_var", "")}
+            return {"ok": True, "capi_md": cap_md, "capitaux": round(tnd / 1_000_000.0, 2), "capitaux_tnd": int(round(tnd)), "quantite": int(round(float(st.get("quantite") or 0))), "transactions": int(st.get("transactions") or 0), "hausses": int(st.get("hausses") or 0), "baisses": int(st.get("baisses") or 0), "actives": f"{st.get('nbSocieteActives', 0)} / {st.get('nbSocieteCote', 75)}", "tunindex": m.get("tunindex") or bvmt_ws_official.compute_live_tunindex(ws_d)["tunindex"], "tunindex_var": m.get("tunindex_var") or bvmt_ws_official.compute_live_tunindex(ws_d)["tunindex_var"]}
     except Exception: pass
     return _fetch_bvmt_central_book_legacy()
 
