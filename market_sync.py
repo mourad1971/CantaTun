@@ -313,18 +313,14 @@ def fetch_bvmt_live_indices(force_refresh: bool = False) -> dict:
         except Exception:
             pass
 
-    if out:
-        _INDEX_CACHE["ts"] = now_ts
-        if not out.get("tunindex") or out.get("tunindex", {}).get("change", 0) == 0:
+    if not out.get("tunindex_var") or out.get("tunindex_var") in ("+0,00 %", "0,00 %"):
         m = fetch_macro_indices()
         if m.get("ok") and m.get("tunindex"):
-            v_str = m["tunindex"].replace(" ", "").replace(",", ".")
-            chg_str = (m.get("tunindex_var") or "0").replace("%", "").replace(",", ".").replace("+", "").strip()
-            try:
-                out["tunindex"] = {"value": float(v_str), "change": float(chg_str), "high": out.get("tunindex", {}).get("high", 0.0), "low": out.get("tunindex", {}).get("low", 0.0)}
-            except Exception:
-                pass
-    _INDEX_CACHE["data"] = out
+            out["tunindex"] = m["tunindex"]
+            out["tunindex_var"] = m.get("tunindex_var") or out.get("tunindex_var", "+0,00 %")
+    if out:
+        _INDEX_CACHE["ts"] = now_ts
+        _INDEX_CACHE["data"] = out
         return out
     return _INDEX_CACHE["data"]
 
