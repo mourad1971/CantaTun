@@ -451,3 +451,34 @@ def _fetch_bvmt_central_book_legacy() -> dict:
     except Exception:
         pass
     return res
+
+
+def sync_and_get_orderbook(ticker: str, force_refresh: bool = False, db_path: str = "data/bvmt.db") -> dict:
+    from datetime import datetime, time as dtime
+    from zoneinfo import ZoneInfo
+    tk = str(ticker or "").strip().upper()
+    now_tn = datetime.now(ZoneInfo("Africa/Tunis"))
+    in_session = (now_tn.weekday() < 5) and (dtime(9, 0) <= now_tn.time() <= dtime(14, 10))
+    c = sqlite3.connect(db_path)
+    c.execute("CREATE TABLE IF NOT EXISTS orderbook_last_session (ticker TEXT PRIMARY KEY, session_date TEXT, captured_at TEXT, bid REAL, bid_qty INTEGER, bid_ord INTEGER, bids_qty INTEGER, ask REAL, ask_qty INTEGER, ask_ord INTEGER, asks_qty INTEGER, static_min REAL, static_max REAL)")
+    c.commit()
+    snap = fetch_optiq_market_snapshot(force_refresh=force_refresh) or []
+    if in_session:
+        for row in snap:
+            rtk = str(row.get("ticker") or (row.get("referentiel") or {}).get("ticker") or "").strip().upper()
+            if not rtk: continue
+            b, bq, bo, bt = float(row.get("bid") or 0), int(row.get("bidQty") or 0), int(row.get("bidOrd") or 0), int(row.get("bidsQty") or 0)
+            a, aq, ao, at = float(row.get("ask") or 0), int(row.get("askQty") or 0), int(row.get("askOrd") or 0), int(row.get("asksQty") or 0)
+            smin, smax = float(row.get("staticMin") or 0), float(row.get("staticMax") or 0)
+            if b > 0 or a > 0 or bq > 0 or aq > 0:
+                c.execute("INSERT OR REPLACE INTO orderbook_last_session VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)", (rtk, now_tn.strftime("%Y-%m-%d"), now_tn.strftime("%H:%M:%S"), b, bq, bo, bt, a, aq, ao, at, smin, smax))
+        c.commit()
+    item = next((x for x in snap if str(x.get("ticker") or (x.get("referentiel") or {}).get("ticker") or "").strip().upper() == tk), None)
+    if in_session and item and (float(item.get("bid") or 0) > 0 or float(item.get("ask") or 0) > 0 or int(item.get("bidQty") or 0) > 0 or int(item.get("askQty") or 0) > 0):
+        c.close()
+        return {"mode": "LIVE", "session_date": now_tn.strftime("%Y-%m-%d"), "captured_at": now_tn.strftime("%H:%M:%S"), "bid": float(item.get("bid") or 0), "bidQty": int(item.get("bidQty") or 0), "bidOrd": int(item.get("bidOrd") or 0), "bidsQty": int(item.get("bidsQty") or 0), "ask": float(item.get("ask") or 0), "askQty": int(item.get("askQty") or 0), "askOrd": int(item.get("askOrd") or 0), "asksQty": int(item.get("asksQty") or 0), "staticMin": float(item.get("staticMin") or 0), "staticMax": float(item.get("staticMax") or 0)}
+    saved = c.execute("SELECT session_date, captured_at, bid, bid_qty, bid_ord, bids_qty, ask, ask_qty, ask_ord, asks_qty, static_min, static_max FROM orderbook_last_session WHERE ticker=?", (tk,)).fetchone()
+    c.close()
+    if saved:
+        return {"mode": "LAST_SESSION", "session_date": saved[0], "captured_at": saved[1], "bid": float(saved[2] or 0), "bidQty": int(saved[3] or 0), "bidOrd": int(saved[4] or 0), "bidsQty": int(saved[5] or 0), "ask": float(saved[6] or 0), "askQty": int(saved[7] or 0), "askOrd": int(saved[8] or 0), "asksQty": int(saved[9] or 0), "staticMin": float(saved[10] or 0), "staticMax": float(saved[11] or 0)}
+    return {"mode": "EMPTY", "staticMin": float((item or {}).get("staticMin") or 0), "staticMax": float((item or {}).get("staticMax") or 0)}
