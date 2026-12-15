@@ -94,6 +94,7 @@ def authenticate_user(username: str, password: str, db_path: str = "data/bvmt.db
     uname = (username or "").strip().lower()
     if not uname or not password:
         return None
+    init_auth_db(db_path)
     conn = sqlite3.connect(db_path)
     cur = conn.cursor()
     cur.execute("CREATE TABLE IF NOT EXISTS login_attempts (username TEXT PRIMARY KEY, fail_count INTEGER DEFAULT 0, locked_until REAL DEFAULT 0)")
