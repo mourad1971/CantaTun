@@ -70,9 +70,10 @@ def render_formula_composer(sel_acc_id, pos_df, snap, patrimoine_tot, DB_PATH, c
         k1, k2, k3, k4 = st.columns(4)
         k1.metric("Provision Compte", f"{cash_init:,.3f} DT"); k2.metric("Provision Disponible", f"{pdispo:,.3f} DT", f"{res_dt:+,.3f} DT")
         k3.metric("En Instance", f"{len(inst_df)} ordre(s)"); k4.metric("Archiv\u00e9s / Annul\u00e9s", f"{len(hist_df)} ordre(s)")
-        tks = sorted(list(snap.keys())) + sorted(list(opcvm_map.keys()))
+        _tp_act = st.radio("Type d\u0027actif", ["\U0001f4c8 Actions Cot\u00e9es BVMT", "\U0001f3e6 OPCVM & SICAV"], horizontal=True, key=f"ob_tp_{sel_acc_id}")
+        tks = sorted(list(opcvm_map.keys())) if "OPCVM" in _tp_act else sorted(list(snap.keys()))
         c1, c2, c3, c4 = st.columns([2.2, 0.9, 0.9, 1.0])
-        pk = c1.selectbox("Valeur BVMT / OPCVM", options=tks, format_func=_lbl, key=f"ob_pk_{sel_acc_id}")
+        pk = c1.selectbox("Valeur s\u00e9lectionn\u00e9e", options=tks, format_func=_lbl, key=f"ob_pk_{sel_acc_id}")
         sn = c2.selectbox("Sens", ["ACHAT", "VENTE"], key=f"ob_sn_{sel_acc_id}")
         pq = c3.number_input("Quantit\u00e9", min_value=1.0, value=10.0, step=1.0, key=f"ob_pq_{sel_acc_id}")
         if not str(pk).startswith("OPCVM:"):
@@ -84,16 +85,16 @@ def render_formula_composer(sel_acc_id, pos_df, snap, patrimoine_tot, DB_PATH, c
                 with st.container(border=True):
                     _smin, _smax = float(_bk.get("staticMin") or 0), float(_bk.get("staticMax") or 0)
                     if _bk.get("mode") == "LIVE":
-                        _h1.markdown(f"**Carnet d'Ordres Réel BVMT ({pk})** ? :green[**?? Temps réel ? Séance BVMT en cours**]")
+                        _h1.markdown(f"**Carnet d'Ordres Réel BVMT ({pk})** \u2014 :green[**\U0001f7e2 Temps r\u00e9el \u2022 S\u00e9ance BVMT en cours**]")
                     elif _bk.get("mode") == "LAST_SESSION":
                         _h1.markdown(f"**Carnet d'Ordres Réel BVMT ({pk})** ? :orange[**?? Carnet dernière séance ({_bk.get('session_date')} {_bk.get('captured_at')} ? verrouillé jusqu'à 08h59)**]")
                     else:
-                        _h1.markdown(f"**Carnet d'Ordres Réel BVMT ({pk})** ? :gray[**Aucune profondeur capturée**]")
+                        _h1.markdown(f"**Carnet d'Ordres Réel BVMT ({pk})** \u2014 :gray[**Aucune profondeur captur\u00e9e**]")
                     if _bk.get("mode") in ("LIVE", "LAST_SESSION"):
                         _bid, _bqty, _bord, _btot = float(_bk.get("bid") or 0), int(_bk.get("bidQty") or 0), int(_bk.get("bidOrd") or 0), int(_bk.get("bidsQty") or 0)
                         _ask, _aqty, _aord, _atot = float(_bk.get("ask") or 0), int(_bk.get("askQty") or 0), int(_bk.get("askOrd") or 0), int(_bk.get("asksQty") or 0)
                         _spr = ((_ask - _bid) / _bid * 100.0) if (_bid > 0 and _ask > 0) else 0.0
-                        st.caption(f"Seuils statiques : `{_smin:.3f}` - `{_smax:.3f}` DT | Spread : `{_spr:.2f}%`")
+                        st.markdown(f"<div style='background:#eef2ff;border-left:4px solid #0A192F;padding:8px 12px;border-radius:6px;color:#0A192F;font-weight:600;'>{f"Seuils statiques : <b>{_smin:.3f}</b> \u2013 <b>{_smax:.3f}</b> DT &nbsp;|&nbsp; Spread : <b>{_spr:.2f}%</b>"}</div>", unsafe_allow_html=True)
                         bc1, bc2 = st.columns(2)
                         bc1.info(f"Meilleur Achat (Bid) : **{_bid:.3f} DT** ({_bqty:,} titres / {_bord} ord.) | Total demande : {_btot:,}")
                         bc2.warning(f"Meilleure Vente (Ask) : **{_ask:.3f} DT** ({_aqty:,} titres / {_aord} ord.) | Total offre : {_atot:,}")
@@ -123,7 +124,7 @@ def render_formula_composer(sel_acc_id, pos_df, snap, patrimoine_tot, DB_PATH, c
         ml = p4.text_input("Email Courtier", value="ordres@tunisievaleurs.com", key=f"ob_ml_{sel_acc_id}")
         gs, bvs, tvs, fcs = _calc(pk, pq, pxn); net_op = round(-(gs + fcs) if sn == "ACHAT" else max(0.0, gs - fcs), 3)
         _atp_note = " *(ATP : prix exact fix\u00e9 \u00e0 l'ex\u00e9cution ? provision estim\u00e9e sur cours indicatif)*" if md.startswith("ATP") else (" *(ACHAT \u00c9VOLUTIF : ex\u00e9cution fractionn\u00e9e progressive en 3 \u00e0 6 tranches jusqu\u0027au cours plafond fix\u00e9)*" if "VOLUTIF" in md else "")
-        st.caption(f"Aper\u00e7u : Cours = **{pxn:.3f} DT**{_atp_note} | Brut = **{gs:,.3f} DT** | Courtage+BVMT = **{bvs:,.3f} DT** | TVA 19% = **{tvs:,.3f} DT** | Net = **{abs(net_op):,.3f} DT**")
+        st.markdown(f"<div style='background:#eef2ff;border:1px solid #0A192F;padding:8px 12px;border-radius:6px;color:#0A192F;font-size:13.5px;'>Aper\u00e7u : Cours = <b>{pxn:.3f} DT</b>{_atp_note} &nbsp;|&nbsp; Brut = <b>{gs:,.3f} DT</b> &nbsp;|&nbsp; Courtage+BVMT = <b>{bvs:,.3f} DT</b> &nbsp;|&nbsp; TVA 19% = <b>{tvs:,.3f} DT</b> &nbsp;|&nbsp; Net = <b>{abs(net_op):,.3f} DT</b></div>", unsafe_allow_html=True)
         c4.markdown("<div style='height:28px;'></div>", unsafe_allow_html=True)
         if c4.button("\u2795 Cr\u00e9er l'ordre (Instance)", type="primary", key=f"ob_add_{sel_acc_id}", use_container_width=True):
             if sn == "ACHAT" and abs(net_op) > pdispo + 0.001: st.error(f"Provision insuffisante : manque {(abs(net_op) - pdispo):,.3f} DT.")

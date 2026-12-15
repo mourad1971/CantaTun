@@ -371,15 +371,23 @@ def render_real_portfolio_page(user_id: int, tickers: list, user_plan: str = "pr
             st.download_button("📑 Exporter le Rapport Patrimonial (Excel)", data=buf_xl.getvalue(), file_name=f"patrimoine_reel_{acc_env}_{datetime.now().strftime('%Y%m%d')}.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
             st.markdown("---")
             st.markdown("#### ⚡ Vente Rapide / Prise de Bénéfices sur une Ligne Détenue")
-            q1, q2, q3, q4 = st.columns([1.6, 0.9, 1.0, 1.2])
+            q1, q2, q3 = st.columns([1.8, 1.0, 1.0])
             sel_sell_tk = q1.selectbox("Ligne détenue à céder", pos_df["Code"].tolist(), format_func=lambda x: f"🏦 {opcvm_map[x]}" if x in opcvm_map else _fmt_tk(x), key="rp_qs_tk")
             row_s = pos_df.loc[pos_df["Code"] == sel_sell_tk].iloc[0]
             qs_qty = q2.number_input("Quantité à vendre", min_value=0.001, max_value=float(row_s["Quantité"]), value=float(row_s["Quantité"]), step=1.0, key=f"rp_qs_qty_{sel_sell_tk}")
             qs_px = q3.number_input("Cours / VL de cession (DT)", min_value=0.001, value=float(row_s["Cours / VL (DT)"]), step=0.010, format="%.3f", key=f"rp_qs_px_{sel_sell_tk}")
             f_s = compute_real_fees(qs_qty * qs_px, is_opcvm=str(sel_sell_tk).startswith("OPCVM:"))["total_fees"]
             net_s = qs_qty * qs_px - f_s
-            q4.markdown("<div style='height:28px;'></div>", unsafe_allow_html=True)
-            if q4.button(f"\U0001f534 VENDRE ({net_s:,.2f} DT net)", type="primary", use_container_width=True, key="rp_qs_btn"):
+        _pru_u = float(row_s["PRU Net (DT)"]) if "PRU Net (DT)" in row_s else float(row_s.get("PRU (DT)", 0.0))
+        _cout_l = _pru_u * float(qs_qty)
+        _res_dt = float(net_s) - _cout_l
+        _res_pct = (_res_dt / _cout_l * 100.0) if _cout_l > 0 else 0.0
+        _col = "#16a34a" if _res_dt >= 0 else "#dc2626"
+        _bg = "#f0fdf4" if _res_dt >= 0 else "#fef2f2"
+        q_res, q4 = st.columns([1.15, 1.25])
+        q_res.markdown(f"<div style='background:{_bg};border:1px solid {_col};border-radius:8px;padding:6px 8px;text-align:center;margin-top:4px;'><div style='font-size:11px;color:#0A192F;font-weight:600;'>R\u00e9sultat Net Ligne</div><div style='font-size:13.5px;font-weight:700;color:{_col};'>{_res_dt:+,.3f} DT ({_res_pct:+.2f}%)</div></div>", unsafe_allow_html=True)
+        q4.markdown("<div style='height:6px;'></div>", unsafe_allow_html=True)
+        if q4.button(f"\U0001f534 VENDRE ({net_s:,.2f} DT net)", type="primary", use_container_width=True, key="rp_qs_btn"):
                 c = sqlite3.connect(DB_PATH)
                 _now_dt = datetime.now()
                 _cur_ins = c.execute("INSERT INTO real_transactions (account_id, tx_date, ticker, side, qty, price, fees, note, created_at) VALUES (?, ?, ?, 'VENTE', ?, ?, ?, 'Vente rapide', ?)",
@@ -564,7 +572,7 @@ def render_real_portfolio_page(user_id: int, tickers: list, user_plan: str = "pr
         else:
             m3.metric("Total Net Opération", f"{net_ord:,.3f} DT", f"Dispo : {float(acc_cash):,.2f} DT")
         _pat_tot = float(acc_cash) + (float(pos_df["Valorisation (DT)"].sum()) if not pos_df.empty else 0.0)
-        _valo_ex = float(pos_df.loc[pos_df["Code"] == ord_tk, "Valorisation (DT)"].sum()) if (not pos_df.empty and ord_tk in held_tks) else 0.0
+        _valo_ex = float(pos_df.loc[pos_df["Code"] == ord_tk, "Valorisation (DT)"].sum()) if (not pos_df.empty and ord_tk in pos_df["Code"].values) else 0.0
         _px_u = float(ord_px) if ord_px > 0 else 0.001
         _q_cash_max = int(float(acc_cash) // (_px_u * (1.0 if is_opc_ord else (1.0 + float(fee_rate) / 100.0 * 1.19 + 0.0012))))
         _plaf_utc_dt = max(0.0, _pat_tot * 0.25 - _valo_ex)
@@ -573,7 +581,7 @@ def render_real_portfolio_page(user_id: int, tickers: list, user_plan: str = "pr
         _dt_slip_max = round(_q_slip_max * (float(_ask) if (ord_side == "ACHAT" and "_ask" in locals() and _ask > 0) else (float(_bid) if ("_bid" in locals() and _bid > 0) else _px_u)), 3)
         st.markdown("##### \U0001F6E1\uFE0F Contr\u00f4le des 3 plafonds avant d\u00e9cision")
         st.table([
-            {"Crit\u00e8re de contr\u00f4le": "1. Solde esp\u00e8ces disponible", "Plafond (DT)": f"{float(acc_cash):,.3f}", "Qt\u00e9 max titres": _q_cash_max if ord_side == "ACHAT" else int(_det_qty)},
+            {"Crit\u00e8re de contr\u00f4le": "1. Solde esp\u00e8ces disponible", "Plafond (DT)": f"{float(acc_cash):,.3f}", "Qt\u00e9 max titres": _q_cash_max if ord_side == "ACHAT" else (int(pos_df.loc[pos_df["Code"] == ord_tk, "Quantit\u00e9"].sum()) if not pos_df.empty else 0)},
             {"Crit\u00e8re de contr\u00f4le": "2. Max r\u00e8gle UTC / Risque (25 %)", "Plafond (DT)": f"{_plaf_utc_dt:,.3f}", "Qt\u00e9 max titres": _q_utc_max},
             {"Crit\u00e8re de contr\u00f4le": "3. Maxi anti-slippage (1\u00e8re limite BVMT)", "Plafond (DT)": f"{_dt_slip_max:,.3f}", "Qt\u00e9 max titres": _q_slip_max},
         ])
