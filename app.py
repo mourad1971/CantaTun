@@ -1759,8 +1759,8 @@ elif page == "Accueil":
             fiche_ticker = st.selectbox("Recherche rapide BVMT :", options=_sorted_tks, key="accueil_fiche_ticker", placeholder="Ex: BIAT, SFBT...", format_func=_fmt_tk)
             try:
                 _c_r = sqlite3.connect(os.path.join("data", "bvmt.db"))
-                _eq_r = _c_r.execute("SELECT ticker, close, prev_close FROM equities_latest ORDER BY ticker").fetchall()
-                _op_r = _c_r.execute("SELECT name, manager, nav, perf_1y FROM opcvm WHERE date = (SELECT MAX(date) FROM opcvm) ORDER BY name").fetchall()
+                _eq_r = _c_r.execute("WITH s AS (SELECT ticker, close, LAG(close) OVER (PARTITION BY ticker ORDER BY date) AS prev_close, ROW_NUMBER() OVER (PARTITION BY ticker ORDER BY date DESC) AS rn FROM prices) SELECT ticker, close, prev_close FROM s WHERE rn=1 ORDER BY ticker").fetchall()
+                _op_r = _c_r.execute("SELECT name, manager, vl, perf_1y FROM opcvm WHERE date = (SELECT MAX(date) FROM opcvm) ORDER BY name").fetchall()
                 _c_r.close()
                 _eq_s = "".join([f"<a href='?page=Accueil+%26+Vue+d%27ensemble&tk={t}' target='_self' style='text-decoration:none;margin-right:26px;display:inline-flex;align-items:center;gap:6px;'><b style='color:#D4AF37;'>{t}</b><span style='color:#F8FAFC;'>{float(c or 0):.3f}</span><span style='color:{'#10B981' if (float(c or 0)-float(p or c or 0))>0 else ('#EF4444' if (float(c or 0)-float(p or c or 0))<0 else '#94A3B8')};font-weight:600;'>{((float(c or 0)-float(p or 0))/float(p)*100 if p else 0):+.2f}%</span></a>" for t, c, p in _eq_r])
                 _op_s = "".join([f"<span style='margin-right:28px;display:inline-flex;align-items:center;gap:6px;'><b style='color:#D4AF37;'>{n}</b><span style='color:#94A3B8;font-size:11px;'>({m or 'OPCVM'})</span><span style='color:#F8FAFC;'>{f'{float(v):.3f}' if v is not None else ''}</span><span style='color:{'#10B981' if float(pf or 0)>0 else ('#EF4444' if float(pf or 0)<0 else '#94A3B8')};font-weight:600;'>{f'{float(pf):+.2f}%' if pf is not None else ''}</span></span>" for n, m, v, pf in _op_r])
