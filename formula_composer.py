@@ -84,11 +84,11 @@ def render_formula_composer(sel_acc_id, pos_df, snap, patrimoine_tot, DB_PATH, c
                 with st.container(border=True):
                     _smin, _smax = float(_bk.get("staticMin") or 0), float(_bk.get("staticMax") or 0)
                     if _bk.get("mode") == "LIVE":
-                        _h1.markdown(f"**Carnet d'Ordres R?el BVMT ({pk})** ? :green[**?? Temps r?el ? S?ance BVMT en cours**]")
+                        _h1.markdown(f"**Carnet d'Ordres Réel BVMT ({pk})** ? :green[**?? Temps réel ? Séance BVMT en cours**]")
                     elif _bk.get("mode") == "LAST_SESSION":
-                        _h1.markdown(f"**Carnet d'Ordres R?el BVMT ({pk})** ? :orange[**?? Carnet derni?re s?ance ({_bk.get('session_date')} {_bk.get('captured_at')} ? verrouill? jusqu'? 08h59)**]")
+                        _h1.markdown(f"**Carnet d'Ordres Réel BVMT ({pk})** ? :orange[**?? Carnet dernière séance ({_bk.get('session_date')} {_bk.get('captured_at')} ? verrouillé jusqu'à 08h59)**]")
                     else:
-                        _h1.markdown(f"**Carnet d'Ordres R?el BVMT ({pk})** ? :gray[**Aucune profondeur captur?e**]")
+                        _h1.markdown(f"**Carnet d'Ordres Réel BVMT ({pk})** ? :gray[**Aucune profondeur capturée**]")
                     if _bk.get("mode") in ("LIVE", "LAST_SESSION"):
                         _bid, _bqty, _bord, _btot = float(_bk.get("bid") or 0), int(_bk.get("bidQty") or 0), int(_bk.get("bidOrd") or 0), int(_bk.get("bidsQty") or 0)
                         _ask, _aqty, _aord, _atot = float(_bk.get("ask") or 0), int(_bk.get("askQty") or 0), int(_bk.get("askOrd") or 0), int(_bk.get("asksQty") or 0)
@@ -98,15 +98,15 @@ def render_formula_composer(sel_acc_id, pos_df, snap, patrimoine_tot, DB_PATH, c
                         bc1.info(f"Meilleur Achat (Bid) : **{_bid:.3f} DT** ({_bqty:,} titres / {_bord} ord.) | Total demande : {_btot:,}")
                         bc2.warning(f"Meilleure Vente (Ask) : **{_ask:.3f} DT** ({_aqty:,} titres / {_aord} ord.) | Total offre : {_atot:,}")
                         if sn == "ACHAT":
-                            if _aqty == 0 or _ask <= 0: st.warning(f"Carnet vendeur vide : privil?giez un ordre A Cours Limite (<= {_smax:.3f} DT) pour ?viter tout slippage.")
-                            elif int(pq) > _aqty: st.error(f"Risque de Slippage : demande ({int(pq):,}) > meilleure offre ({_aqty:,} titres ? {_ask:.3f} DT). Exc?dent de {int(pq)-_aqty:,} titres.")
-                            else: st.success(f"Liquidit? suffisante : {_aqty:,} titres disponibles ? {_ask:.3f} DT pour couvrir {int(pq):,} titres sans slippage.")
+                            if _aqty == 0 or _ask <= 0: st.warning(f"Carnet vendeur vide : privilégiez un ordre A Cours Limite (<= {_smax:.3f} DT) pour éviter tout slippage.")
+                            elif int(pq) > _aqty: st.error(f"Risque de Slippage : demande ({int(pq):,}) > meilleure offre ({_aqty:,} titres ? {_ask:.3f} DT). Excédent de {int(pq)-_aqty:,} titres.")
+                            else: st.success(f"Liquidité suffisante : {_aqty:,} titres disponibles à {_ask:.3f} DT pour couvrir {int(pq):,} titres sans slippage.")
                         else:
-                            if _bqty == 0 or _bid <= 0: st.warning(f"Carnet acheteur vide : privil?giez un ordre A Cours Limite (>= {_smin:.3f} DT) pour ?viter tout slippage.")
-                            elif int(pq) > _bqty: st.error(f"Risque de Slippage : offre ({int(pq):,}) > meilleure demande ({_bqty:,} titres ? {_bid:.3f} DT). Exc?dent de {int(pq)-_bqty:,} titres.")
-                            else: st.success(f"Liquidit? suffisante : {_bqty:,} titres demand?s ? {_bid:.3f} DT pour absorber {int(pq):,} titres sans slippage.")
+                            if _bqty == 0 or _bid <= 0: st.warning(f"Carnet acheteur vide : privilégiez un ordre A Cours Limite (>= {_smin:.3f} DT) pour éviter tout slippage.")
+                            elif int(pq) > _bqty: st.error(f"Risque de Slippage : offre ({int(pq):,}) > meilleure demande ({_bqty:,} titres ? {_bid:.3f} DT). Excédent de {int(pq)-_bqty:,} titres.")
+                            else: st.success(f"Liquidité suffisante : {_bqty:,} titres demandés à {_bid:.3f} DT pour absorber {int(pq):,} titres sans slippage.")
                     else:
-                        st.info(f"Carnet vide hors s?ance (aucun paquet captur? avant 14h10 pour {pk}). Seuils statiques : `{_smin:.3f}` - `{_smax:.3f}` DT.")
+                        st.info(f"Carnet vide hors séance (aucun paquet capturé avant 14h10 pour {pk}). Seuils statiques : `{_smin:.3f}` - `{_smax:.3f}` DT.")
             except Exception as _ob_err:
                 st.warning(f"Carnet BVMT temporairement indisponible : {_ob_err}")
         p1, p_px, p2, p3, p4 = st.columns([1.15, 0.95, 1.05, 1.05, 1.25])

@@ -511,6 +511,40 @@ def render_real_portfolio_page(user_id: int, tickers: list, user_plan: str = "pr
         fee_rate = oc6.number_input("Taux frais courtier (%)", min_value=0.0, max_value=3.0, value=0.0 if is_opc_ord else 0.60, step=0.05, key="rp_ord_rate")
         _c_seq = sqlite3.connect(DB_PATH); _nxt_id = int(_c_seq.execute("SELECT COALESCE(MAX(id),0)+1 FROM real_transactions").fetchone()[0]); _c_seq.close()
         ord_note = oc7.text_input("Référence avis d'opéré / Index irréversible", value=f"ORD-{datetime.now().year}-{_nxt_id:04d} • {acc_broker}", disabled=True, key=f"rp_ord_note_{sel_acc_id}_{_nxt_id}")
+        if not is_opc_ord and ord_tk:
+            try:
+                import market_sync as _ms_rp
+                _h1, _h2 = st.columns([3.2, 1.0])
+                _ref_rp = _h2.button("\U0001F504 Actualiser carnet", key=f"rp_ob_ref_{sel_acc_id}_{ord_tk}", use_container_width=True)
+                _bk = _ms_rp.sync_and_get_orderbook(ord_tk, force_refresh=_ref_rp, db_path=DB_PATH)
+                with st.container(border=True):
+                    _smin, _smax = float(_bk.get("staticMin") or 0), float(_bk.get("staticMax") or 0)
+                    if _bk.get("mode") == "LIVE":
+                        _h1.markdown(f"**Carnet d'Ordres Réel BVMT ({ord_tk})** ? :green[**?? Temps réel ? Séance BVMT en cours**]")
+                    elif _bk.get("mode") == "LAST_SESSION":
+                        _h1.markdown(f"**Carnet d'Ordres Réel BVMT ({ord_tk})** ? :orange[**?? Carnet dernière séance ({_bk.get('session_date')} {_bk.get('captured_at')} ? verrouillé jusqu'à 08h59)**]")
+                    else:
+                        _h1.markdown(f"**Carnet d'Ordres Réel BVMT ({ord_tk})** ? :gray[**Aucune profondeur capturée**]")
+                    if _bk.get("mode") in ("LIVE", "LAST_SESSION"):
+                        _bid, _bqty, _bord, _btot = float(_bk.get("bid") or 0), int(_bk.get("bidQty") or 0), int(_bk.get("bidOrd") or 0), int(_bk.get("bidsQty") or 0)
+                        _ask, _aqty, _aord, _atot = float(_bk.get("ask") or 0), int(_bk.get("askQty") or 0), int(_bk.get("askOrd") or 0), int(_bk.get("asksQty") or 0)
+                        _spr = ((_ask - _bid) / _bid * 100.0) if (_bid > 0 and _ask > 0) else 0.0
+                        st.caption(f"Seuils statiques : `{_smin:.3f}` - `{_smax:.3f}` DT | Spread : `{_spr:.2f}%`")
+                        bc1, bc2 = st.columns(2)
+                        bc1.info(f"Meilleur Achat (Bid) : **{_bid:.3f} DT** ({_bqty:,} titres / {_bord} ord.) | Total demande : {_btot:,}")
+                        bc2.warning(f"Meilleure Vente (Ask) : **{_ask:.3f} DT** ({_aqty:,} titres / {_aord} ord.) | Total offre : {_atot:,}")
+                        if ord_side == "ACHAT":
+                            if _aqty == 0 or _ask <= 0: st.warning(f"Carnet vendeur vide : privilégiez un ordre A Cours Limite (<= {_smax:.3f} DT) pour éviter tout slippage.")
+                            elif int(ord_qty) > _aqty: st.error(f"Risque de Slippage : demande ({int(ord_qty):,}) > meilleure offre ({_aqty:,} titres ? {_ask:.3f} DT). Excédent de {int(ord_qty)-_aqty:,} titres.")
+                            else: st.success(f"Liquidité suffisante : {_aqty:,} titres disponibles à {_ask:.3f} DT pour couvrir {int(ord_qty):,} titres sans slippage.")
+                        else:
+                            if _bqty == 0 or _bid <= 0: st.warning(f"Carnet acheteur vide : privilégiez un ordre A Cours Limite (>= {_smin:.3f} DT) pour éviter tout slippage.")
+                            elif int(ord_qty) > _bqty: st.error(f"Risque de Slippage : offre ({int(ord_qty):,}) > meilleure demande ({_bqty:,} titres ? {_bid:.3f} DT). Excédent de {int(ord_qty)-_bqty:,} titres.")
+                            else: st.success(f"Liquidité suffisante : {_bqty:,} titres demandés à {_bid:.3f} DT pour absorber {int(ord_qty):,} titres sans slippage.")
+                    else:
+                        st.info(f"Carnet vide hors séance (aucun paquet capturé avant 14h10 pour {ord_tk}). Seuils statiques : `{_smin:.3f}` - `{_smax:.3f}` DT.")
+            except Exception as _ob_err:
+                st.warning(f"Carnet BVMT temporairement indisponible : {_ob_err}")
         gross_ord = ord_qty * ord_px
         fees_ord = compute_real_fees(gross_ord, is_opcvm=is_opc_ord, rate_pct=fee_rate)["total_fees"]
         net_ord = (gross_ord + fees_ord) if ord_side == "ACHAT" else max(0.0, gross_ord - fees_ord)
@@ -525,40 +559,6 @@ def render_real_portfolio_page(user_id: int, tickers: list, user_plan: str = "pr
             m3.metric("Net Encaissé / +/- Value", f"{net_ord:,.3f} DT", f"{_pnl_v:+,.3f} DT vs PRU")
         else:
             m3.metric("Total Net Opération", f"{net_ord:,.3f} DT", f"Dispo : {float(acc_cash):,.2f} DT")
-        if not is_opc_ord and ord_tk:
-            try:
-                import market_sync as _ms_rp
-                _h1, _h2 = st.columns([3.2, 1.0])
-                _ref_rp = _h2.button("\U0001F504 Actualiser carnet", key=f"rp_ob_ref_{sel_acc_id}_{ord_tk}", use_container_width=True)
-                _bk = _ms_rp.sync_and_get_orderbook(ord_tk, force_refresh=_ref_rp, db_path=DB_PATH)
-                with st.container(border=True):
-                    _smin, _smax = float(_bk.get("staticMin") or 0), float(_bk.get("staticMax") or 0)
-                    if _bk.get("mode") == "LIVE":
-                        _h1.markdown(f"**Carnet d'Ordres R?el BVMT ({ord_tk})** ? :green[**?? Temps r?el ? S?ance BVMT en cours**]")
-                    elif _bk.get("mode") == "LAST_SESSION":
-                        _h1.markdown(f"**Carnet d'Ordres R?el BVMT ({ord_tk})** ? :orange[**?? Carnet derni?re s?ance ({_bk.get('session_date')} {_bk.get('captured_at')} ? verrouill? jusqu'? 08h59)**]")
-                    else:
-                        _h1.markdown(f"**Carnet d'Ordres R?el BVMT ({ord_tk})** ? :gray[**Aucune profondeur captur?e**]")
-                    if _bk.get("mode") in ("LIVE", "LAST_SESSION"):
-                        _bid, _bqty, _bord, _btot = float(_bk.get("bid") or 0), int(_bk.get("bidQty") or 0), int(_bk.get("bidOrd") or 0), int(_bk.get("bidsQty") or 0)
-                        _ask, _aqty, _aord, _atot = float(_bk.get("ask") or 0), int(_bk.get("askQty") or 0), int(_bk.get("askOrd") or 0), int(_bk.get("asksQty") or 0)
-                        _spr = ((_ask - _bid) / _bid * 100.0) if (_bid > 0 and _ask > 0) else 0.0
-                        st.caption(f"Seuils statiques : `{_smin:.3f}` - `{_smax:.3f}` DT | Spread : `{_spr:.2f}%`")
-                        bc1, bc2 = st.columns(2)
-                        bc1.info(f"Meilleur Achat (Bid) : **{_bid:.3f} DT** ({_bqty:,} titres / {_bord} ord.) | Total demande : {_btot:,}")
-                        bc2.warning(f"Meilleure Vente (Ask) : **{_ask:.3f} DT** ({_aqty:,} titres / {_aord} ord.) | Total offre : {_atot:,}")
-                        if ord_side == "ACHAT":
-                            if _aqty == 0 or _ask <= 0: st.warning(f"Carnet vendeur vide : privil?giez un ordre A Cours Limite (<= {_smax:.3f} DT) pour ?viter tout slippage.")
-                            elif int(ord_qty) > _aqty: st.error(f"Risque de Slippage : demande ({int(ord_qty):,}) > meilleure offre ({_aqty:,} titres ? {_ask:.3f} DT). Exc?dent de {int(ord_qty)-_aqty:,} titres.")
-                            else: st.success(f"Liquidit? suffisante : {_aqty:,} titres disponibles ? {_ask:.3f} DT pour couvrir {int(ord_qty):,} titres sans slippage.")
-                        else:
-                            if _bqty == 0 or _bid <= 0: st.warning(f"Carnet acheteur vide : privil?giez un ordre A Cours Limite (>= {_smin:.3f} DT) pour ?viter tout slippage.")
-                            elif int(ord_qty) > _bqty: st.error(f"Risque de Slippage : offre ({int(ord_qty):,}) > meilleure demande ({_bqty:,} titres ? {_bid:.3f} DT). Exc?dent de {int(ord_qty)-_bqty:,} titres.")
-                            else: st.success(f"Liquidit? suffisante : {_bqty:,} titres demand?s ? {_bid:.3f} DT pour absorber {int(ord_qty):,} titres sans slippage.")
-                    else:
-                        st.info(f"Carnet vide hors s?ance (aucun paquet captur? avant 14h10 pour {ord_tk}). Seuils statiques : `{_smin:.3f}` - `{_smax:.3f}` DT.")
-            except Exception as _ob_err:
-                st.warning(f"Carnet BVMT temporairement indisponible : {_ob_err}")
         if st.button("✅ Valider et enregistrer l'opération réelle", type="primary", disabled=not _can_exec, key="rp_exec_ord"):
             c = sqlite3.connect(DB_PATH)
             c.execute("INSERT INTO real_transactions (account_id, tx_date, ticker, side, qty, price, fees, note, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
@@ -641,20 +641,20 @@ def render_real_portfolio_page(user_id: int, tickers: list, user_plan: str = "pr
         _verify_url = f"https://streamlit.app{ord_note}&cert={_cert_id}"
         bon_ordre_txt = (
             f"=== BON D'ORDRE DE BOURSE OFFICIEL (BVMT) ===\n"
-            f"R?f. Irr?versible : {ord_note} | Date : {ord_date} | Interm?diaire : {ord_broker}\n"
+            f"Réf. Irréversible : {ord_note} | Date : {ord_date} | Intermédiaire : {ord_broker}\n"
             f"Donneur d'ordre   : {_uinfo[3]} (@{_uinfo[0]})\n"
-            f"Coordonn?es       : Email : {_uinfo[1] or 'N/C'} | T?l : {_uinfo[2] or 'N/C'}" + (f" | Adresse : {_uinfo[4]}" if _uinfo[4] else "") + "\n"
+            f"Coordonnées       : Email : {_uinfo[1] or 'N/C'} | Tél : {_uinfo[2] or 'N/C'}" + (f" | Adresse : {_uinfo[4]}" if _uinfo[4] else "") + "\n"
             f"Compte / Enveloppe: {_bo_acc_name}" + ("" if f"({_bo_env})" in _bo_acc_name else f" ({_bo_env})") + "\n"
-            f"Sens : {ord_side} | Valeur : {ord_tk} | Quantit? : {ord_qty:g}\n"
-            f"Modalit? : {ord_mode} | Cours : {ord_px:.3f} DT | Validit? : {ord_valid}{_mode_extra}\n"
+            f"Sens : {ord_side} | Valeur : {ord_tk} | Quantité : {ord_qty:g}\n"
+            f"Modalité : {ord_mode} | Cours : {ord_px:.3f} DT | Validité : {ord_valid}{_mode_extra}\n"
             f"Montant Brut : {gross_bo:,.3f} DT | Courtage : {fee_bo:,.3f} DT | TVA (19%) : {tva_bo:,.3f} DT\n"
-            f"Montant Net {'? d?biter' if ord_side == 'ACHAT' else '? cr?diter'} : {net_bo:,.3f} DT\n"
+            f"Montant Net {'à débiter' if ord_side == 'ACHAT' else 'à créditer'} : {net_bo:,.3f} DT\n"
             f"---------------------------------------------\n"
             f"Certificat SHA-256: {_cert_id} (Horodatage Tunis : {_ts_auth})\n"
-            f"V?rification      : {_verify_url}\n"
+            f"Vérification      : {_verify_url}\n"
             f"============================================="
         )
-        with st.expander("?? G?n?rer / Copier le Bon d'Ordre Officiel Authentifi? & QR Code", expanded=True):
+        with st.expander("?? Générer / Copier le Bon d'Ordre Officiel Authentifié & QR Code", expanded=True):
             _tc1, _tc2 = st.columns([3.0, 1.1])
             _tc1.code(bon_ordre_txt, language="text")
             try:
@@ -664,7 +664,7 @@ def render_real_portfolio_page(user_id: int, tickers: list, user_plan: str = "pr
                 _qr.make(fit=True)
                 _buf = io.BytesIO()
                 _qr.make_image(fill_color="#0A192F", back_color="#FFFFFF").save(_buf, format="PNG")
-                _tc2.image(_buf.getvalue(), caption=f"QR Authenticit?\n{_cert_id}", use_container_width=True)
+                _tc2.image(_buf.getvalue(), caption=f"QR Authenticité\n{_cert_id}", use_container_width=True)
             except Exception:
                 _tc2.info(f"Certificat :\n{_cert_id}")
         from datetime import timezone as _tz_rp, timedelta as _td_rp
