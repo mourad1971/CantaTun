@@ -110,19 +110,19 @@ def render_formula_composer(sel_acc_id, pos_df, snap, patrimoine_tot, DB_PATH, c
             except Exception as _ob_err:
                 st.warning(f"Carnet BVMT temporairement indisponible : {_ob_err}")
         p1, p_px, p2, p3, p4 = st.columns([1.15, 0.95, 1.05, 1.05, 1.25])
-        md = p1.selectbox("Modalit\u00e9", ["LIMITE (Cours Limit\u00e9)", "ATP (Au Prix du March\u00e9)", "SEUIL (Stop)"], key=f"ob_md_{sel_acc_id}")
+        md = p1.selectbox("Modalit\u00e9", ["LIMITE (Cours Limit\u00e9)", "ATP (Au Prix du March\u00e9)", "SEUIL (Stop)", "ACHAT \u00c9VOLUTIF (DCA Fractionn\u00e9)"], key=f"ob_md_{sel_acc_id}")
         _ref_px = float(_px(pk))
         if md.startswith("ATP"):
             p_px.text_input("Prix d'ex\u00e9cution", value="Fix\u00e9 \u00e0 l'ex\u00e9cution", disabled=True, key=f"ob_px_atp_{sel_acc_id}_{pk}")
             pxn = _ref_px
         else:
-            _px_lbl = "Cours Limit\u00e9 (DT)" if md.startswith("LIMITE") else "Cours Seuil (DT)"
+            _px_lbl = "Cours Limit\u00e9 (DT)" if md.startswith("LIMITE") else ("Cours Plafond \u00c9volutif (DT)" if "VOLUTIF" in md else "Cours Seuil (DT)")
             pxn = float(p_px.number_input(_px_lbl, min_value=0.010, value=max(0.010, round(_ref_px, 3)), step=0.010, format="%.3f", key=f"ob_px_{sel_acc_id}_{pk}"))
         vl = p2.selectbox("Validit\u00e9", ["Jour (S\u00e9ance BVMT)", "\u00c0 R\u00e9vocation (GTC)", "Fin de Semaine"], key=f"ob_vl_{sel_acc_id}")
         ds = p3.text_input("Interm\u00e9diaire", value=acc_br, key=f"ob_ds_{sel_acc_id}")
         ml = p4.text_input("Email Courtier", value="ordres@tunisievaleurs.com", key=f"ob_ml_{sel_acc_id}")
         gs, bvs, tvs, fcs = _calc(pk, pq, pxn); net_op = round(-(gs + fcs) if sn == "ACHAT" else max(0.0, gs - fcs), 3)
-        _atp_note = " *(ATP : prix exact fix\u00e9 \u00e0 l'ex\u00e9cution ? provision estim\u00e9e sur cours indicatif)*" if md.startswith("ATP") else ""
+        _atp_note = " *(ATP : prix exact fix\u00e9 \u00e0 l'ex\u00e9cution ? provision estim\u00e9e sur cours indicatif)*" if md.startswith("ATP") else (" *(ACHAT \u00c9VOLUTIF : ex\u00e9cution fractionn\u00e9e progressive en 3 \u00e0 6 tranches jusqu\u0027au cours plafond fix\u00e9)*" if "VOLUTIF" in md else "")
         st.caption(f"Aper\u00e7u : Cours = **{pxn:.3f} DT**{_atp_note} | Brut = **{gs:,.3f} DT** | Courtage+BVMT = **{bvs:,.3f} DT** | TVA 19% = **{tvs:,.3f} DT** | Net = **{abs(net_op):,.3f} DT**")
         c4.markdown("<div style='height:28px;'></div>", unsafe_allow_html=True)
         if c4.button("\u2795 Cr\u00e9er l'ordre (Instance)", type="primary", key=f"ob_add_{sel_acc_id}", use_container_width=True):

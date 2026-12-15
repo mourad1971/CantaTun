@@ -168,6 +168,7 @@ div[data-testid="stDownloadButton"] button {
     color: #0B192C !important;
     font-weight: 700 !important;
 }
+:root, [data-testid='stDataFrame'], [data-testid='stDataFrame'] *, .dvn-scroller { --gdg-text-header: #0A192F !important; --gdg-header-font-style: bold 13px Inter, sans-serif !important; --gdg-bg-header: #eef2ff !important; } table th, thead th, [data-testid='stTable'] th, .stTable th { color: #0A192F !important; font-weight: 800 !important; background-color: #eef2ff !important; }
 </style>""", unsafe_allow_html=True)
 import streamlit.components.v1 as _seo_comp
 _seo_comp.html("""<script>

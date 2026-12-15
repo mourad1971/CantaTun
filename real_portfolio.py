@@ -91,7 +91,7 @@ def _compute_positions(tx_df: pd.DataFrame, snap: dict, opcvm_map: dict):
                 "Classe": info.get("asset_type", "Action BVMT"), "Secteur": info.get("sector", "BVMT"),
                 "Quantité": round(q, 3), "PRU Net (DT)": round(pru, 3), "Cours / VL (DT)": round(cur_px, 3),
                 "Var. Jour %": round(float(info.get("pct_change", 0.0)), 2), "Coût de revient (DT)": round(cost, 3),
-                "Valorisation (DT)": round(mkt_val, 3), "+/- Value Latente (DT)": round(lat_pnl, 3),
+                "Valorisation (DT)": round(mkt_val, 3), "+/- Value Latente (DT)": round(lat_pnl, 3), "Frais vente anticip\u00e9s (DT)": round(compute_real_fees(mkt_val, is_opcvm=is_opc)["total_fees"], 3), "Vente nette anticip\u00e9e (DT)": round(mkt_val - compute_real_fees(mkt_val, is_opcvm=is_opc)["total_fees"], 3), "Frais totaux anticip\u00e9s (DT)": round(max(0.0, cost - st_b.get("gross_cost", cost)) + compute_real_fees(mkt_val, is_opcvm=is_opc)["total_fees"], 3), "B\u00e9n\u00e9fice net (DT)": round((mkt_val - compute_real_fees(mkt_val, is_opcvm=is_opc)["total_fees"]) - cost, 3), "% B\u00e9n\u00e9fice net": round((((mkt_val - compute_real_fees(mkt_val, is_opcvm=is_opc)["total_fees"]) - cost) / cost * 100.0) if cost > 0 else 0.0, 2),
                 "Perf. Latente %": round((lat_pnl / cost * 100.0) if cost > 0 else 0.0, 2),
                 "Cible +7% Net (DT)": round((pru * 1.07) if is_opc else ((pru * 1.07) / 0.994), 3)
             })
@@ -359,8 +359,12 @@ def render_real_portfolio_page(user_id: int, tickers: list, user_plan: str = "pr
         if pos_df.empty:
             st.info("Aucune position active sur ce compte réel. Utilisez l'onglet **🛒 Ordres** ou **📥 Import Express** pour charger votre portefeuille existant en 15 secondes.")
         else:
-            st.dataframe(pos_df.drop(columns=["Code"]), use_container_width=True, hide_index=True)
-            buf_xl = io.BytesIO()
+            _disp_pos = pos_df.drop(columns=["Code"])
+            _sign_cols = [c for c in ["Var. Jour %", "+/- Value Latente (DT)", "B\u00e9n\u00e9fice net (DT)", "% B\u00e9n\u00e9fice net", "Perf. Latente %"] if c in _disp_pos.columns]
+            _num_fmt = {c: ("{:.2f}" if "%" in c else "{:.3f}") for c in _disp_pos.select_dtypes(include="number").columns}
+            _styler = _disp_pos.style.format(_num_fmt).map(lambda v: "color: #16a34a; font-weight: 700;" if isinstance(v, (int, float)) and v > 0 else ("color: #dc2626; font-weight: 700;" if isinstance(v, (int, float)) and v < 0 else ""), subset=_sign_cols)
+            st.dataframe(_styler, use_container_width=True, hide_index=True)
+            import io as _io; buf_xl = _io.BytesIO()
             with pd.ExcelWriter(buf_xl, engine="openpyxl") as writer:
                 pos_df.to_excel(writer, index=False, sheet_name="Positions_Reelles")
                 if not tx_df.empty: tx_df.to_excel(writer, index=False, sheet_name="Transactions")
@@ -559,6 +563,20 @@ def render_real_portfolio_page(user_id: int, tickers: list, user_plan: str = "pr
             m3.metric("Net Encaissé / +/- Value", f"{net_ord:,.3f} DT", f"{_pnl_v:+,.3f} DT vs PRU")
         else:
             m3.metric("Total Net Opération", f"{net_ord:,.3f} DT", f"Dispo : {float(acc_cash):,.2f} DT")
+        _pat_tot = float(acc_cash) + (float(pos_df["Valorisation (DT)"].sum()) if not pos_df.empty else 0.0)
+        _valo_ex = float(pos_df.loc[pos_df["Code"] == ord_tk, "Valorisation (DT)"].sum()) if (not pos_df.empty and ord_tk in held_tks) else 0.0
+        _px_u = float(ord_px) if ord_px > 0 else 0.001
+        _q_cash_max = int(float(acc_cash) // (_px_u * (1.0 if is_opc_ord else (1.0 + float(fee_rate) / 100.0 * 1.19 + 0.0012))))
+        _plaf_utc_dt = max(0.0, _pat_tot * 0.25 - _valo_ex)
+        _q_utc_max = int(_plaf_utc_dt // _px_u)
+        _q_slip_max = int(_aqty if ord_side == "ACHAT" else _bqty) if ("_aqty" in locals() and "_bqty" in locals()) else 0
+        _dt_slip_max = round(_q_slip_max * (float(_ask) if (ord_side == "ACHAT" and "_ask" in locals() and _ask > 0) else (float(_bid) if ("_bid" in locals() and _bid > 0) else _px_u)), 3)
+        st.markdown("##### \U0001F6E1\uFE0F Contr\u00f4le des 3 plafonds avant d\u00e9cision")
+        st.table([
+            {"Crit\u00e8re de contr\u00f4le": "1. Solde esp\u00e8ces disponible", "Plafond (DT)": f"{float(acc_cash):,.3f}", "Qt\u00e9 max titres": _q_cash_max if ord_side == "ACHAT" else int(_det_qty)},
+            {"Crit\u00e8re de contr\u00f4le": "2. Max r\u00e8gle UTC / Risque (25 %)", "Plafond (DT)": f"{_plaf_utc_dt:,.3f}", "Qt\u00e9 max titres": _q_utc_max},
+            {"Crit\u00e8re de contr\u00f4le": "3. Maxi anti-slippage (1\u00e8re limite BVMT)", "Plafond (DT)": f"{_dt_slip_max:,.3f}", "Qt\u00e9 max titres": _q_slip_max},
+        ])
         if st.button("✅ Valider et enregistrer l'opération réelle", type="primary", disabled=not _can_exec, key="rp_exec_ord"):
             c = sqlite3.connect(DB_PATH)
             c.execute("INSERT INTO real_transactions (account_id, tx_date, ticker, side, qty, price, fees, note, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
