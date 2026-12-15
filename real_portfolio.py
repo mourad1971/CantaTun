@@ -525,6 +525,40 @@ def render_real_portfolio_page(user_id: int, tickers: list, user_plan: str = "pr
             m3.metric("Net Encaissé / +/- Value", f"{net_ord:,.3f} DT", f"{_pnl_v:+,.3f} DT vs PRU")
         else:
             m3.metric("Total Net Opération", f"{net_ord:,.3f} DT", f"Dispo : {float(acc_cash):,.2f} DT")
+        if not is_opc_ord and ord_tk:
+            try:
+                import market_sync as _ms_rp
+                _h1, _h2 = st.columns([3.2, 1.0])
+                _ref_rp = _h2.button("\U0001F504 Actualiser carnet", key=f"rp_ob_ref_{sel_acc_id}_{ord_tk}", use_container_width=True)
+                _bk = _ms_rp.sync_and_get_orderbook(ord_tk, force_refresh=_ref_rp, db_path=DB_PATH)
+                with st.container(border=True):
+                    _smin, _smax = float(_bk.get("staticMin") or 0), float(_bk.get("staticMax") or 0)
+                    if _bk.get("mode") == "LIVE":
+                        _h1.markdown(f"**Carnet d'Ordres R?el BVMT ({ord_tk})** ? :green[**?? Temps r?el ? S?ance BVMT en cours**]")
+                    elif _bk.get("mode") == "LAST_SESSION":
+                        _h1.markdown(f"**Carnet d'Ordres R?el BVMT ({ord_tk})** ? :orange[**?? Carnet derni?re s?ance ({_bk.get('session_date')} {_bk.get('captured_at')} ? verrouill? jusqu'? 08h59)**]")
+                    else:
+                        _h1.markdown(f"**Carnet d'Ordres R?el BVMT ({ord_tk})** ? :gray[**Aucune profondeur captur?e**]")
+                    if _bk.get("mode") in ("LIVE", "LAST_SESSION"):
+                        _bid, _bqty, _bord, _btot = float(_bk.get("bid") or 0), int(_bk.get("bidQty") or 0), int(_bk.get("bidOrd") or 0), int(_bk.get("bidsQty") or 0)
+                        _ask, _aqty, _aord, _atot = float(_bk.get("ask") or 0), int(_bk.get("askQty") or 0), int(_bk.get("askOrd") or 0), int(_bk.get("asksQty") or 0)
+                        _spr = ((_ask - _bid) / _bid * 100.0) if (_bid > 0 and _ask > 0) else 0.0
+                        st.caption(f"Seuils statiques : `{_smin:.3f}` - `{_smax:.3f}` DT | Spread : `{_spr:.2f}%`")
+                        bc1, bc2 = st.columns(2)
+                        bc1.info(f"Meilleur Achat (Bid) : **{_bid:.3f} DT** ({_bqty:,} titres / {_bord} ord.) | Total demande : {_btot:,}")
+                        bc2.warning(f"Meilleure Vente (Ask) : **{_ask:.3f} DT** ({_aqty:,} titres / {_aord} ord.) | Total offre : {_atot:,}")
+                        if ord_side == "ACHAT":
+                            if _aqty == 0 or _ask <= 0: st.warning(f"Carnet vendeur vide : privil?giez un ordre A Cours Limite (<= {_smax:.3f} DT) pour ?viter tout slippage.")
+                            elif int(ord_qty) > _aqty: st.error(f"Risque de Slippage : demande ({int(ord_qty):,}) > meilleure offre ({_aqty:,} titres ? {_ask:.3f} DT). Exc?dent de {int(ord_qty)-_aqty:,} titres.")
+                            else: st.success(f"Liquidit? suffisante : {_aqty:,} titres disponibles ? {_ask:.3f} DT pour couvrir {int(ord_qty):,} titres sans slippage.")
+                        else:
+                            if _bqty == 0 or _bid <= 0: st.warning(f"Carnet acheteur vide : privil?giez un ordre A Cours Limite (>= {_smin:.3f} DT) pour ?viter tout slippage.")
+                            elif int(ord_qty) > _bqty: st.error(f"Risque de Slippage : offre ({int(ord_qty):,}) > meilleure demande ({_bqty:,} titres ? {_bid:.3f} DT). Exc?dent de {int(ord_qty)-_bqty:,} titres.")
+                            else: st.success(f"Liquidit? suffisante : {_bqty:,} titres demand?s ? {_bid:.3f} DT pour absorber {int(ord_qty):,} titres sans slippage.")
+                    else:
+                        st.info(f"Carnet vide hors s?ance (aucun paquet captur? avant 14h10 pour {ord_tk}). Seuils statiques : `{_smin:.3f}` - `{_smax:.3f}` DT.")
+            except Exception as _ob_err:
+                st.warning(f"Carnet BVMT temporairement indisponible : {_ob_err}")
         if st.button("✅ Valider et enregistrer l'opération réelle", type="primary", disabled=not _can_exec, key="rp_exec_ord"):
             c = sqlite3.connect(DB_PATH)
             c.execute("INSERT INTO real_transactions (account_id, tx_date, ticker, side, qty, price, fees, note, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
