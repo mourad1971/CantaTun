@@ -1746,21 +1746,31 @@ elif page == "Accueil":
     st.markdown("---")
     with st.expander(f"📋 Annuaire & Fiches Boursières des {len(active_tickers)} valeurs disponibles", expanded=True):
         if active_tickers:
-            if "accueil_fiche_ticker" not in st.session_state:
-                st.session_state["accueil_fiche_ticker"] = "BIAT" if "BIAT" in active_tickers else sorted(active_tickers)
-
-            fiche_ticker = st.selectbox("Recherche rapide BVMT :", options=sorted(active_tickers), key="accueil_fiche_ticker", placeholder="Ex: BIAT, SFBT...", format_func=_fmt_tk)
-            clicked_btn = False
-            with st.popover(f"📋 Grille complète des {len(active_tickers)} tickers BVMT"):
-                cols = st.columns(6)
-                for idx, tk in enumerate(sorted(active_tickers)):
-                    if cols[idx % 6].button(tk, key=f"btn_tk_{tk}", width="stretch"):
-                        st.session_state["accueil_fiche_ticker"] = tk
-                        clicked_btn = True
+            _sorted_tks = sorted(active_tickers)
+            _q_tk = st.query_params.get("tk", "")
+            if isinstance(_q_tk, list): _q_tk = _q_tk[0] if _q_tk else ""
+            if _q_tk and _q_tk.upper() in _sorted_tks:
+                st.session_state["accueil_fiche_ticker"] = _q_tk.upper()
+                st.session_state["_scroll_fiche_resultat"] = True
+                try: del st.query_params["tk"]
+                except Exception: pass
+            if "accueil_fiche_ticker" not in st.session_state or st.session_state["accueil_fiche_ticker"] not in _sorted_tks:
+                st.session_state["accueil_fiche_ticker"] = "BIAT" if "BIAT" in _sorted_tks else _sorted_tks[0]
+            fiche_ticker = st.selectbox("Recherche rapide BVMT :", options=_sorted_tks, key="accueil_fiche_ticker", placeholder="Ex: BIAT, SFBT...", format_func=_fmt_tk)
+            try:
+                _c_r = sqlite3.connect(os.path.join("data", "bvmt.db"))
+                _eq_r = _c_r.execute("SELECT ticker, close, prev_close FROM equities_latest ORDER BY ticker").fetchall()
+                _op_r = _c_r.execute("SELECT name, manager, nav, perf_1y FROM opcvm WHERE date = (SELECT MAX(date) FROM opcvm) ORDER BY name").fetchall()
+                _c_r.close()
+                _eq_s = "".join([f"<a href='?page=Accueil+%26+Vue+d%27ensemble&tk={t}' target='_self' style='text-decoration:none;margin-right:26px;display:inline-flex;align-items:center;gap:6px;'><b style='color:#D4AF37;'>{t}</b><span style='color:#F8FAFC;'>{float(c or 0):.3f}</span><span style='color:{'#10B981' if (float(c or 0)-float(p or c or 0))>0 else ('#EF4444' if (float(c or 0)-float(p or c or 0))<0 else '#94A3B8')};font-weight:600;'>{((float(c or 0)-float(p or 0))/float(p)*100 if p else 0):+.2f}%</span></a>" for t, c, p in _eq_r])
+                _op_s = "".join([f"<span style='margin-right:28px;display:inline-flex;align-items:center;gap:6px;'><b style='color:#D4AF37;'>{n}</b><span style='color:#94A3B8;font-size:11px;'>({m or 'OPCVM'})</span><span style='color:#F8FAFC;'>{f'{float(v):.3f}' if v is not None else ''}</span><span style='color:{'#10B981' if float(pf or 0)>0 else ('#EF4444' if float(pf or 0)<0 else '#94A3B8')};font-weight:600;'>{f'{float(pf):+.2f}%' if pf is not None else ''}</span></span>" for n, m, v, pf in _op_r])
+                st.markdown(f"<style>@keyframes btaqRollEq{{0%{{transform:translateX(0)}}100%{{transform:translateX(-50%)}}}}@keyframes btaqRollOp{{0%{{transform:translateX(0)}}100%{{transform:translateX(-50%)}}}}.btaq-roll{{width:100%;overflow:hidden;background:#0b132b;border:1px solid rgba(212,175,55,0.45);border-radius:8px;padding:8px 0;margin:6px 0;white-space:nowrap;font-size:12.5px}}.btaq-track-eq{{display:inline-block;animation:btaqRollEq 140s linear infinite}}.btaq-track-op{{display:inline-block;animation:btaqRollOp 220s linear infinite}}.btaq-roll:hover .btaq-track-eq,.btaq-roll:hover .btaq-track-op{{animation-play-state:paused}}</style><div style='font-size:11.5px;color:#94A3B8;margin-top:4px;'>Ruban roulant Actions BVMT (cliquez sur une valeur pour ouvrir sa fiche) :</div><div class='btaq-roll' title='Survolez pour mettre en pause'><div class='btaq-track-eq'>{_eq_s}{_eq_s}</div></div><div style='font-size:11.5px;color:#94A3B8;margin-top:4px;'>Ruban roulant OPCVM & SICAV ({len(_op_r)} fonds) :</div><div class='btaq-roll' title='Survolez pour mettre en pause'><div class='btaq-track-op'>{_op_s}{_op_s}</div></div>", unsafe_allow_html=True)
+            except Exception as _re:
+                st.caption(f"Ruban indisponible : {_re}")
             st.markdown("---")
             st.markdown("<div id=fiche-resultat></div>", unsafe_allow_html=True)
-            st.markdown("##### Fiche boursiere detaillee de la valeur selectionnee")
-            if clicked_btn:
+            st.markdown("###### Fiche boursiere detaillee de la valeur selectionnee")
+            if st.session_state.pop("_scroll_fiche_resultat", False):
                 import streamlit.components.v1 as components
                 components.html("<script>window.parent.document.getElementById('fiche-resultat').scrollIntoView({behavior:'smooth',block:'start'});</script>", height=0)
 
