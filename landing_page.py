@@ -7,13 +7,6 @@ def render_public_vitrine():
     # === 1. BLOC HERO INSTITUTIONNEL (2 PANNEAUX) ===
     st.markdown('<div id="sec-hero" style="scroll-margin-top:64px;"></div>', unsafe_allow_html=True)
     _mb = {"BCT_RATE": ("7,00 %", "Maintenu (Conseil BCT)"), "TN_INFL": ("5,6 %", "Glissement annuel (IPC)"), "TN_PIB": ("+1,9 % | 88 j", "23,2 Mds TND devises"), "EUR_TND": ("3,38 TND", "Cours moyen BCT"), "TN_TMM": ("7,99 %", "Réf. Marché Monétaire"), "TN_BUDGET": ("78,2 Mrd TND", "Loi de Finances • Min. Fin."), "USD_TND": ("3,12 TND", "Cours moyen BCT")}
-    try:
-        _cm = sqlite3.connect("data/bvmt.db")
-        for _rc, _rv, _rn in _cm.execute("SELECT code, valeur, note FROM macro_benchmarks").fetchall():
-            _mb[str(_rc)] = (str(_rv), str(_rn or ""))
-        _cm.close()
-    except Exception:
-        pass
     st.markdown(
         '<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(360px, 1fr)); gap:16px; width:100%; margin-bottom:16px; box-sizing:border-box;">'
         '<div style="background:linear-gradient(135deg, #F8FAFC 0%, #E2E8F0 100%); color:#0F172A; border:1px solid #CBD5E1; border-left:5px solid #1E40AF; padding:22px 24px; border-radius:14px; box-sizing:border-box; box-shadow:0 4px 14px rgba(15,23,42,0.06);">'
