@@ -482,3 +482,50 @@ def sync_and_get_orderbook(ticker: str, force_refresh: bool = False, db_path: st
     if saved:
         return {"mode": "LAST_SESSION", "session_date": saved[0], "captured_at": saved[1], "bid": float(saved[2] or 0), "bidQty": int(saved[3] or 0), "bidOrd": int(saved[4] or 0), "bidsQty": int(saved[5] or 0), "ask": float(saved[6] or 0), "askQty": int(saved[7] or 0), "askOrd": int(saved[8] or 0), "asksQty": int(saved[9] or 0), "staticMin": float(saved[10] or 0), "staticMax": float(saved[11] or 0)}
     return {"mode": "EMPTY", "staticMin": float((item or {}).get("staticMin") or 0), "staticMax": float((item or {}).get("staticMax") or 0)}
+
+_BCT_CACHE = {"ts": 0.0}
+def sync_bct_macro_live(db_path: str = "data/bvmt.db", ttl: int = 900) -> dict:
+    import time, sqlite3
+    now = time.time()
+    defaults = {
+        "TN_TMM": ("6,99 %", "Nov. 2026 • TM 7,00 %"),
+        "BCT_RATE": ("7,00 %", "Taux Directeur BCT"),
+        "TN_INFL": ("5,6 %", "Glissement annuel (IPC)"),
+        "TN_PIB": ("+1,9 % | 87 j", "23 237 MDT devises"),
+        "TN_BUDGET": ("78,2 Mrd TND", "Loi de Finances • Min. Fin."),
+        "EUR_TND": ("3,3526 TND", "Cours réf. BCT"),
+        "USD_TND": ("3,0816 TND", "Cours réf. BCT"),
+        "TN_BMC": ("29 346 MDT", "Au 14/12/2026 • BCT"),
+        "TN_REFIN": ("5 788 MDT", "Au 15/12/2026 • BCT"),
+    }
+    if (now - _BCT_CACHE["ts"]) >= ttl:
+        _BCT_CACHE["ts"] = now
+        try:
+            html = _fetch_html("https://bct.gov.tn")
+            txt = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html))
+            m_tmm = re.search(r"Taux du march[eé] mon[eé]taire.*?(\d+[,\.]\d{2})\s*%", txt, re.I)
+            m_td = re.search(r"Taux directeur.*?(\d+[,\.]\d{2})\s*%", txt, re.I)
+            m_eur = re.search(r"EUR\s*/\s*TND\s*[:\-]?\s*(\d+[,\.]\d{3,4})", txt, re.I)
+            m_usd = re.search(r"USD\s*/\s*TND\s*[:\-]?\s*(\d+[,\.]\d{3,4})", txt, re.I)
+            m_res = re.search(r"Avoirs nets en devises.*?(\d[\d\s]{3,8})\s*MDT.*?(\d{2,3})\s*jours", txt, re.I)
+            m_bmc = re.search(r"Billets et monnaies en circulation.*?(\d[\d\s]{3,8})\s*MDT", txt, re.I)
+            m_ref = re.search(r"Volume global de refinancement.*?(\d[\d\s]{2,8})\s*MDT", txt, re.I)
+            if m_tmm: defaults["TN_TMM"] = (m_tmm.group(1).replace(".", ",") + " %", "Synchro BCT Live")
+            if m_td: defaults["BCT_RATE"] = (m_td.group(1).replace(".", ",") + " %", "Synchro BCT Live")
+            if m_eur: defaults["EUR_TND"] = (m_eur.group(1).replace(".", ",") + " TND", "Cours réf. BCT")
+            if m_usd: defaults["USD_TND"] = (m_usd.group(1).replace(".", ",") + " TND", "Cours réf. BCT")
+            if m_res: defaults["TN_PIB"] = (f"+1,9 % | {m_res.group(2)} j", f"{m_res.group(1).strip()} MDT devises")
+            if m_bmc: defaults["TN_BMC"] = (f"{m_bmc.group(1).strip()} MDT", "Synchro BCT Live")
+            if m_ref: defaults["TN_REFIN"] = (f"{m_ref.group(1).strip()} MDT", "Synchro BCT Live")
+        except Exception:
+            pass
+    try:
+        cn = sqlite3.connect(db_path)
+        cn.execute("CREATE TABLE IF NOT EXISTS macro_benchmarks (code TEXT PRIMARY KEY, valeur TEXT, note TEXT)")
+        for k, (v, n) in defaults.items():
+            cn.execute("INSERT OR REPLACE INTO macro_benchmarks(code, valeur, note) VALUES(?,?,?)", (k, v, n))
+        cn.commit()
+        cn.close()
+    except Exception:
+        pass
+    return defaults
