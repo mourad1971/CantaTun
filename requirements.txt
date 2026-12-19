@@ -1,3 +1,7 @@
+PyJWT
+scipy
+pydantic
+fastapi
 altair==6.3.0
 anyio==4.16.0
 APScheduler==3.11.3
