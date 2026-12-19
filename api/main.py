@@ -26,7 +26,7 @@ from .helpers import clean
 
 
 def _seed_cloud_users():
-    import os, sqlite3
+    import os, sqlite3, auth_manager
     os.makedirs(os.path.dirname(db_manager.DB_PATH), exist_ok=True)
     auth_manager.init_auth_db(db_manager.DB_PATH)
     with sqlite3.connect(db_manager.DB_PATH) as c:
