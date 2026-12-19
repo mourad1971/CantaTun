@@ -1,3 +1,6 @@
+﻿import os
+os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from fastapi.middleware.cors import CORSMiddleware
 """API mobile βTAQ.AI.
 Lancer DEPUIS LA RACINE DU PROJET (là où se trouvent analytics.py et data/) :
     uvicorn api.main:app --reload
@@ -21,6 +24,11 @@ from .core_finance import liquidity_metrics, simulate_bvmt_trade
 from .helpers import clean
 
 app = FastAPI(title="βTAQ.AI API", version="0.1.0")
+from api.messaging_hub import router as messaging_hub_router
+app.include_router(messaging_hub_router)
+
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_credentials=False, allow_methods=["*"], allow_headers=["*"])
+
 
 # ---------- petit cache TTL (les caches Streamlit ne couvrent pas tout) ----------
 _CACHE: dict = {}
@@ -172,8 +180,17 @@ _SCREEN_PARAMS = {
 }
 
 
+import html as _html
+def _require_user(uid: int = Depends(current_user_id), pro: bool = False) -> str:
+    with db.get_conn() as c:
+        r = c.execute("SELECT username, role FROM users WHERE id=? AND is_active=1", (uid,)).fetchone()
+    if not r: raise HTTPException(401, "Utilisateur invalide")
+    if pro and str(r[1] or "").lower() not in ("admin", "moderateur", "client_pro"): raise HTTPException(403, "Abonnement Pro requis")
+    return str(r[0])
+
 @app.get("/screening")
-def screening(request: Request):
+def screening(request: Request, uid: int = Depends(current_user_id)):
+    _require_user(uid, pro=True)
     """Ex. /screening?per_max=15&div_min=4&roe_min=12 — un critère absent n'est pas appliqué."""
     active = []
     for name, raw in request.query_params.items():
@@ -241,3 +258,101 @@ def performance(uid: int = Depends(current_user_id)):
     if tx.empty:
         return []
     return clean(pf.performance(tx, close))
+
+
+@app.get("/market/projection/{ticker}")
+def api_market_projection(ticker: str, horizon: int = 15, uid: int = Depends(current_user_id)):
+    _require_user(uid, pro=True)
+    try:
+        return _run_proj_safe(ticker, horizon)
+    except Exception as _ex:
+        import traceback; traceback.print_exc()
+        raise HTTPException(status_code=500, detail="Erreur interne")
+
+def _run_proj_safe(ticker: str, horizon: int = 15):
+    import sqlite3, ai_engine, bvmt_guardrails
+    tk, hz, dbp = str(ticker or "").strip().upper(), max(1, min(30, int(horizon or 15))), db_manager.DB_PATH
+    res = ai_engine.run_ai_analysis(tk, horizon_days=hz, db_path=dbp)
+    if not res: raise HTTPException(status_code=404, detail=f"Donnees insuffisantes pour {tk}")
+    _bf = getattr(ai_engine, 'backtest_ai_model', None); bt = _bf(tk, horizon_days=hz, db_path=dbp) if callable(_bf) else {'signal_action': res.get('signal_action',''), 'regime': res.get('regime',''), 'liq_grade': res.get('liq_grade','')}
+    df_cr = bvmt_guardrails.scan_recent_bvmt_crosses(db_path=dbp, lookback=15)
+    raw_cr = df_cr.fillna('').to_dict(orient='records') if df_cr is not None and not df_cr.empty else []
+    crosses = [{"ticker": str(r.get("Valeur") or r.get("ticker") or r.get("Ticker") or ""), "signal": str(r.get("signal") or r.get("Signal") or "Golden Cross"), "date": str(r.get("date") or r.get("Date") or ""), "price": round(float(r.get("Cours (TND)") or r.get("close") or r.get("price") or 0), 3)} for r in raw_cr]
+    with sqlite3.connect(dbp) as con:
+        rows = con.execute("SELECT date, close FROM prices WHERE UPPER(ticker)=? ORDER BY date DESC LIMIT 45", (tk,)).fetchall()
+    hist = [{"date": str(d), "close": round(float(c), 3)} for d, c in reversed(rows)]
+    _l = lambda k: [round(float(x), 3) for x in res[k]] if res.get(k) is not None else []
+    import json
+    return {"ticker": tk, "horizon": hz, "last_price": round(float(res.get("last_price") or (hist[-1]["close"] if hist else 0)), 3), "history": hist, "p50": _l("median_path"), "p16": _l("p16_path"), "p84": _l("p84_path"), "p05": _l("p05_path"), "p95": _l("p95_path"), "score_ia": round(float(res.get("score_ia") or 0), 1), "prob_up": round(float(res.get("prob_up") or 0), 1), "ann_vol_pct": round(float(res.get("ann_vol_pct") or 0), 2), "narrative": str(res.get("synthese") or ""), "diagnostic": bt, "crosses": crosses}
+
+@app.get("/market/orderbook")
+def api_market_orderbook(ticker: str = ""):
+    import json, bvmt_ws_official
+    bk = bvmt_ws_official.fetch_official_bvmt_ws(ttl=15) or {}
+    acts = bk.get("actions") or []
+    tk = str(ticker or "").strip().upper()
+    if tk: acts = [a for a in acts if str(a.get("marketMnemo") or "").strip().upper() == tk]
+    return json.loads(json.dumps({"timestamp": str(bk.get("timestamp") or ""), "count": len(acts), "items": [{**a, "ticker": a.get("marketMnemo"), "bid_price": a.get("bidPrice") or a.get("bestBidPrice") or a.get("lastPrice"), "ask_price": a.get("askPrice") or a.get("bestAskPrice") or a.get("lastPrice")} for a in acts[:75]]}, default=str))
+
+
+@app.get("/forum/posts")
+def api_get_forum_posts(limit: int = 20):
+    import sqlite3
+    with sqlite3.connect(db_manager.DB_PATH) as con:
+        con.execute("CREATE TABLE IF NOT EXISTS forum_posts(id INTEGER PRIMARY KEY AUTOINCREMENT, author TEXT, topic TEXT, message TEXT, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)")
+        rows = con.execute("SELECT id, author, topic, message, created_at FROM forum_posts ORDER BY id DESC LIMIT ?", (max(1, min(100, limit)),)).fetchall()
+    return {"posts": [{"id": r[0], "author": r[1], "topic": r[2], "message": r[3], "created_at": str(r[4])} for r in rows]}
+
+@app.post("/forum/posts")
+def api_create_post(body: dict, uid: int = Depends(current_user_id)):
+    au = _require_user(uid)
+    ms, tp = _html.escape(str(body.get("message") or "").strip()[:2000]), _html.escape(str(body.get("topic") or "March? BVMT").strip()[:120])
+    if not ms: raise HTTPException(400, "Message requis")
+    with db.get_conn() as con:
+        con.execute("CREATE TABLE IF NOT EXISTS forum_posts(id INTEGER PRIMARY KEY AUTOINCREMENT, author TEXT, topic TEXT, message TEXT, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)")
+        con.execute("INSERT INTO forum_posts(author, topic, message) VALUES(?, ?, ?)", (au, tp, ms))
+    return {"status": "published"}
+
+@app.post("/support/requests")
+def api_create_request(body: dict, uid: int = Depends(current_user_id)):
+    un = _require_user(uid)
+    su, de, cat = _html.escape(str(body.get("subject") or "").strip()[:200]), _html.escape(str(body.get("details") or "").strip()[:3000]), _html.escape(str(body.get("category") or "Suggestion").strip()[:60])
+    if not su and not de: raise HTTPException(400, "Contenu requis")
+    with db.get_conn() as con:
+        con.execute("CREATE TABLE IF NOT EXISTS user_requests(id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT, category TEXT, subject TEXT, details TEXT, status TEXT DEFAULT 'Ouvert', created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)")
+        con.execute("INSERT INTO user_requests(username, category, subject, details) VALUES(?, ?, ?, ?)", (un, cat, su, de))
+    return {"status": "submitted"}
+
+@app.post("/notifications/register-device")
+def api_register_device(body: dict, uid: int = Depends(current_user_id)):
+    un = _require_user(uid)
+    tok, plat = str(body.get("token") or body.get("device_token") or "").strip()[:512], str(body.get("platform") or "android").strip()[:32]
+    if not tok: raise HTTPException(400, "Token manquant")
+    with db.get_conn() as con:
+        con.execute("CREATE TABLE IF NOT EXISTS mobile_devices(token TEXT PRIMARY KEY, username TEXT, platform TEXT, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)")
+        con.execute("INSERT OR REPLACE INTO mobile_devices(token, username, platform, updated_at) VALUES(?, ?, ?, CURRENT_TIMESTAMP)", (tok, un, plat))
+    return {"status": "registered"}
+
+@app.get("/notifications/alerts")
+def api_get_alerts(uid: int = Depends(current_user_id)):
+    un = _require_user(uid)
+    with db.get_conn() as con:
+        con.execute("CREATE TABLE IF NOT EXISTS user_alerts(id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT, ticker TEXT, condition_type TEXT, target_value REAL, note TEXT, active INTEGER DEFAULT 1, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)")
+        rows = con.execute("SELECT id, username, ticker, condition_type, target_value, note, created_at FROM user_alerts WHERE active=1 AND username=? ORDER BY id DESC LIMIT 30", (un,)).fetchall()
+    return {"alerts": [{"id": r[0], "username": r[1], "ticker": r[2], "type": r[3], "target": r[4], "note": r[5], "created_at": str(r[6])} for r in rows]}
+
+from .mobile_compat import router as _mobile_router
+from api.global_hub import router as _hub_router
+from api.auth_prefs import router as _prefs_router
+app.include_router(_mobile_router)
+app.include_router(_hub_router)
+app.include_router(_prefs_router)
+
+@app.get("/verify-order/{ref}")
+def verify_order(ref: str):
+    with db.get_conn() as c:
+        row = c.execute("SELECT status, created_at FROM broker_scheduled_orders WHERE auth_hash=?", (ref,)).fetchone()
+    if not row:
+        raise HTTPException(status_code=404, detail="Certificat introuvable")
+    return {"status": row[0], "created_at": row[1]}
+

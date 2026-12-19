@@ -2,7 +2,7 @@ import os
 import sqlite3
 from contextlib import contextmanager
 
-DB_PATH = os.path.join("data", "bvmt.db")
+DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "bvmt.db")
 
 @contextmanager
 def get_db_connection():

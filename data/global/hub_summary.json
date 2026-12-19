@@ -1,0 +1,38 @@
+{
+  "BVMT": {
+    "name": "Bourse de Tunis",
+    "index": "TUNINDEX",
+    "currency": "TND",
+    "decimals": 3,
+    "last": 9845.12,
+    "change_pct": 0.42,
+    "status": "OPEN"
+  },
+  "TADAWUL": {
+    "name": "Saudi Exchange",
+    "index": "TASI",
+    "currency": "SAR",
+    "decimals": 2,
+    "last": 11920.45,
+    "change_pct": -0.18,
+    "status": "CLOSED"
+  },
+  "ADX": {
+    "name": "Abu Dhabi Securities",
+    "index": "FADX 15",
+    "currency": "AED",
+    "decimals": 2,
+    "last": 9412.8,
+    "change_pct": 0.65,
+    "status": "OPEN"
+  },
+  "DFM": {
+    "name": "Dubai Financial Market",
+    "index": "DFMGI",
+    "currency": "AED",
+    "decimals": 2,
+    "last": 4785.3,
+    "change_pct": 0.31,
+    "status": "OPEN"
+  }
+}

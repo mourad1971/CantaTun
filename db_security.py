@@ -1,4 +1,4 @@
-﻿import os
+import os
 import shutil
 import sqlite3
 import time
@@ -47,7 +47,7 @@ def harden_database() -> dict:
         CREATE TRIGGER IF NOT EXISTS trg_audit_user_update
         AFTER UPDATE ON users
         BEGIN
-            INSERT INTO security_audit_log (event_time, actor, action, details)
+            INSERT INTO security_audit_log (timestamp, event_time, username, actor, action, details)
             VALUES (datetime('now', 'localtime'), 'SYSTEM_DB', 'USER_MODIFIED', 'User ID ' || NEW.id || ' (' || NEW.username || ') -> role=' || NEW.role);
         END;
     """)
@@ -56,8 +56,8 @@ def harden_database() -> dict:
         CREATE TRIGGER IF NOT EXISTS trg_audit_tx_insert
         AFTER INSERT ON transactions
         BEGIN
-            INSERT INTO security_audit_log (event_time, actor, action, details)
-            VALUES (datetime('now', 'localtime'), 'PORTFOLIO_ENGINE', 'TX_RECORDED', NEW.side || ' ' || NEW.qty || ' ' || NEW.ticker || ' @ ' || NEW.price);
+            INSERT INTO security_audit_log (timestamp, event_time, username, actor, action, details)
+            VALUES (datetime('now', 'localtime'), datetime('now', 'localtime'), 'PORTFOLIO_ENGINE', 'PORTFOLIO_ENGINE', 'TX_RECORDED', NEW.side || ' ' || NEW.quantity || ' ' || NEW.ticker || ' @ ' || NEW.price);
         END;
     """)
 
@@ -78,7 +78,7 @@ def log_security_event(actor: str, action: str, details: str = ""):
     try:
         conn = sqlite3.connect(DB_PATH)
         conn.execute(
-            "INSERT INTO security_audit_log (event_time, actor, action, details) VALUES (?, ?, ?, ?)",
+            "INSERT INTO security_audit_log (timestamp, event_time, username, actor, action, details) VALUES (?, datetime('now', 'localtime'), ?, ?, ?, ?)",
             (datetime.now().strftime("%Y-%m-%d %H:%M:%S"), str(actor), str(action), str(details)),
         )
         conn.commit()
@@ -87,51 +87,32 @@ def log_security_event(actor: str, action: str, details: str = ""):
         pass
 
 def create_secure_backup(actor: str = "ADMIN") -> str:
-    """Cree 3 sauvegardes SQLite coherentes : 1. PC local, 2. Cloud OneDrive, 3. Flash disque USB."""
-    import shutil as _sh
+    import base64, hashlib, shutil as _sh
+    from cryptography.fernet import Fernet
+    sec = (os.environ.get("BTAQ_BACKUP_SECRET") or os.environ.get("BTAQ_JWT_SECRET") or "").encode()
+    if len(sec) < 32: raise RuntimeError("BTAQ_BACKUP_SECRET ou BTAQ_JWT_SECRET requis (>=32 car.)")
+    key = base64.urlsafe_b64encode(hashlib.pbkdf2_hmac("sha256", sec, b"btaq-backup-v1", 600000, 32))
     ts = datetime.now().strftime("%Y%m%d_%H%M%S")
     folder_name = f"secure_db_{ts}"
-
-    # 1. Copie PC local
-    pc_base = r"C:\Users\DELL\BVMT_Backups_Securises"
-    pc_dir = os.path.join(pc_base, folder_name)
+    pc_dir = os.path.join((r"C:\Users\DELL\BVMT_Backups_Securises" if os.name == "nt" else "/tmp/BVMT_Backups_Securises"), folder_name)
     os.makedirs(pc_dir, exist_ok=True)
-    pc_file = os.path.join(pc_dir, "bvmt.db")
-
-    src = sqlite3.connect(DB_PATH)
-    dst = sqlite3.connect(pc_file)
-    src.backup(dst)
-    dst.close()
-    src.close()
-
-    destinations = ["PC"]
-
-    # 2. Copie Cloud OneDrive
-    onedrive_root = os.environ.get("OneDrive", r"C:\Users\DELL\OneDrive")
-    if os.path.exists(onedrive_root):
-        od_dir = os.path.join(onedrive_root, "BVMT_Backups_Securises", folder_name)
-        os.makedirs(od_dir, exist_ok=True)
-        _sh.copy2(pc_file, os.path.join(od_dir, "bvmt.db"))
-        destinations.append("OneDrive")
-
-    # 3. Copie Flash disque USB (detection automatique D: a H:)
-    usb_copied = False
+    raw_file, enc_file = os.path.join(pc_dir, "bvmt.db"), os.path.join(pc_dir, "bvmt.db.enc")
+    src = sqlite3.connect(DB_PATH); dst = sqlite3.connect(raw_file); src.backup(dst); dst.close(); src.close()
+    open(enc_file, "wb").write(Fernet(key).encrypt(open(raw_file, "rb").read()))
+    os.remove(raw_file)
+    destinations = ["PC (AES)"]
+    od_root = os.environ.get("OneDrive", r"C:\Users\DELL\OneDrive")
+    if os.path.exists(od_root):
+        od_dir = os.path.join(od_root, "BVMT_Backups_Securises", folder_name); os.makedirs(od_dir, exist_ok=True)
+        _sh.copy2(enc_file, os.path.join(od_dir, "bvmt.db.enc")); destinations.append("OneDrive (AES)")
     for drive in ["D:\\", "E:\\", "F:\\", "G:\\", "H:\\"]:
         if os.path.exists(drive):
             try:
-                usb_dir = os.path.join(drive, "BVMT_Backups_Securises", folder_name)
-                os.makedirs(usb_dir, exist_ok=True)
-                _sh.copy2(pc_file, os.path.join(usb_dir, "bvmt.db"))
-                destinations.append(f"USB ({drive[0]}:)")
-                usb_copied = True
-                break
-            except Exception:
-                pass
-    if not usb_copied:
-        destinations.append("USB non branche")
-
-    log_security_event(actor, "SECURE_BACKUP", f"Triple sauvegarde ({' + '.join(destinations)}) : {folder_name}")
-    return pc_file
+                u_dir = os.path.join(drive, "BVMT_Backups_Securises", folder_name); os.makedirs(u_dir, exist_ok=True)
+                _sh.copy2(enc_file, os.path.join(u_dir, "bvmt.db.enc")); destinations.append(f"USB {drive[0]}: (AES)"); break
+            except Exception: pass
+    log_security_event(actor, "SECURE_BACKUP", f"Sauvegarde chiffree ({' + '.join(destinations)}) : {folder_name}")
+    return enc_file
 
 if __name__ == "__main__":
     res = harden_database()

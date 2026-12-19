@@ -1,3 +1,4 @@
+import html as _html
 import os, re, json, sqlite3, smtplib, ssl, urllib.request, urllib.parse
 from datetime import datetime
 from email.mime.text import MIMEText
@@ -114,7 +115,7 @@ def dispatch_triggered_alerts(quotes_df, db_path: str = "data/bvmt.db") -> list[
                ("Variation" in cond and ">=" in cond and vp >= target) or ("Variation" in cond and "<=" in cond and vp <= target))
         if not hit: continue
         msg_txt = f"Alerte BTAQ.AI | {tk} : Cours {px:.3f} TND ({vp:+.2f}%) - Condition: {cond} {target} ({note or 'Seuil atteint'})"
-        html_txt = f"<div style='font-family:sans-serif;border-left:4px solid #D4AF37;padding:12px;background:#F8FAFC;color:#0B192C;'><b>Alerte March&eacute; &beta;TAQ.AI</b><br><br>Titre : <b>{tk}</b><br>Cours actuel : <b>{px:.3f} TND</b> ({vp:+.2f}%)<br>R&egrave;gle : {cond} <b>{target}</b><br>Note : {note or '-'}<br><small>S&eacute;ance du {sdt} - www.btaq.tn</small></div>"
+        html_txt = f"<div style='font-family:sans-serif;border-left:4px solid #D4AF37;padding:12px;background:#F8FAFC;color:#0B192C;'><b>Alerte March&eacute; &beta;TAQ.AI</b><br><br>Titre : <b>{tk}</b><br>Cours actuel : <b>{px:.3f} TND</b> ({vp:+.2f}%)<br>R&egrave;gle : {cond} <b>{target}</b><br>Note : {_html.escape(str(note or '-'))}<br><small>S&eacute;ance du {sdt} - www.btaq.tn</small></div>"
         for ch, enabled, dest, fn in [("email", n_em, email, lambda: send_alert_email(email, f"[BTAQ.AI] Alerte {tk} ({px:.3f} TND)", html_txt)),
                                       ("whatsapp", n_wa, phone, lambda: send_alert_whatsapp(phone, msg_txt))]:
             if not enabled or not dest: continue
@@ -130,9 +131,10 @@ def render_notification_settings(username: str, db_path: str = "data/bvmt.db"):
     con = sqlite3.connect(db_path)
     u = con.execute("SELECT email, phone, COALESCE(notify_email,1), COALESCE(notify_whatsapp,1), role, COALESCE(account_type,''), COALESCE(subscription_end,'') FROM users WHERE username=?", (username,)).fetchone()
     if not u:
-        con.execute('INSERT OR IGNORE INTO users (username, email, role, notify_email, notify_whatsapp) VALUES (?, ?, ?, 1, 1)', (username, 'betaq.tn@gmail.com', 'admin'))
-        con.commit()
-        u = ('betaq.tn@gmail.com', '', 1, 1, 'admin')
+
+        st.warning('Utilisateur introuvable.')
+
+        return
     email, phone, n_em, n_wa, role = u
     with st.expander("🔔 Paramètres d'envoi Email & WhatsApp des alertes", expanded=True):
         c1, c2 = st.columns(2)

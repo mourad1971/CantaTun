@@ -10,3 +10,12 @@ venv/
 *.sqlite3
 Je veux*
 .claude/settings.local.json
+
+*.db-wal
+*.db-shm
+
+backups/
+_sauvegardes_locales/
+*.zip
+*.bak*
+clips_reseaux/

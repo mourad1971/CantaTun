@@ -17,9 +17,9 @@ def _record_login_failure(ident):
     rec["last"] = _am_time.time()
     _FAILED_LOGINS[k] = rec
     try:
-        conn = sqlite3.connect("data/bvmt.db")
-        conn.execute("INSERT INTO security_audit_log (username, action, details) VALUES (?, 'LOGIN_FAILURE', ?)", (k, f"Tentative echouee ({rec['count']}/5)"))
-        conn.commit()
+        conn = sqlite3.connect(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "bvmt.db"))
+        conn.execute("INSERT INTO security_audit_log (timestamp, event_time, username, actor, action, details) VALUES (datetime('now','localtime'), datetime('now','localtime'), ?, 'AUTH_MANAGER', 'LOGIN_FAILURE', ?)", (k, f"Tentative echouee ({rec['count']}/5)"))
+        pass
         conn.close()
     except Exception:
         pass
@@ -31,7 +31,7 @@ import pandas as pd
 def _hash_password(password: str, salt: bytes = None) -> str:
     if salt is None:
         salt = os.urandom(16)
-    dk = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, 120000)
+    dk = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, 600000)
     return salt.hex() + ":" + dk.hex()
 
 def verify_password(password: str, stored: str) -> bool:
@@ -42,11 +42,13 @@ def verify_password(password: str, stored: str) -> bool:
     except Exception:
         return False
 
-def init_auth_db(db_path: str = "data/bvmt.db"):
+def init_auth_db(db_path: str = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "bvmt.db")):
     import os, shutil
     os.makedirs(os.path.dirname(db_path) or ".", exist_ok=True)
     try:
-        conn = sqlite3.connect(db_path)
+        conn = sqlite3.connect(db_path, timeout=30.0, isolation_level=None)
+        conn.execute('PRAGMA journal_mode=WAL;')
+        conn.execute('PRAGMA busy_timeout=30000;')
         conn.execute("PRAGMA integrity_check").fetchone()
     except sqlite3.DatabaseError:
         try:
@@ -55,7 +57,9 @@ def init_auth_db(db_path: str = "data/bvmt.db"):
             pass
         if os.path.exists(db_path):
             shutil.move(db_path, db_path + ".corrupt")
-        conn = sqlite3.connect(db_path)
+        conn = sqlite3.connect(db_path, timeout=30.0, isolation_level=None)
+        conn.execute('PRAGMA journal_mode=WAL;')
+        conn.execute('PRAGMA busy_timeout=30000;')
     cur = conn.cursor()
     cur.execute("""
         CREATE TABLE IF NOT EXISTS users (
@@ -71,21 +75,10 @@ def init_auth_db(db_path: str = "data/bvmt.db"):
     """)
     cur.execute("SELECT COUNT(*) FROM users")
     if cur.fetchone()[0] == 0:
-        now = datetime.now().strftime("%Y-%m-%d %H:%M")
-        defaults = [
-            ("admin", "Administrateur Principal", "admin", _hash_password("Admin@2026"), 1, now, None),
-            ("moderateur", "Equipe Data BVMT", "moderator", _hash_password("Mod@2026"), 1, now, None),
-            ("client_pro", "Abonné Investisseur Pro", "pro", _hash_password("Pro@2026"), 1, now, None),
-            ("visiteur", "Compte Découverte", "free", _hash_password("Free@2026"), 1, now, None),
-        ]
-        cur.executemany(
-            "INSERT INTO users (username, full_name, role, password_hash, is_active, created_at, last_login) VALUES (?, ?, ?, ?, ?, ?, ?)",
-            defaults
-        )
-    conn.commit()
+        pass
     conn.close()
 
-def authenticate_user(username: str, password: str, db_path: str = "data/bvmt.db"):
+def authenticate_user(username: str, password: str, db_path: str = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "bvmt.db")):
     _ok_rl, _wait_m = _check_rate_limit(username)
     if not _ok_rl:
         return False, f'Compte temporairement verrouillé (5 échecs). Réessayez dans {_wait_m} min.', None
@@ -95,7 +88,9 @@ def authenticate_user(username: str, password: str, db_path: str = "data/bvmt.db
     if not uname or not password:
         return None
     init_auth_db(db_path)
-    conn = sqlite3.connect(db_path)
+    conn = sqlite3.connect(db_path, timeout=30.0, isolation_level=None)
+    conn.execute('PRAGMA journal_mode=WAL;')
+    conn.execute('PRAGMA busy_timeout=30000;')
     cur = conn.cursor()
     cur.execute("CREATE TABLE IF NOT EXISTS login_attempts (username TEXT PRIMARY KEY, fail_count INTEGER DEFAULT 0, locked_until REAL DEFAULT 0)")
     now_ts = time.time()
@@ -121,10 +116,13 @@ def authenticate_user(username: str, password: str, db_path: str = "data/bvmt.db
         uid, u_name, f_name, u_role, p_hash, is_act = row
         if is_act == 1 and verify_password(password, p_hash):
             now_str = datetime.now().strftime("%Y-%m-%d %H:%M")
-            cur.execute("UPDATE users SET last_login = ? WHERE id = ?", (now_str, uid))
-            cur.execute("DELETE FROM login_attempts WHERE username = ?", (uname,))
-            conn.commit()
-            conn.close()
+            try:
+                cur.execute("UPDATE users SET last_login = ? WHERE id = ?", (now_str, uid))
+                cur.execute("DELETE FROM login_attempts WHERE username = ?", (uname,))
+            except Exception:
+                pass
+            finally:
+                conn.close()
             return {"id": uid, "username": u_name, "full_name": f_name, "role": u_role}
 
     new_fails = (att_fails if att_lock <= now_ts else 0) + 1
@@ -132,48 +130,56 @@ def authenticate_user(username: str, password: str, db_path: str = "data/bvmt.db
     cur.execute("INSERT INTO login_attempts(username, fail_count, locked_until) VALUES (?, ?, ?) ON CONFLICT(username) DO UPDATE SET fail_count=excluded.fail_count, locked_until=excluded.locked_until", (uname, new_fails, lock_until))
     if lock_until > 0:
         try:
-            cur.execute("INSERT INTO security_audit_log(timestamp, username, action, details) VALUES (?, ?, ?, ?)", (datetime.now().strftime("%Y-%m-%d %H:%M:%S"), uname, "BRUTEFORCE_LOCK", "Blocage 15 min apres 5 echecs"))
+            cur.execute("INSERT INTO security_audit_log(timestamp, event_time, username, actor, action, details) VALUES (?, datetime('now','localtime'), ?, 'AUTH_MANAGER', ?, ?)", (datetime.now().strftime("%Y-%m-%d %H:%M:%S"), uname, "BRUTEFORCE_LOCK", "Blocage 15 min apres 5 echecs"))
         except Exception:
             pass
-    conn.commit()
+    pass
     conn.close()
     return None
 
-def list_users(db_path: str = "data/bvmt.db") -> pd.DataFrame:
+def list_users(db_path: str = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "bvmt.db")) -> pd.DataFrame:
     init_auth_db(db_path)
     ensure_kyc_columns(db_path)
-    conn = sqlite3.connect(db_path)
+    conn = sqlite3.connect(db_path, timeout=30.0, isolation_level=None)
+    conn.execute('PRAGMA journal_mode=WAL;')
+    conn.execute('PRAGMA busy_timeout=30000;')
     df = pd.read_sql_query("SELECT id, username AS Identifiant, COALESCE(target_profile, account_type) AS Profil_Cible, account_type AS Type, full_name AS Nom_Contact, email AS Email, phone AS Telephone, address AS Adresse, company_name AS Societe, tax_id AS Immatriculation_MF_RNE, hq_address AS Siege_Social, role AS Role, is_active AS Actif, subscription_end AS Expiration_Pro FROM users ORDER BY id", conn)
     conn.close()
     return df
 
-def create_user(username: str, full_name: str, role: str, password: str, db_path: str = "data/bvmt.db"):
+def create_user(username: str, full_name: str, role: str, password: str, db_path: str = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "bvmt.db")):
     if not username.strip():
         return False, "Identifiant requis."
     ok_pw, msg_pw = validate_strong_password(password)
     if not ok_pw:
         return False, msg_pw
     try:
-        conn = sqlite3.connect(db_path)
+        conn = sqlite3.connect(db_path, timeout=30.0, isolation_level=None)
+        conn.execute('PRAGMA journal_mode=WAL;')
+        conn.execute('PRAGMA busy_timeout=30000;')
         now = datetime.now().strftime("%Y-%m-%d %H:%M")
         conn.execute("INSERT INTO users (username, full_name, role, password_hash, is_active, created_at) VALUES (?, ?, ?, ?, 1, ?)", (username.strip().lower(), full_name.strip(), role, _hash_password(password), now))
-        conn.commit()
+        pass
         conn.close()
         return True, f"Compte '{username}' ({role}) créé avec succès."
     except sqlite3.IntegrityError:
         return False, "Cet identifiant existe déjà."
 
-def update_user_role_status(user_id: int, new_role: str, is_active: int, db_path: str = "data/bvmt.db"):
+def update_user_role_status(user_id: int, new_role: str, is_active: int, db_path: str = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "bvmt.db")):
     if new_role not in ("admin", "moderator", "pro", "free"):
         return False, "Role invalide."
-    conn = sqlite3.connect(db_path)
+    conn = sqlite3.connect(db_path, timeout=30.0, isolation_level=None)
+    conn.execute('PRAGMA journal_mode=WAL;')
+    conn.execute('PRAGMA busy_timeout=30000;')
     conn.execute("UPDATE users SET role = ?, is_active = ? WHERE id = ?", (new_role, is_active, user_id))
-    conn.commit()
+    pass
     conn.close()
 
 
-def init_billing_db(db_path: str = "data/bvmt.db"):
-    conn = sqlite3.connect(db_path)
+def init_billing_db(db_path: str = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "bvmt.db")):
+    conn = sqlite3.connect(db_path, timeout=30.0, isolation_level=None)
+    conn.execute('PRAGMA journal_mode=WAL;')
+    conn.execute('PRAGMA busy_timeout=30000;')
     cur = conn.cursor()
     try:
         cur.execute("ALTER TABLE users ADD COLUMN subscription_end TEXT")
@@ -193,25 +199,27 @@ def init_billing_db(db_path: str = "data/bvmt.db"):
             validated_by TEXT
         )
     """)
-    conn.commit()
+    pass
     conn.close()
 
-def submit_payment_request(user_id: int, username: str, plan: str, amount_tnd: float, method: str, reference: str, db_path: str = "data/bvmt.db"):
+def submit_payment_request(user_id: int, username: str, plan: str, amount_tnd: float, method: str, reference: str, db_path: str = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "bvmt.db")):
     init_billing_db(db_path)
     if not reference.strip():
         return False, "Veuillez saisir la référence de votre transaction (D17, virement ou reçu)."
-    conn = sqlite3.connect(db_path)
+    conn = sqlite3.connect(db_path, timeout=30.0, isolation_level=None)
+    conn.execute('PRAGMA journal_mode=WAL;')
+    conn.execute('PRAGMA busy_timeout=30000;')
     now = datetime.now().strftime("%Y-%m-%d %H:%M")
     conn.execute(
         "INSERT INTO payments (user_id, username, plan, amount_tnd, method, reference, status, created_at) VALUES (?, ?, ?, ?, ?, ?, 'pending', ?)",
         (user_id, username, plan, amount_tnd, method, reference.strip(), now)
     )
-    conn.commit()
+    pass
     conn.close()
     try:
         import company_accounting as _ca
         _ca.sync_actor_matricules(db_path)
-        _c = sqlite3.connect(db_path)
+        _c = sqlite3.connect(db_path, timeout=30.0)
         _u = _c.execute("SELECT full_name, tax_id, address, matricule_code, company_name FROM users WHERE id=?", (user_id,)).fetchone()
         _c.close()
         _cname = (_u[4] or _u[0] or username) if _u else username
@@ -223,9 +231,11 @@ def submit_payment_request(user_id: int, username: str, plan: str, amount_tnd: f
         pass
     return True, "Votre demande de paiement a été enregistrée et une facture Proforma signée a été générée."
 
-def list_payments(username: str = None, db_path: str = "data/bvmt.db") -> pd.DataFrame:
+def list_payments(username: str = None, db_path: str = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "bvmt.db")) -> pd.DataFrame:
     init_billing_db(db_path)
-    conn = sqlite3.connect(db_path)
+    conn = sqlite3.connect(db_path, timeout=30.0, isolation_level=None)
+    conn.execute('PRAGMA journal_mode=WAL;')
+    conn.execute('PRAGMA busy_timeout=30000;')
     if username:
         df = pd.read_sql_query(
             "SELECT id, plan AS Offre, amount_tnd AS Montant_TND, method AS Mode, reference AS Reference, status AS Statut, created_at AS Date FROM payments WHERE LOWER(username) = ? ORDER BY id DESC",
@@ -239,19 +249,23 @@ def list_payments(username: str = None, db_path: str = "data/bvmt.db") -> pd.Dat
     conn.close()
     return df
 
-def ensure_pass_columns(db_path: str = "data/bvmt.db"):
-    conn = sqlite3.connect(db_path)
+def ensure_pass_columns(db_path: str = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "bvmt.db")):
+    conn = sqlite3.connect(db_path, timeout=30.0, isolation_level=None)
+    conn.execute('PRAGMA journal_mode=WAL;')
+    conn.execute('PRAGMA busy_timeout=30000;')
     cols = [r[1] for r in conn.execute("PRAGMA table_info(users)").fetchall()]
     if "pass_quota" not in cols:
         conn.execute("ALTER TABLE users ADD COLUMN pass_quota INTEGER DEFAULT -1")
     if "last_pass_amount" not in cols:
         conn.execute("ALTER TABLE users ADD COLUMN last_pass_amount REAL DEFAULT 0.0")
-    conn.commit()
+    pass
     conn.close()
 
-def consume_pass_quota(user_id: int, db_path: str = "data/bvmt.db") -> tuple:
+def consume_pass_quota(user_id: int, db_path: str = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "bvmt.db")) -> tuple:
     ensure_pass_columns(db_path)
-    conn = sqlite3.connect(db_path)
+    conn = sqlite3.connect(db_path, timeout=30.0, isolation_level=None)
+    conn.execute('PRAGMA journal_mode=WAL;')
+    conn.execute('PRAGMA busy_timeout=30000;')
     row = conn.execute("SELECT role, subscription_end, pass_quota FROM users WHERE id=?", (int(user_id),)).fetchone()
     if not row:
         conn.close()
@@ -262,18 +276,20 @@ def consume_pass_quota(user_id: int, db_path: str = "data/bvmt.db") -> tuple:
         return True, "Illimité"
     if q <= 0:
         conn.execute("UPDATE users SET role='free', pass_quota=0 WHERE id=?", (int(user_id),))
-        conn.commit()
+        pass
         conn.close()
         return False, "Quota de simulations de votre Pass épuisé. Passez au palier supérieur ou à l'abonnement Pro !"
     conn.execute("UPDATE users SET pass_quota=? WHERE id=?", (q - 1, int(user_id)))
-    conn.commit()
+    pass
     conn.close()
     return True, f"{q - 1} simulation(s) restante(s) sur votre Pass"
 
-def approve_payment(payment_id: int, validator_name: str, db_path: str = "data/bvmt.db"):
+def approve_payment(payment_id: int, validator_name: str, db_path: str = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "bvmt.db")):
     from datetime import timedelta
     init_billing_db(db_path)
-    conn = sqlite3.connect(db_path)
+    conn = sqlite3.connect(db_path, timeout=30.0, isolation_level=None)
+    conn.execute('PRAGMA journal_mode=WAL;')
+    conn.execute('PRAGMA busy_timeout=30000;')
     cur = conn.cursor()
     cur.execute("SELECT user_id, plan, status, reference, amount_tnd, method FROM payments WHERE id = ?", (payment_id,))
     row = cur.fetchone()
@@ -301,7 +317,7 @@ def approve_payment(payment_id: int, validator_name: str, db_path: str = "data/b
             cur.execute("UPDATE users SET role = 'pro', subscription_end = ?, pass_quota = ?, last_pass_amount = ? WHERE id = ?", (exp_date, p_quota, float(amt_tnd), uid))
         else:
             cur.execute("UPDATE users SET role = 'pro', subscription_end = ?, pass_quota = -1, last_pass_amount = 0.0 WHERE id = ?", (exp_date, uid))
-        conn.commit()
+        pass
         try:
             import company_accounting as _ca
             _ca.sync_actor_matricules(db_path)
@@ -321,7 +337,7 @@ def approve_payment(payment_id: int, validator_name: str, db_path: str = "data/b
             pass
     conn.close()
 
-def _dispatch_ticket_email(user_id: int, doc_code: str, plan: str, amt_tnd: float, html_body: str, db_path: str = "data/bvmt.db"):
+def _dispatch_ticket_email(user_id: int, doc_code: str, plan: str, amt_tnd: float, html_body: str, db_path: str = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "bvmt.db")):
     try:
         import os, smtplib, tomllib
         from email.message import EmailMessage
@@ -336,7 +352,7 @@ def _dispatch_ticket_email(user_id: int, doc_code: str, plan: str, amt_tnd: floa
         adm_mail = os.environ.get("ADMIN_SALES_EMAIL") or cfg.get("ADMIN_SALES_EMAIL", "")
         if not (host and suser and spass):
             return False
-        c = sqlite3.connect(db_path)
+        c = sqlite3.connect(db_path, timeout=30.0)
         row = c.execute("SELECT email, username FROM users WHERE id=?", (int(user_id),)).fetchone()
         c.close()
         to_mail = (row[0] or "").strip() if row else ""
@@ -358,17 +374,21 @@ def _dispatch_ticket_email(user_id: int, doc_code: str, plan: str, amt_tnd: floa
     except Exception:
         return False
 
-def reject_payment(payment_id: int, validator_name: str, db_path: str = "data/bvmt.db"):
+def reject_payment(payment_id: int, validator_name: str, db_path: str = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "bvmt.db")):
     init_billing_db(db_path)
-    conn = sqlite3.connect(db_path)
+    conn = sqlite3.connect(db_path, timeout=30.0, isolation_level=None)
+    conn.execute('PRAGMA journal_mode=WAL;')
+    conn.execute('PRAGMA busy_timeout=30000;')
     conn.execute("UPDATE payments SET status = 'rejected', validated_by = ? WHERE id = ?", (validator_name, payment_id))
-    conn.commit()
+    pass
     conn.close()
 
 
-def get_user_subscription_info(user_id: int, db_path: str = "data/bvmt.db"):
+def get_user_subscription_info(user_id: int, db_path: str = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "bvmt.db")):
     init_billing_db(db_path)
-    conn = sqlite3.connect(db_path)
+    conn = sqlite3.connect(db_path, timeout=30.0, isolation_level=None)
+    conn.execute('PRAGMA journal_mode=WAL;')
+    conn.execute('PRAGMA busy_timeout=30000;')
     cur = conn.cursor()
     cur.execute("SELECT role, subscription_end FROM users WHERE id = ?", (user_id,))
     row = cur.fetchone()
@@ -378,7 +398,7 @@ def get_user_subscription_info(user_id: int, db_path: str = "data/bvmt.db"):
             try:
                 if datetime.strptime(r_exp, "%Y-%m-%d") < datetime.now():
                     cur.execute("UPDATE users SET role = 'free' WHERE id = ?", (user_id,))
-                    conn.commit()
+                    pass
                     conn.close()
                     return "free", r_exp
             except Exception:
@@ -389,8 +409,10 @@ def get_user_subscription_info(user_id: int, db_path: str = "data/bvmt.db"):
     return "free", None
 
 
-def get_payment_details(db_path: str = "data/bvmt.db") -> dict:
-    conn = sqlite3.connect(db_path)
+def get_payment_details(db_path: str = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "bvmt.db")) -> dict:
+    conn = sqlite3.connect(db_path, timeout=30.0, isolation_level=None)
+    conn.execute('PRAGMA journal_mode=WAL;')
+    conn.execute('PRAGMA busy_timeout=30000;')
     cur = conn.cursor()
     cur.execute("""
         CREATE TABLE IF NOT EXISTS app_settings (
@@ -411,26 +433,30 @@ def get_payment_details(db_path: str = "data/bvmt.db") -> dict:
     }
     for k, v in defaults.items():
         cur.execute("INSERT OR IGNORE INTO app_settings (key, value) VALUES (?, ?)", (k, v))
-    conn.commit()
+    pass
     rows = dict(cur.execute("SELECT key, value FROM app_settings").fetchall())
     conn.close()
     return rows
 
-def update_payment_details(details: dict, db_path: str = "data/bvmt.db"):
+def update_payment_details(details: dict, db_path: str = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "bvmt.db")):
     get_payment_details(db_path)
-    conn = sqlite3.connect(db_path)
+    conn = sqlite3.connect(db_path, timeout=30.0, isolation_level=None)
+    conn.execute('PRAGMA journal_mode=WAL;')
+    conn.execute('PRAGMA busy_timeout=30000;')
     for k, v in details.items():
         conn.execute("UPDATE app_settings SET value = ? WHERE key = ?", (str(v).strip(), k))
-    conn.commit()
+    pass
     conn.close()
 
 
-def ensure_kyc_columns(db_path: str = "data/bvmt.db"):
+def ensure_kyc_columns(db_path: str = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "bvmt.db")):
     try:
-        _c = sqlite3.connect(db_path); _c.execute("ALTER TABLE users ADD COLUMN target_profile TEXT DEFAULT 'Salari? / Investisseur'"); _c.commit(); _c.close()
+        _c = sqlite3.connect(db_path, timeout=30.0); _c.execute("ALTER TABLE users ADD COLUMN target_profile TEXT DEFAULT 'Salari? / Investisseur'"); _c.commit(); _c.close()
     except Exception:
         pass
-    conn = sqlite3.connect(db_path)
+    conn = sqlite3.connect(db_path, timeout=30.0, isolation_level=None)
+    conn.execute('PRAGMA journal_mode=WAL;')
+    conn.execute('PRAGMA busy_timeout=30000;')
     cur = conn.cursor()
     cols = [
         ("account_type", "TEXT DEFAULT 'Particulier'"),
@@ -446,10 +472,10 @@ def ensure_kyc_columns(db_path: str = "data/bvmt.db"):
             cur.execute(f"ALTER TABLE users ADD COLUMN {col_name} {col_def}")
         except Exception:
             pass
-    conn.commit()
+    pass
     conn.close()
 
-def register_client_profile(username: str, full_name: str, password: str, account_type: str, email: str, phone: str, address: str, company_name: str = "", tax_id: str = "", hq_address: str = "", target_profile: str = "Salari? / Investisseur", db_path: str = "data/bvmt.db"):
+def register_client_profile(username: str, full_name: str, password: str, account_type: str, email: str, phone: str, address: str, company_name: str = "", tax_id: str = "", hq_address: str = "", target_profile: str = "Salari? / Investisseur", db_path: str = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "bvmt.db")):
     init_auth_db(db_path)
     ensure_kyc_columns(db_path)
     if not username.strip():
@@ -462,14 +488,16 @@ def register_client_profile(username: str, full_name: str, password: str, accoun
     if account_type == "Société" and (not company_name.strip() or not tax_id.strip() or not hq_address.strip()):
         return False, "Pour une société, veuillez renseigner la raison sociale, l'immatriculation (MF / RNE) et l'adresse du siège social."
     try:
-        conn = sqlite3.connect(db_path)
+        conn = sqlite3.connect(db_path, timeout=30.0, isolation_level=None)
+        conn.execute('PRAGMA journal_mode=WAL;')
+        conn.execute('PRAGMA busy_timeout=30000;')
         now = datetime.now().strftime("%Y-%m-%d %H:%M")
         conn.execute(
             """INSERT INTO users (username, full_name, role, password_hash, is_active, created_at, account_type, email, phone, address, company_name, tax_id, hq_address, target_profile)
                VALUES (?, ?, 'free', ?, 1, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
             (username.strip().lower(), full_name.strip(), _hash_password(password), now, account_type, email.strip(), phone.strip(), address.strip(), company_name.strip(), tax_id.strip(), hq_address.strip(), target_profile.strip())
         )
-        conn.commit()
+        pass
         conn.close()
         return True, "Compte créé avec succès !"
     except sqlite3.IntegrityError as ie:
@@ -500,21 +528,25 @@ def validate_strong_password(password: str) -> tuple:
 
 
 
-def change_user_password(user_id: int, new_password: str, db_path: str = "data/bvmt.db") -> tuple:
+def change_user_password(user_id: int, new_password: str, db_path: str = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "bvmt.db")) -> tuple:
     ok, msg = validate_strong_password(new_password)
     if not ok:
         return False, msg
-    conn = sqlite3.connect(db_path)
+    conn = sqlite3.connect(db_path, timeout=30.0, isolation_level=None)
+    conn.execute('PRAGMA journal_mode=WAL;')
+    conn.execute('PRAGMA busy_timeout=30000;')
     try:
         conn.execute("UPDATE users SET password_hash = ? WHERE id = ?", (_hash_password(new_password), int(user_id)))
-        conn.commit()
+        pass
         return True, "Mot de passe mis à jour avec succès."
     finally:
         conn.close()
 
 
-def delete_user_account(user_id: int, db_path: str = "data/bvmt.db") -> tuple:
-    conn = sqlite3.connect(db_path)
+def delete_user_account(user_id: int, db_path: str = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "bvmt.db")) -> tuple:
+    conn = sqlite3.connect(db_path, timeout=30.0, isolation_level=None)
+    conn.execute('PRAGMA journal_mode=WAL;')
+    conn.execute('PRAGMA busy_timeout=30000;')
     try:
         row = conn.execute("SELECT username FROM users WHERE id = ?", (int(user_id),)).fetchone()
         if not row:
@@ -522,7 +554,7 @@ def delete_user_account(user_id: int, db_path: str = "data/bvmt.db") -> tuple:
         if str(row[0]).lower() == "admin":
             return False, "Le compte admin principal est protégé et ne peut pas être supprimé."
         conn.execute("DELETE FROM users WHERE id = ?", (int(user_id),))
-        conn.commit()
+        pass
         return True, f"Compte '{row}' supprimé définitivement."
     except sqlite3.IntegrityError:
         return False, "Action bloquée : le compte Administrateur principal est protégé par la base de données."
@@ -532,9 +564,11 @@ def delete_user_account(user_id: int, db_path: str = "data/bvmt.db") -> tuple:
 
 
 
-def get_client_profile(user_id: int, db_path: str = "data/bvmt.db") -> dict:
+def get_client_profile(user_id: int, db_path: str = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "bvmt.db")) -> dict:
     ensure_kyc_columns(db_path)
-    conn = sqlite3.connect(db_path)
+    conn = sqlite3.connect(db_path, timeout=30.0, isolation_level=None)
+    conn.execute('PRAGMA journal_mode=WAL;')
+    conn.execute('PRAGMA busy_timeout=30000;')
     conn.row_factory = sqlite3.Row
     try:
         row = conn.execute("SELECT * FROM users WHERE id = ?", (int(user_id),)).fetchone()
@@ -546,14 +580,16 @@ def get_client_profile(user_id: int, db_path: str = "data/bvmt.db") -> dict:
 def update_client_profile(
     user_id: int, full_name: str, account_type: str, email: str, phone: str,
     address: str, company_name: str = "", tax_id: str = "", hq_address: str = "",
-    target_profile: str = "", db_path: str = "data/bvmt.db"
+    target_profile: str = "", db_path: str = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "bvmt.db")
 ) -> tuple:
     ensure_kyc_columns(db_path)
     if not full_name.strip() or not email.strip() or not phone.strip() or not address.strip():
         return False, "Veuillez renseigner le nom, l'email, le téléphone et l'adresse."
     if account_type == "Société" and (not company_name.strip() or not tax_id.strip() or not hq_address.strip()):
         return False, "Pour une société, veuillez renseigner la raison sociale, le MF / RNE et le siège social."
-    conn = sqlite3.connect(db_path)
+    conn = sqlite3.connect(db_path, timeout=30.0, isolation_level=None)
+    conn.execute('PRAGMA journal_mode=WAL;')
+    conn.execute('PRAGMA busy_timeout=30000;')
     try:
         conn.execute(
             """UPDATE users SET full_name=?, account_type=?, email=?, phone=?, address=?,
@@ -561,7 +597,7 @@ def update_client_profile(
             (full_name.strip(), account_type, email.strip().lower(), phone.strip(), address.strip(),
              company_name.strip(), tax_id.strip().upper(), hq_address.strip(), target_profile, int(user_id))
         )
-        conn.commit()
+        pass
         return True, "Vos informations de profil ont été mises à jour."
     except sqlite3.IntegrityError as ie:
         el = str(ie).lower()

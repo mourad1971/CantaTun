@@ -625,3 +625,32 @@ if __name__ == "__main__":
     render_embedded_backoffice(bo_tab, st.session_state.get("bo_user", {}))
 
 
+
+
+def render_telemetry_panel():
+    import sqlite3, pandas as pd
+    from datetime import datetime, timedelta
+    st.markdown("---")
+    st.subheader("📡 Console Admin — Téléchargements GitHub & Internautes Connectés (2 min)")
+    db_p = r"C:\Users\DELL\Desktop\CantaTun\data\bvmt.db"
+    conn = sqlite3.connect(db_p, timeout=5)
+    conn.execute("CREATE TABLE IF NOT EXISTS app_downloads (id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT NOT NULL, source TEXT DEFAULT 'github_release', platform TEXT DEFAULT 'web', ip_address TEXT DEFAULT '', user_agent TEXT DEFAULT '', username TEXT DEFAULT '')")
+    conn.execute("CREATE TABLE IF NOT EXISTS active_sessions (session_id TEXT PRIMARY KEY, last_seen TEXT NOT NULL, username TEXT DEFAULT 'Invité', role TEXT DEFAULT 'visitor', page TEXT DEFAULT '/', platform TEXT DEFAULT 'web', ip_address TEXT DEFAULT '')")
+    cutoff = (datetime.utcnow() - timedelta(minutes=2)).strftime("%Y-%m-%d %H:%M:%S")
+    today = datetime.utcnow().strftime("%Y-%m-%d")
+    online = conn.execute("SELECT COUNT(*) FROM active_sessions WHERE last_seen >= ?", (cutoff,)).fetchone()[0]
+    tot_dl = conn.execute("SELECT COUNT(*) FROM app_downloads").fetchone()[0]
+    day_dl = conn.execute("SELECT COUNT(*) FROM app_downloads WHERE ts LIKE ?", (f"{today}%",)).fetchone()[0]
+    c1, c2, c3, c4 = st.columns(4)
+    c1.metric("🟢 Connectés (2 min)", online)
+    c2.metric("📥 Total Téléchargements", tot_dl)
+    c3.metric("📅 Téléchargements Aujourd'hui", day_dl)
+    if c4.button("🔄 Actualiser Live", key="btn_tel_refresh"): st.rerun()
+    t1, t2 = st.tabs(["🟢 Sessions Actives (2 min)", "📥 Journal Téléchargements GitHub"])
+    with t1:
+        df_s = pd.read_sql_query("SELECT username AS Utilisateur, role AS Role, page AS Page, platform AS Plateforme, ip_address AS IP, last_seen AS Derniere_Activite FROM active_sessions WHERE last_seen >= ? ORDER BY last_seen DESC", conn, params=(cutoff,))
+        st.dataframe(df_s, use_container_width=True) if not df_s.empty else st.info("Aucun internaute actif dans les 2 dernières minutes.")
+    with t2:
+        df_d = pd.read_sql_query("SELECT ts AS Date_UTC, platform AS Plateforme, source AS Source, username AS Utilisateur, ip_address AS IP FROM app_downloads ORDER BY id DESC LIMIT 50", conn)
+        st.dataframe(df_d, use_container_width=True) if not df_d.empty else st.info("Aucun téléchargement enregistré pour le moment.")
+    conn.close()
