@@ -639,6 +639,14 @@ async def auth_register(req: Request):
     )
     if not ok: raise HTTPException(status_code=400, detail=str(msg))
     u = auth_manager.authenticate_user(uname, pwd, db_path=db_file)
+    _rip = (req.headers.get("x-forwarded-for") or (req.client.host if req.client else "")).split(",")[0].strip()
+    with db.get_conn() as _c:
+        for _col in ("active_ip TEXT", "active_ip_ts REAL", "promo_test_used INTEGER DEFAULT 0"):
+            try: _c.execute(f"ALTER TABLE users ADD COLUMN {_col}")
+            except Exception: pass
+        _end7 = (datetime.utcnow() + timedelta(days=7)).strftime("%Y-%m-%d")
+        _c.execute("UPDATE users SET promo_test_used=1, subscription_end=COALESCE(NULLIF(subscription_end,''), ?), active_ip=?, active_ip_ts=? WHERE id=? AND COALESCE(promo_test_used,0)=0", (_end7, _rip, time.time(), int(u["id"])))
+        _c.commit()
     return {"ok": True, "message": str(msg), "access_token": create_token(int(u["id"])), "token_type": "bearer", "user": u}
 
 @router.post("/auth/reset-password")
@@ -895,6 +903,17 @@ def admin_list_users(page: int = 1, limit: int = 25, q: str = "", role: str = ""
         out = [u for u in out if u["exchange"] == exchange.strip().upper()]
         total = len(out)
     return {"total": total, "page": page, "limit": limit, "pages": max(1, (total + limit - 1) // limit), "users": out}
+
+@router.post("/admin/unlock-ip")
+def admin_unlock_ip(payload: dict = Body(...), uid: int = Depends(current_user_id)):
+    _require_admin(uid)
+    uname = str(payload.get("username") or "").strip()
+    ip_addr = str(payload.get("ip_address") or "").strip()
+    with db.get_conn() as c:
+        if uname: c.execute("UPDATE users SET active_ip=NULL, active_ip_ts=NULL WHERE username=?", (uname,))
+        if ip_addr: c.execute("UPDATE users SET active_ip=NULL, active_ip_ts=NULL WHERE active_ip=?", (ip_addr,))
+        c.commit()
+    return {"ok": True, "message": "Verrou IP lib\u00e9r\u00e9."}
 
 @router.post("/admin/users/{target_id}/update")
 def admin_update_user(target_id: int, payload: dict = Body(...), uid: int = Depends(current_user_id)):

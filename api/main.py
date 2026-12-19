@@ -1,4 +1,5 @@
-﻿import os
+from fastapi import Request
+import os
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from fastapi.middleware.cors import CORSMiddleware
 """API mobile βTAQ.AI.
@@ -22,6 +23,20 @@ import screening as sc
 from .auth import create_token, current_user_id, verify_user
 from .core_finance import liquidity_metrics, simulate_bvmt_trade
 from .helpers import clean
+
+
+def _seed_cloud_users():
+    import os, sqlite3
+    os.makedirs(os.path.dirname(db_manager.DB_PATH), exist_ok=True)
+    auth_manager.init_auth_db(db_manager.DB_PATH)
+    with sqlite3.connect(db_manager.DB_PATH) as c:
+        for col in ("email TEXT", "phone TEXT", "active_ip TEXT", "active_ip_ts REAL", "promo_test_used INTEGER DEFAULT 0"):
+            try: c.execute(f"ALTER TABLE users ADD COLUMN {col}")
+            except Exception: pass
+        for r in [["admin", "Administrateur Principal", "admin", "e066422c8aa11ac88f446a1224733a1b:01c79c75451d5f45a7ab312c22a00ccd05e49574e06e10d76a9642cadfb6c6bb", 1, "2026-11-26 22:22", "", ""], ["moderateur", "Equipe Data BVMT", "moderator", "cf0ee0f251f4337ac7607baf3c7eeb21:170982f00d1aab9035641957ea781603c2874c231e50b24a4e33056ebb0babb8", 1, "2026-11-26 22:22", "", ""], ["cobra711", "mourad zammali", "admin", "35f671ce67a7c35f5e3a8e7e0df9645f:6262cceff16e378b67207d58bf0f7b6708f6d75f6d03861ae24e623227243814", 1, "2026-11-27 23:49", "", ""], ["larbi", "benbouhali", "pro", "4579ccb34ae8d3250ac26a77e001a7f1:b1862905696348aa954a455439db1dec01bcc6705191dd5bcb369aecfff98a80", 1, "2026-12-01 21:10", "", ""], ["instit.test@btaq.tn", "Cabinet Carthage Capital", "pro", "0027589ce0b6d17a94750b06a7e243e4:2371f78b6304b4c38f18080db5a4ff695b09b3bdfe457b8afd68991ae6773735", 1, "2026-12-04 20:41", "instit.test@btaq.tn", ""], ["rana2006", "zammali rana", "pro", "3c13362ab729ffb8b4e569e8ccb3ef6e:cf166ed2160c260f2e6192d72067029da73b906ea79bbedda3c88b7f9629153e", 1, "2026-12-06 16:34", "abounadim2006@gmail.com", "+216 22 953 005"], ["nadim2006", "zammali nadim", "pro", "fd5ded38b01066a78fcc763a1a324aca:10eba4e3e6ccbe147050c08268771fa674fc62dbf40f2090e22c7bc7c207c871", 1, "2026-12-17 10:17", "naddoudaddou61@gmail.com", "+21650448418"], ["courtier_test", "COURTIER TEST BVMT", "broker", "425aaf44e367dc4d24a0347ea1418f02:3a03bc416527bbcd1e304526d2325e8fd3f22a7e2d011341c66ec9a353913779", 1, "2026-12-18 20:34:30", "courtier.test@btaq.tn", ""]]:
+            c.execute("INSERT OR IGNORE INTO users(username, full_name, role, password_hash, is_active, created_at, email, phone) VALUES(?,?,?,?,?,?,?,?)", r)
+        c.commit()
+_seed_cloud_users()
 
 app = FastAPI(title="βTAQ.AI API", version="0.1.0")
 from api.messaging_hub import router as messaging_hub_router
@@ -73,15 +88,25 @@ def _throttled(key: str) -> bool:
 
 
 @app.post("/auth/login")
-def login(body: LoginIn):
+def login(body: LoginIn, request: Request):
     key = body.username.strip().lower()
     if _throttled(key):
-        raise HTTPException(429, "Trop de tentatives. Réessayez dans 15 minutes.")
+        raise HTTPException(429, "Trop de tentatives. R\u00e9essayez dans 15 minutes.")
     user = verify_user(body.username, body.password)
     if not user:
         _FAILS.setdefault(key, []).append(time.time())
         db_security.log_security_event(key, "API_LOGIN_FAILED", "mobile")
         raise HTTPException(401, "Identifiants invalides")
+    _ip = (request.headers.get("x-forwarded-for") or (request.client.host if request.client else "")).split(",")[0].strip()
+    with db.get_conn() as _c:
+        for _col in ("active_ip TEXT", "active_ip_ts REAL", "promo_test_used INTEGER DEFAULT 0"):
+            try: _c.execute(f"ALTER TABLE users ADD COLUMN {_col}")
+            except Exception: pass
+        _row = _c.execute("SELECT active_ip, active_ip_ts, role FROM users WHERE id=?", (user["id"],)).fetchone()
+        if _row and (_row[2] or "") != "admin" and _row[0] and _row[0] != _ip and (time.time() - float(_row[1] or 0)) < 1800:
+            raise HTTPException(403, f"Compte verrouill\u00e9 sur une autre IP active ({_row[0]}). Contactez l'admin.")
+        _c.execute("UPDATE users SET active_ip=?, active_ip_ts=? WHERE id=?", (_ip, time.time(), user["id"]))
+        _c.commit()
     db_security.log_security_event(user.get("username") or key, "API_LOGIN_SUCCESS", "mobile")
     return {"access_token": create_token(user["id"]), "token_type": "bearer", "role": user.get("role")}
 
@@ -303,6 +328,32 @@ def api_get_forum_posts(limit: int = 20):
         rows = con.execute("SELECT id, author, topic, message, created_at FROM forum_posts ORDER BY id DESC LIMIT ?", (max(1, min(100, limit)),)).fetchall()
     return {"posts": [{"id": r[0], "author": r[1], "topic": r[2], "message": r[3], "created_at": str(r[4])} for r in rows]}
 
+def _moderate_and_reply_forum(au: str, tp: str, ms: str, con):
+    import re, unicodedata
+    raw = unicodedata.normalize("NFKD", ms.lower()).encode("ascii", "ignore").decode("ascii")
+    norm = raw.translate(str.maketrans({"3": "e", "7": "h", "9": "q", "5": "kh", "2": "a", "8": "gh", "4": "a", "1": "i", "0": "o", "@": "a", "$": "s"}))
+    compact = re.sub(r"[^a-z0-9]", "", norm)
+    ar_bad = ("???", "????", "????", "?????", "???", "????", "??????", "?? ???", "????")
+    lat_bad = ("barraneyek", "neyek", "nayek", "nik", "zebi", "zob", "qa7ba", "qahba", "kahba", "tahan", "ta7an", "miboun", "miboune", "mnayek", "connard", "encule", "salope", "putain", "fdp", "ntm", "fuck", "bitch", "asshole", "shit", "bastard")
+    hit = next((w for w in ar_bad if w in ms), None) or next((w for w in lat_bad if w in compact), None)
+    if hit:
+        con.execute("CREATE TABLE IF NOT EXISTS forum_moderation_logs(id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT, topic TEXT, message TEXT, matched_rule TEXT, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)")
+        con.execute("INSERT INTO forum_moderation_logs(username, topic, message, matched_rule) VALUES(?, ?, ?, ?)", (au, tp, ms[:500], hit))
+        con.commit()
+        try: db_security.log_security_event(au, "FORUM_MODERATION_BLOCKED", hit)
+        except Exception: pass
+        raise HTTPException(403, "Message bloqu\u00e9 par la mod\u00e9ration \u03b2TAQ.AI (Charte d'\u00c9thique & Respect CMF).")
+    low = norm
+    if any(k in low for k in ("formule", "coefficient", "algorithme", "equation", "ponderation", "code source", "calcul exact")):
+        return "Conform\u00e9ment \u00e0 l'Article 1.2 des CGU et \u00e0 la Charte de Transparence Algorithmique, les formules de calcul, coefficients et algorithmes propri\u00e9taires de \u03b2TAQ.AI sont strictement confidentiels. Je peux toutefois vous expliquer l'interpr\u00e9tation qualitative des signaux ou les r\u00e8gles CMF/CEA."
+    if any(k in low for k in ("cea", "epargne en actions", "fiscal", "impot", "5 ans")):
+        return "Rappel p\u00e9dagogique CEA : le Compte \u00c9pargne en Actions permet une d\u00e9duction fiscale sous condition de blocage de 5 ans (hors ann\u00e9e de souscription) et d'une allocation minimale de 80 % en actions cot\u00e9es \u00e0 la BVMT (et jusqu'\u00e0 20 % en BTA). Consultez le module CEA pour simuler votre suivi."
+    if any(k in low for k in ("cmf", "94-117", "regle", "loi", "manipulation", "bvmt")):
+        return "Cadre r\u00e9glementaire : la BVMT op\u00e8re sous le contr\u00f4le du Conseil du March\u00e9 Financier (CMF) selon la Loi n\u00b0 94-117. \u03b2TAQ.AI fournit uniquement des outils d'aide \u00e0 la d\u00e9cision et d'\u00e9ducation financi\u00e8re, sans constituer un conseil en investissement agr\u00e9\u00e9."
+    if "?" in ms or any(k in low for k in ("aide", "comment", "opcvm", "fcp", "portefeuille", "screener", "btaq", "ia", "assistant")):
+        return "Bienvenue sur le Forum Traders \u03b2TAQ.AI ! Vous pouvez explorer la Vitrine Multi-March\u00e9s (BVMT, Tadawul, ADX, DFM), tester vos strat\u00e9gies sans risque via le Portefeuille Virtuel, filtrer les valeurs avec le Screener ou suivre les fonds OPCVM/FCP agr\u00e9\u00e9s CMF."
+    return None
+
 @app.post("/forum/posts")
 def api_create_post(body: dict, uid: int = Depends(current_user_id)):
     au = _require_user(uid)
@@ -310,8 +361,11 @@ def api_create_post(body: dict, uid: int = Depends(current_user_id)):
     if not ms: raise HTTPException(400, "Message requis")
     with db.get_conn() as con:
         con.execute("CREATE TABLE IF NOT EXISTS forum_posts(id INTEGER PRIMARY KEY AUTOINCREMENT, author TEXT, topic TEXT, message TEXT, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)")
+        ai_rep = _moderate_and_reply_forum(au, tp, ms, con)
         con.execute("INSERT INTO forum_posts(author, topic, message) VALUES(?, ?, ?)", (au, tp, ms))
-    return {"status": "published"}
+        if ai_rep:
+            con.execute("INSERT INTO forum_posts(author, topic, message) VALUES(?, ?, ?)", ("Assistant P\u00e9dagogique \u03b2TAQ.AI", tp, ai_rep))
+    return {"status": "published", "ai_replied": bool(ai_rep)}
 
 @app.post("/support/requests")
 def api_create_request(body: dict, uid: int = Depends(current_user_id)):
