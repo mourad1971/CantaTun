@@ -572,7 +572,13 @@ def get_client_profile(user_id: int, db_path: str = os.path.join(os.path.dirname
     conn.row_factory = sqlite3.Row
     try:
         row = conn.execute("SELECT * FROM users WHERE id = ?", (int(user_id),)).fetchone()
-        return dict(row) if row else {}
+        if not row: return {}
+        d = dict(row)
+        se = str(d.get("subscription_end") or "").strip()
+        if str(d.get("role") or "") == "pro" and se and se < datetime.now().strftime("%Y-%m-%d"):
+            conn.execute("UPDATE users SET role = 'free' WHERE id = ?", (int(user_id),))
+            d["role"] = "free"
+        return d
     finally:
         conn.close()
 

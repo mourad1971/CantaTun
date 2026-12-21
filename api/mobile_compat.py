@@ -62,7 +62,8 @@ def _latest_equities():
         var = max(-6.09, min(6.09, ((last - prev) / prev * 100.0) if prev > 0 else 0.0))
         nm, sec = names.get(tk, (tk, ""))
         out.append({"ticker": tk, "label": nm, "name": nm, "sector": sec, "kind": "action", "price": round(last, 3), "close": round(last, 3), "var_pct": round(var, 2), "volume": float(g.iloc[-1]["volume"] or 0)})
-    return out
+    from api.live_quotes_sync import sync_bvmt_live
+    return sync_bvmt_live(out)
 
 def _latest_opcvm():
     with db.get_conn() as c:
@@ -81,10 +82,19 @@ def get_titres():
     return _latest_equities() + _latest_opcvm()
 
 @router.get("/market/orderbook")
-def market_orderbook(ticker: str):
+def market_orderbook(ticker: str, req: Request):
     import market_sync
+    ex = req.headers.get("X-Exchange", "BVMT").strip().upper() or "BVMT"
     tk = (ticker or "").strip().upper()
-    ob = market_sync.sync_and_get_orderbook(tk)
+    ob = market_sync.sync_and_get_orderbook(tk) if ex == "BVMT" else {}
+    if not ob or not (ob.get("bid") or ob.get("ask")):
+        try:
+            with db.get_conn(ex) as c:
+                r = c.execute("SELECT bid, bid_qty, bid_ord, bids_qty, ask, ask_qty, ask_ord, asks_qty FROM orderbook_last_session WHERE UPPER(ticker)=? ORDER BY session_date DESC, captured_at DESC LIMIT 1", (tk,)).fetchone()
+                if r:
+                    ob = {"bid": r[0], "bidQty": r[1], "bidOrd": r[2], "bidsQty": r[3], "ask": r[4], "askQty": r[5], "askOrd": r[6], "asksQty": r[7]}
+        except Exception:
+            pass
     asks, bids = [], []
     if float(ob.get("ask") or 0) > 0 or int(ob.get("askQty") or 0) > 0:
         asks.append({"price": f"{float(ob.get('ask') or 0):.3f}", "qty": int(ob.get("askQty") or 0), "ord": int(ob.get("askOrd") or 0)})
@@ -240,7 +250,7 @@ async def virtual_order(req: Request, uid: int = Depends(current_user_id)):
     if side == "BUY" and net > cash:
         return {"ok": False, "message": f"Solde insuffisant ({cash:.2f} {cur} < {net:.2f} {cur})"}
     if side == "SELL" and (not pos or pos["qty"] < qty):
-        return {"ok": False, "message": f"Quantit? d?tenue insuffisante pour {tk}"}
+        return {"ok": False, "message": f"Quantit\u00e9 d\u00e9tenue insuffisante pour {tk}"}
     v["account"]["cash_balance"] = round(cash - net if side == "BUY" else cash + net, 3)
     if side == "BUY":
         if pos:
@@ -262,7 +272,50 @@ def get_auth_me(uid: int = Depends(current_user_id)):
     import auth_manager
     prof = auth_manager.get_client_profile(uid) or {}
     prof.pop("password_hash", None)
+    import sqlite3 as _sq
+    _cn = _sq.connect("data/bvmt.db")
+    _cn.execute("CREATE TABLE IF NOT EXISTS app_settings (k TEXT PRIMARY KEY, v TEXT)")
+    _rw = _cn.execute("SELECT v FROM app_settings WHERE k='trial_1m_enabled'").fetchone()
+    _cn.close()
+    prof["trial_1m_enabled"] = (_rw[0] != "0") if _rw else True
     return {"user": prof, **prof}
+
+@router.post("/auth/activate-trial")
+def activate_free_trial_1m(uid: int = Depends(current_user_id)):
+    import sqlite3 as _sq
+    from datetime import datetime as _dt, timedelta as _td
+    cn = _sq.connect("data/bvmt.db")
+    cn.execute("CREATE TABLE IF NOT EXISTS app_settings (k TEXT PRIMARY KEY, v TEXT)")
+    st = cn.execute("SELECT v FROM app_settings WHERE k='trial_1m_enabled'").fetchone()
+    if st and st[0] == "0":
+        cn.close()
+        raise HTTPException(400, "L'offre 1 mois d'essai gratuit est actuellement supprimée.")
+    u = cn.execute("SELECT COALESCE(promo_test_used, 0) FROM users WHERE id=?", (int(uid),)).fetchone()
+    if not u:
+        cn.close()
+        raise HTTPException(404, "Compte introuvable.")
+    if int(u[0] or 0) == 1:
+        cn.close()
+        raise HTTPException(400, "Vous avez déjà bénéficié de votre essai gratuit d'1 mois (offre unique).")
+    end30 = (_dt.utcnow() + _td(days=30)).strftime("%Y-%m-%d")
+    cn.execute("UPDATE users SET role='pro', promo_test_used=1, subscription_end=? WHERE id=?", (end30, int(uid)))
+    cn.commit()
+    cn.close()
+    return {"ok": True, "message": f"Essai gratuit 1 mois activé jusqu'au {end30}.", "subscription_end": end30}
+
+@router.post("/admin/trial-offer/toggle")
+def admin_toggle_trial_offer(payload: dict, uid: int = Depends(current_user_id)):
+    import sqlite3 as _sq, auth_manager as _am
+    me = _am.get_client_profile(uid) or {}
+    if str(me.get("role", "")).lower() != "admin":
+        raise HTTPException(403, "Réservé à l'administrateur.")
+    en = "1" if payload.get("enabled", True) else "0"
+    cn = _sq.connect("data/bvmt.db")
+    cn.execute("CREATE TABLE IF NOT EXISTS app_settings (k TEXT PRIMARY KEY, v TEXT)")
+    cn.execute("INSERT OR REPLACE INTO app_settings (k, v) VALUES ('trial_1m_enabled', ?)", (en,))
+    cn.commit()
+    cn.close()
+    return {"ok": True, "trial_1m_enabled": en == "1"}
 
 def _read_local_secret(key: str, default: str = "") -> str:
     import os, tomllib
@@ -295,7 +348,7 @@ def _verify_api_otp(scope: str, target: str, code_in: str):
     import time, hashlib, hmac
     t = (target or "").strip().lower()
     if not t or not (code_in or "").strip():
-        return False, "Code de v?rification OTP requis."
+        return False, "Code de v\u00e9rification OTP requis."
     with _otp_db() as c:
         row = c.execute("SELECT code_hash, expires_at, tries FROM api_otp_codes WHERE scope=? AND target=?", (scope, t)).fetchone()
         if not row:
@@ -341,7 +394,7 @@ async def auth_send_otp(req: Request):
     h_code = hashlib.sha256(code.encode()).hexdigest()
     if channel == "email":
         if "@" not in email:
-            raise HTTPException(status_code=400, detail="Aucune adresse e-mail valide trouv?e.")
+            raise HTTPException(status_code=400, detail="Aucune adresse e-mail valide trouv\u00e9e.")
         if email.split("@")[-1] in getattr(captcha_security, "_DISPOSABLE", set()):
             raise HTTPException(status_code=400, detail="Les adresses e-mail jetables sont interdites.")
         sent = False
@@ -365,7 +418,7 @@ async def auth_send_otp(req: Request):
                         pass
             if sent: break
         if not sent:
-            raise HTTPException(status_code=500, detail="Impossible d'envoyer l'e-mail OTP (v?rifiez SMTP).")
+            raise HTTPException(status_code=500, detail="Impossible d'envoyer l'e-mail OTP (v\u00e9rifiez SMTP).")
         target = email
         msg_ok = f"Code OTP envoy? \u00e0 {account_recovery._mask_email(email)} (valable 10 min)."
         wa_url = ""
@@ -374,11 +427,11 @@ async def auth_send_otp(req: Request):
         dig = "".join(c for c in phone if c.isdigit())
         if len(dig) == 8: dig = "216" + dig
         if len(dig) < 10:
-            raise HTTPException(status_code=400, detail="Num?ro WhatsApp invalide ou absent sur ce compte.")
+            raise HTTPException(status_code=400, detail="Num\u00e9ro WhatsApp invalide ou absent sur ce compte.")
         target = dig
-        wa_txt = quote(f"\u03b2TAQ.AI - Code de s?curit? : {code} (valable 10 min).")
+        wa_txt = quote(f"\u03b2TAQ.AI - Code de s\u00e9curit\u00e9 : {code} (valable 10 min).")
         wa_url = f"https://wa.me/{dig}?text={wa_txt}"
-        msg_ok = f"Code WhatsApp g?n?r? pour {account_recovery._mask_phone(dig)} (valable 10 min)."
+        msg_ok = f"Code WhatsApp g\u00e9n\u00e9r\u00e9 pour {account_recovery._mask_phone(dig)} (valable 10 min)."
     with _otp_db() as c:
         c.execute("INSERT OR REPLACE INTO api_otp_codes (scope, target, code_hash, expires_at, tries) VALUES (?, ?, ?, ?, 0)", (scope, target, h_code, time.time() + 600))
     return {"ok": True, "message": msg_ok, "target": target, "whatsapp_url": wa_url}
@@ -408,25 +461,24 @@ async def post_auth_update_profile(req: Request):
     if new_pw:
         ok_p, msg_p = auth_manager.change_user_password(uid, new_pw, db_path=db_file)
         if not ok_p: return {"ok": False, "message": str(msg_p)}
-    return {"ok": True, "message": "Param\u00e8tres mis \u00e0 jour apr\u00e8s v?rification OTP."}
+    return {"ok": True, "message": "Param\u00e8tres mis \u00e0 jour apr\u00e8s v\u00e9rification OTP."}
 
 @router.get("/comptes")
-def get_comptes(uid: int = Depends(current_user_id)):
-    with db.get_conn() as c:
-        accs = _user_accounts(c, uid)
+def get_comptes(req: Request, uid: int = Depends(current_user_id)):
+    ex = req.headers.get("X-Exchange", "BVMT").strip().upper() or "BVMT"
+    suid = _scoped_uid(uid, ex)
+    with db.get_conn(ex) as c:
+        accs = _user_accounts(c, suid)
         return {"accounts": accs, "comptes": accs}
 
-def _user_accounts(c, uid: int):
+def _user_accounts(c, uid):
     rows = c.execute(
         "SELECT id, account_name, envelope, broker, cash_dt, cea_deposit_year, created_at, COALESCE(broker_client_ref,''), COALESCE(broker_email,'ordres@tunisievaleurs.com'), COALESCE(broker_phone,'+216 71 189 600') FROM real_accounts WHERE user_id=? ORDER BY id ASC",
         (uid,),
     ).fetchall()
     if not rows:
-        now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-        c.execute(
-            "INSERT INTO real_accounts(user_id, account_name, envelope, broker, cash_dt, cea_deposit_year, created_at) VALUES (?,?,?,?,?,?,?)",
-            (uid, "Compte Principal BVMT", "CTO", "Interm?diaire BVMT", 0.0, float(datetime.now().year), now),
-        )
+        return []
+    if False:
         rows = c.execute(
             "SELECT id, account_name, envelope, broker, cash_dt, cea_deposit_year, created_at, COALESCE(broker_client_ref,''), COALESCE(broker_email,'ordres@tunisievaleurs.com'), COALESCE(broker_phone,'+216 71 189 600') FROM real_accounts WHERE user_id=? ORDER BY id ASC",
             (uid,),
@@ -437,8 +489,9 @@ def _user_accounts(c, uid: int):
     ]
 
 @router.get("/portefeuille")
-def get_portefeuille(account_id: int = 0, uid: int = Depends(current_user_id)):
-    with db.get_conn() as c:
+def get_portefeuille(req: Request, account_id: int = 0, uid: int = Depends(current_user_id)):
+    uid = _scoped_uid(uid, req.headers.get('X-Exchange', 'BVMT'))
+    with db.get_conn(str(uid).split(':')[-1] if ':' in str(uid) else 'BVMT') as c:
         accs = _user_accounts(c, uid)
         acc = next((a for a in accs if a["id"] == account_id), accs[0])
         aid = acc["id"]
@@ -453,6 +506,7 @@ def get_portefeuille(account_id: int = 0, uid: int = Depends(current_user_id)):
 @router.post("/real-portfolio/mouvement-caisse")
 @router.post("/portefeuille/caisse")
 async def post_caisse(req: Request, uid: int = Depends(current_user_id)):
+    uid = _scoped_uid(uid, req.headers.get('X-Exchange', 'BVMT'))
     d = await req.json()
     aid, amt, mtype = int(d.get("account_id", 1)), abs(float(d.get("amount", 0))), str(d.get("mv_type", "VERSEMENT")).upper()
     is_cr = any(k in mtype for k in ("DEPOT", "VERSEMENT", "CREDIT")); delta = amt if is_cr else -amt
@@ -490,7 +544,10 @@ async def post_simuler_ordre(req: Request, uid: int = Depends(current_user_id)):
 @router.post("/ordres")
 @router.post("/real-portfolio/passer-ordre")
 async def post_ordre(req: Request, uid: int = Depends(current_user_id)):
+    _ex = req.headers.get('X-Exchange', 'BVMT')
+    uid = _scoped_uid(uid, _ex)
     d = await req.json()
+    _assert_ticker_exchange(d.get('ticker', ''), _ex)
     aid, tk, side = int(d.get("account_id", 1)), str(d.get("ticker", "")).strip().upper(), str(d.get("side", "")).strip().upper()
     qty, px = float(d.get("qty", 0)), float(d.get("price", 0))
     if not tk or side not in ("ACHAT", "VENTE") or not (math.isfinite(qty) and qty > 0 and math.isfinite(px) and px > 0):
@@ -518,17 +575,29 @@ async def post_ordre(req: Request, uid: int = Depends(current_user_id)):
 
 @router.get("/analyse/{ticker}")
 @router.get("/titres/{ticker}/analyse")
-def get_analyse_ticker(ticker: str, days: int = 120):
-    import hashlib, json
+def get_analyse_ticker(ticker: str, days: int = 120, exchange: str = "BVMT"):
+    import hashlib, json, os, sqlite3
     from datetime import datetime
     tk = ticker.strip().upper()
-    days = max(30, min(365, int(days or 120)))
-    eq = next((x for x in _latest_equities() if x["ticker"].upper() == tk), None)
-    with db.get_conn() as c:
-        df = pd.read_sql("SELECT date, close, volume FROM prices WHERE ticker=? ORDER BY date ASC", c, params=(tk,))
-        row_c = c.execute("SELECT name, sector FROM companies WHERE ticker=?", (tk,)).fetchone()
-    nm = (row_c[0] if row_c and row_c[0] else (eq or {}).get("name") or tk)
-    sec = (row_c[1] if row_c and row_c[1] else "BVMT")
+    ex = (exchange or "BVMT").strip().upper()
+    days = max(15, min(365, int(days or 120)))
+    eq = next((x for x in _latest_equities() if x["ticker"].upper() == tk), None) if ex == "BVMT" else None
+    ex_db = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "exchanges", f"{ex}.db")
+    if ex != "BVMT" and os.path.exists(ex_db):
+        con = sqlite3.connect(ex_db)
+        df = pd.read_sql("SELECT session_date AS date, close, volume FROM ohlcv_history WHERE UPPER(ticker)=? ORDER BY session_date ASC", con, params=(tk,))
+        row_c = con.execute("SELECT name, sector, last, change_pct FROM equities WHERE UPPER(ticker)=?", (tk,)).fetchone()
+        con.close()
+        nm = (row_c[0] if row_c and row_c[0] else tk)
+        sec = (row_c[1] if row_c and row_c[1] else ex)
+        if row_c:
+            eq = {"ticker": tk, "name": nm, "sector": sec, "price": float(row_c[2] or 0), "var_pct": float(row_c[3] or 0)}
+    else:
+        with db.get_conn() as c:
+            df = pd.read_sql("SELECT date, close, volume FROM prices WHERE ticker=? ORDER BY date ASC", c, params=(tk,))
+            row_c = c.execute("SELECT name, sector FROM companies WHERE ticker=?", (tk,)).fetchone()
+        nm = (row_c[0] if row_c and row_c[0] else (eq or {}).get("name") or tk)
+        sec = (row_c[1] if row_c and row_c[1] else "BVMT")
     if df.empty and not eq: raise HTTPException(404, "Titre inconnu")
     px = float(df["close"].iloc[-1]) if not df.empty else float(eq["price"])
     var_p = float(eq.get("var_pct", 0.0)) if eq else 0.0
@@ -556,6 +625,11 @@ def get_analyse_ticker(ticker: str, days: int = 120):
     sig = "HAUSSIER (AU-DESSUS MM20/MM50)" if px > sma20 > sma50 else ("BAISSIER (SOUS MM20/MM50)" if px < sma20 < sma50 else "NEUTRE / CONSOLIDATION")
     from api.ia_nemotron import synthese_bvmt
     syn_ia, src_ia = synthese_bvmt(tk, nm, px, var_p, rsi, sma20, sma50, sig)
+    if ex != 'BVMT' and isinstance(syn_ia, str):
+        from api.exchange_rules_guard import get_exchange_rules as _ger_syn
+        _c_syn = str(_ger_syn(ex).get('currency') or ex)
+        import re as _re_syn
+        syn_ia = _re_syn.sub(r'\bDT\b', _c_syn, syn_ia).replace('BVMT', ex)
     vols = pd.to_numeric(df["volume"], errors="coerce").fillna(0).tail(20) if not df.empty else pd.Series([0.0])
     avg_vol = float(vols.mean()) if len(vols) > 0 else 0.0
     utc10 = max(1, int(round(avg_vol * 0.10))) if avg_vol > 0 else 0
@@ -609,13 +683,16 @@ def delete_price_alert(alert_id: int, uid: int = Depends(current_user_id)):
     return {"ok": True}
 
 @router.get("/titres/{ticker}/audit-report")
-def get_technical_audit_report(ticker: str, days: int = 120):
+def get_technical_audit_report(ticker: str, days: int = 120, exchange: str = "BVMT", req: Request = None):
     import hashlib, json
     from datetime import datetime
-    d = get_analyse_ticker(ticker, days)
+    ex = (req.headers.get("X-Exchange") if req and req.headers.get("X-Exchange") else exchange).strip().upper()
+    d = get_analyse_ticker(ticker, days, ex)
     now_s = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     digest = hashlib.sha256(json.dumps({"tk": d["ticker"], "px": d["price"], "rsi": d["rsi14"], "sig": d["signal"], "ts": now_s}, sort_keys=True).encode()).hexdigest().upper()
-    report = f"RAPPORT D'AUDIT TECHNIQUE BTAQ.AI\nHorodatage : {now_s}\nValeur : {d['ticker']} ? {d['name']} ({d['sector']})\nCours : {d['price']:.3f} TND ({d['var_pct']:+.2f}%) | Couloir 52s : {d['couloir_pct']}% [{d['low_52w']} - {d['high_52w']}]\nSignal : {d['signal']}\nMM20 : {d['sma20']} | MM50 : {d['sma50']} | RSI(14) : {d['rsi14']} | MACD : {d['macd']} | ATR(14) : {d['atr14']}\nBandes Bollinger (20,2) : [{d['bb_lower']} - {d['bb_upper']}]\nSynth\u00e8se IA : {d['synthese_ia']}\nEmpreinte Audit SHA-256 : {digest}"
+    from api.exchange_rules_guard import get_exchange_rules
+    _cur = get_exchange_rules(ex)["currency"]
+    report = f"RAPPORT D'AUDIT TECHNIQUE BTAQ.AI ({ex})\nHorodatage : {now_s}\nValeur : {d['ticker']} \u2014 {d['name']} ({d['sector']})\nCours : {d['price']:.3f} {_cur} ({d['var_pct']:+.2f}%) | Couloir 52s : {d['couloir_pct']}% [{d['low_52w']} - {d['high_52w']}]\nSignal : {d['signal']}\nMM20 : {d['sma20']} | MM50 : {d['sma50']} | RSI(14) : {d['rsi14']} | MACD : {d['macd']} | ATR(14) : {d['atr14']}\nBandes Bollinger (20,2) : [{d['bb_lower']} - {d['bb_upper']}]\nSynth\u00e8se IA : {d['synthese_ia']}\nEmpreinte Audit SHA-256 : {digest}"
     return {"ok": True, "ticker": d["ticker"], "sha256": digest, "generated_at": now_s, "report_text": report}
 
 @router.post("/auth/register")
@@ -644,8 +721,7 @@ async def auth_register(req: Request):
         for _col in ("active_ip TEXT", "active_ip_ts REAL", "promo_test_used INTEGER DEFAULT 0"):
             try: _c.execute(f"ALTER TABLE users ADD COLUMN {_col}")
             except Exception: pass
-        _end7 = (datetime.utcnow() + timedelta(days=7)).strftime("%Y-%m-%d")
-        _c.execute("UPDATE users SET promo_test_used=1, subscription_end=COALESCE(NULLIF(subscription_end,''), ?), active_ip=?, active_ip_ts=? WHERE id=? AND COALESCE(promo_test_used,0)=0", (_end7, _rip, time.time(), int(u["id"])))
+        _c.execute("UPDATE users SET role='free', promo_test_used=0, subscription_end='', active_ip=?, active_ip_ts=? WHERE id=?", (_rip, time.time(), int(u["id"])))
         _c.commit()
     return {"ok": True, "message": str(msg), "access_token": create_token(int(u["id"])), "token_type": "bearer", "user": u}
 
@@ -662,7 +738,7 @@ async def auth_reset_password(req: Request):
     if not ok_o: raise HTTPException(status_code=400, detail=msg_o)
     ok, msg = auth_manager.change_user_password(int(u["id"]), str(b.get("new_password") or ""), db_path=db_file)
     if not ok: raise HTTPException(status_code=400, detail=str(msg))
-    return {"ok": True, "message": "Mot de passe r?initialis? apr\u00e8s v?rification OTP."}
+    return {"ok": True, "message": "Mot de passe r\u00e9initialis\u00e9 apr\u00e8s v\u00e9rification OTP."}
 
 
 def _ia_seasonality(all_px):
@@ -672,21 +748,26 @@ def _ia_seasonality(all_px):
         if cp > 0 and cc > 0 and len(ds) >= 7:
             mo = int(ds[5:7]); r = ((cc / cp) - 1.0) * 100.0
             m_r[mo].append(r); q_r[(mo - 1) // 3 + 1].append(r)
-    qa = {q: round(sum(v), 2) if v else 0.0 for q, v in q_r.items()}
-    bq = max(qa, key=lambda k: qa[k]) if any(qa.values()) else 2
-    wq = min(qa, key=lambda k: qa[k]) if any(qa.values()) else 3
-    mn = ["", "Janvier", "F?vrier", "Mars", "Avril", "Mai", "Juin", "Juillet", "Ao\u00fbt", "Septembre", "Octobre", "Novembre", "D?cembre"]
-    ma = {m: round(sum(v), 2) for m, v in m_r.items() if v}
+    qa = {q: round(sum(v) / len(v), 2) for q, v in q_r.items() if v}
+    ma = {m: round(sum(v) / len(v), 2) for m, v in m_r.items() if v}
+    if not qa:
+        return "Historique insuffisant pour le profil saisonnier."
+    bq = max(qa, key=lambda k: qa[k])
+    wq = min(qa, key=lambda k: qa[k])
     bm = max(ma, key=lambda k: ma[k]) if ma else 5
     wm = min(ma, key=lambda k: ma[k]) if ma else 8
-    return f"Sur {len(all_px)} cotations BVMT, le trimestre le plus porteur est le T{bq} ({qa[bq]:+.2f} %) contre une consolidation au T{wq} ({qa[wq]:+.2f} %). Mensuellement, {mn[bm]} domine ({ma.get(bm,0.0):+.2f} %) tandis que {mn[wm]} reste plus h?sitant ({ma.get(wm,0.0):+.2f} %). Catalyseurs BVMT : effet janvier, publications annuelles (mars-avril), indicateurs T2 (juillet) et arbitrages fiscaux CEA (novembre-d?cembre)."
+    mn = ["", "Janvier", "F\u00e9vrier", "Mars", "Avril", "Mai", "Juin", "Juillet", "Ao\u00fbt", "Septembre", "Octobre", "Novembre", "D\u00e9cembre"]
+    return f"Sur {len(all_px)} cotations historiques, le trimestre moyen le plus porteur est le T{bq} ({qa[bq]:+.2f} %) contre {qa[wq]:+.2f} % au T{wq}. Mensuellement, {mn[bm]} affiche la meilleure moyenne ({ma.get(bm,0.0):+.2f} %) face \u00e0 {mn[wm]} ({ma.get(wm,0.0):+.2f} %)."
 
-def _ia_div_report(tk, sec, px, closes, h, score_ia, prob_up, drift, ann_vol, mean, p16, p84, p02, p98):
+def _ia_div_report(tk, sec, px, closes, h, score_ia, prob_up, drift, ann_vol, mean, p16, p84, p02, p98, ex="BVMT"):
+    _cur = {"BVMT": "TND", "TADAWUL": "SAR", "ADX": "AED", "DFM": "AED", "CSE": "MAD", "EGX": "EGP", "ASE": "JOD", "QSE": "QAR", "KWX": "KWD", "JSE": "ZAR", "BRVM": "XOF"}.get(ex, "TND")
     all_px, divs, osts = [], [], []
-    with db.get_conn() as c:
+    with db.get_conn(ex) as c:
         all_px = c.execute("SELECT date, close FROM prices WHERE ticker=? ORDER BY date ASC", (tk,)).fetchall()
-        divs = c.execute("SELECT year, dividend_per_share, net_income, shares FROM financials WHERE ticker=? ORDER BY year DESC LIMIT 5", (tk,)).fetchall()
-        osts = c.execute("SELECT ex_date, droit FROM ost_events WHERE ticker=? AND ost_type LIKE '%DIV%' ORDER BY ex_date DESC LIMIT 2", (tk,)).fetchall()
+        try: divs = c.execute("SELECT year, dividend_per_share, net_income, shares FROM financials WHERE ticker=? ORDER BY year DESC LIMIT 5", (tk,)).fetchall()
+        except Exception: divs = []
+        try: osts = c.execute("SELECT ex_date, droit FROM ost_events WHERE ticker=? AND ost_type LIKE '%DIV%' ORDER BY ex_date DESC LIMIT 2", (tk,)).fetchall()
+        except Exception: osts = []
     db_v, dy, pay = 0.0, None, None
     for yr, dps, ni, sh in divs:
         if dps and float(dps) > 0:
@@ -694,36 +775,43 @@ def _ia_div_report(tk, sec, px, closes, h, score_ia, prob_up, drift, ann_vol, me
             pay = round((db_v / (float(ni)/float(sh))) * 100.0, 1) if (ni and sh and float(ni) > 0 and float(sh) > 0) else None
             break
     if db_v <= 0 and osts and osts[0][1]: db_v = float(osts[0][1])
-    ras, dn = round(db_v * 0.10, 3), round(db_v * 0.90, 3)
+    from api.exchange_rules_guard import get_exchange_rules as _ger_div
+    _tax_p = float(_ger_div(ex).get('div_tax_pct', 10.0))
+    ras, dn = round(db_v * (_tax_p / 100.0), 3), round(db_v * (1.0 - _tax_p / 100.0), 3)
     pex = round(max(0.01, px - db_v), 3) if db_v > 0 else round(px, 3)
     drop = round((db_v / px) * 100.0, 2) if (px > 0 and db_v > 0) else 0.0
     yb, yn = (round((db_v / px) * 100.0, 2), round((dn / px) * 100.0, 2)) if (px > 0 and db_v > 0) else (0.0, 0.0)
     is_fin = any(k in sec for k in ("BANQ", "FINANC", "ASSUR", "LEAS"))
     ago = "Avril \u2013 Mai (accord BCT + AGO)" if is_fin else "Mai \u2013 Juin (AGO annuelle)"
-    det = "Mai \u2013 Juin (sous 15j apr\u00e8s AGO)" if is_fin else "Juin \u2013 Juillet (d?lai CMF jusqu'au 30/09)"
-    if osts and osts[0][0]: det = f"Dernier d?tachement : {osts[0][0]} | Fen\u00eatre : {det}"
-    s1 = f"Sur {len(closes)} s?ances (cours {px:.3f} TND), score IA {score_ia}/100 (hausse {prob_up} %), drift {drift*100:+.3f} %/j, volatilit? {ann_vol:.1f} %. Cible J+{h} : {mean[-1]:.3f} TND (IC 68 % : {p16[-1]:.3f}-{p84[-1]:.3f} ; IC 95 % : {p02[-1]:.3f}-{p98[-1]:.3f})."
-    s3 = f"AGO usuelle : {ago}. D?tachement : {det}. " + (f"Dividende ({dy or 'hist.'}) : {db_v:.3f} TND brut ({dn:.3f} TND net apr\u00e8s RAS 10 % = {ras:.3f} TND, Loi de Finances), rendement brut {yb:.2f} % / net {yn:.2f} %" + (f", payout {pay:.1f} %." if pay else ".") if db_v > 0 else "Aucun dividende r?cent en base ; consulter l'avis CMF/BVMT.")
-    s4 = f"Formule BVMT matin du d?tachement : P_ex = P_veille - D_brut. Avec P_veille = {px:.3f} TND" + (f" et D_brut = {db_v:.3f} TND, le cours th?orique d'ouverture est {pex:.3f} TND (-{drop:.2f} % m?canique compens? par {dn:.3f} TND net vers?, hors exon?ration CEA)." if db_v > 0 else f", ouverture th?orique = {px:.3f} - D_brut TND (ajustement technique pur sans perte patrimoniale).")
-    secs = [{"title": "1. Dynamique Quantitative & Corridor", "body": s1}, {"title": "2. Variations Saisonni\u00e8res BVMT", "body": _ia_seasonality(all_px)}, {"title": "3. Calendrier & Rendement des Dividendes", "body": s3}, {"title": "4. Cours Th?orique d'Ouverture Ex-Dividende", "body": s4}]
+    det = "Mai \u2013 Juin (sous 15j apr\u00e8s AGO)" if is_fin else "Juin \u2013 Juillet (d\u00e9lai CMF jusqu'au 30/09)"
+    if osts and osts[0][0]: det = f"Dernier d\u00e9tachement : {osts[0][0]} | Fen\u00eatre : {det}"
+    s1 = f"Sur {len(closes)} s\u00e9ances (cours {px:.3f} {_cur}), score IA {score_ia}/100 (hausse {prob_up} %), drift {drift*100:+.3f} %/j, volatilit\u00e9 {ann_vol:.1f} %. Cible J+{h} : {mean[-1]:.3f} {_cur} (IC 68 % : {p16[-1]:.3f}-{p84[-1]:.3f} ; IC 95 % : {p02[-1]:.3f}-{p98[-1]:.3f})."
+    s3 = f"AGO usuelle : {ago}. D\u00e9tachement : {det}. " + (f"Dividende ({dy or 'hist.'}) : {db_v:.3f} {_cur} brut ({dn:.3f} {_cur} net apr\u00e8s RAS {_tax_p:g} % = {ras:.3f} {_cur}, Loi de Finances), rendement brut {yb:.2f} % / net {yn:.2f} %" + (f", payout {pay:.1f} %." if pay else ".") if db_v > 0 else "Aucun dividende r\u00e9cent en base ; consulter l'avis CMF/BVMT.")
+    s4 = f"Formule BVMT matin du d\u00e9tachement : P_ex = P_veille - D_brut. Avec P_veille = {px:.3f} {_cur}" + (f" et D_brut = {db_v:.3f} {_cur}, le cours th\u00e9orique d'ouverture est {pex:.3f} {_cur} (-{drop:.2f} % m\u00e9canique compens\u00e9 par {dn:.3f} {_cur} net vers\u00e9, hors exon\u00e9ration CEA)." if db_v > 0 else f", ouverture th\u00e9orique = {px:.3f} - D_brut {_cur} (ajustement technique pur sans perte patrimoniale).")
+    secs = [{"title": "1. Dynamique Quantitative & Corridor", "body": s1}, {"title": f"2. Variations Saisonni\u00e8res {ex}", "body": _ia_seasonality(all_px)}, {"title": "3. Calendrier & Rendement des Dividendes", "body": s3}, {"title": "4. Cours Th\u00e9orique d'Ouverture Ex-Dividende", "body": s4}]
     calc = {"has_dividend": db_v > 0, "p_veille": round(px, 3), "d_brut": round(db_v, 3), "ras_10": ras, "d_net": dn, "p_ex_theo": pex, "drop_ex_pct": drop, "yield_brut_pct": yb, "yield_net_pct": yn}
     return secs, calc
 
 @router.get("/titres/{ticker}/projection")
-def get_projection_ticker(ticker: str, horizon: int = 15):
+def get_projection_ticker(ticker: str, horizon: int = 15, exchange: str = "BVMT", req: Request = None):
     import math
-    base = get_analyse_ticker(ticker)
+    ex = (req.headers.get("X-Exchange") if req and req.headers.get("X-Exchange") else exchange).strip().upper()
+    base = get_analyse_ticker(ticker, 120, ex)
     hist = base.get("history") or []
     closes = [float(x["close"]) for x in hist if x.get("close")]
     px = float(base.get("price") or (closes[-1] if closes else 1.0))
     rets = [(closes[i] / closes[i - 1]) - 1.0 for i in range(1, len(closes)) if closes[i - 1] > 0]
     vol_d = (sum((r - (sum(rets) / len(rets))) ** 2 for r in rets) / max(1, len(rets) - 1)) ** 0.5 if len(rets) > 2 else 0.012
-    ann_vol = round(vol_d * math.sqrt(252) * 100.0, 1)
+    from api.exchange_rules_guard import get_exchange_rules as _ger
+    _tdays = int(_ger(ex)["trading_days"])
+    ann_vol = round(vol_d * math.sqrt(_tdays) * 100.0, 1)
     rsi = float(base.get("rsi") or 50.0)
     coul = float(base.get("couloir_pct") or 50.0)
     score_ia = int(max(10, min(95, round(0.45 * rsi + 0.35 * coul + (15 if "HAUSSIER" in str(base.get("signal")) else 5)))))
     prob_up = int(max(15, min(90, round(score_ia * 0.92))))
-    drift = (0.0012 if score_ia >= 55 else (-0.0008 if score_ia < 45 else 0.0002))
+    h_dr = (sum(rets) / len(rets)) if rets else 0.0
+    s_dr = (0.0012 if score_ia >= 55 else (-0.0008 if score_ia < 45 else 0.0002))
+    drift = max(-0.003, min(0.003, 0.5 * h_dr + 0.5 * s_dr))
     h = max(5, min(90, int(horizon or 15)))
     mean, p16, p84, p02, p98 = [], [], [], [], []
     for t in range(1, h + 1):
@@ -741,7 +829,7 @@ def get_projection_ticker(ticker: str, horizon: int = 15):
                 crosses.append({"type": "GOLDEN_CROSS", "date": hist[i]["date"], "price": closes[i]})
             elif s20_p >= s50_p and s20_c < s50_c:
                 crosses.append({"type": "DEATH_CROSS", "date": hist[i]["date"], "price": closes[i]})
-    secs, calc = _ia_div_report((base.get("ticker") or ticker or "").upper(), (base.get("sector") or "").upper(), px, closes, h, score_ia, prob_up, drift, ann_vol, mean, p16, p84, p02, p98)
+    secs, calc = _ia_div_report((base.get("ticker") or ticker or "").upper(), (base.get("sector") or "").upper(), px, closes, h, score_ia, prob_up, drift, ann_vol, mean, p16, p84, p02, p98, ex)
     return {**base, "score_ia": score_ia, "prob_up": prob_up, "ann_vol_pct": ann_vol, "drift_pct": round(drift * 100.0, 3), "horizon": h, "mean": mean, "central": mean, "p50": mean, "p16": p16, "p84": p84, "p05": p02, "p95": p98, "p02": p02, "p98": p98, "crosses": crosses[-5:], "report_sections": secs, "dividend_calc": calc}
 
 @router.post("/real-portfolio/send-order-email")
@@ -751,7 +839,7 @@ async def send_order_email(req: Request, uid: int = Depends(current_user_id)):
     if "@" not in to_mail:
         raise HTTPException(400, "E-mail courtier invalide")
     subj = f"Ordre BVMT {b.get('side','ACHAT')} {b.get('qty',0)} {b.get('ticker','')}"
-    body = f"Bonjour,\n\nVeuillez ex?cuter l'ordre suivant sur mon compte BVMT :\n- Sens : {b.get('side')}\n- Valeur : {b.get('ticker')}\n- Quantit? : {b.get('qty')}\n\nCordialement,\nbTAQ.AI"
+    body = f"Bonjour,\n\nVeuillez ex\u00e9cuter l'ordre suivant sur mon compte BVMT :\n- Sens : {b.get('side')}\n- Valeur : {b.get('ticker')}\n- Quantit\u00e9 : {b.get('qty')}\n\nCordialement,\nbTAQ.AI"
     _send_real_email_otp(to_mail, body)
     return {"ok": True, "message": f"Ordre transmis ? {to_mail}"}
 
@@ -816,7 +904,7 @@ async def submit_order_ticket(req: Request, uid: int = Depends(current_user_id))
         if side == "ACHAT" and float(acc[0] or 0) < net: raise HTTPException(400, "Solde esp\u00e8ces insuffisant")
         if side == "VENTE":
             held = c.execute("SELECT COALESCE(SUM(CASE WHEN side='ACHAT' THEN qty ELSE -qty END),0) FROM real_transactions WHERE account_id=? AND ticker=?", (aid, tk)).fetchone()[0]
-            if float(held or 0) + 1e-6 < qty: raise HTTPException(400, "Quantit? de titres d?tenus insuffisante")
+            if float(held or 0) + 1e-6 < qty: raise HTTPException(400, "Quantit\u00e9 de titres d\u00e9tenus insuffisante")
         now_s = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         new_cash = round(float(acc[0] or 0) - net, 3) if side == "ACHAT" else round(float(acc[0] or 0) + net, 3)
         c.execute("UPDATE real_accounts SET cash_dt=? WHERE id=?", (new_cash, aid))
@@ -828,7 +916,7 @@ async def submit_order_ticket(req: Request, uid: int = Depends(current_user_id))
         verify_url = f"{str(req.base_url).rstrip('/')}/verify-order/{ref}"
         chat_url = f"{str(req.base_url).rstrip('/')}/broker-chat/{ref}"
         holder = clean((usr[0] or usr[1] or f"Client #{uid}") if usr else f"Client #{uid}", 80)
-        ticket_txt = f"TICKET D'ORDRE BVMT ? {ref}\nDate: {now_s}\nDonneur d'ordre: {holder} (R?f. Client: {cref or 'N/A'})\nInterm?diaire: {broker} ({bmail} | {bphone})\nOp?ration: {side} {qty} {tk} @ {px:.3f} DT | Net TTC: {net:.3f} DT\nEmpreinte SHA-256: {sha}\nV?rification: {verify_url}\nChat & Confirmation ex?cution: {chat_url}"
+        ticket_txt = f"TICKET D'ORDRE BVMT ? {ref}\nDate: {now_s}\nDonneur d'ordre: {holder} (R\u00e9f. Client: {cref or 'N/A'})\nInterm?diaire: {broker} ({bmail} | {bphone})\nOp\u00e9ration: {side} {qty} {tk} @ {px:.3f} DT | Net TTC: {net:.3f} DT\nEmpreinte SHA-256: {sha}\nV\u00e9rification: {verify_url}\nChat & Confirmation ex\u00e9cution: {chat_url}"
         c.execute("INSERT INTO broker_scheduled_orders(user_id, account_id, broker_email, send_at, order_body, auth_hash, status) VALUES (?,?,?,datetime('now'),?,?,?)", (uid, aid, bmail, ticket_txt, f"{ref}|{sha}", "ENVOYE_COURTIER"))
         try: _send_real_email_otp(bmail, ticket_txt)
         except Exception as _mail_err: print("[SMTP_ERR]", repr(_mail_err))
@@ -855,7 +943,7 @@ def render_iso_qr(data: str = ""):
     import io, re, qrcode
     from fastapi.responses import Response
     val = (data or "https://btaq.ai").strip()
-    if not re.match(r"^https?://(127\.0\.0\.1(:\d+)?|localhost(:\d+)?|btaq\.ai|www\.btaq\.ai)(/verify-order/BTAQ-\d{8}-[A-F0-9]{10})?$", val):
+    if not re.match(r"^https?://(127\.0\.0\.1(:\d+)?|localhost(:\d+)?|btaq\.ai|www\.btaq\.ai)(/verify-order/BTAQ-\d{8}-[A-F0-9]{10}|/\?ref=BTAQ-[A-Z0-9-]+)?$", val):
         val = "https://btaq.ai"
     qr = qrcode.QRCode(version=None, error_correction=qrcode.constants.ERROR_CORRECT_M, box_size=8, border=3)
     qr.add_data(val)
@@ -871,7 +959,7 @@ def _require_admin(uid: int):
     with db.get_conn() as c:
         r = c.execute("SELECT role FROM users WHERE id=?", (uid,)).fetchone()
     if not r or str(r[0] or "").lower() != "admin":
-        raise HTTPException(status_code=403, detail="Acc\u00e8s r?serv? aux administrateurs.")
+        raise HTTPException(status_code=403, detail="Acc\u00e8s r\u00e9serv\u00e9 aux administrateurs.")
 
 @router.get("/admin/users")
 def admin_list_users(page: int = 1, limit: int = 25, q: str = "", role: str = "", status: str = "", exchange: str = "", uid: int = Depends(current_user_id)):
@@ -993,6 +1081,24 @@ async def real_portfolio_ai_simulator(req: Request, uid: int = Depends(current_u
     return {"ok": True, "report": rep}
 
 
+def _assert_ticker_exchange(tk: str, ex: str):
+    e, t = (ex or "BVMT").strip().upper(), (tk or "").strip().upper()
+    if not t: return
+    import os, sqlite3
+    base = r"C:\Users\DELL\Desktop\CantaTun\data"
+    dbp = os.path.join(base, "bvmt.db") if e == "BVMT" else os.path.join(base, "exchanges", f"{e}.db")
+    if not os.path.exists(dbp): raise HTTPException(400, f"Bourse {e} introuvable.")
+    con = sqlite3.connect(dbp)
+    try:
+        tbl = "companies" if e == "BVMT" else con.execute("SELECT name FROM sqlite_master WHERE type='table' LIMIT 1").fetchone()[0]
+        if not con.execute(f"SELECT 1 FROM {tbl} WHERE UPPER(ticker)=? LIMIT 1", (t,)).fetchone():
+            raise HTTPException(400, f"Compte verrouille sur {e} : titre {t} non cote sur cette bourse.")
+    finally: con.close()
+
+def _scoped_uid(uid, ex="BVMT"):
+    e = (ex or "BVMT").strip().upper()
+    return uid if e == "BVMT" else f"{uid}:{e}"
+
 def _virt_uid(req: Request) -> int:
     try:
         auth = req.headers.get("Authorization", "")
@@ -1004,17 +1110,21 @@ def _virt_uid(req: Request) -> int:
 
 @router.get("/virtual-portfolio/accounts")
 def virtual_pf_accounts(req: Request):
-    uid = _virt_uid(req)
+    uid = _scoped_uid(_virt_uid(req), getattr(req, "headers", {}).get("X-Exchange", "BVMT"))
     try:
         from api import virtual_portfolio_service as vps
     except ImportError:
         import virtual_portfolio_service as vps
-    return vps.get_portfolio_dashboard(uid)
+    try:
+        return vps.get_portfolio_dashboard(uid)
+    except Exception as exc:
+        return {'accounts': [], 'session': {'open': False, 'label': str(exc)}}
 
 @router.post("/virtual-portfolio/simuler-ordre")
 async def virtual_pf_simuler(req: Request):
-    uid = _virt_uid(req)
+    uid = _scoped_uid(_virt_uid(req), getattr(req, "headers", {}).get("X-Exchange", "BVMT"))
     d = await req.json()
+    _assert_ticker_exchange(d.get("ticker", ""), req.headers.get("X-Exchange", "BVMT"))
     try:
         from api import virtual_portfolio_service as vps
     except ImportError:
@@ -1023,8 +1133,9 @@ async def virtual_pf_simuler(req: Request):
 
 @router.post("/virtual-portfolio/passer-ordre")
 async def virtual_pf_passer(req: Request):
-    uid = _virt_uid(req)
+    uid = _scoped_uid(_virt_uid(req), getattr(req, "headers", {}).get("X-Exchange", "BVMT"))
     d = await req.json()
+    _assert_ticker_exchange(d.get("ticker", ""), req.headers.get("X-Exchange", "BVMT"))
     try:
         from api import virtual_portfolio_service as vps
     except ImportError:
@@ -1036,7 +1147,7 @@ async def virtual_pf_passer(req: Request):
 
 @router.post("/virtual-portfolio/mouvement-caisse")
 async def virtual_pf_caisse(req: Request):
-    uid = _virt_uid(req)
+    uid = _scoped_uid(_virt_uid(req), getattr(req, "headers", {}).get("X-Exchange", "BVMT"))
     d = await req.json()
     try:
         from api import virtual_portfolio_service as vps
@@ -1049,7 +1160,7 @@ async def virtual_pf_caisse(req: Request):
 
 @router.post("/virtual-portfolio/reset")
 def virtual_pf_reset(req: Request):
-    uid = _virt_uid(req)
+    uid = _scoped_uid(_virt_uid(req), getattr(req, "headers", {}).get("X-Exchange", "BVMT"))
     try:
         from api import virtual_portfolio_service as vps
     except ImportError:
@@ -1059,7 +1170,7 @@ def virtual_pf_reset(req: Request):
 
 @router.post("/virtual-portfolio/ai-audit")
 async def virtual_pf_ai_audit(req: Request):
-    uid = _virt_uid(req)
+    uid = _scoped_uid(_virt_uid(req), getattr(req, "headers", {}).get("X-Exchange", "BVMT"))
     try:
         b = await req.json()
         acc_id = b.get("account_id")
@@ -1155,6 +1266,7 @@ async def broker_chat_action(ref: str, req: Request):
 
 @router.post("/real-portfolio/create-account")
 async def create_real_account_api(req: Request, uid: int = Depends(current_user_id)):
+    uid = _scoped_uid(uid, req.headers.get('X-Exchange', 'BVMT'))
     b = await req.json()
     name = str(b.get("account_name") or "Portefeuille BVMT").strip()
     env = str(b.get("envelope") or "CTO").strip().upper()
@@ -1246,3 +1358,21 @@ def get_admin_telemetry():
     recent_dl = [dict(r) for r in conn.execute("SELECT id, ts, source, platform, ip_address, username FROM app_downloads ORDER BY id DESC LIMIT 25").fetchall()]
     conn.close()
     return {"online_count": len(online_rows), "window_minutes": 2, "total_downloads": total_dl, "today_downloads": today_dl, "downloads_by_platform": by_plat, "online_sessions": online_rows, "recent_downloads": recent_dl, "github_url": GITHUB_RELEASE_URL}
+
+
+@router.get("/market/exchange/{exchange}")
+def market_exchange(exchange: str):
+    ex = exchange.strip().upper()
+    if ex == "BVMT":
+        eq = [{"ticker": x["ticker"], "name": x["name"], "sector": x.get("sector", ""), "last": x["price"], "change_pct": x["var_pct"]} for x in _latest_equities()]
+        return {"exchange": ex, "equities": eq, "total": len(eq)}
+    dbp = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "exchanges", f"{ex}.db")
+    if not os.path.exists(dbp):
+        return {"exchange": ex, "equities": [], "total": 0}
+    con = sqlite3.connect(dbp)
+    rows = con.execute("SELECT e.ticker, e.name, e.sector, e.last, e.change_pct, COALESCE(v.vol, 0) FROM equities e LEFT JOIN (SELECT ticker, MAX(volume) AS vol FROM ohlcv_history GROUP BY ticker) v ON v.ticker = e.ticker ORDER BY e.turnover_usd DESC, e.ticker ASC").fetchall()
+    con.close()
+    eq = [{"ticker": r[0], "name": r[1] or r[0], "sector": r[2] or "", "last": float(r[3] or 0), "change_pct": float(r[4] or 0), "volume": int(r[5] or 0)} for r in rows]
+    from api.live_quotes_sync import sync_exchange_live
+    eq = sync_exchange_live(ex, eq)
+    return {"exchange": ex, "equities": eq, "total": len(eq)}

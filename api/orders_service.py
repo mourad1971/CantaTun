@@ -1,3 +1,7 @@
+import db as _core_db
+def _ex_db(uid=None, ex='BVMT'):
+    tag = str(uid).split(':')[-1] if (uid and ':' in str(uid)) else ex
+    return str(_core_db.resolve_exchange_db(tag))
 """Service complet du Module Portefeuille Reel BVMT pour mobile."""
 import sqlite3, hashlib, html as _ht
 from datetime import datetime, timezone, timedelta
@@ -23,7 +27,7 @@ def _last_prices() -> dict:
     return px
 
 def get_portfolio_dashboard(user_id: int) -> dict:
-    con = sqlite3.connect(DB_PATH)
+    con = sqlite3.connect(_ex_db(locals().get('user_id')))
     accs = con.execute("SELECT id, account_name, envelope, broker, cash_dt FROM real_accounts WHERE user_id=?", (user_id,)).fetchall()
     lpx, out_accs = _last_prices(), []
     for aid, name, env, brk, cash in accs:
@@ -61,7 +65,7 @@ def simulate_order(ticker: str, side: str, qty: float, price: float, modality: s
     return clean({"ticker": tk, "side": sd, "modality": modality, "qty": qty, "price": round(price, 3), "gross_dt": brut, "broker_bvmt_dt": broker_bvmt, "tva_dt": tva, "fees_ttc_dt": fees_ttc, "net_dt": net})
 
 def create_or_send_order(user_id: int, account_id: int, ticker: str, side: str, qty: float, price: float, modality: str, validity: str, broker_email: str, send_at: str | None = None) -> dict:
-    sim = simulate_order(ticker, side, qty, price, modality); now = _now_tn(); con = sqlite3.connect(DB_PATH, timeout=15)
+    sim = simulate_order(ticker, side, qty, price, modality); now = _now_tn(); con = sqlite3.connect(_ex_db(locals().get('user_id')), timeout=15)
     acc = con.execute("SELECT account_name, broker, cash_dt FROM real_accounts WHERE id=? AND user_id=?", (account_id, user_id)).fetchone()
     if not acc: con.close(); raise ValueError("Compte reel introuvable.")
     if sim["side"] == "ACHAT" and float(acc[2] or 0) < abs(sim["net_dt"]): con.close(); raise ValueError("Provision especes insuffisante.")
@@ -83,12 +87,12 @@ def create_or_send_order(user_id: int, account_id: int, ticker: str, side: str, 
     con.commit(); con.close(); return {"ok": ok, "ref_code": ref, "status": "ENVOYE" if ok else "ERREUR", "message": msg, "auth_hash": ah}
 
 def cancel_scheduled_order(user_id: int, sched_id: int) -> dict:
-    con = sqlite3.connect(DB_PATH, timeout=15)
+    con = sqlite3.connect(_ex_db(locals().get('user_id')), timeout=15)
     cur = con.execute("UPDATE broker_scheduled_orders SET status='ANNULE' WHERE id=? AND user_id=? AND status='PLANIFIE'", (sched_id, user_id))
     con.commit(); con.close(); return {"ok": cur.rowcount == 1}
 
 def add_cash_movement(user_id: int, account_id: int, mv_type: str, amount: float) -> dict:
-    now = _now_tn(); con = sqlite3.connect(DB_PATH, timeout=15)
+    now = _now_tn(); con = sqlite3.connect(_ex_db(locals().get('user_id')), timeout=15)
     acc = con.execute("SELECT broker, cash_dt FROM real_accounts WHERE id=? AND user_id=?", (account_id, user_id)).fetchone()
     if not acc: con.close(); raise ValueError("Compte introuvable.")
     before = float(acc[1] or 0); delta = abs(float(amount)) if mv_type.upper() in ("VERSEMENT", "DIVIDENDE") else -abs(float(amount))

@@ -2,7 +2,7 @@ import sqlite3
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent / "data"
-ALLOWED_MARKETS = ("BVMT", "TADAWUL", "ADX", "DFM")
+ALLOWED_MARKETS = ('BVMT', 'TADAWUL', 'ADX', 'DFM', 'CSE', 'EGX', 'ASE', 'QSE', 'KWX', 'JSE', 'BRVM')
 
 def open_optimized_sqlite(db_path: Path) -> sqlite3.Connection:
     if not db_path.exists():
@@ -24,3 +24,12 @@ def get_market_db(exchange: str) -> sqlite3.Connection:
     if code not in ALLOWED_MARKETS:
         raise ValueError(f"Bourse non autorisee : {code}")
     return open_optimized_sqlite(BASE_DIR / code.lower() / f"{code.lower()}.db")
+
+def get_market_db_path(exchange: str) -> str:
+    code = (exchange or "BVMT").strip().upper()
+    if code not in ALLOWED_MARKETS:
+        raise ValueError(f"Bourse non autorisee : {code}")
+    p = BASE_DIR / code.lower() / f"{code.lower()}.db"
+    if not p.exists():
+        raise FileNotFoundError(f"Base introuvable : {p.name}")
+    return str(p)

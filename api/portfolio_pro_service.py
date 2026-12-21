@@ -1,3 +1,7 @@
+import db as _core_db
+def _ex_db(uid=None, ex='BVMT'):
+    tag = str(uid).split(':')[-1] if (uid and ':' in str(uid)) else ex
+    return str(_core_db.resolve_exchange_db(tag))
 """Services Pro : Multi-Comptes CTO/CEA, Radar Alertes & Optimiseur Markowitz UCITS."""
 import sqlite3, numpy as np, pandas as pd
 from scipy.optimize import minimize
@@ -7,7 +11,7 @@ DB_PATH = "data/bvmt.db"
 
 def create_real_account(user_id: int, account_name: str, envelope: str, broker: str, initial_cash: float) -> dict:
     env = "CEA" if str(envelope).upper() == "CEA" else "CTO"
-    with sqlite3.connect(DB_PATH) as c:
+    with sqlite3.connect(_ex_db(locals().get('user_id'))) as c:
         cur = c.execute("INSERT INTO real_accounts(user_id, account_name, envelope, broker, cash_dt) VALUES (?,?,?,?,?)", (user_id, account_name.strip() or f"Compte {env}", env, broker.strip() or "Tunisie Valeurs", max(0.0, float(initial_cash))))
         c.commit()
         return {"ok": True, "account_id": cur.lastrowid}
@@ -35,7 +39,7 @@ def run_markowitz_ucits(tickers: list, capital_tnd: float = 100000.0, rf_pct: fl
     tks = tuple(sorted(set(str(t).strip().upper() for t in tickers if str(t).strip())))
     if len(tks) < 2:
         return {"ok": False, "error": "Selectionnez au moins 2 valeurs BVMT."}
-    ret = _load_returns_matrix(DB_PATH, tks)
+    ret = _load_returns_matrix(_ex_db(), tks)
     if ret is None or ret.empty or len(ret.columns) < 2:
         return {"ok": False, "error": "Historique insuffisant pour ces valeurs."}
     cols = list(ret.columns)

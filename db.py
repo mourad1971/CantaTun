@@ -43,9 +43,20 @@ CREATE TABLE IF NOT EXISTS transactions (
 );
 """
 
-def get_conn() -> sqlite3.Connection:
-    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(DB_PATH, timeout=30.0)
+ALLOWED_EX = {'CSE', 'EGX', 'TADAWUL', 'BVMT', 'JSE', 'DFM', 'BRVM', 'ASE', 'QSE', 'ADX', 'KWX'}
+
+def resolve_exchange_db(exchange: str = "BVMT") -> Path:
+    raw = str(exchange or "BVMT").strip().upper()
+    ex = raw.split(":")[-1] if ":" in raw else raw
+    if ex not in ALLOWED_EX:
+        raise ValueError(f"Salle non autorisee : {ex}")
+    p = DB_PATH.parent / ex.lower() / f"{ex.lower()}.db"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    return p
+
+def get_conn(exchange: str = "BVMT") -> sqlite3.Connection:
+    target = resolve_exchange_db(exchange)
+    conn = sqlite3.connect(target, timeout=30.0)
     conn.execute("PRAGMA journal_mode=WAL;")
     conn.execute("PRAGMA busy_timeout=30000;")
     conn.execute("PRAGMA synchronous=NORMAL;")
