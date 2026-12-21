@@ -1,4 +1,4 @@
-try:
+﻿try:
     from api import virtual_portfolio_service as _vps_boot
 except Exception:
     pass
@@ -132,8 +132,14 @@ def market_orderbook(ticker: str, req: Request):
 
 @router.get("/market/instruments")
 def market_instruments():
-    eq = _latest_equities()
-    op = _latest_opcvm()
+    try:
+        eq = _latest_equities()
+    except Exception as e:
+        print("instruments/equities:", repr(e)); eq = []
+    try:
+        op = _latest_opcvm()
+    except Exception as e:
+        print("instruments/opcvm:", repr(e)); op = []
     return {"actions": eq, "opcvm": op, "total": len(eq) + len(op)}
 
 @router.get("/market/vitrine-summary")
@@ -1362,3 +1368,4 @@ def market_exchange(exchange: str):
     from api.live_quotes_sync import sync_exchange_live
     eq = sync_exchange_live(ex, eq)
     return {"exchange": ex, "equities": eq, "total": len(eq)}
+
