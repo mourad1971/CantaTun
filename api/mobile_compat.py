@@ -275,7 +275,10 @@ def get_auth_me(uid: int = Depends(current_user_id)):
     import auth_manager
     prof = auth_manager.get_client_profile(uid) or {}
     prof.pop("password_hash", None)
-    with db.get_conn() as _cn:
+    import os as _os, sqlite3 as _sq
+    _dbp = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', 'data', 'bvmt.db')
+    _os.makedirs(_os.path.dirname(_dbp), exist_ok=True)
+    with _sq.connect(_dbp, timeout=15) as _cn:
         _cn.execute("CREATE TABLE IF NOT EXISTS app_settings (k TEXT PRIMARY KEY, v TEXT)")
         _rw = _cn.execute("SELECT v FROM app_settings WHERE k='trial_1m_enabled'").fetchone()
     prof["trial_1m_enabled"] = (_rw[0] != "0") if _rw else True
@@ -284,7 +287,9 @@ def get_auth_me(uid: int = Depends(current_user_id)):
 @router.post("/auth/activate-trial")
 def activate_free_trial_1m(uid: int = Depends(current_user_id)):
     from datetime import datetime as _dt, timedelta as _td
-    with db.get_conn() as cn:
+    import os as _os, sqlite3 as _sq
+    _dbp = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', 'data', 'bvmt.db')
+    with _sq.connect(_dbp, timeout=15) as cn:
         cn.execute("CREATE TABLE IF NOT EXISTS app_settings (k TEXT PRIMARY KEY, v TEXT)")
         st = cn.execute("SELECT v FROM app_settings WHERE k='trial_1m_enabled'").fetchone()
         if st and st[0] == "0":
@@ -306,7 +311,9 @@ def admin_toggle_trial_offer(payload: dict, uid: int = Depends(current_user_id))
     if str(me.get("role", "")).lower() != "admin":
         raise HTTPException(403, "Réservé à l'administrateur.")
     en = "1" if payload.get("enabled", True) else "0"
-    with db.get_conn() as cn:
+    import os as _os, sqlite3 as _sq
+    _dbp = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', 'data', 'bvmt.db')
+    with _sq.connect(_dbp, timeout=15) as cn:
         cn.execute("CREATE TABLE IF NOT EXISTS app_settings (k TEXT PRIMARY KEY, v TEXT)")
         cn.execute("INSERT OR REPLACE INTO app_settings (k, v) VALUES ('trial_1m_enabled', ?)", (en,))
         cn.commit()
@@ -392,28 +399,12 @@ async def auth_send_otp(req: Request):
             raise HTTPException(status_code=400, detail="Aucune adresse e-mail valide trouv\u00e9e.")
         if email.split("@")[-1] in getattr(captcha_security, "_DISPOSABLE", set()):
             raise HTTPException(status_code=400, detail="Les adresses e-mail jetables sont interdites.")
-        sent = False
-        for pfx in ("", "BACKUP_"):
-            h = str(_read_local_secret(f"{pfx}SMTP_HOST")).strip().replace("https://", "").replace("http://", "")
-            if h == "gmail.com": h = "https://gmail.com"
-            u_s = str(_read_local_secret(f"{pfx}SMTP_USER")).strip()
-            pw_s = str(_read_local_secret(f"{pfx}SMTP_PASS")).replace(" ", "").strip()
-            p_cfg = int(_read_local_secret(f"{pfx}SMTP_PORT", "465") or 465)
-            if h and u_s and pw_s:
-                for p_try in (p_cfg, 587 if p_cfg == 465 else 465):
-                    try:
-                        msg = EmailMessage()
-                        from email.utils import formatdate, make_msgid
-                        msg["Subject"], msg["From"], msg["To"] = f"Code de verification {code}", u_s, email
-                        msg["Date"], msg["Message-ID"] = formatdate(localtime=True), make_msgid(domain="gmail.com")
-                        msg.set_content(f"Bonjour,\n\nVotre code de verification bTAQ.AI est : {code} (valable 10 minutes).")
-                        if captcha_security._smtp_send(h, p_try, u_s, pw_s, msg):
-                            sent = True; break
-                    except Exception:
-                        pass
-            if sent: break
-        if not sent:
-            raise HTTPException(status_code=500, detail="Impossible d'envoyer l'e-mail OTP (v\u00e9rifiez SMTP).")
+        try:
+                _send_real_email_otp(email, f"Bonjour,
+
+Votre code de vérification bTAQ.AI est : {code} (valable 10 minutes).", "bTAQ.AI - Code de vérification")
+            except Exception as _se:
+                raise HTTPException(status_code=400, detail=f"Envoi e-mail impossible : {_se}")
         target = email
         msg_ok = f"Code OTP envoy? \u00e0 {account_recovery._mask_email(email)} (valable 10 min)."
         wa_url = ""
@@ -851,28 +842,30 @@ async def save_broker_config(req: Request, uid: int = Depends(current_user_id)):
     return {"ok": True}
 
 
-def _send_real_email_otp(to_email: str, body: str) -> None:
-    import os, smtplib, ssl
+def _send_real_email_otp(to_email: str, body: str, subject: str = "bTAQ.AI - Code de vérification") -> None:
+    import smtplib, ssl
     from email.message import EmailMessage
-    env = {}
-    if os.path.exists(".env"):
-        for ln in open(".env", encoding="utf-8", errors="ignore"):
-            if "=" in ln and not ln.strip().startswith("#"):
-                k, _, v = ln.strip().partition("=")
-                env[k.strip()] = v.strip().strip('"').strip("'")
-    host = os.getenv("SMTP_HOST") or env.get("SMTP_HOST", "https://gmail.com")
-    port = int(os.getenv("SMTP_PORT") or env.get("SMTP_PORT", "465"))
-    user = os.getenv("SMTP_USER") or env.get("SMTP_USER", "")
-    sender = os.getenv("SMTP_FROM") or env.get("SMTP_FROM") or user
-    pwd = os.getenv("SMTP_PASS") or env.get("SMTP_PASS", "")
+    host = (_read_local_secret("SMTP_HOST") or _read_local_secret("BACKUP_SMTP_HOST") or "https://gmail.com").strip()
+    host = host.replace("https://", "").replace("http://", "").strip("/")
+    if host in ("", "gmail.com"): host = "https://gmail.com"
+    port = int((_read_local_secret("SMTP_PORT") or _read_local_secret("BACKUP_SMTP_PORT") or "465").strip() or 465)
+    user = (_read_local_secret("SMTP_USER") or _read_local_secret("BACKUP_SMTP_USER") or "").strip()
+    sender = (_read_local_secret("SMTP_FROM") or _read_local_secret("BACKUP_SMTP_FROM") or user).strip()
+    pwd = (_read_local_secret("SMTP_PASS") or _read_local_secret("BACKUP_SMTP_PASS") or "").replace(" ", "").strip()
+    if not user or not pwd:
+        raise RuntimeError("Variables SMTP_USER / SMTP_PASS absentes sur le serveur Render.")
     msg = EmailMessage()
-    msg["Subject"] = "bTAQ.AI - Ticket Certifié BVMT"
-    msg["From"] = sender
-    msg["To"] = to_email
+    msg["Subject"], msg["From"], msg["To"] = subject, sender, to_email
     msg.set_content(body, charset="utf-8")
-    with smtplib.SMTP_SSL(host, port, timeout=15, context=ssl.create_default_context()) as s:
-        s.login(user, pwd)
-        s.send_message(msg)
+    if port == 587:
+        with smtplib.SMTP(host, port, timeout=15) as s:
+            s.starttls(context=ssl.create_default_context())
+            s.login(user, pwd)
+            s.send_message(msg)
+    else:
+        with smtplib.SMTP_SSL(host, port, timeout=15, context=ssl.create_default_context()) as s:
+            s.login(user, pwd)
+            s.send_message(msg)
 
 @router.post("/real-portfolio/submit-ticket")
 async def submit_order_ticket(req: Request, uid: int = Depends(current_user_id)):
