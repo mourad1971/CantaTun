@@ -846,13 +846,13 @@ async def save_broker_config(req: Request, uid: int = Depends(current_user_id)):
     return {"ok": True}
 
 
-def _send_real_email_otp(to_email: str, body: str, subject: str = "bTAQ.AI - Code de vérification") -> None:
+def _send_real_email_otp(to_email: str, body: str, subject: str = "bTAQ.AI - Code de verification") -> None:
     import smtplib, ssl
     from email.message import EmailMessage
-    host = (_read_local_secret("SMTP_HOST") or _read_local_secret("BACKUP_SMTP_HOST") or "smtp.gmail.com").strip()
+    host = (_read_local_secret("SMTP_HOST") or _read_local_secret("BACKUP_SMTP_HOST") or "https://gmail.com").strip()
     host = host.replace("https://", "").replace("http://", "").strip("/")
-    if host in ("", "gmail.com"): host = "smtp.gmail.com"
-    port = int((_read_local_secret("SMTP_PORT") or _read_local_secret("BACKUP_SMTP_PORT") or "465").strip() or 465)
+    if host in ("", "gmail.com"): host = "https://gmail.com"
+    pref_port = int((_read_local_secret("SMTP_PORT") or _read_local_secret("BACKUP_SMTP_PORT") or "465").strip() or 465)
     user = (_read_local_secret("SMTP_USER") or _read_local_secret("BACKUP_SMTP_USER") or "").strip()
     sender = (_read_local_secret("SMTP_FROM") or _read_local_secret("BACKUP_SMTP_FROM") or user).strip()
     pwd = (_read_local_secret("SMTP_PASS") or _read_local_secret("BACKUP_SMTP_PASS") or "").replace(" ", "").strip()
@@ -861,15 +861,24 @@ def _send_real_email_otp(to_email: str, body: str, subject: str = "bTAQ.AI - Cod
     msg = EmailMessage()
     msg["Subject"], msg["From"], msg["To"] = subject, sender, to_email
     msg.set_content(body, charset="utf-8")
-    if port == 587:
-        with smtplib.SMTP(host, port, timeout=15) as s:
-            s.starttls(context=ssl.create_default_context())
-            s.login(user, pwd)
-            s.send_message(msg)
-    else:
-        with smtplib.SMTP_SSL(host, port, timeout=15, context=ssl.create_default_context()) as s:
-            s.login(user, pwd)
-            s.send_message(msg)
+    ports = [pref_port] + [p for p in (465, 587) if p != pref_port]
+    last_err = None
+    for port in ports:
+        try:
+            if port == 587:
+                with smtplib.SMTP(host, port, timeout=8) as s:
+                    s.starttls(context=ssl.create_default_context())
+                    s.login(user, pwd)
+                    s.send_message(msg)
+            else:
+                with smtplib.SMTP_SSL(host, port, timeout=8, context=ssl.create_default_context()) as s:
+                    s.login(user, pwd)
+                    s.send_message(msg)
+            return
+        except Exception as e:
+            last_err = e
+    raise RuntimeError(f"SMTP {host} ({ports}) : {last_err}")
+
 
 @router.post("/real-portfolio/submit-ticket")
 async def submit_order_ticket(req: Request, uid: int = Depends(current_user_id)):
