@@ -82,7 +82,7 @@ def get_titres():
     return _latest_equities() + _latest_opcvm()
 
 @router.get("/market/orderbook")
-def market_orderbook(ticker: str, req: Request):
+def market_orderbook(req: Request, ticker: str):
     import market_sync
     ex = req.headers.get("X-Exchange", "BVMT").strip().upper() or "BVMT"
     tk = (ticker or "").strip().upper()
@@ -571,20 +571,21 @@ def get_analyse_ticker(ticker: str, days: int = 120, exchange: str = "BVMT"):
     import hashlib, json, os, sqlite3
     from datetime import datetime
     tk = ticker.strip().upper()
-    ex = (exchange or "BVMT").strip().upper()
+    _EX_MAP = {"TUNIS": "BVMT", "CASABLANCA": "CSE", "EGYPT": "EGX", "CAIRO": "EGX", "SAUDI": "TADAWUL", "RIYADH": "TADAWUL", "ABU DHABI": "ADX", "DUBAI": "DFM", "QATAR": "QSE", "DOHA": "QSE", "AMMAN": "ASE", "JORDAN": "ASE", "KUWAIT": "KWX", "JOHANNESBURG": "JSE", "SOUTH AFRICA": "JSE"}
+    ex = _EX_MAP.get((exchange or "BVMT").strip().upper(), (exchange or "BVMT").strip().upper())
     days = max(15, min(365, int(days or 120)))
     eq = next((x for x in _latest_equities() if x["ticker"].upper() == tk), None) if ex == "BVMT" else None
     ex_db = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "exchanges", f"{ex}.db")
     if ex != "BVMT" and os.path.exists(ex_db):
         con = sqlite3.connect(ex_db)
-        df = pd.read_sql("SELECT session_date AS date, close, volume FROM ohlcv_history WHERE UPPER(ticker)=? ORDER BY session_date ASC", con, params=(tk,))
+        df = pd.read_sql("SELECT session_date AS date, close, volume FROM ohlcv_history WHERE UPPER(ticker)=? OR UPPER(ticker) LIKE ? ORDER BY session_date ASC", con, params=(tk, tk + ".%"))
         row_c = con.execute("SELECT name, sector, last, change_pct FROM equities WHERE UPPER(ticker)=?", (tk,)).fetchone()
         con.close()
         nm = (row_c[0] if row_c and row_c[0] else tk)
         sec = (row_c[1] if row_c and row_c[1] else ex)
         if row_c:
             eq = {"ticker": tk, "name": nm, "sector": sec, "price": float(row_c[2] or 0), "var_pct": float(row_c[3] or 0)}
-    else:
+    elif ex == "BVMT":
         with db.get_conn() as c:
             df = pd.read_sql("SELECT date, close, volume FROM prices WHERE ticker=? ORDER BY date ASC", c, params=(tk,))
             row_c = c.execute("SELECT name, sector FROM companies WHERE ticker=?", (tk,)).fetchone()
@@ -675,7 +676,7 @@ def delete_price_alert(alert_id: int, uid: int = Depends(current_user_id)):
     return {"ok": True}
 
 @router.get("/titres/{ticker}/audit-report")
-def get_technical_audit_report(ticker: str, days: int = 120, exchange: str = "BVMT", req: Request = None):
+def get_technical_audit_report(req: Request, ticker: str, days: int = 120, exchange: str = "BVMT"):
     import hashlib, json
     from datetime import datetime
     ex = (req.headers.get("X-Exchange") if req and req.headers.get("X-Exchange") else exchange).strip().upper()
@@ -785,7 +786,7 @@ def _ia_div_report(tk, sec, px, closes, h, score_ia, prob_up, drift, ann_vol, me
     return secs, calc
 
 @router.get("/titres/{ticker}/projection")
-def get_projection_ticker(ticker: str, horizon: int = 15, exchange: str = "BVMT", req: Request = None):
+def get_projection_ticker(ticker: str, req: Request, horizon: int = 15, exchange: str = "BVMT"):
     import math
     ex = (req.headers.get("X-Exchange") if req and req.headers.get("X-Exchange") else exchange).strip().upper()
     base = get_analyse_ticker(ticker, 120, ex)
@@ -821,7 +822,11 @@ def get_projection_ticker(ticker: str, horizon: int = 15, exchange: str = "BVMT"
                 crosses.append({"type": "GOLDEN_CROSS", "date": hist[i]["date"], "price": closes[i]})
             elif s20_p >= s50_p and s20_c < s50_c:
                 crosses.append({"type": "DEATH_CROSS", "date": hist[i]["date"], "price": closes[i]})
-    secs, calc = _ia_div_report((base.get("ticker") or ticker or "").upper(), (base.get("sector") or "").upper(), px, closes, h, score_ia, prob_up, drift, ann_vol, mean, p16, p84, p02, p98, ex)
+    try:
+        with db.exchange_scope("BVMT"):
+            secs, calc = _ia_div_report((base.get("ticker") or ticker or "").upper(), (base.get("sector") or "").upper(), px, closes, h, score_ia, prob_up, drift, ann_vol, mean, p16, p84, p02, p98, ex)
+    except Exception:
+        secs, calc = [], {}
     return {**base, "score_ia": score_ia, "prob_up": prob_up, "ann_vol_pct": ann_vol, "drift_pct": round(drift * 100.0, 3), "horizon": h, "mean": mean, "central": mean, "p50": mean, "p16": p16, "p84": p84, "p05": p02, "p95": p98, "p02": p02, "p98": p98, "crosses": crosses[-5:], "report_sections": secs, "dividend_calc": calc}
 
 @router.post("/real-portfolio/send-order-email")
@@ -1238,7 +1243,7 @@ def broker_chat_view(ref: str):
     return HTMLResponse(f"<html><body style='font-family:sans-serif;background:#0A192F;color:#fff;padding:24px'><h2>Terminal Courtier BVMT &mdash; {clean_ref}</h2><p>Destinataire : <b>{html.escape(str(row[3]))}</b> | Statut : <b style='color:#D4AF37'>{st}</b></p><pre style='background:#112240;padding:16px;border-radius:8px;white-space:pre-wrap;border-left:4px solid #D4AF37'>{html.escape(str(row[5]))}</pre>{btns}</body></html>")
 
 @router.post("/broker-chat/{ref}/action")
-async def broker_chat_action(ref: str, req: Request):
+async def broker_chat_action(req: Request, ref: str):
     import re
     from fastapi.responses import RedirectResponse, HTMLResponse
     clean_ref = ref.strip().upper()
