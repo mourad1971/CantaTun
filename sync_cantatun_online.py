@@ -97,7 +97,8 @@ push_file(os.path.join(BASE_DIR, "static", "robots.txt"), "static/robots.txt")
 push_file(os.path.join(BASE_DIR, "static", "sitemap.xml"), "static/sitemap.xml")
 push_file("bvmt_labels.py", "bvmt_labels.py")
 push_file("ucits_markowitz_optimizer.py", "ucits_markowitz_optimizer.py")
-push_file("analytics.py", "analytics.py")
+push_file("db.py",
+        "analytics.py", "analytics.py")
 push_file("import_data.py", "import_data.py")
 push_file("bvmt_risk.py", "bvmt_risk.py")
 
