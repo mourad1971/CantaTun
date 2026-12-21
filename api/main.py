@@ -98,7 +98,7 @@ def login(body: LoginIn, request: Request):
         db_security.log_security_event(key, "API_LOGIN_FAILED", "mobile")
         raise HTTPException(401, "Identifiants invalides")
     _ip = (request.headers.get("x-forwarded-for") or (request.client.host if request.client else "")).split(",")[0].strip()
-    with db.get_conn() as _c:
+    with db_manager.get_db_connection() as _c:
         for _col in ("active_ip TEXT", "active_ip_ts REAL", "promo_test_used INTEGER DEFAULT 0"):
             try: _c.execute(f"ALTER TABLE users ADD COLUMN {_col}")
             except Exception: pass
