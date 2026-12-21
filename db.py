@@ -50,6 +50,11 @@ def resolve_exchange_db(exchange: str = "BVMT") -> Path:
     ex = raw.split(":")[-1] if ":" in raw else raw
     if ex not in ALLOWED_EX:
         raise ValueError(f"Salle non autorisee : {ex}")
+    if ex == "BVMT":
+        return DB_PATH
+    ex_file = DB_PATH.parent / "exchanges" / f"{ex}.db"
+    if ex_file.exists():
+        return ex_file
     p = DB_PATH.parent / ex.lower() / f"{ex.lower()}.db"
     p.parent.mkdir(parents=True, exist_ok=True)
     return p
