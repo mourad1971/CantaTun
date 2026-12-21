@@ -272,49 +272,41 @@ def get_auth_me(uid: int = Depends(current_user_id)):
     import auth_manager
     prof = auth_manager.get_client_profile(uid) or {}
     prof.pop("password_hash", None)
-    import sqlite3 as _sq
-    _cn = _sq.connect("data/bvmt.db")
-    _cn.execute("CREATE TABLE IF NOT EXISTS app_settings (k TEXT PRIMARY KEY, v TEXT)")
-    _rw = _cn.execute("SELECT v FROM app_settings WHERE k='trial_1m_enabled'").fetchone()
-    _cn.close()
+    with db.get_conn() as _cn:
+        _cn.execute("CREATE TABLE IF NOT EXISTS app_settings (k TEXT PRIMARY KEY, v TEXT)")
+        _rw = _cn.execute("SELECT v FROM app_settings WHERE k='trial_1m_enabled'").fetchone()
     prof["trial_1m_enabled"] = (_rw[0] != "0") if _rw else True
     return {"user": prof, **prof}
 
 @router.post("/auth/activate-trial")
 def activate_free_trial_1m(uid: int = Depends(current_user_id)):
-    import sqlite3 as _sq
     from datetime import datetime as _dt, timedelta as _td
-    cn = _sq.connect("data/bvmt.db")
-    cn.execute("CREATE TABLE IF NOT EXISTS app_settings (k TEXT PRIMARY KEY, v TEXT)")
-    st = cn.execute("SELECT v FROM app_settings WHERE k='trial_1m_enabled'").fetchone()
-    if st and st[0] == "0":
-        cn.close()
-        raise HTTPException(400, "L'offre 1 mois d'essai gratuit est actuellement supprimée.")
-    u = cn.execute("SELECT COALESCE(promo_test_used, 0) FROM users WHERE id=?", (int(uid),)).fetchone()
-    if not u:
-        cn.close()
-        raise HTTPException(404, "Compte introuvable.")
-    if int(u[0] or 0) == 1:
-        cn.close()
-        raise HTTPException(400, "Vous avez déjà bénéficié de votre essai gratuit d'1 mois (offre unique).")
-    end30 = (_dt.utcnow() + _td(days=30)).strftime("%Y-%m-%d")
-    cn.execute("UPDATE users SET role='pro', promo_test_used=1, subscription_end=? WHERE id=?", (end30, int(uid)))
-    cn.commit()
-    cn.close()
+    with db.get_conn() as cn:
+        cn.execute("CREATE TABLE IF NOT EXISTS app_settings (k TEXT PRIMARY KEY, v TEXT)")
+        st = cn.execute("SELECT v FROM app_settings WHERE k='trial_1m_enabled'").fetchone()
+        if st and st[0] == "0":
+            raise HTTPException(400, "L'offre 1 mois d'essai gratuit est actuellement supprimée.")
+        u = cn.execute("SELECT COALESCE(promo_test_used, 0) FROM users WHERE id=?", (int(uid),)).fetchone()
+        if not u:
+            raise HTTPException(404, "Compte introuvable.")
+        if int(u[0] or 0) == 1:
+            raise HTTPException(400, "Vous avez déjà bénéficié de votre essai gratuit d'1 mois (offre unique).")
+        end30 = (_dt.utcnow() + _td(days=30)).strftime("%Y-%m-%d")
+        cn.execute("UPDATE users SET role='pro', promo_test_used=1, subscription_end=? WHERE id=?", (end30, int(uid)))
+        cn.commit()
     return {"ok": True, "message": f"Essai gratuit 1 mois activé jusqu'au {end30}.", "subscription_end": end30}
 
 @router.post("/admin/trial-offer/toggle")
 def admin_toggle_trial_offer(payload: dict, uid: int = Depends(current_user_id)):
-    import sqlite3 as _sq, auth_manager as _am
+    import auth_manager as _am
     me = _am.get_client_profile(uid) or {}
     if str(me.get("role", "")).lower() != "admin":
         raise HTTPException(403, "Réservé à l'administrateur.")
     en = "1" if payload.get("enabled", True) else "0"
-    cn = _sq.connect("data/bvmt.db")
-    cn.execute("CREATE TABLE IF NOT EXISTS app_settings (k TEXT PRIMARY KEY, v TEXT)")
-    cn.execute("INSERT OR REPLACE INTO app_settings (k, v) VALUES ('trial_1m_enabled', ?)", (en,))
-    cn.commit()
-    cn.close()
+    with db.get_conn() as cn:
+        cn.execute("CREATE TABLE IF NOT EXISTS app_settings (k TEXT PRIMARY KEY, v TEXT)")
+        cn.execute("INSERT OR REPLACE INTO app_settings (k, v) VALUES ('trial_1m_enabled', ?)", (en,))
+        cn.commit()
     return {"ok": True, "trial_1m_enabled": en == "1"}
 
 def _read_local_secret(key: str, default: str = "") -> str:
