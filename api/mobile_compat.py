@@ -285,8 +285,8 @@ def get_auth_me(uid: int = Depends(current_user_id)):
     _dbp = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', 'data', 'bvmt.db')
     _os.makedirs(_os.path.dirname(_dbp), exist_ok=True)
     with _sq.connect(_dbp, timeout=15) as _cn:
-        _cn.execute("CREATE TABLE IF NOT EXISTS app_settings (k TEXT PRIMARY KEY, v TEXT)")
-        _rw = _cn.execute("SELECT v FROM app_settings WHERE k='trial_1m_enabled'").fetchone()
+        _cn.execute("CREATE TABLE IF NOT EXISTS app_settings (key TEXT PRIMARY KEY, value TEXT)")
+        _rw = _cn.execute("SELECT value FROM app_settings WHERE key='trial_1m_enabled'").fetchone()
     prof["trial_1m_enabled"] = (_rw[0] != "0") if _rw else True
     return {"user": prof, **prof}
 
@@ -296,8 +296,8 @@ def activate_free_trial_1m(uid: int = Depends(current_user_id)):
     import os as _os, sqlite3 as _sq
     _dbp = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', 'data', 'bvmt.db')
     with _sq.connect(_dbp, timeout=15) as cn:
-        cn.execute("CREATE TABLE IF NOT EXISTS app_settings (k TEXT PRIMARY KEY, v TEXT)")
-        st = cn.execute("SELECT v FROM app_settings WHERE k='trial_1m_enabled'").fetchone()
+        cn.execute("CREATE TABLE IF NOT EXISTS app_settings (key TEXT PRIMARY KEY, value TEXT)")
+        st = cn.execute("SELECT value FROM app_settings WHERE key='trial_1m_enabled'").fetchone()
         if st and st[0] == "0":
             raise HTTPException(400, "L'offre 1 mois d'essai gratuit est actuellement supprimée.")
         u = cn.execute("SELECT COALESCE(promo_test_used, 0) FROM users WHERE id=?", (int(uid),)).fetchone()
@@ -320,8 +320,8 @@ def admin_toggle_trial_offer(payload: dict, uid: int = Depends(current_user_id))
     import os as _os, sqlite3 as _sq
     _dbp = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', 'data', 'bvmt.db')
     with _sq.connect(_dbp, timeout=15) as cn:
-        cn.execute("CREATE TABLE IF NOT EXISTS app_settings (k TEXT PRIMARY KEY, v TEXT)")
-        cn.execute("INSERT OR REPLACE INTO app_settings (k, v) VALUES ('trial_1m_enabled', ?)", (en,))
+        cn.execute("CREATE TABLE IF NOT EXISTS app_settings (key TEXT PRIMARY KEY, value TEXT)")
+        cn.execute("INSERT OR REPLACE INTO app_settings (key, value) VALUES ('trial_1m_enabled', ?)", (en,))
         cn.commit()
     return {"ok": True, "trial_1m_enabled": en == "1"}
 
