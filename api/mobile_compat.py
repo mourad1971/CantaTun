@@ -142,7 +142,10 @@ def vitrine_summary():
     now = time.time()
     if getattr(vitrine_summary, "_ts", 0) + 30 > now:
         return vitrine_summary._data
-    eq, op = _latest_equities(), _latest_opcvm()
+    try: eq = _latest_equities()
+    except Exception: eq = []
+    try: op = _latest_opcvm()
+    except Exception: op = []
     avg_var = sum(x["var_pct"] for x in eq) / len(eq) if eq else 0.0
     vol_mdt = sum(x.get("volume", 0) * x.get("price", 0) for x in eq) / 1e6
     try:

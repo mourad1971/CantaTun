@@ -32,11 +32,13 @@ def sync_bvmt_live(rows: list) -> list:
             r["price"] = round(lp, 3)
             r["close"] = round(lp, 3)
             r["last"] = round(lp, 3)
-        vp = a.get("marketVarPrevClose") if a.get("marketVarPrevClose") is not None else a.get("marketVarLastPrice")
-        val_vp = round(float(vp), 2) if (vp is not None and lp > 0) else 0.0
+        vp = a.get("marketVarPrevClose") if a.get("marketVarPrevClose") not in (None, "") else a.get("marketVarLastPrice")
+        try: val_vp = round(float(str(vp).replace(",", ".")), 2) if (vp not in (None, "") and lp > 0) else 0.0
+        except Exception: val_vp = 0.0
         r["var_pct"] = val_vp
         r["change_pct"] = val_vp
-        r["volume"] = float(a["marketQuantity"]) if (a.get("marketQuantity") is not None and lp > 0) else 0.0
+        try: r["volume"] = float(str(a.get("marketQuantity") or 0).replace(",", ".")) if lp > 0 else 0.0
+        except Exception: r["volume"] = 0.0
     return rows
 
 def _fetch_one_v8(sym: str):
