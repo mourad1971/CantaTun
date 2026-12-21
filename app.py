@@ -1511,6 +1511,8 @@ def style_financial_chart(fig: go.Figure, height: int = 450) -> go.Figure:
 
 
 def pick_range(close: pd.Series) -> pd.Series:
+    if close is None or close.empty or not hasattr(close.index, 'date'):
+        return close
     d0, d1 = close.index.min().date(), close.index.max().date()
     if d0 is None or d1 is None or str(d0) == 'NaT' or str(d1) == 'NaT' or d0 >= d1:
         return close
