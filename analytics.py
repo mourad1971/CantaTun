@@ -22,7 +22,10 @@ def load_prices(ticker: str) -> pd.DataFrame:
                          params=(ticker,), parse_dates=["date"])
     df = df.set_index("date")
     if df.empty:
-        df = pd.read_sql("SELECT date, vl AS close, cmf_category, perf_1y FROM opcvm WHERE code=? ORDER BY date", conn, params=(ticker,), parse_dates=["date"])
+        try:
+            df = pd.read_sql("SELECT date, vl AS close, cmf_category, perf_1y FROM opcvm WHERE code=? ORDER BY date", conn, params=(ticker,), parse_dates=["date"])
+        except Exception:
+            df = pd.DataFrame(columns=["date", "close", "cmf_category", "perf_1y"])
         if len(df) == 1:
             _v0, _p1y, _cat = float(df["close"].iloc[0]), float(df["perf_1y"].iloc[0] or 6.0) / 100.0, str(df["cmf_category"].iloc[0] or "")
             _sig = 0.008 if "Oblig" in _cat or "Mon" in _cat else (0.045 if "Mixte" in _cat else 0.11)
