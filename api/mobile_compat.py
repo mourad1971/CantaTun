@@ -400,13 +400,11 @@ async def auth_send_otp(req: Request):
         if email.split("@")[-1] in getattr(captcha_security, "_DISPOSABLE", set()):
             raise HTTPException(status_code=400, detail="Les adresses e-mail jetables sont interdites.")
         try:
-                _send_real_email_otp(email, f"Bonjour,
-
-Votre code de vérification bTAQ.AI est : {code} (valable 10 minutes).", "bTAQ.AI - Code de vérification")
-            except Exception as _se:
-                raise HTTPException(status_code=400, detail=f"Envoi e-mail impossible : {_se}")
+            _send_real_email_otp(email, f"Bonjour,{chr(10)}{chr(10)}Votre code de verification bTAQ.AI est : {code} (valable 10 minutes).", "bTAQ.AI - Code de verification")
+        except Exception as _se:
+            raise HTTPException(status_code=400, detail=f"Envoi e-mail impossible : {_se}")
         target = email
-        msg_ok = f"Code OTP envoy? \u00e0 {account_recovery._mask_email(email)} (valable 10 min)."
+        msg_ok = f"Code OTP envoy\u00e9 \u00e0 {account_recovery._mask_email(email)} (valable 10 min)."
         wa_url = ""
     else:
         raise HTTPException(status_code=400, detail="Canal WhatsApp temporairement indisponible. Utilisez OTP E-mail.")
@@ -845,9 +843,9 @@ async def save_broker_config(req: Request, uid: int = Depends(current_user_id)):
 def _send_real_email_otp(to_email: str, body: str, subject: str = "bTAQ.AI - Code de vérification") -> None:
     import smtplib, ssl
     from email.message import EmailMessage
-    host = (_read_local_secret("SMTP_HOST") or _read_local_secret("BACKUP_SMTP_HOST") or "https://gmail.com").strip()
+    host = (_read_local_secret("SMTP_HOST") or _read_local_secret("BACKUP_SMTP_HOST") or "smtp.gmail.com").strip()
     host = host.replace("https://", "").replace("http://", "").strip("/")
-    if host in ("", "gmail.com"): host = "https://gmail.com"
+    if host in ("", "gmail.com"): host = "smtp.gmail.com"
     port = int((_read_local_secret("SMTP_PORT") or _read_local_secret("BACKUP_SMTP_PORT") or "465").strip() or 465)
     user = (_read_local_secret("SMTP_USER") or _read_local_secret("BACKUP_SMTP_USER") or "").strip()
     sender = (_read_local_secret("SMTP_FROM") or _read_local_secret("BACKUP_SMTP_FROM") or user).strip()
