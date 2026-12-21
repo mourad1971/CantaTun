@@ -575,6 +575,7 @@ def get_analyse_ticker(ticker: str, days: int = 120, exchange: str = "BVMT"):
     ex = _EX_MAP.get((exchange or "BVMT").strip().upper(), (exchange or "BVMT").strip().upper())
     days = max(15, min(365, int(days or 120)))
     eq = next((x for x in _latest_equities() if x["ticker"].upper() == tk), None) if ex == "BVMT" else None
+    df = pd.DataFrame()
     ex_db = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "exchanges", f"{ex}.db")
     if ex != "BVMT" and os.path.exists(ex_db):
         con = sqlite3.connect(ex_db)
