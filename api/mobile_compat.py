@@ -467,8 +467,10 @@ def _user_accounts(c, uid):
         (uid,),
     ).fetchall()
     if not rows:
-        return []
-    if False:
+        c.execute(
+            "INSERT INTO real_accounts (user_id, account_name, envelope, broker, cash_dt, cea_deposit_year, created_at, broker_client_ref, broker_email) VALUES (?,?,?,?,?,2026,datetime('now'),?,?)",
+            (uid, "Compte Principal", "ORDINAIRE", "COURTIER TEST", 0.0, "", "ordres@tunisievaleurs.com"),
+        )
         rows = c.execute(
             "SELECT id, account_name, envelope, broker, cash_dt, cea_deposit_year, created_at, COALESCE(broker_client_ref,''), COALESCE(broker_email,'ordres@tunisievaleurs.com'), COALESCE(broker_phone,'+216 71 189 600') FROM real_accounts WHERE user_id=? ORDER BY id ASC",
             (uid,),
