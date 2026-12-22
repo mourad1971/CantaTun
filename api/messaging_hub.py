@@ -83,7 +83,7 @@ def messaging_overview(exchange: str = "BVMT", uid: int = Depends(current_user_i
             msgs = [dict(x) for x in c.execute("SELECT id, sender_role, message, executed_amount, is_confirmed, is_read, COALESCE(is_archived,0) AS is_archived, created_at FROM broker_chat_messages WHERE order_ref=? AND COALESCE(is_archived,0)=0 ORDER BY id ASC", (ref,)).fetchall()]
             ur = sum(1 for m in msgs if m["sender_role"] == "COURTIER" and not m["is_read"] and not m.get("is_archived") and not m.get("is_confirmed"))
             unread_b += ur
-            b_threads.append({"ref": ref, "account_id": o["account_id"], "broker_email": o["broker_email"], "status": o["status"], "unread": ur, "messages": msgs})
+            b_threads.append({"ref": ref, "account_id": o["account_id"], "broker_email": o["broker_email"], "status": o["status"], "order_body": o["order_body"] or "", "unread": ur, "messages": msgs})
         t_rows = c.execute("SELECT * FROM support_tickets ORDER BY id DESC LIMIT 50" if is_staff else "SELECT * FROM support_tickets WHERE user_id=? ORDER BY id DESC LIMIT 30", () if is_staff else (uid,)).fetchall()
         tickets = []
         unread_s = 0
@@ -228,11 +228,27 @@ def archive_broker_thread(ref: str, uid: int = Depends(current_user_id)):
         c.commit()
     return {"ok": True}
 
+def _revert_pending_ticket_tx(c, clean_ref: str, account_id: int, order_body: str):
+    import re
+    tx = c.execute("SELECT id, side, qty, price, fees FROM real_transactions WHERE account_id=? AND note LIKE ? ORDER BY id DESC LIMIT 1", (account_id, f"%[{clean_ref}]%")).fetchone()
+    if not tx and order_body:
+        m = re.search(r"Op\S+ration:\s*(ACHAT|VENTE)\s+([0-9.]+)\s+([A-Z0-9._-]+)\s+@\s+([0-9.]+)\s+DT", order_body)
+        if m:
+            tx = c.execute("SELECT id, side, qty, price, fees FROM real_transactions WHERE account_id=? AND side=? AND ticker=? AND qty=? AND ABS(price-?)<0.002 AND note LIKE 'Ticket courtier%' ORDER BY id DESC LIMIT 1", (account_id, m.group(1), m.group(3), float(m.group(2)), float(m.group(4)))).fetchone()
+    if tx:
+        delta = round(tx[2] * tx[3] + tx[4], 3) if tx[1] == "ACHAT" else -round(tx[2] * tx[3] - tx[4], 3)
+        c.execute("DELETE FROM real_transactions WHERE id=?", (tx[0],))
+        c.execute("UPDATE real_accounts SET cash_dt = ROUND(COALESCE(cash_dt,0) + ?, 3) WHERE id=?", (delta, account_id))
+
 @router.post("/messaging/broker/{ref}/delete")
 @router.delete("/messaging/broker/{ref}")
 def delete_broker_thread(ref: str, uid: int = Depends(current_user_id)):
     clean_ref = ref.strip().upper()
     with _conn() as c:
+        row = c.execute("SELECT id, account_id, order_body, status FROM broker_scheduled_orders WHERE auth_hash LIKE ?", (f"{clean_ref}|%",)).fetchone()
+        if row and (row[3] or "").upper() in ("ENVOYE_COURTIER", "EN_ATTENTE_BROKER"):
+            c.execute("UPDATE broker_scheduled_orders SET status='ANNULE' WHERE id=?", (row[0],))
+            _revert_pending_ticket_tx(c, clean_ref, row[1], row[2])
         c.execute("DELETE FROM broker_chat_messages WHERE order_ref=?", (clean_ref,))
         c.execute("UPDATE broker_scheduled_orders SET chat_hidden=1 WHERE auth_hash LIKE ?", (f"{clean_ref}%",))
         c.commit()

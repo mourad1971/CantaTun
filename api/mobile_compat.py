@@ -857,12 +857,12 @@ async def save_broker_config(req: Request, uid: int = Depends(current_user_id)):
 def _send_real_email_otp(to_email: str, body: str, subject: str = "bTAQ.AI - Code de verification") -> None:
     import smtplib, ssl
     from email.message import EmailMessage
-    host = (_read_local_secret("SMTP_HOST") or _read_local_secret("BACKUP_SMTP_HOST") or "https://gmail.com").strip()
-    host = host.replace("https://", "").replace("http://", "").strip("/")
-    if host in ("", "gmail.com"): host = "https://gmail.com"
+    raw_host = (_read_local_secret("SMTP_HOST") or _read_local_secret("BACKUP_SMTP_HOST") or "smtp.smtp.gmail.com").strip()
+    host = raw_host.replace("https://", "").replace("http://", "").strip("/") or "smtp.smtp.gmail.com"
     pref_port = int((_read_local_secret("SMTP_PORT") or _read_local_secret("BACKUP_SMTP_PORT") or "465").strip() or 465)
-    user = (_read_local_secret("SMTP_USER") or _read_local_secret("BACKUP_SMTP_USER") or "").strip()
-    sender = (_read_local_secret("SMTP_FROM") or _read_local_secret("BACKUP_SMTP_FROM") or user).strip()
+    sender = (_read_local_secret("SMTP_FROM") or _read_local_secret("BACKUP_SMTP_FROM") or "").strip()
+    user = (_read_local_secret("SMTP_USER") or _read_local_secret("BACKUP_SMTP_USER") or sender).strip()
+    if not sender: sender = user
     pwd = (_read_local_secret("SMTP_PASS") or _read_local_secret("BACKUP_SMTP_PASS") or "").replace(" ", "").strip()
     if not user or not pwd:
         raise RuntimeError("Variables SMTP_USER / SMTP_PASS absentes sur le serveur Render.")
@@ -917,7 +917,7 @@ async def submit_order_ticket(req: Request, uid: int = Depends(current_user_id))
         now_s = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         new_cash = round(float(acc[0] or 0) - net, 3) if side == "ACHAT" else round(float(acc[0] or 0) + net, 3)
         c.execute("UPDATE real_accounts SET cash_dt=? WHERE id=?", (new_cash, aid))
-        c.execute("INSERT INTO real_transactions(account_id, ticker, side, qty, price, fees, tx_date, note, created_at) VALUES (?,?,?,?,?,?,?,?,?)", (aid, tk, side, qty, px, f["total_fees"], now_s[:10], f"Ticket courtier {broker}", now_s))
+        c.execute("INSERT INTO real_transactions(account_id, ticker, side, qty, price, fees, tx_date, note, created_at) VALUES (?,?,?,?,?,?,?,?,?)", (aid, tk, side, qty, px, f["total_fees"], now_s[:10], f"Ticket courtier {broker} [{ref}]", now_s))
         raw = json.dumps({"uid": uid, "aid": aid, "tk": tk, "side": side, "qty": qty, "px": px, "net": net, "broker": broker, "cref": cref, "ts": now_s}, sort_keys=True)
         sec = os.environ.get("BTAQ_JWT_SECRET", "btaq-bvmt-seal").encode()
         sha = hashlib.sha256(raw.encode()).hexdigest().upper()
@@ -1258,6 +1258,9 @@ async def broker_chat_action(req: Request, ref: str):
         row = c.execute("SELECT id, account_id, order_body, status FROM broker_scheduled_orders WHERE auth_hash LIKE ?", (f"{clean_ref}|%",)).fetchone()
         if row and row[3] == "ENVOYE_COURTIER":
             c.execute("UPDATE broker_scheduled_orders SET status=? WHERE id=?", (dec, row[0]))
+            if dec == "REJETE":
+                from api.messaging_hub import _revert_pending_ticket_tx
+                _revert_pending_ticket_tx(c, clean_ref, row[1], row[2])
             if "SOLDE ESPECES" in str(row[2]) and dec == "EXECUTE":
                 m_s = re.search(r"Solde declare client:\s*([0-9.]+)\s*DT", str(row[2]))
                 if m_s:
@@ -1281,16 +1284,20 @@ async def create_real_account_api(req: Request, uid: int = Depends(current_user_
     env = str(b.get("envelope") or "CTO").strip().upper()
     if env not in ("CTO", "CEA"):
         env = "CTO"
-    cash = float(b.get("cash_dt") or 0.0)
+    raw_cash = b.get("cash_dt") if b.get("cash_dt") is not None else (b.get("initial_cash") if b.get("initial_cash") is not None else b.get("solde"))
+    cash = float(str(raw_cash or 0).replace(" ", "").replace(",", ".") or 0.0)
     broker = str(b.get("broker") or "COURTIER TEST Btaq.AI").strip()
     bmail = str(b.get("broker_email") or "contact@btaq.tn").strip()
     bref = str(b.get("broker_client_ref") or "").strip()
     with db.get_conn() as c:
-        c.execute(
+        cur = c.execute(
             "INSERT INTO real_accounts (user_id, account_name, envelope, broker, cash_dt, cea_deposit_year, created_at, broker_client_ref, broker_email) VALUES (?,?,?,?,?,2026,datetime('now'),?,?)",
             (uid, name, env, broker, cash, bref, bmail),
         )
-    return {"ok": True}
+        acc_id = cur.lastrowid
+        if cash > 0:
+            c.execute("INSERT INTO real_cash_movements (account_id, mv_date, mv_type, amount, cash_after) VALUES (?, date('now'), 'VERSEMENT_INITIAL', ?, ?)", (acc_id, round(cash, 3), round(cash, 3)))
+    return {"ok": True, "id": acc_id, "account_id": acc_id, "cash_dt": cash}
 
 
 @router.get("/market/sentiment")
@@ -1371,6 +1378,10 @@ def get_admin_telemetry():
 
 @router.get("/market/exchange/{exchange}")
 def market_exchange(exchange: str):
+    from api.market_hub_center import get_exchange_quotes
+    return get_exchange_quotes(exchange)
+
+def _legacy_market_exchange(exchange: str):
     ex = exchange.strip().upper()
     if ex == "BVMT":
         eq = [{"ticker": x["ticker"], "name": x["name"], "sector": x.get("sector", ""), "last": x["price"], "change_pct": x["var_pct"]} for x in _latest_equities()]
@@ -1466,3 +1477,4 @@ async def broadcast_global_alert(request: Request):
     conn.commit()
     conn.close()
     return {"ok": True, "message": "Alerte diffusee a tous les appareils."}
+

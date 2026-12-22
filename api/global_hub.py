@@ -55,6 +55,10 @@ def _sync_all_indices(markets: dict) -> dict:
 
 @router.get("/global-hub")
 def get_global_hub():
+    from api.market_hub_center import get_global_hub_snapshot
+    return get_global_hub_snapshot()
+
+def _legacy_get_global_hub():
     markets = _sync_all_indices(_read_json(HUB_FILE))
     try:
         import market_sync
