@@ -1226,7 +1226,7 @@ def broker_portal_home():
     with db.get_conn() as c:
         rows = c.execute("SELECT id, broker_email, send_at, auth_hash, status FROM broker_scheduled_orders ORDER BY id DESC LIMIT 30").fetchall()
     items = "".join(f"<tr><td>{r[2]}</td><td>{r[1]}</td><td><b>{r[4]}</b></td><td><a style='color:#D4AF37' href='/broker-chat/{str(r[3]).split(chr(124))[0]}'>Ouvrir Ticket &rarr;</a></td></tr>" for r in rows)
-    return HTMLResponse(f"<html><body style='font-family:sans-serif;background:#0A192F;color:#fff;padding:24px'><h2>Espace Courtier Test BVMT</h2><table border='1' cellpadding='8' style='border-collapse:collapse;width:100%'><tr><th>Date</th><th>Courtier</th><th>Statut</th><th>Action</th></tr>{items or '<tr><td colspan=4>Aucun ticket</td></tr>'}</table></body></html>")
+    return HTMLResponse(f"<html><body style='font-family:sans-serif;background:#0A192F;color:#fff;padding:24px'><h2>Espace Courtier Test Btaq.AI</h2><table border='1' cellpadding='8' style='border-collapse:collapse;width:100%'><tr><th>Date</th><th>Courtier</th><th>Statut</th><th>Action</th></tr>{items or '<tr><td colspan=4>Aucun ticket</td></tr>'}</table></body></html>")
 
 @router.get("/broker-chat/{ref}")
 def broker_chat_view(ref: str):
@@ -1282,7 +1282,7 @@ async def create_real_account_api(req: Request, uid: int = Depends(current_user_
     if env not in ("CTO", "CEA"):
         env = "CTO"
     cash = float(b.get("cash_dt") or 0.0)
-    broker = str(b.get("broker") or "COURTIER TEST BVMT").strip()
+    broker = str(b.get("broker") or "COURTIER TEST Btaq.AI").strip()
     bmail = str(b.get("broker_email") or "contact@btaq.tn").strip()
     bref = str(b.get("broker_client_ref") or "").strip()
     with db.get_conn() as c:
