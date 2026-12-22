@@ -1311,7 +1311,7 @@ from datetime import datetime, timedelta
 from fastapi import Request
 from fastapi.responses import RedirectResponse
 
-GITHUB_RELEASE_URL = "https://github.com/mourad1971/cantatun/releases/latest"
+GITHUB_RELEASE_URL = "https://github.com"
 
 def _ensure_telemetry_tables(conn):
     conn.execute("CREATE TABLE IF NOT EXISTS app_downloads (id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT NOT NULL, source TEXT DEFAULT 'github_release', platform TEXT DEFAULT 'web', ip_address TEXT DEFAULT '', user_agent TEXT DEFAULT '', username TEXT DEFAULT '')")
