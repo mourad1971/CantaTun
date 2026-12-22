@@ -1386,3 +1386,83 @@ def market_exchange(exchange: str):
     eq = sync_exchange_live(ex, eq)
     return {"exchange": ex, "equities": eq, "total": len(eq)}
 
+
+
+def _ensure_global_alerts(conn):
+    conn.execute("""CREATE TABLE IF NOT EXISTS global_alerts (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        category TEXT NOT NULL,
+        title TEXT NOT NULL,
+        body TEXT NOT NULL,
+        action_url TEXT DEFAULT '',
+        priority TEXT DEFAULT 'NORMAL',
+        created_at TEXT DEFAULT (datetime('now'))
+    )""")
+    cnt = conn.execute("SELECT COUNT(*) FROM global_alerts").fetchone()[0]
+    if cnt == 0:
+        conn.executemany(
+            "INSERT INTO global_alerts (category, title, body, action_url, priority) VALUES (?, ?, ?, ?, ?)",
+            [
+                ("UPDATE", "Version 1.0.2 disponible", "Correctifs Projection IA 11 bourses, navigation tactile et centre d'alertes global.", "https://github.com", "HIGH"),
+                ("WEEKLY", "Rapport Hebdomadaire Marche & IA", "Synthese hebdomadaire des 11 bourses et signaux quantitatifs prete a consulter.", "", "NORMAL"),
+                ("ADMIN", "Service BTAQ.AI Operationnel", "Connectivite temps reel activee sur BVMT et les 10 places internationales.", "", "NORMAL"),
+            ]
+        )
+    conn.commit()
+
+@router.get("/alerts/global")
+def get_global_alerts(request: Request):
+    conn = sqlite3.connect(_DB_PATH)
+    conn.row_factory = sqlite3.Row
+    _ensure_global_alerts(conn)
+    rows = [dict(r) for r in conn.execute("SELECT id, category, title, body, action_url, priority, created_at FROM global_alerts ORDER BY id DESC LIMIT 40").fetchall()]
+    for m in _latest_equities()[:15]:
+        var = float(m.get("var_pct") or 0)
+        if abs(var) >= 2.5:
+            rows.append({
+                "id": 100000 + abs(hash(m.get("ticker", ""))) % 90000,
+                "category": "MARKET",
+                "title": f"Alerte Prix {m.get('ticker')} ({'+' if var > 0 else ''}{var:.2f}%)",
+                "body": f"Cours actuel : {m.get('price')} TND ? Mouvement significatif detecte sur BVMT.",
+                "action_url": "",
+                "priority": "HIGH" if abs(var) >= 4.0 else "NORMAL",
+                "created_at": datetime.utcnow().strftime("%Y-%m-%d %H:%M")
+            })
+    try:
+        msgs = conn.execute("SELECT id, sender, subject, body, created_at FROM user_messages ORDER BY id DESC LIMIT 10").fetchall()
+        for mg in msgs:
+            rows.append({
+                "id": 200000 + int(mg["id"]),
+                "category": "MAIL",
+                "title": f"Mail : {mg['subject'] or 'Message recu'}",
+                "body": f"De {mg['sender'] or 'BTAQ.AI'} ? {str(mg['body'] or '')[:120]}",
+                "action_url": "",
+                "priority": "NORMAL",
+                "created_at": str(mg["created_at"] or "")
+            })
+    except Exception:
+        pass
+    conn.close()
+    return {
+        "latest_version": "1.0.2",
+        "apk_url": "https://github.com",
+        "total": len(rows),
+        "alerts": rows
+    }
+
+@router.post("/admin/alerts/broadcast")
+async def broadcast_global_alert(request: Request):
+    b = await request.json()
+    cat = str(b.get("category") or "ADMIN").strip().upper()
+    title = str(b.get("title") or "").strip()
+    body = str(b.get("body") or "").strip()
+    url = str(b.get("action_url") or "").strip()
+    prio = str(b.get("priority") or "HIGH").strip().upper()
+    if not title or not body:
+        raise HTTPException(status_code=400, detail="Titre et message requis.")
+    conn = sqlite3.connect(_DB_PATH)
+    _ensure_global_alerts(conn)
+    conn.execute("INSERT INTO global_alerts (category, title, body, action_url, priority) VALUES (?, ?, ?, ?, ?)", (cat, title, body, url, prio))
+    conn.commit()
+    conn.close()
+    return {"ok": True, "message": "Alerte diffusee a tous les appareils."}
