@@ -1478,3 +1478,4 @@ async def broadcast_global_alert(request: Request):
     conn.close()
     return {"ok": True, "message": "Alerte diffusee a tous les appareils."}
 
+
