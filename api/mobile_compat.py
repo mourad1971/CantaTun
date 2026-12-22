@@ -1311,7 +1311,7 @@ from datetime import datetime, timedelta
 from fastapi import Request
 from fastapi.responses import RedirectResponse
 
-GITHUB_RELEASE_URL = "https://github.com"
+GITHUB_RELEASE_URL = "https://https://github.com"
 
 def _ensure_telemetry_tables(conn):
     conn.execute("CREATE TABLE IF NOT EXISTS app_downloads (id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT NOT NULL, source TEXT DEFAULT 'github_release', platform TEXT DEFAULT 'web', ip_address TEXT DEFAULT '', user_agent TEXT DEFAULT '', username TEXT DEFAULT '')")
@@ -1403,7 +1403,7 @@ def _ensure_global_alerts(conn):
         conn.executemany(
             "INSERT INTO global_alerts (category, title, body, action_url, priority) VALUES (?, ?, ?, ?, ?)",
             [
-                ("UPDATE", "Version 1.0.2 disponible", "Correctifs Projection IA 11 bourses, navigation tactile et centre d'alertes global.", "https://github.com", "HIGH"),
+                ("UPDATE", "Version 1.0.2 disponible", "Correctifs Projection IA 11 bourses, navigation tactile et centre d'alertes global.", "https://https://github.com", "HIGH"),
                 ("WEEKLY", "Rapport Hebdomadaire Marche & IA", "Synthese hebdomadaire des 11 bourses et signaux quantitatifs prete a consulter.", "", "NORMAL"),
                 ("ADMIN", "Service BTAQ.AI Operationnel", "Connectivite temps reel activee sur BVMT et les 10 places internationales.", "", "NORMAL"),
             ]
@@ -1445,7 +1445,7 @@ def get_global_alerts(request: Request):
     conn.close()
     return {
         "latest_version": "1.0.2",
-        "apk_url": "https://github.com",
+        "apk_url": "https://https://github.com",
         "total": len(rows),
         "alerts": rows
     }
