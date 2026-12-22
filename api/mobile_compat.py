@@ -855,8 +855,18 @@ async def save_broker_config(req: Request, uid: int = Depends(current_user_id)):
 
 
 def _send_real_email_otp(to_email: str, body: str, subject: str = "bTAQ.AI - Code de verification") -> None:
-    import smtplib, ssl
+    import json, urllib.request, smtplib, ssl
     from email.message import EmailMessage
+    hook = (_read_local_secret("EMAIL_WEBHOOK_URL") or "").strip()
+    if hook:
+        token = (_read_local_secret("EMAIL_WEBHOOK_TOKEN") or _read_local_secret("BTAQ_JWT_SECRET") or "").strip()
+        payload = json.dumps({"to": to_email, "subject": subject, "body": body, "token": token}).encode("utf-8")
+        req = urllib.request.Request(hook, data=payload, headers={"Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            raw = resp.read().decode("utf-8", errors="ignore")
+            if resp.status >= 400 or '"ok": false' in raw.lower():
+                raise RuntimeError(f"Webhook e-mail erreur: {raw[:120]}")
+        return
     raw_host = (_read_local_secret("SMTP_HOST") or _read_local_secret("BACKUP_SMTP_HOST") or "smtp.smtp.gmail.com").strip()
     host = raw_host.replace("https://", "").replace("http://", "").strip("/") or "smtp.smtp.gmail.com"
     pref_port = int((_read_local_secret("SMTP_PORT") or _read_local_secret("BACKUP_SMTP_PORT") or "465").strip() or 465)
