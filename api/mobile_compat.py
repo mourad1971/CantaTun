@@ -1283,7 +1283,7 @@ async def create_real_account_api(req: Request, uid: int = Depends(current_user_
         env = "CTO"
     cash = float(b.get("cash_dt") or 0.0)
     broker = str(b.get("broker") or "COURTIER TEST BVMT").strip()
-    bmail = str(b.get("broker_email") or "courtier.test@btaq.tn").strip()
+    bmail = str(b.get("broker_email") or "contact@btaq.tn").strip()
     bref = str(b.get("broker_client_ref") or "").strip()
     with db.get_conn() as c:
         c.execute(

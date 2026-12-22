@@ -273,7 +273,7 @@ def broker_confirm_solde(body: SoldeSyncIn, req: Request, uid: int = Depends(cur
         holder = re.sub(r"[\r\n]+", " ", (usr[0] or usr[1] or f"Client #{uid}")) if usr else f"Client #{uid}"
         broker = re.sub(r"[\r\n]+", " ", (acc[1] or "COURTIER BVMT"))
         cref = re.sub(r"[\r\n]+", " ", (acc[2] or "N/A"))
-        b_mail = (body.broker_email.strip() or (acc[3] or "courtier.test@btaq.tn").strip()).lower()
+        b_mail = (body.broker_email.strip() or (acc[3] or "contact@btaq.tn").strip()).lower()
         if not re.match(r"^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$", b_mail):
             raise HTTPException(400, "Email courtier invalide")
         raw = json.dumps({"uid": uid, "aid": body.account_id, "type": "SOLDE_ESPECES", "cash": round(body.declared_cash_dt, 3), "ts": now_s}, sort_keys=True)
