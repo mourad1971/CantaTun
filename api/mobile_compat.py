@@ -1412,7 +1412,7 @@ def _ensure_global_alerts(conn):
 
 @router.get("/alerts/global")
 def get_global_alerts(request: Request):
-    conn = sqlite3.connect(_DB_PATH)
+    conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     _ensure_global_alerts(conn)
     rows = [dict(r) for r in conn.execute("SELECT id, category, title, body, action_url, priority, created_at FROM global_alerts ORDER BY id DESC LIMIT 40").fetchall()]
@@ -1460,7 +1460,7 @@ async def broadcast_global_alert(request: Request):
     prio = str(b.get("priority") or "HIGH").strip().upper()
     if not title or not body:
         raise HTTPException(status_code=400, detail="Titre et message requis.")
-    conn = sqlite3.connect(_DB_PATH)
+    conn = sqlite3.connect(DB_PATH)
     _ensure_global_alerts(conn)
     conn.execute("INSERT INTO global_alerts (category, title, body, action_url, priority) VALUES (?, ?, ?, ?, ?)", (cat, title, body, url, prio))
     conn.commit()
