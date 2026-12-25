@@ -11,7 +11,7 @@ sent = set(json.loads(st_f.read_text(encoding="utf-8"))) if st_f.exists() else s
 def due(tag, hhmm):
     h, m = map(int, hhmm.split(":"))
     k = f"{day_s}_{tag}_{hhmm}"
-    if k not in sent and ((os.getenv("EVENT_NAME") == "workflow_dispatch" and tag == "FEAT") or (0 <= (now_m - (h * 60 + m)) <= 35)):
+    if (k not in sent or (os.getenv("FORCE_FEAT") == "true" and tag == "FEAT")) and ((os.getenv("EVENT_NAME") == "workflow_dispatch" and tag == "FEAT") or (0 <= (now_m - (h * 60 + m)) <= 35)):
         sent.add(k)
         return True
     return False

@@ -21,6 +21,11 @@ on:
     # Point Pedagogique BTAQ.AI + YouTube Short (19:30 Tunis = 18:30 UTC, 7j/7)
     - cron: '30 18 * * *'
   workflow_dispatch:
+    inputs:
+      force_feat:
+        description: 'Forcer la capsule 19:30 meme si deja envoyee'
+        type: boolean
+        default: true
 
 jobs:
   broadcast:
@@ -51,4 +56,5 @@ jobs:
       - name: Run Scheduled Broadcast
         env:
           EVENT_NAME: ${{ github.event_name }}
+          FORCE_FEAT: ${{ github.event.inputs.force_feat }}
         run: python cron_runner.py
