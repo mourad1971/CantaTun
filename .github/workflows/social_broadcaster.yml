@@ -46,6 +46,7 @@ jobs:
           TT_TOKEN: ${{ secrets.TIKTOK_TOKEN_JSON }}
         run: |
           printf "%s" "$ENV_FILE" > .env
+          tr -d '\r' < .env | grep -E '^[A-Za-z_][A-Za-z0-9_]*=' > .env.clean && mv .env.clean .env
           printf "%s" "$YT_TOKEN" > youtube_token.json
           printf "%s" "$TT_TOKEN" > tiktok_token.json
       - uses: actions/cache@v4
