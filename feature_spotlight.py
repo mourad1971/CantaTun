@@ -1,6 +1,6 @@
 import json, os, pathlib, textwrap, asyncio, requests
 from PIL import Image, ImageDraw, ImageFont
-from social_broadcaster import post_to_meta, post_to_linkedin, create_short_video, post_to_youtube, post_to_tiktok
+from social_broadcaster import post_to_meta, post_to_linkedin, create_short_video, post_to_youtube, post_to_tiktok, post_to_tiktok
 
 for l in pathlib.Path(".env").read_text(encoding="utf-8-sig").splitlines():
     if "=" in l and not l.strip().startswith("#"):
