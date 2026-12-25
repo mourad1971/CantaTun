@@ -154,12 +154,12 @@ def generate_posts(d, lang="fr", cross=None, theme=None):
             vo = f"Technical alert on {d['exchange_name']}. {cross['name']} just triggered a {cross['kind']}. Explore full analytics on BTAQ AI."
         return {"long": long_t, "short": short_t, "voiceover": vo}
     if lang == "fr":
-        long_t = f"{"OUVERTURE" if theme == "open" else "CLOTURE"} {d['exchange_name']} ({d['index_name']})\n\n{d['c1']}\n? {d['c2']}\n? {d['c3']}\n\nSuivez les 11 marches en temps reel sur btaq-ai.streamlit.app\n{d['tags']} #BTAQAI #Bourse"
-        short_t = f"{"Ouverture" if theme == "open" else "Cloture"} {d['code']} : {d['c1']}. {d['c2']}. {d['tags']} #BTAQAI"
+        long_t = f"{('OUVERTURE' if theme == 'open' else 'CLOTURE')} {d['exchange_name']} ({d['index_name']})\n\n{d['c1']}\n? {d['c2']}\n? {d['c3']}\n\nSuivez les 11 marches en temps reel sur btaq-ai.streamlit.app\n{d['tags']} #BTAQAI #Bourse"
+        short_t = f"{('OUVERTURE' if theme == 'open' else 'CLOTURE')} {d['code']} : {d['c1']}. {d['c2']}. {d['tags']} #BTAQAI"
         vo = f"Cloture de la seance sur {d['exchange_name']}. {d['c1']}. Retrouvez le classement complet sur BTAQ AI."
     else:
-        long_t = f"{d['exchange_name']} {"MARKET OPEN" if theme == "open" else "MARKET CLOSE"} ({d['index_name']})\n\n{d['c1']}\n? {d['c2']}\n? {d['c3']}\n\nTrack all 11 MEA exchanges live at btaq-ai.streamlit.app\n{d['tags']} #BTAQAI #Markets"
-        short_t = f"{d['code']} {"Open" if theme == "open" else "Close"}: {d['c1']}. {d['c2']}. {d['tags']} #BTAQAI"
+        long_t = f"{d['exchange_name']} {('MARKET OPEN' if theme == 'open' else 'MARKET CLOSE')} ({d['index_name']})\n\n{d['c1']}\n? {d['c2']}\n? {d['c3']}\n\nTrack all 11 MEA exchanges live at btaq-ai.streamlit.app\n{d['tags']} #BTAQAI #Markets"
+        short_t = f"{d['code']} {('Open' if theme == 'open' else 'Close')}: {d['c1']}. {d['c2']}. {d['tags']} #BTAQAI"
         vo = f"Market close update for {d['exchange_name']}. {d['c1']}. Explore full rankings on BTAQ AI."
     return {"long": long_t, "short": short_t, "voiceover": vo}
 
