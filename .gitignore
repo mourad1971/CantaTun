@@ -19,3 +19,10 @@ _sauvegardes_locales/
 *.zip
 *.bak*
 clips_reseaux/
+
+# Secrets & Media Broadcaster
+.env
+youtube_client.json
+youtube_token.json
+x_tokens.json
+exports/

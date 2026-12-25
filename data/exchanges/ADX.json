@@ -1,0 +1,794 @@
+[
+  {
+    "ticker": "IHC.AD",
+    "name": "International Holding Company PJSC",
+    "close": 309,
+    "mcap": 677803872070,
+    "sector": "Health Services",
+    "per": 20.576816786420633,
+    "pb": 3.950458943608924
+  },
+  {
+    "ticker": "ADNOCGAS.AD",
+    "name": "ADNOC Gas plc",
+    "close": 3.71,
+    "mcap": 283212751111,
+    "sector": "Energy Minerals",
+    "per": 18.222003929273082,
+    "pb": 3.099208072977579
+  },
+  {
+    "ticker": "FAB.AD",
+    "name": "First Abu Dhabi Bank",
+    "close": 21.82,
+    "mcap": 240900489033,
+    "sector": "Finance",
+    "per": 11.576825127334466,
+    "pb": 1.7801593005980911
+  },
+  {
+    "ticker": "ETISALAT.AD",
+    "name": "Emirates Telecom. Group Company (Etisalat Group) PJSC",
+    "close": 26,
+    "mcap": 226115601562,
+    "sector": "Communications",
+    "per": 11.428571428571429,
+    "pb": 3.7816256626935356
+  },
+  {
+    "ticker": "ADCB.AD",
+    "name": "Abu Dhabi Commercial Bank",
+    "close": 19.2,
+    "mcap": 152465963008,
+    "sector": "Finance",
+    "per": 11.657559198542804,
+    "pb": 1.841421039961714
+  },
+  {
+    "ticker": "ADNOCDRILL.AD",
+    "name": "ADNOC Drilling Company PJSC",
+    "close": 5.91,
+    "mcap": 93599998474,
+    "sector": "Industrial Services",
+    "per": 17.678731678133413,
+    "pb": 5.932305468561792
+  },
+  {
+    "ticker": "ADIB.AD",
+    "name": "Abu Dhabi Islamic Bank",
+    "close": 23.16,
+    "mcap": 87029560126,
+    "sector": "Finance",
+    "per": 12.84668293765254,
+    "pb": 3.1019754333189127
+  },
+  {
+    "ticker": "BOROUGE.AD",
+    "name": "Borouge PLC",
+    "close": 2.54,
+    "mcap": 76045958398,
+    "sector": "Process Industries",
+    "per": 26.51356993736952,
+    "pb": 6.494336631638158
+  },
+  {
+    "ticker": "ALDAR.AD",
+    "name": "Al Dar Properties",
+    "close": 9.7,
+    "mcap": 75717121969,
+    "sector": "Finance",
+    "per": 8.952468850946008,
+    "pb": 1.6907143180843682
+  },
+  {
+    "ticker": "ALPHADHABI.AD",
+    "name": "Alpha Dhabi Holding PJSC",
+    "close": 7.4,
+    "mcap": 74000000954,
+    "sector": "Industrial Services",
+    "per": 7.198443579766537,
+    "pb": 1.119419354155542
+  },
+  {
+    "ticker": "2POINTZERO.AD",
+    "name": "Two Point Zero Group PJSC",
+    "close": 2.07,
+    "mcap": 71892345488,
+    "sector": "Commercial Services",
+    "per": 7.563025210084033,
+    "pb": 0.826915087405324
+  },
+  {
+    "ticker": "ADNOCLS.AD",
+    "name": "ADNOC Logistics & Services plc",
+    "close": 9.39,
+    "mcap": 69471908370,
+    "sector": "Transportation",
+    "per": 8.648001473567875,
+    "pb": 2.908732703262799
+  },
+  {
+    "ticker": "MODON.AD",
+    "name": "Modon Holding PSC",
+    "close": 3.33,
+    "mcap": 53945363478,
+    "sector": "Finance",
+    "per": 13.336003203844614,
+    "pb": 0.96523138016493
+  },
+  {
+    "ticker": "ADNOCDIST.AD",
+    "name": "Abu Dhabi National Oil Company For Distribution",
+    "close": 3.97,
+    "mcap": 49500000477,
+    "sector": "Retail Trade",
+    "per": 13.890832750174948,
+    "pb": 14.111040022748277
+  },
+  {
+    "ticker": "ORDS.AD",
+    "name": "OOREDOO",
+    "close": 13.98,
+    "mcap": 46376783416.850914,
+    "sector": "Communications",
+    "per": 11.958508988103727,
+    "pb": 1.478836294566619
+  },
+  {
+    "ticker": "PUREHEALTH.AD",
+    "name": "Pure Health Holding PJSC",
+    "close": 2.81,
+    "mcap": 31111111189,
+    "sector": "Health Services",
+    "per": 14.506969540526587,
+    "pb": 1.6185703588502967
+  },
+  {
+    "ticker": "RAKBANK.AD",
+    "name": "The National Bank of Ras Al Khaimah",
+    "close": 11.38,
+    "mcap": 22931036611,
+    "sector": "Finance",
+    "per": 7.531436135009928,
+    "pb": 1.5914192019130593
+  },
+  {
+    "ticker": "AMR.AD",
+    "name": "Americana Restaurants International PLC",
+    "close": 2.55,
+    "mcap": 21695360682.46903,
+    "sector": "Consumer Services",
+    "per": 19.395602329379408,
+    "pb": 14.394880739237907
+  },
+  {
+    "ticker": "NMDC.AD",
+    "name": "NMDC Group PJSC",
+    "close": 24.7,
+    "mcap": 20957502374,
+    "sector": "Industrial Services",
+    "per": 6.226995411687591,
+    "pb": 1.3215467768704703
+  },
+  {
+    "ticker": "PRESIGHT.AD",
+    "name": "Presight AI Holding PLC",
+    "close": 3.53,
+    "mcap": 19686467364,
+    "sector": "Technology Services",
+    "per": 30.80279232111693,
+    "pb": 4.45960457330554
+  },
+  {
+    "ticker": "FERTIGLB.AD",
+    "name": "Fertiglobe plc",
+    "close": 2.34,
+    "mcap": 19425086534,
+    "sector": "Process Industries",
+    "per": 11.848101265822784,
+    "pb": 3.7916842207602808
+  },
+  {
+    "ticker": "AGILITY.AD",
+    "name": "Agility Global PLC",
+    "close": 1.6,
+    "mcap": 15053751189,
+    "sector": "Transportation",
+    "per": 17.35357917570499,
+    "pb": 0.8670300967822346
+  },
+  {
+    "ticker": "SPACE42.AD",
+    "name": "SPACE42 PLC",
+    "close": 2.87,
+    "mcap": 13952382769,
+    "sector": "Technology Services",
+    "per": 0,
+    "pb": 2.0658926167733207
+  },
+  {
+    "ticker": "SIB.AD",
+    "name": "Sharjah Islamic Bank",
+    "close": 3.24,
+    "mcap": 13878533444,
+    "sector": "Finance",
+    "per": 9.278350515463918,
+    "pb": 1.3237511184471256
+  },
+  {
+    "ticker": "NMDCENR.AD",
+    "name": "NMDC Energy P.J.S.C.",
+    "close": 2.6,
+    "mcap": 12799999714,
+    "sector": "Industrial Services",
+    "per": 12.155212716222534,
+    "pb": 2.2659334338478168
+  },
+  {
+    "ticker": "NBF.AD",
+    "name": "National Bank of Fujairah",
+    "close": 4.79,
+    "mcap": 12360175075,
+    "sector": "Finance",
+    "per": 9.477641472101308,
+    "pb": 1.5255748773807247
+  },
+  {
+    "ticker": "APEX.AD",
+    "name": "APEX INVESTMENT P.S.C",
+    "close": 3.3,
+    "mcap": 11867672854,
+    "sector": "Non-Energy Minerals",
+    "per": 0,
+    "pb": 5.756751099016119
+  },
+  {
+    "ticker": "LULU.AD",
+    "name": "Lulu Retail Holdings PLC",
+    "close": 0.987,
+    "mcap": 10225616319,
+    "sector": "Retail Trade",
+    "per": 17.37676056338028,
+    "pb": 2.9199455653511626
+  },
+  {
+    "ticker": "EMSTEEL.AD",
+    "name": "EMSTEEL BUILDING MATERIALS PJSC",
+    "close": 1.39,
+    "mcap": 9316000098,
+    "sector": "Non-Energy Minerals",
+    "per": 9.619377162629759,
+    "pb": 0.9526812150455094
+  },
+  {
+    "ticker": "BURJEEL.AD",
+    "name": "BURJEEL HOLDINGS PLC",
+    "close": 1.42,
+    "mcap": 7339238469,
+    "sector": "Health Services",
+    "per": 15.05832449628844,
+    "pb": 3.1545040542041543
+  },
+  {
+    "ticker": "GFH.AD",
+    "name": "GFH Bank B.S.C.",
+    "close": 1.78,
+    "mcap": 7170012028.398439,
+    "sector": "Finance",
+    "per": 10.919910235046247,
+    "pb": 1.6238225357661304
+  },
+  {
+    "ticker": "ADAVIATION.AD",
+    "name": "Abu Dhabi Aviation Co.",
+    "close": 6.18,
+    "mcap": 6811048749,
+    "sector": "Transportation",
+    "per": 10.112911143838978,
+    "pb": 0.8620401057882227
+  },
+  {
+    "ticker": "ADNH.AD",
+    "name": "Abu Dhabi National Hotels Co.",
+    "close": 0.508,
+    "mcap": 6627600288,
+    "sector": "Consumer Services",
+    "per": 7.48159057437408,
+    "pb": 0.5978721400998023
+  },
+  {
+    "ticker": "ALEFEDT.AD",
+    "name": "Alef Education Holding plc",
+    "close": 0.944,
+    "mcap": 6579999983,
+    "sector": "Consumer Services",
+    "per": 13.16596931659693,
+    "pb": 8.48310567936736
+  },
+  {
+    "ticker": "NBQ.AD",
+    "name": "National Bank of Umm Al Qaiwain",
+    "close": 2.9,
+    "mcap": 5880000114,
+    "sector": "Finance",
+    "per": 11.731391585760518,
+    "pb": 0.8713287763839855
+  },
+  {
+    "ticker": "DANA.AD",
+    "name": "DANA GAS PJSC",
+    "close": 0.844,
+    "mcap": 5876113586,
+    "sector": "Energy Minerals",
+    "per": 8.97872340425532,
+    "pb": 0.6242695897868311
+  },
+  {
+    "ticker": "ORAS.AD",
+    "name": "Orascom Construction PLC",
+    "close": 47.22,
+    "mcap": 5649315584,
+    "sector": "Industrial Services",
+    "per": 5.069406422106992,
+    "pb": 1.3137003477883955
+  },
+  {
+    "ticker": "INB.AD",
+    "name": "Invest Bank",
+    "close": 1.59,
+    "mcap": 5123988748,
+    "sector": "Finance",
+    "per": 26.500000000000004,
+    "pb": 2.867293022920311
+  },
+  {
+    "ticker": "UAB.AD",
+    "name": "United Arab Bank",
+    "close": 1.59,
+    "mcap": 4919182960,
+    "sector": "Finance",
+    "per": 10.794297352342161,
+    "pb": 1.4248205532605092
+  },
+  {
+    "ticker": "BOS.AD",
+    "name": "Bank of Sharjah",
+    "close": 2.18,
+    "mcap": 4774000168,
+    "sector": "Finance",
+    "per": 7.670654468684026,
+    "pb": 1.3265989168137287
+  },
+  {
+    "ticker": "ADNIC.AD",
+    "name": "Abu Dhabi National Insurance Company",
+    "close": 8.07,
+    "mcap": 4617000217,
+    "sector": "Finance",
+    "per": 9.403402470286647,
+    "pb": 1.3424895445516885
+  },
+  {
+    "ticker": "EMOBILITY.AD",
+    "name": "Emirates Mobility Company",
+    "close": 3.9,
+    "mcap": 4126582738,
+    "sector": "Consumer Services",
+    "per": 15.24628616106333,
+    "pb": 3.05484623940595
+  },
+  {
+    "ticker": "WAHA.AD",
+    "name": "Waha Capital Company",
+    "close": 2.19,
+    "mcap": 4106059930.0000005,
+    "sector": "Finance",
+    "per": 3.920515574650913,
+    "pb": 0.8229091906556594
+  },
+  {
+    "ticker": "GHITHA.AD",
+    "name": "GHITHA HOLDING P.J.S.C.",
+    "close": 15.96,
+    "mcap": 3962240008,
+    "sector": "Distribution Services",
+    "per": 36.95299837925446,
+    "pb": 0.693018146133037
+  },
+  {
+    "ticker": "ADID.AD",
+    "name": "Abu Dhabi National Co. for Building Materials",
+    "close": 2.21,
+    "mcap": 3285000086,
+    "sector": "Non-Energy Minerals",
+    "per": 0,
+    "pb": 1.5622570018803636
+  },
+  {
+    "ticker": "ASM.AD",
+    "name": "Al Seer Marine Supplies & Equipment Company P.J.S.C",
+    "close": 3.17,
+    "mcap": 3230000019,
+    "sector": "Consumer Durables",
+    "per": 0,
+    "pb": 0.8129956195693431
+  },
+  {
+    "ticker": "ICAP.AD",
+    "name": "Investcorp Capital PLC",
+    "close": 1.47,
+    "mcap": 3199592935,
+    "sector": "Finance",
+    "per": 25.654450261780106,
+    "pb": 0.6742160518458384
+  },
+  {
+    "ticker": "NCTH.AD",
+    "name": "National Corporation for Tourism & Hotels",
+    "close": 1.38,
+    "mcap": 3025937664,
+    "sector": "Consumer Services",
+    "per": 13.398058252427184,
+    "pb": 0.585755943512753
+  },
+  {
+    "ticker": "RAKPROP.AD",
+    "name": "RAK Properties",
+    "close": 1.03,
+    "mcap": 3007914700,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0.5099009900990099
+  },
+  {
+    "ticker": "ESG.AD",
+    "name": "ESG EMIRATES STALLIONS GROUP P.J.S.C",
+    "close": 11.7,
+    "mcap": 2950000048,
+    "sector": "Commercial Services",
+    "per": 8.509090909090908,
+    "pb": 1.0895954806932062
+  },
+  {
+    "ticker": "AGTHIA.AD",
+    "name": "AGTHIA Group",
+    "close": 3.26,
+    "mcap": 2717879924,
+    "sector": "Process Industries",
+    "per": 14.777878513145966,
+    "pb": 1.0633231784882544
+  },
+  {
+    "ticker": "ANAN.AD",
+    "name": "ANAN INVESTMENT HOLDING P.J.S.C",
+    "close": 1.01,
+    "mcap": 2485053994,
+    "sector": "Finance",
+    "per": 23.218390804597703,
+    "pb": 1.6379883556867387
+  },
+  {
+    "ticker": "MAIR.AD",
+    "name": "MAIR GROUP - P.J.S.C.",
+    "close": 1.07,
+    "mcap": 2431488302,
+    "sector": "Finance",
+    "per": 12.186788154897494,
+    "pb": 0.5466881935787129
+  },
+  {
+    "ticker": "RAKCEC.AD",
+    "name": "RAK Ceramics PJSC",
+    "close": 2.42,
+    "mcap": 2404763558,
+    "sector": "Producer Manufacturing",
+    "per": 9.833401056481105,
+    "pb": 1.0697834793602516
+  },
+  {
+    "ticker": "ADSB.AD",
+    "name": "Abu Dhabi Ship Building Co.",
+    "close": 11.02,
+    "mcap": 2348871393,
+    "sector": "Producer Manufacturing",
+    "per": 0,
+    "pb": 12.739295292703227
+  },
+  {
+    "ticker": "PHX.AD",
+    "name": "PHOENIX GROUP  PLC",
+    "close": 0.392,
+    "mcap": 2322748333,
+    "sector": "Technology Services",
+    "per": 0,
+    "pb": 1.2933878843869606
+  },
+  {
+    "ticker": "E7.AD",
+    "name": "E7 Group PJSC",
+    "close": 1.02,
+    "mcap": 2039234962,
+    "sector": "Finance",
+    "per": 15.088757396449706,
+    "pb": 2.013899857842363
+  },
+  {
+    "ticker": "INVICTUS.AD",
+    "name": "Invictus Investment Company PLC",
+    "close": 1.76,
+    "mcap": 1971199989,
+    "sector": "Distribution Services",
+    "per": 12.013651877133107,
+    "pb": 1.4274707003528124
+  },
+  {
+    "ticker": "GMPC.AD",
+    "name": "Gulf Medical Projects Company",
+    "close": 2.56,
+    "mcap": 1768257808,
+    "sector": "Health Services",
+    "per": 16.75392670157068,
+    "pb": 1.5920497018016282
+  },
+  {
+    "ticker": "ESHRAQ.AD",
+    "name": "ESHRAQ INVESTMENTS P.J.S.C",
+    "close": 0.61,
+    "mcap": 1629029172,
+    "sector": "Finance",
+    "per": 9.651898734177214,
+    "pb": 0.9229279510999486
+  },
+  {
+    "ticker": "CBI.AD",
+    "name": "Commercial Bank International",
+    "close": 0.86,
+    "mcap": 1598392441,
+    "sector": "Finance",
+    "per": 5.628272251308901,
+    "pb": 0.5249728357079197
+  },
+  {
+    "ticker": "ALPHADATA.AD",
+    "name": "Alpha Data PJSC",
+    "close": 1.49,
+    "mcap": 1496028168,
+    "sector": "Technology Services",
+    "per": 9.376966645689112,
+    "pb": 4.211180826408908
+  },
+  {
+    "ticker": "ADNHC.AD",
+    "name": "A D N H Catering plc",
+    "close": 0.666,
+    "mcap": 1467522080,
+    "sector": "Consumer Services",
+    "per": 10.72463768115942,
+    "pb": 2.9259291802126355
+  },
+  {
+    "ticker": "PALMS.AD",
+    "name": "PALMS SPORTS PrJSC",
+    "close": 8.28,
+    "mcap": 1304999971,
+    "sector": "Consumer Services",
+    "per": 11.842105263157894,
+    "pb": 1.9888021790354307
+  },
+  {
+    "ticker": "JULPHAR.AD",
+    "name": "Gulf Pharmaceutical Industries",
+    "close": 0.951,
+    "mcap": 1094000742,
+    "sector": "Health Technology",
+    "per": 10.30335861321777,
+    "pb": 1.05850140243088
+  },
+  {
+    "ticker": "SCIDC.AD",
+    "name": "Sharjah Cement and Industrial Development Co.",
+    "close": 1.48,
+    "mcap": 894132990,
+    "sector": "Non-Energy Minerals",
+    "per": 5.229681978798587,
+    "pb": 0.5893197736693518
+  },
+  {
+    "ticker": "SUDATEL.AD",
+    "name": "Sudatel Telecommunications Group Company Limited",
+    "close": 0.597,
+    "mcap": 842935526,
+    "sector": "Communications",
+    "per": 3.3464125560538114,
+    "pb": 0.767697550311837
+  },
+  {
+    "ticker": "MANAZEL.AD",
+    "name": "Manazel PJSC",
+    "close": 0.317,
+    "mcap": 826799971,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0.2937252140395093
+  },
+  {
+    "ticker": "DHAFRA.AD",
+    "name": "Al Dhafra Insurance Co.",
+    "close": 7.69,
+    "mcap": 769000006,
+    "sector": "Finance",
+    "per": 14.880030959752322,
+    "pb": 1.213255247447273
+  },
+  {
+    "ticker": "TKFL.AD",
+    "name": "Abu Dhabi National Takaful Co.",
+    "close": 6.6,
+    "mcap": 692999990,
+    "sector": "Finance",
+    "per": 4.770164787510841,
+    "pb": 1.0309632633423829
+  },
+  {
+    "ticker": "ABNIC.AD",
+    "name": "Al Buhaira National Insurance Company",
+    "close": 2.61,
+    "mcap": 652500033,
+    "sector": "Finance",
+    "per": 10.870470637234485,
+    "pb": 1.0935051658692316
+  },
+  {
+    "ticker": "FH.AD",
+    "name": "Finance House",
+    "close": 2.02,
+    "mcap": 603777550,
+    "sector": "Finance",
+    "per": 284.5070422535211,
+    "pb": 1.707508812267014
+  },
+  {
+    "ticker": "EASYLEASE.AD",
+    "name": "Easy Lease Motorcycle Rental PJSC",
+    "close": 20.06,
+    "mcap": 601799984,
+    "sector": "Consumer Services",
+    "per": 5.303370786516854,
+    "pb": 1.7718688004465886
+  },
+  {
+    "ticker": "GCEM.AD",
+    "name": "Gulf Cement Co.",
+    "close": 1.41,
+    "mcap": 582978712,
+    "sector": "Non-Energy Minerals",
+    "per": 24.1852487135506,
+    "pb": 1.1082553231625363
+  },
+  {
+    "ticker": "HAYAH.AD",
+    "name": "Hayah Insurance Company P.J.S.C",
+    "close": 2.87,
+    "mcap": 573999977,
+    "sector": "Finance",
+    "per": 153.475935828877,
+    "pb": 4.766016805606297
+  },
+  {
+    "ticker": "QIC.AD",
+    "name": "Umm Al Qaiwain General Investment Co. P.S.C",
+    "close": 1.39,
+    "mcap": 504569995,
+    "sector": "Finance",
+    "per": 10.175695461200585,
+    "pb": 0.639253866566103
+  },
+  {
+    "ticker": "FBI.AD",
+    "name": "Fujairah Building Industries P.S.C",
+    "close": 3.6,
+    "mcap": 489554998,
+    "sector": "Non-Energy Minerals",
+    "per": 9.466210886142518,
+    "pb": 1.63628925957911
+  },
+  {
+    "ticker": "RAKWCT.AD",
+    "name": "RAK Co. for White Cement & Construction Materials",
+    "close": 0.989,
+    "mcap": 475649307,
+    "sector": "Non-Energy Minerals",
+    "per": 18.280961182994453,
+    "pb": 0.5572647261007246
+  },
+  {
+    "ticker": "KICO.AD",
+    "name": "AL KHALEEJ Investment",
+    "close": 4.18,
+    "mcap": 460949986,
+    "sector": "Finance",
+    "per": 8.272313477142292,
+    "pb": 1.3439218081857054
+  },
+  {
+    "ticker": "RPM.AD",
+    "name": "Response Plus Holding PrJSC",
+    "close": 2.19,
+    "mcap": 451999998,
+    "sector": "Health Services",
+    "per": 6.275071633237823,
+    "pb": 1.5663891511458243
+  },
+  {
+    "ticker": "FNF.AD",
+    "name": "Foodco National Foodstuff PJSC",
+    "close": 1.3,
+    "mcap": 363999987,
+    "sector": "Distribution Services",
+    "per": 0,
+    "pb": 2.2130296375738387
+  },
+  {
+    "ticker": "UNION.AD",
+    "name": "Union Insurance Company",
+    "close": 1.45,
+    "mcap": 362500012,
+    "sector": "Finance",
+    "per": 7.086999022482893,
+    "pb": 1.1354826584389854
+  },
+  {
+    "ticker": "RAKNIC.AD",
+    "name": "Ras Alkhaima National Insurance Co.",
+    "close": 2.83,
+    "mcap": 343208245,
+    "sector": "Finance",
+    "per": 5.62960015914064,
+    "pb": 1.3278218560415895
+  },
+  {
+    "ticker": "HH.AD",
+    "name": "HILY HOLDING PJSC",
+    "close": 2.4,
+    "mcap": 288000011,
+    "sector": "Finance",
+    "per": 9.213051823416507,
+    "pb": 0.4130951151502633
+  },
+  {
+    "ticker": "RAPCO.AD",
+    "name": "RAPCO Investment PJSC",
+    "close": 2.45,
+    "mcap": 225244791,
+    "sector": "Process Industries",
+    "per": 9.699129057798892,
+    "pb": 0.5332358273534744
+  },
+  {
+    "ticker": "ARAM.AD",
+    "name": "Aram Group",
+    "close": 2.5,
+    "mcap": 203564793,
+    "sector": "Finance",
+    "per": 17.507002801120446,
+    "pb": 1.2326929904145791
+  },
+  {
+    "ticker": "IH.AD",
+    "name": "Insurance House",
+    "close": 1.22,
+    "mcap": 138392190,
+    "sector": "Finance",
+    "per": 12.642487046632123,
+    "pb": 0
+  },
+  {
+    "ticker": "FCI.AD",
+    "name": "Fujairah Cement Industries",
+    "close": 0.386,
+    "mcap": 137008147,
+    "sector": "Non-Energy Minerals",
+    "per": 0,
+    "pb": 1.1411677753141167
+  }
+]

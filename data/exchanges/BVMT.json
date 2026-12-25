@@ -1,0 +1,354 @@
+[
+  {
+    "ticker": "AB",
+    "name": "AMEN BANK"
+  },
+  {
+    "ticker": "AETEC",
+    "name": "AETECH"
+  },
+  {
+    "ticker": "AL",
+    "name": "AIR LIQUIDE"
+  },
+  {
+    "ticker": "ALKIM",
+    "name": "ALKIMIA"
+  },
+  {
+    "ticker": "AMS",
+    "name": "AMS"
+  },
+  {
+    "ticker": "AMV",
+    "name": "ASSU MAGHREBIA VIE"
+  },
+  {
+    "ticker": "ARTES",
+    "name": "ARTES"
+  },
+  {
+    "ticker": "ASSAD",
+    "name": "ASSAD"
+  },
+  {
+    "ticker": "ASSMA",
+    "name": "ASSURANCES MAGHREBIA"
+  },
+  {
+    "ticker": "AST",
+    "name": "ASTREE"
+  },
+  {
+    "ticker": "ATB",
+    "name": "ARAB TUNISIAN BANK"
+  },
+  {
+    "ticker": "ATL",
+    "name": "ATL"
+  },
+  {
+    "ticker": "BH",
+    "name": "BH BANK"
+  },
+  {
+    "ticker": "BHASS",
+    "name": "BH ASSURANCE"
+  },
+  {
+    "ticker": "BHL",
+    "name": "BH LEASING"
+  },
+  {
+    "ticker": "BIAT",
+    "name": "BIAT"
+  },
+  {
+    "ticker": "BL",
+    "name": "BEST LEASE"
+  },
+  {
+    "ticker": "BNA",
+    "name": "BNA"
+  },
+  {
+    "ticker": "BNAAS",
+    "name": "BNA ASSURANCES"
+  },
+  {
+    "ticker": "BNASS",
+    "name": "BNA ASSURANCES"
+  },
+  {
+    "ticker": "BT",
+    "name": "BANQUE DE TUNISIE"
+  },
+  {
+    "ticker": "BTE",
+    "name": "BTE (ADP)"
+  },
+  {
+    "ticker": "CC",
+    "name": "CARTHAGE CEMENT"
+  },
+  {
+    "ticker": "CELL",
+    "name": "CELLCOM"
+  },
+  {
+    "ticker": "CIL",
+    "name": "CIL"
+  },
+  {
+    "ticker": "CITY",
+    "name": "CITY CARS"
+  },
+  {
+    "ticker": "DH",
+    "name": "DELICE HOLDING"
+  },
+  {
+    "ticker": "ECYCL",
+    "name": "EURO-CYCLES"
+  },
+  {
+    "ticker": "GIF",
+    "name": "GIF-FILTER"
+  },
+  {
+    "ticker": "HL",
+    "name": "HANNIBAL LEASE"
+  },
+  {
+    "ticker": "ICF",
+    "name": "ICF"
+  },
+  {
+    "ticker": "LNDOR",
+    "name": "LAND OR"
+  },
+  {
+    "ticker": "MAG",
+    "name": "MAGHREBIA"
+  },
+  {
+    "ticker": "MGR",
+    "name": "SOTUMAG"
+  },
+  {
+    "ticker": "MIP",
+    "name": "MAGHREB INTERNATIONAL PUBLICITE"
+  },
+  {
+    "ticker": "ML",
+    "name": "MODERN LEASING"
+  },
+  {
+    "ticker": "MNP",
+    "name": "MONOPRIX"
+  },
+  {
+    "ticker": "MPBS",
+    "name": "MPBS"
+  },
+  {
+    "ticker": "MVI",
+    "name": "MAGHREBIA VIE"
+  },
+  {
+    "ticker": "NAKL",
+    "name": "ENNAKL AUTOMOBILES"
+  },
+  {
+    "ticker": "NBL",
+    "name": "NEW BODY LINE"
+  },
+  {
+    "ticker": "OTH",
+    "name": "ONE TECH HOLDING"
+  },
+  {
+    "ticker": "PGH",
+    "name": "POULINA GROUP"
+  },
+  {
+    "ticker": "PLAST",
+    "name": "OFFICEPLAST"
+  },
+  {
+    "ticker": "PLTU",
+    "name": "PLACEMENT TUNISIE"
+  },
+  {
+    "ticker": "PX20",
+    "name": "TUNINDEX20"
+  },
+  {
+    "ticker": "SAH",
+    "name": "SAH LILAS"
+  },
+  {
+    "ticker": "SAM",
+    "name": "SAM"
+  },
+  {
+    "ticker": "SCB",
+    "name": "CIMENTS BIZERTE"
+  },
+  {
+    "ticker": "SERVI",
+    "name": "SERVICOM"
+  },
+  {
+    "ticker": "SFBT",
+    "name": "SFBT"
+  },
+  {
+    "ticker": "SIAME",
+    "name": "SIAME"
+  },
+  {
+    "ticker": "SIMPA",
+    "name": "SIMPAR"
+  },
+  {
+    "ticker": "SIPHA",
+    "name": "SIPHAT"
+  },
+  {
+    "ticker": "SITEX",
+    "name": "SITEX"
+  },
+  {
+    "ticker": "SITS",
+    "name": "SITS"
+  },
+  {
+    "ticker": "SMART",
+    "name": "SMART TUNISIE"
+  },
+  {
+    "ticker": "SMD",
+    "name": "SMD"
+  },
+  {
+    "ticker": "SOKNA",
+    "name": "ESSOUKNA"
+  },
+  {
+    "ticker": "SOMOC",
+    "name": "SOMOCER"
+  },
+  {
+    "ticker": "SOPAT",
+    "name": "SOPAT"
+  },
+  {
+    "ticker": "SOTEM",
+    "name": "SOTEMAIL"
+  },
+  {
+    "ticker": "SOTET",
+    "name": "SOTETEL"
+  },
+  {
+    "ticker": "SOTUV",
+    "name": "SOTUVER"
+  },
+  {
+    "ticker": "SPDIT",
+    "name": "SPDIT - SICAF"
+  },
+  {
+    "ticker": "STA",
+    "name": "STA"
+  },
+  {
+    "ticker": "STAR",
+    "name": "STAR"
+  },
+  {
+    "ticker": "STB",
+    "name": "STB"
+  },
+  {
+    "ticker": "STEQ",
+    "name": "STEQ"
+  },
+  {
+    "ticker": "STIP",
+    "name": "STIP"
+  },
+  {
+    "ticker": "STPAP",
+    "name": "SOTIPAPIER"
+  },
+  {
+    "ticker": "STPIL",
+    "name": "SOTRAPIL"
+  },
+  {
+    "ticker": "STS",
+    "name": "STE TUN. DU SUCRE"
+  },
+  {
+    "ticker": "TAIR",
+    "name": "TUNISAIR"
+  },
+  {
+    "ticker": "TGH",
+    "name": "TAWASOL GP HOLDING"
+  },
+  {
+    "ticker": "TINV",
+    "name": "TUNINVEST - SICAR"
+  },
+  {
+    "ticker": "TJARI",
+    "name": "ATTIJARI BANK"
+  },
+  {
+    "ticker": "TJL",
+    "name": "ATTIJARI LEASING"
+  },
+  {
+    "ticker": "TLNET",
+    "name": "TELNET"
+  },
+  {
+    "ticker": "TLS",
+    "name": "TUNISIE LEASING & FACTORING"
+  },
+  {
+    "ticker": "TPR",
+    "name": "TPR"
+  },
+  {
+    "ticker": "TRE",
+    "name": "TUNIS RE"
+  },
+  {
+    "ticker": "UADH",
+    "name": "UADH"
+  },
+  {
+    "ticker": "UBCI",
+    "name": "UBCI"
+  },
+  {
+    "ticker": "UIB",
+    "name": "UIB"
+  },
+  {
+    "ticker": "UMED",
+    "name": "UNIMED"
+  },
+  {
+    "ticker": "UNIM",
+    "name": "UNIMED"
+  },
+  {
+    "ticker": "WIFAK",
+    "name": "WIFAK INT BANK"
+  }
+]

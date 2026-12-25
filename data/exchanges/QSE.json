@@ -1,0 +1,506 @@
+[
+  {
+    "ticker": "QNBK.QA",
+    "name": "Qatar National Bank QPSC",
+    "close": 18.3,
+    "mcap": 167641177580,
+    "sector": "Finance",
+    "per": 10.190444370197127,
+    "pb": 1.4844931307716769
+  },
+  {
+    "ticker": "IQCD.QA",
+    "name": "Industries of Qatar Co.",
+    "close": 10.9,
+    "mcap": 65340001154,
+    "sector": "Non-Energy Minerals",
+    "per": 547.7386934673367,
+    "pb": 1.8983065016126899
+  },
+  {
+    "ticker": "QIBK.QA",
+    "name": "Qatar Islamic Bank",
+    "close": 22.83,
+    "mcap": 54300173630,
+    "sector": "Finance",
+    "per": 11.510537460925683,
+    "pb": 1.6914895035778372
+  },
+  {
+    "ticker": "ORDS.QA",
+    "name": "Ooredoo Q.P.S.C",
+    "close": 14.35,
+    "mcap": 45965920521,
+    "sector": "Communications",
+    "per": 12.38563783877093,
+    "pb": 1.531656729576665
+  },
+  {
+    "ticker": "ERES.QA",
+    "name": "Ezdan Holding Group",
+    "close": 0.915,
+    "mcap": 24270345188,
+    "sector": "Finance",
+    "per": 142.96875,
+    "pb": 0.709610373495471
+  },
+  {
+    "ticker": "QGTS.QA",
+    "name": "Qatar Gas Transport Co.",
+    "close": 4.3,
+    "mcap": 23817592342,
+    "sector": "Transportation",
+    "per": 14.285714285714286,
+    "pb": 1.4898792158384553
+  },
+  {
+    "ticker": "MARK.QA",
+    "name": "AlRayan Bank",
+    "close": 2.12,
+    "mcap": 19678799415,
+    "sector": "Finance",
+    "per": 20,
+    "pb": 0.8088176383287997
+  },
+  {
+    "ticker": "DUBK.QA",
+    "name": "Dukhan Bank Q.P.S.C.",
+    "close": 3.5,
+    "mcap": 18340997351,
+    "sector": "Finance",
+    "per": 13.629283489096574,
+    "pb": 1.2948767277355195
+  },
+  {
+    "ticker": "CBQK.QA",
+    "name": "Commercial Bank (Q.S.C.)",
+    "close": 4.441,
+    "mcap": 18212641479,
+    "sector": "Finance",
+    "per": 10.299165120593692,
+    "pb": 0.8237757905261147
+  },
+  {
+    "ticker": "IGRD.QA",
+    "name": "Estithmar Holding Q.P.S.C",
+    "close": 3.972,
+    "mcap": 17838518600,
+    "sector": "Finance",
+    "per": 17.755923111309787,
+    "pb": 3.2258326497795036
+  },
+  {
+    "ticker": "QIIK.QA",
+    "name": "Qatar International Islamic Bank",
+    "close": 11.3,
+    "mcap": 17104669039,
+    "sector": "Finance",
+    "per": 13.554036224061415,
+    "pb": 2.00061257694834
+  },
+  {
+    "ticker": "QEWS.QA",
+    "name": "Nebras Energy",
+    "close": 14.64,
+    "mcap": 16070999622,
+    "sector": "Utilities",
+    "per": 11.759980721343082,
+    "pb": 0.9878902470130492
+  },
+  {
+    "ticker": "QFLS.QA",
+    "name": "Qatar Fuel-Woqod QSC",
+    "close": 14.75,
+    "mcap": 14496248574,
+    "sector": "Energy Minerals",
+    "per": 12.862998168657887,
+    "pb": 1.5914735858543352
+  },
+  {
+    "ticker": "ABQK.QA",
+    "name": "AHLI BANK Q.P.S.C.",
+    "close": 5.5,
+    "mcap": 14105287066,
+    "sector": "Finance",
+    "per": 15.410479125805548,
+    "pb": 1.8469329160384296
+  },
+  {
+    "ticker": "VFQS.QA",
+    "name": "Vodafone Qatar PQSC",
+    "close": 2.999,
+    "mcap": 12507693468,
+    "sector": "Communications",
+    "per": 15.482705214248838,
+    "pb": 2.381860058772139
+  },
+  {
+    "ticker": "MPHC.QA",
+    "name": "Mesaieed Petrochemical Holding Company Q.S.C.",
+    "close": 0.95,
+    "mcap": 11809384286,
+    "sector": "Process Industries",
+    "per": 0,
+    "pb": 0.7674597083653109
+  },
+  {
+    "ticker": "QNNS.QA",
+    "name": "Qatar Navigation QSC",
+    "close": 10.44,
+    "mcap": 11789230846,
+    "sector": "Transportation",
+    "per": 10.13002134678828,
+    "pb": 0.6256738429378863
+  },
+  {
+    "ticker": "BRES.QA",
+    "name": "Barwa Real Estate Co.",
+    "close": 2.406,
+    "mcap": 9342882546,
+    "sector": "Finance",
+    "per": 8.974263334576651,
+    "pb": 0.4126165307284414
+  },
+  {
+    "ticker": "DHBK.QA",
+    "name": "Doha Bank",
+    "close": 2.804,
+    "mcap": 8743316849,
+    "sector": "Finance",
+    "per": 11.421588594704684,
+    "pb": 0.7831614697963333
+  },
+  {
+    "ticker": "QATI.QA",
+    "name": "Qatar Insurance Company QSPC",
+    "close": 2.498,
+    "mcap": 8188115905,
+    "sector": "Finance",
+    "per": 11.827651515151516,
+    "pb": 1.2689607526390119
+  },
+  {
+    "ticker": "QAMC.QA",
+    "name": "Qatar Aluminium Manufacturing Company",
+    "close": 1.349,
+    "mcap": 7533162291,
+    "sector": "Non-Energy Minerals",
+    "per": 14.75929978118162,
+    "pb": 1.0777084515031197
+  },
+  {
+    "ticker": "AHCS.QA",
+    "name": "Aamal Company Q.S.C.",
+    "close": 0.775,
+    "mcap": 4882500228,
+    "sector": "Distribution Services",
+    "per": 12.109375,
+    "pb": 0.5828864537188155
+  },
+  {
+    "ticker": "BLDN.QA",
+    "name": "Baladna Q.P.S.C",
+    "close": 1.258,
+    "mcap": 3911030901,
+    "sector": "Process Industries",
+    "per": 5.981930575368522,
+    "pb": 1.0059091163512206
+  },
+  {
+    "ticker": "QFBQ.QA",
+    "name": "Lesha Bank L.L.C",
+    "close": 3.603,
+    "mcap": 3841600075,
+    "sector": "Finance",
+    "per": 14.925434962717482,
+    "pb": 2.6136915945477366
+  },
+  {
+    "ticker": "GISS.QA",
+    "name": "Gulf International Services QSC",
+    "close": 2,
+    "mcap": 3740976717,
+    "sector": "Energy Minerals",
+    "per": 14.936519790888724,
+    "pb": 0.8137259289698636
+  },
+  {
+    "ticker": "ZHCD.QA",
+    "name": "Zad Holding Co.",
+    "close": 11.41,
+    "mcap": 3296688379,
+    "sector": "Consumer Non-Durables",
+    "per": 16.52665121668598,
+    "pb": 1.9699007453165223
+  },
+  {
+    "ticker": "MERS.QA",
+    "name": "Almeera Consumer Goods Co. QSC",
+    "close": 14.92,
+    "mcap": 3140263932,
+    "sector": "Retail Trade",
+    "per": 25.76411673286134,
+    "pb": 2.0676303597981707
+  },
+  {
+    "ticker": "UDCD.QA",
+    "name": "United Development Co.",
+    "close": 0.822,
+    "mcap": 2903507265,
+    "sector": "Finance",
+    "per": 8.474226804123711,
+    "pb": 0.2520575500742067
+  },
+  {
+    "ticker": "MCCS.QA",
+    "name": "Mannai Corporation Q.P.S.C.",
+    "close": 5.78,
+    "mcap": 2608049588,
+    "sector": "Technology Services",
+    "per": 8.195094286119382,
+    "pb": 2.185147799919097
+  },
+  {
+    "ticker": "MEZA.QA",
+    "name": "Meeza QSTP LLC",
+    "close": 3.129,
+    "mcap": 2050127706.0000002,
+    "sector": "Technology Services",
+    "per": 27.763975155279503,
+    "pb": 2.7769642429244654
+  },
+  {
+    "ticker": "QIGD.QA",
+    "name": "Qatari Investors Group",
+    "close": 1.571,
+    "mcap": 1949444043,
+    "sector": "Non-Energy Minerals",
+    "per": 15.773092369477911,
+    "pb": 0.6621762881035879
+  },
+  {
+    "ticker": "QNCD.QA",
+    "name": "Qatar National Cement Co.",
+    "close": 2.886,
+    "mcap": 1901769244,
+    "sector": "Non-Energy Minerals",
+    "per": 18.559485530546624,
+    "pb": 0.6581347830846135
+  },
+  {
+    "ticker": "DOHI.QA",
+    "name": "Doha Insurance Co.",
+    "close": 3.32,
+    "mcap": 1659999967,
+    "sector": "Finance",
+    "per": 7.876631079478054,
+    "pb": 1.1564801203854005
+  },
+  {
+    "ticker": "GWCS.QA",
+    "name": "Gulf Warehousing Co.",
+    "close": 2.783,
+    "mcap": 1640888156,
+    "sector": "Transportation",
+    "per": 12.308712958867758,
+    "pb": 0.6323720883730336
+  },
+  {
+    "ticker": "MCGS.QA",
+    "name": "Medicare Group QSC",
+    "close": 5.545,
+    "mcap": 1555524446,
+    "sector": "Health Services",
+    "per": 12.466276978417266,
+    "pb": 1.461056070826307
+  },
+  {
+    "ticker": "QGRI.QA",
+    "name": "Qatar General Insurance & Reinsurance Company Q.P.S.C.",
+    "close": 1.71,
+    "mcap": 1408857909,
+    "sector": "Finance",
+    "per": 11.279683377308706,
+    "pb": 0.40601471625269786
+  },
+  {
+    "ticker": "QISI.QA",
+    "name": "Qatar Islamic Insurance Group",
+    "close": 8.23,
+    "mcap": 1244849968,
+    "sector": "Finance",
+    "per": 11.320495185694636,
+    "pb": 1.9604573606479274
+  },
+  {
+    "ticker": "QIMD.QA",
+    "name": "Qatar Industrial Manufacturing Co.",
+    "close": 2.26,
+    "mcap": 1081555239,
+    "sector": "Producer Manufacturing",
+    "per": 11.715914981855883,
+    "pb": 0.5409001919477673
+  },
+  {
+    "ticker": "BEMA.QA",
+    "name": "Damaan Islamic Insurance Company (Beema)",
+    "close": 4.79,
+    "mcap": 960000038,
+    "sector": "Finance",
+    "per": 8.852337830345592,
+    "pb": 1.4869449954522456
+  },
+  {
+    "ticker": "SIIS.QA",
+    "name": "Salam International Investment Ltd.",
+    "close": 0.784,
+    "mcap": 890510618,
+    "sector": "Retail Trade",
+    "per": 8.929384965831435,
+    "pb": 0.5381104361851814
+  },
+  {
+    "ticker": "QLMI.QA",
+    "name": "QLM Life & Medical Insurance Company QPSC",
+    "close": 2.267,
+    "mcap": 793100011,
+    "sector": "Finance",
+    "per": 13.257309941520466,
+    "pb": 1.1589446293370957
+  },
+  {
+    "ticker": "AKHI.QA",
+    "name": "Al Khaleej Takaful Group",
+    "close": 3.09,
+    "mcap": 782940786,
+    "sector": "Finance",
+    "per": 11.016042780748661,
+    "pb": 1.2598206895989368
+  },
+  {
+    "ticker": "MRDS.QA",
+    "name": "Mazaya Real Estate Development Company",
+    "close": 0.568,
+    "mcap": 569000006,
+    "sector": "Finance",
+    "per": 11.203155818540433,
+    "pb": 0.5388074142935741
+  },
+  {
+    "ticker": "MFMS.QA",
+    "name": "Mosanada Facilities Management Services Q.P.S.C.",
+    "close": 7.803,
+    "mcap": 544530000,
+    "sector": "Commercial Services",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "MHAR.QA",
+    "name": "Al Mahhar Holding Company QPSC",
+    "close": 2.494,
+    "mcap": 516672011,
+    "sector": "Electronic Technology",
+    "per": 9.588619761630143,
+    "pb": 1.3629085583443996
+  },
+  {
+    "ticker": "DNDY.QA",
+    "name": "Dandy Company Limited",
+    "close": 4.712,
+    "mcap": 487190002,
+    "sector": "Consumer Non-Durables",
+    "per": 0,
+    "pb": 0.0010119449883338547
+  },
+  {
+    "ticker": "MKDM.QA",
+    "name": "Mekdam Holding Group Company",
+    "close": 2.327,
+    "mcap": 385389993,
+    "sector": "Industrial Services",
+    "per": 12.470525187566988,
+    "pb": 1.4925947544306397
+  },
+  {
+    "ticker": "NLCS.QA",
+    "name": "Alijarah Holding",
+    "close": 0.664,
+    "mcap": 323600501,
+    "sector": "Finance",
+    "per": 20,
+    "pb": 0.5242836500880387
+  },
+  {
+    "ticker": "WDAM.QA",
+    "name": "Widam Food Company Q. S. C",
+    "close": 3.965,
+    "mcap": 317199993,
+    "sector": "Distribution Services",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "DBIS.QA",
+    "name": "Dlala Brokerage and Investment Holding Company",
+    "close": 1.608,
+    "mcap": 298336737,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 1.6772888003421336
+  },
+  {
+    "ticker": "TQES.QA",
+    "name": "Qatar Electronic Systems Co. (Techno Q) QPSC",
+    "close": 2.195,
+    "mcap": 184717009,
+    "sector": "Consumer Durables",
+    "per": 7.1335716607084825,
+    "pb": 1.3865201187543428
+  },
+  {
+    "ticker": "QCFS.QA",
+    "name": "Qatar Cinema & Film Distribution Co.",
+    "close": 2.6,
+    "mcap": 158276040,
+    "sector": "Consumer Services",
+    "per": 27.630180658873538,
+    "pb": 1.2169777761135347
+  },
+  {
+    "ticker": "QGMD.QA",
+    "name": "Qatar German For Medical Devices",
+    "close": 1.334,
+    "mcap": 152691003,
+    "sector": "Distribution Services",
+    "per": 54.008097165991906,
+    "pb": 0
+  },
+  {
+    "ticker": "IHGS.QA",
+    "name": "Inma Holding Company",
+    "close": 2.682,
+    "mcap": 151840598,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0.9225784036848098
+  },
+  {
+    "ticker": "QOIS.QA",
+    "name": "Qatar Oman Investment Co.",
+    "close": 0.815,
+    "mcap": 143100003,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0.8398944721546642
+  },
+  {
+    "ticker": "FALH.QA",
+    "name": "Al Faleh Educational Holding Co.",
+    "close": 0.565,
+    "mcap": 136079993,
+    "sector": "Commercial Services",
+    "per": 8.188405797101447,
+    "pb": 0.46990917861538967
+  }
+]

@@ -1,0 +1,2225 @@
+[
+  {
+    "ticker": "BHG.JO",
+    "name": "BHP Group Ltd",
+    "close": 67602,
+    "mcap": 3419739284073.2104,
+    "sector": "Non-Energy Minerals",
+    "per": 20.676151785179254,
+    "pb": 4.09288533478096
+  },
+  {
+    "ticker": "ANH.JO",
+    "name": "Anheuser-Busch InBev SA/NV",
+    "close": 134296,
+    "mcap": 2679244575156.254,
+    "sector": "Consumer Non-Durables",
+    "per": 17.90051444652647,
+    "pb": 1.7179343647388179
+  },
+  {
+    "ticker": "BTI.JO",
+    "name": "British American Tobacco p.l.c.",
+    "close": 102627,
+    "mcap": 2232522055699.574,
+    "sector": "Consumer Non-Durables",
+    "per": 16.132237216247336,
+    "pb": 2.099686779397925
+  },
+  {
+    "ticker": "CFR.JO",
+    "name": "Compagnie Financiere Richemont SA",
+    "close": 345153,
+    "mcap": 2030265550576.383,
+    "sector": "Consumer Durables",
+    "per": 26.491954969185155,
+    "pb": 4.6266371772662085
+  },
+  {
+    "ticker": "PRX.JO",
+    "name": "Prosus N.V. Class N",
+    "close": 65867,
+    "mcap": 1309840849701.6902,
+    "sector": "Retail Trade",
+    "per": 7.294246253163567,
+    "pb": 1.5390914779786558
+  },
+  {
+    "ticker": "GLN.JO",
+    "name": "Glencore plc",
+    "close": 11121,
+    "mcap": 1291334722010.66,
+    "sector": "Distribution Services",
+    "per": 15.10727518311277,
+    "pb": 1.8980051818881671
+  },
+  {
+    "ticker": "AGL.JO",
+    "name": "Anglo American plc",
+    "close": 72710,
+    "mcap": 776994975457.245,
+    "sector": "Non-Energy Minerals",
+    "per": 0,
+    "pb": 2.7546708259757575
+  },
+  {
+    "ticker": "ANG.JO",
+    "name": "Anglogold Ashanti PLC",
+    "close": 137992,
+    "mcap": 683250699177.102,
+    "sector": "Non-Energy Minerals",
+    "per": 10.813439544070977,
+    "pb": 4.492342826148253
+  },
+  {
+    "ticker": "GFI.JO",
+    "name": "Gold Fields Limited",
+    "close": 67222,
+    "mcap": 569045662867,
+    "sector": "Non-Energy Minerals",
+    "per": 8.139104071368205,
+    "pb": 4.071317525034799
+  },
+  {
+    "ticker": "NPN.JO",
+    "name": "Naspers Limited Class N",
+    "close": 73551,
+    "mcap": 547353872216,
+    "sector": "Technology Services",
+    "per": 7.781544184393112,
+    "pb": 1.306615891665375
+  },
+  {
+    "ticker": "CPI.JO",
+    "name": "Capitec Limited",
+    "close": 461185,
+    "mcap": 532138613322,
+    "sector": "Finance",
+    "per": 29.11109792554588,
+    "pb": 8.55822667182008
+  },
+  {
+    "ticker": "FSR.JO",
+    "name": "FirstRand Limited",
+    "close": 8944,
+    "mcap": 501588224395,
+    "sector": "Finance",
+    "per": 13.983083970420399,
+    "pb": 2.316993400558265
+  },
+  {
+    "ticker": "SBK.JO",
+    "name": "Standard Bank Group Limited",
+    "close": 29096,
+    "mcap": 471167861572,
+    "sector": "Finance",
+    "per": 9.256425510525462,
+    "pb": 1.7707825025558153
+  },
+  {
+    "ticker": "SBPP.JO",
+    "name": "Standard Bank Group Limited Non-Red.Non.Cum.Non.Ptg.Pref.Shs",
+    "close": 9701,
+    "mcap": 471167861572,
+    "sector": "Finance",
+    "per": 3.0862174827332796,
+    "pb": 0.5904028408473317
+  },
+  {
+    "ticker": "CHB.JO",
+    "name": "Coca-Cola HBC AG",
+    "close": 104200,
+    "mcap": 402314725047.40784,
+    "sector": "Consumer Non-Durables",
+    "per": 20.057095695494404,
+    "pb": 4.907766423432449
+  },
+  {
+    "ticker": "MTN.JO",
+    "name": "MTN Group Limited",
+    "close": 22723,
+    "mcap": 395094382367,
+    "sector": "Communications",
+    "per": 23.388399979414338,
+    "pb": 3.189851994685779
+  },
+  {
+    "ticker": "VOD.JO",
+    "name": "Vodacom Group Limited",
+    "close": 19806,
+    "mcap": 382856053300,
+    "sector": "Communications",
+    "per": 8.589867027505269,
+    "pb": 3.468011941055354
+  },
+  {
+    "ticker": "VAL.JO",
+    "name": "Valterra Platinum Limited",
+    "close": 118510,
+    "mcap": 302673252504,
+    "sector": "Non-Energy Minerals",
+    "per": 8.583501367450053,
+    "pb": 2.865966456076616
+  },
+  {
+    "ticker": "S32.JO",
+    "name": "South32 Ltd.",
+    "close": 5452,
+    "mcap": 242571337421.84656,
+    "sector": "Non-Energy Minerals",
+    "per": 13.696267957341606,
+    "pb": 1.5286463472070246
+  },
+  {
+    "ticker": "INL.JO",
+    "name": "Investec Limited",
+    "close": 12711,
+    "mcap": 229834427016,
+    "sector": "Finance",
+    "per": 7.217279225977891,
+    "pb": 0.8878918335256248
+  },
+  {
+    "ticker": "INPR.JO",
+    "name": "Investec Limited Non-Red.Non-Cum.Non-Ptg.Prf.Shs",
+    "close": 10150,
+    "mcap": 229834427016,
+    "sector": "Finance",
+    "per": 5.763148780086192,
+    "pb": 0.7090002446923996
+  },
+  {
+    "ticker": "DSBP.JO",
+    "name": "Discovery Limited non.cum.non.part.pref.Shs Class B",
+    "close": 12572,
+    "mcap": 203074672791,
+    "sector": "Finance",
+    "per": 6.529281010449343,
+    "pb": 1.0326418143217695
+  },
+  {
+    "ticker": "DSY.JO",
+    "name": "Discovery Limited",
+    "close": 30135,
+    "mcap": 203074672791,
+    "sector": "Finance",
+    "per": 15.65064295656148,
+    "pb": 2.47523552931805
+  },
+  {
+    "ticker": "SHP.JO",
+    "name": "Shoprite Holdings Limited",
+    "close": 36086,
+    "mcap": 197890773987,
+    "sector": "Retail Trade",
+    "per": 24.637295263844226,
+    "pb": 5.791758933402155
+  },
+  {
+    "ticker": "ABG.JO",
+    "name": "Absa Group Limited",
+    "close": 22700,
+    "mcap": 187639935126,
+    "sector": "Finance",
+    "per": 8.119670348537744,
+    "pb": 1.0825835766443896
+  },
+  {
+    "ticker": "BID.JO",
+    "name": "Bid Corporation Limited",
+    "close": 49718,
+    "mcap": 166997460005,
+    "sector": "Consumer Services",
+    "per": 18.708912679448346,
+    "pb": 3.5192756399488965
+  },
+  {
+    "ticker": "IMP.JO",
+    "name": "Impala Platinum Holdings Limited",
+    "close": 19017,
+    "mcap": 166134774071,
+    "sector": "Non-Energy Minerals",
+    "per": 5.530979242467869,
+    "pb": 1.4872511442965206
+  },
+  {
+    "ticker": "SLM.JO",
+    "name": "Sanlam Limited",
+    "close": 8312,
+    "mcap": 163340172855,
+    "sector": "Finance",
+    "per": 9.296291325549143,
+    "pb": 1.683915728040317
+  },
+  {
+    "ticker": "HAR.JO",
+    "name": "Harmony Gold Mining Co. Ltd.",
+    "close": 26442,
+    "mcap": 162462586911,
+    "sector": "Non-Energy Minerals",
+    "per": 5.708339719828936,
+    "pb": 2.2006622460337395
+  },
+  {
+    "ticker": "OUT.JO",
+    "name": "OUTsurance Group Limited",
+    "close": 9710,
+    "mcap": 161824379389,
+    "sector": "Finance",
+    "per": 26.827650991877107,
+    "pb": 10.208018603614542
+  },
+  {
+    "ticker": "NED.JO",
+    "name": "Nedbank Group",
+    "close": 26260,
+    "mcap": 130657996733,
+    "sector": "Finance",
+    "per": 13.862201482294813,
+    "pb": 1.030364561109231
+  },
+  {
+    "ticker": "SOL.JO",
+    "name": "Sasol Limited",
+    "close": 19400,
+    "mcap": 125127440815,
+    "sector": "Process Industries",
+    "per": 10.443302021371087,
+    "pb": 0.7782236963900651
+  },
+  {
+    "ticker": "SOLBE1.JO",
+    "name": "BEE - Sasol Limited",
+    "close": 10500,
+    "mcap": 125127440815,
+    "sector": "Process Industries",
+    "per": 5.652302640432805,
+    "pb": 0.4212035470152414
+  },
+  {
+    "ticker": "REM.JO",
+    "name": "Remgro Limited",
+    "close": 21053,
+    "mcap": 119484889712,
+    "sector": "Finance",
+    "per": 81.09471900157929,
+    "pb": 0.9743659783038461
+  },
+  {
+    "ticker": "SSW.JO",
+    "name": "Sibanye Stillwater Limited",
+    "close": 3570,
+    "mcap": 112283192782,
+    "sector": "Non-Energy Minerals",
+    "per": 7.192215484416867,
+    "pb": 1.8819485811583736
+  },
+  {
+    "ticker": "NRP.JO",
+    "name": "NEPI Rockcastle N.V.",
+    "close": 14910,
+    "mcap": 106205347219,
+    "sector": "Finance",
+    "per": 10.407214551952313,
+    "pb": 1.1073904311068719
+  },
+  {
+    "ticker": "INPPR.JO",
+    "name": "Investec PLC Pref. (Rand)",
+    "close": 9350,
+    "mcap": 105444904858.57603,
+    "sector": "Finance",
+    "per": 5.378519661953894,
+    "pb": 0.649022054572094
+  },
+  {
+    "ticker": "INP.JO",
+    "name": "Investec plc",
+    "close": 12891,
+    "mcap": 105444904858.57602,
+    "sector": "Finance",
+    "per": 7.415454220561245,
+    "pb": 0.894817465827686
+  },
+  {
+    "ticker": "INPP.JO",
+    "name": "Investec PLC Pref",
+    "close": 15500,
+    "mcap": 105444904858.57602,
+    "sector": "Finance",
+    "per": 8.91626254120699,
+    "pb": 1.0759189139965195
+  },
+  {
+    "ticker": "NPH.JO",
+    "name": "Northam Platinum Holdings Limited",
+    "close": 26022,
+    "mcap": 99722553123,
+    "sector": "Non-Energy Minerals",
+    "per": 7.5236578010749735,
+    "pb": 2.4116678682374113
+  },
+  {
+    "ticker": "BVT.JO",
+    "name": "Bidvest Group Limited",
+    "close": 25716,
+    "mcap": 86814130104,
+    "sector": "Retail Trade",
+    "per": 14.229275256465588,
+    "pb": 2.1874195645269205
+  },
+  {
+    "ticker": "RNI.JO",
+    "name": "Reinet Investments S.C.A.",
+    "close": 46900,
+    "mcap": 86588604285,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0.6548843797438536
+  },
+  {
+    "ticker": "APN.JO",
+    "name": "Aspen Pharmacare Holdings Limited",
+    "close": 19347,
+    "mcap": 80263347243,
+    "sector": "Health Technology",
+    "per": 32.45923092409905,
+    "pb": 1.0630027622028153
+  },
+  {
+    "ticker": "MNP.JO",
+    "name": "Mondi plc",
+    "close": 16527,
+    "mcap": 72058765396.87299,
+    "sector": "Process Industries",
+    "per": 0,
+    "pb": 0.8589038866122142
+  },
+  {
+    "ticker": "PPH.JO",
+    "name": "Pepkor Holdings Ltd.",
+    "close": 1899,
+    "mcap": 70103441459,
+    "sector": "Retail Trade",
+    "per": 12.11947156806433,
+    "pb": 1.0424409036464022
+  },
+  {
+    "ticker": "OMU.JO",
+    "name": "Old Mutual Ltd.",
+    "close": 1586,
+    "mcap": 69696224968,
+    "sector": "Finance",
+    "per": 8.381777824754254,
+    "pb": 1.0791743839656187
+  },
+  {
+    "ticker": "N91.JO",
+    "name": "Ninety One Plc",
+    "close": 3720,
+    "mcap": 69124074409.66725,
+    "sector": "Finance",
+    "per": 10.412006608242354,
+    "pb": 2.376770967626675
+  },
+  {
+    "ticker": "SHC.JO",
+    "name": "Shaftesbury Capital PLC",
+    "close": 3516,
+    "mcap": 68950746258.22897,
+    "sector": "Finance",
+    "per": 7.936905450370036,
+    "pb": 0.7655157838658804
+  },
+  {
+    "ticker": "NY1.JO",
+    "name": "Ninety One Ltd.",
+    "close": 3396,
+    "mcap": 68751575507,
+    "sector": "Finance",
+    "per": 9.379142730888201,
+    "pb": 2.183448227973598
+  },
+  {
+    "ticker": "KIO.JO",
+    "name": "Kumba Iron Ore Limited",
+    "close": 20702,
+    "mcap": 66072625902,
+    "sector": "Non-Energy Minerals",
+    "per": 5.7158634399547195,
+    "pb": 1.2273343764074816
+  },
+  {
+    "ticker": "PHP.JO",
+    "name": "Primary Health Properties PLC",
+    "close": 2017,
+    "mcap": 59364604889.674416,
+    "sector": "Finance",
+    "per": 15.11483571314629,
+    "pb": 0.934612906612121
+  },
+  {
+    "ticker": "QLT.JO",
+    "name": "Quilter Plc",
+    "close": 4434,
+    "mcap": 58163701682.15026,
+    "sector": "Finance",
+    "per": 23.76150943636493,
+    "pb": 1.958921362084826
+  },
+  {
+    "ticker": "SNT.JO",
+    "name": "Santam Limited",
+    "close": 50160,
+    "mcap": 55406905518,
+    "sector": "Finance",
+    "per": 13.155651606033343,
+    "pb": 3.446960716604991
+  },
+  {
+    "ticker": "GRT.JO",
+    "name": "Growthpoint Properties Limited",
+    "close": 1628,
+    "mcap": 55222200807,
+    "sector": "Finance",
+    "per": 7.348891797950616,
+    "pb": 0.7849395745993939
+  },
+  {
+    "ticker": "PAN.JO",
+    "name": "Pan African Resources PLC",
+    "close": 2270,
+    "mcap": 53147441826.72987,
+    "sector": "Non-Energy Minerals",
+    "per": 7.908960199581629,
+    "pb": 2.6882268864899217
+  },
+  {
+    "ticker": "CNP.JO",
+    "name": "Canal+ SA",
+    "close": 5490,
+    "mcap": 50714327037.82647,
+    "sector": "Consumer Services",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "CLS.JO",
+    "name": "Clicks Group Limited",
+    "close": 21784,
+    "mcap": 50582351800,
+    "sector": "Retail Trade",
+    "per": 15.342897993393484,
+    "pb": 7.426313846304894
+  },
+  {
+    "ticker": "MTM.JO",
+    "name": "Momentum Group Limited",
+    "close": 3820,
+    "mcap": 47390532978,
+    "sector": "Finance",
+    "per": 7.648106993413018,
+    "pb": 1.4064542258058579
+  },
+  {
+    "ticker": "HMN.JO",
+    "name": "Hammerson plc",
+    "close": 8040,
+    "mcap": 46989516570.35957,
+    "sector": "Finance",
+    "per": 9.142339895904051,
+    "pb": 0.9302636824468967
+  },
+  {
+    "ticker": "EXX.JO",
+    "name": "Exxaro Resources Limited",
+    "close": 19728,
+    "mcap": 46320595703,
+    "sector": "Energy Minerals",
+    "per": 6.908530606527525,
+    "pb": 0.8244269067066177
+  },
+  {
+    "ticker": "VKE.JO",
+    "name": "Vukile Property Fund Limited",
+    "close": 2491,
+    "mcap": 44608083954,
+    "sector": "Finance",
+    "per": 4.721379833206975,
+    "pb": 0.9532374100719423
+  },
+  {
+    "ticker": "TBS.JO",
+    "name": "Tiger Brands Limited",
+    "close": 31520,
+    "mcap": 43700037051,
+    "sector": "Consumer Non-Durables",
+    "per": 13.6501626153573,
+    "pb": 3.9304367560678926
+  },
+  {
+    "ticker": "MRP.JO",
+    "name": "Mr Price Group Limited",
+    "close": 16335,
+    "mcap": 41594110016,
+    "sector": "Retail Trade",
+    "per": 11.589627159530313,
+    "pb": 2.9291038520181227
+  },
+  {
+    "ticker": "RDF.JO",
+    "name": "Redefine Properties Limited",
+    "close": 598,
+    "mcap": 40710180507,
+    "sector": "Finance",
+    "per": 5.796258602306872,
+    "pb": 0.7226315388789061
+  },
+  {
+    "ticker": "BOX.JO",
+    "name": "Boxer Retail Limited",
+    "close": 8780,
+    "mcap": 40091760155,
+    "sector": "Consumer Services",
+    "per": 24.772868348287343,
+    "pb": 11.58071481236736
+  },
+  {
+    "ticker": "KST.JO",
+    "name": "PSG Financial Services Limited",
+    "close": 3200,
+    "mcap": 39004575791,
+    "sector": "Finance",
+    "per": 23.586644062799436,
+    "pb": 6.904631929175738
+  },
+  {
+    "ticker": "TKG.JO",
+    "name": "Telkom SA SOC Ltd.",
+    "close": 7580,
+    "mcap": 37014641800,
+    "sector": "Communications",
+    "per": 10.18132975151108,
+    "pb": 1.0274986007448146
+  },
+  {
+    "ticker": "SRE.JO",
+    "name": "Sirius Real Estate Limited",
+    "close": 2220,
+    "mcap": 35022459950.43112,
+    "sector": "Finance",
+    "per": 10.303352452057498,
+    "pb": 0.993847006679736
+  },
+  {
+    "ticker": "PMR.JO",
+    "name": "Premier Group Limited",
+    "close": 21154,
+    "mcap": 34620170794,
+    "sector": "Distribution Services",
+    "per": 16.62148677211261,
+    "pb": 2.673370692785172
+  },
+  {
+    "ticker": "DRD.JO",
+    "name": "DRDGOLD Ltd.",
+    "close": 4120,
+    "mcap": 34087700142,
+    "sector": "Non-Energy Minerals",
+    "per": 8.42156902824905,
+    "pb": 2.8035449873704383
+  },
+  {
+    "ticker": "ADH.JO",
+    "name": "ADvTECH Limited",
+    "close": 6005,
+    "mcap": 32848483774,
+    "sector": "Commercial Services",
+    "per": 24.06620711766592,
+    "pb": 4.86352960233255
+  },
+  {
+    "ticker": "WHL.JO",
+    "name": "Woolworths Holdings Limited",
+    "close": 3612,
+    "mcap": 32059659270,
+    "sector": "Retail Trade",
+    "per": 13.889102514804275,
+    "pb": 3.0928338218332487
+  },
+  {
+    "ticker": "KRO.JO",
+    "name": "Karooooo Ltd.",
+    "close": 111000,
+    "mcap": 31871495760.28623,
+    "sector": "Technology Services",
+    "per": 32.97294690649564,
+    "pb": 11.088011987039987
+  },
+  {
+    "ticker": "FFB.JO",
+    "name": "Fortress Real Estate Investments Limited Class B",
+    "close": 2554,
+    "mcap": 30158627133,
+    "sector": "Finance",
+    "per": 6.15273428089617,
+    "pb": 0.9041540106346071
+  },
+  {
+    "ticker": "AVI.JO",
+    "name": "AVI Limited Class Y",
+    "close": 8725,
+    "mcap": 29427862079,
+    "sector": "Consumer Non-Durables",
+    "per": 11.477393809442377,
+    "pb": 4.9921613054573335
+  },
+  {
+    "ticker": "SRI.JO",
+    "name": "Supermarket Income REIT Plc",
+    "close": 1954,
+    "mcap": 28438852973.463326,
+    "sector": "Finance",
+    "per": 12.963811434395149,
+    "pb": 1.0004554299169195
+  },
+  {
+    "ticker": "ARI.JO",
+    "name": "African Rainbow Minerals Limited",
+    "close": 15101,
+    "mcap": 26603787074,
+    "sector": "Non-Energy Minerals",
+    "per": 7.326919064739476,
+    "pb": 0.5044655945177642
+  },
+  {
+    "ticker": "PIK.JO",
+    "name": "Pick N Pay Stores Limited",
+    "close": 2710,
+    "mcap": 26166152708,
+    "sector": "Retail Trade",
+    "per": 0,
+    "pb": 1.590999288453455
+  },
+  {
+    "ticker": "DTC.JO",
+    "name": "Datatec Limited",
+    "close": 7357,
+    "mcap": 25650680619,
+    "sector": "Technology Services",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "RES.JO",
+    "name": "Resilient REIT Limited",
+    "close": 7620,
+    "mcap": 24698187172,
+    "sector": "Finance",
+    "per": 5.200122837547344,
+    "pb": 0.9844346922537004
+  },
+  {
+    "ticker": "BYI.JO",
+    "name": "Bytes Technology Group Plc",
+    "close": 10616,
+    "mcap": 24478049073.98211,
+    "sector": "Technology Services",
+    "per": 22.506784260515605,
+    "pb": 15.992624351090534
+  },
+  {
+    "ticker": "HYP.JO",
+    "name": "Hyprop Investments Limited",
+    "close": 5646,
+    "mcap": 23536557749,
+    "sector": "Finance",
+    "per": 6.27528564442271,
+    "pb": 0.860397267027172
+  },
+  {
+    "ticker": "NTC.JO",
+    "name": "Netcare Limited",
+    "close": 1955,
+    "mcap": 22728963751,
+    "sector": "Health Services",
+    "per": 12.30798287584991,
+    "pb": 2.0887109181353525
+  },
+  {
+    "ticker": "NTCP.JO",
+    "name": "Netcare Ltd Cum.Non-Red.Non-Part.Non-Conv.Pref.Shs",
+    "close": 10297,
+    "mcap": 22728963751,
+    "sector": "Health Services",
+    "per": 64.8262402417527,
+    "pb": 11.001256431733875
+  },
+  {
+    "ticker": "GND.JO",
+    "name": "Grindrod Limited",
+    "close": 3120,
+    "mcap": 20817298462,
+    "sector": "Transportation",
+    "per": 17.358406587292755,
+    "pb": 2.1477574520988134
+  },
+  {
+    "ticker": "GNDP.JO",
+    "name": "Grindrod Ltd Cum.Non-Red.Non-Ptg.Non-Cnv.Pref.Shs",
+    "close": 11550,
+    "mcap": 20817298462,
+    "sector": "Transportation",
+    "per": 64.25948592411261,
+    "pb": 7.950832875558106
+  },
+  {
+    "ticker": "TGA.JO",
+    "name": "Thungela Resources Limited",
+    "close": 14657,
+    "mcap": 20726870780,
+    "sector": "Utilities",
+    "per": 0,
+    "pb": 1.0833724466980312
+  },
+  {
+    "ticker": "DCP.JO",
+    "name": "Dis-Chem Pharmacies Limited",
+    "close": 2395,
+    "mcap": 20607985995,
+    "sector": "Retail Trade",
+    "per": 22.94281061404349,
+    "pb": 3.3948036116741553
+  },
+  {
+    "ticker": "OMN.JO",
+    "name": "Omnia Holdings Limited",
+    "close": 12363,
+    "mcap": 19643605403,
+    "sector": "Process Industries",
+    "per": 12.943245704953044,
+    "pb": 1.9210097211202923
+  },
+  {
+    "ticker": "MTH.JO",
+    "name": "Motus Holdings Limited",
+    "close": 10994,
+    "mcap": 18699332616,
+    "sector": "Distribution Services",
+    "per": 6.3242789263567225,
+    "pb": 0.901627398909928
+  },
+  {
+    "ticker": "APH.JO",
+    "name": "Alphamin Resources Corp.",
+    "close": 1308,
+    "mcap": 18598402442.275494,
+    "sector": "Non-Energy Minerals",
+    "per": 3.9731432506571687,
+    "pb": 2.1657666709331176
+  },
+  {
+    "ticker": "LHC.JO",
+    "name": "Life Healthcare Group Holdings Limited",
+    "close": 1311,
+    "mcap": 18561232559,
+    "sector": "Health Services",
+    "per": 14.324737762237763,
+    "pb": 1.656357075714849
+  },
+  {
+    "ticker": "LTE.JO",
+    "name": "Lighthouse Properties Plc",
+    "close": 873,
+    "mcap": 18398905413,
+    "sector": "Finance",
+    "per": 8.64955910036659,
+    "pb": 1.0453374715765198
+  },
+  {
+    "ticker": "OPA.JO",
+    "name": "Optasia Limited",
+    "close": 1465,
+    "mcap": 17748998089,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 6.854570805610923
+  },
+  {
+    "ticker": "FTA.JO",
+    "name": "Fairvest Limited Class A",
+    "close": 1949,
+    "mcap": 17124960824.000002,
+    "sector": "Finance",
+    "per": 17.258478703621712,
+    "pb": 3.1095142520732755
+  },
+  {
+    "ticker": "FTB.JO",
+    "name": "Fairvest Limited Class B",
+    "close": 715,
+    "mcap": 17124960824.000002,
+    "sector": "Finance",
+    "per": 6.33135570707518,
+    "pb": 1.1407402207451987
+  },
+  {
+    "ticker": "TRU.JO",
+    "name": "Truworths International Limited",
+    "close": 4520,
+    "mcap": 15968249606,
+    "sector": "Retail Trade",
+    "per": 6.374187361622315,
+    "pb": 1.5885182463461445
+  },
+  {
+    "ticker": "EQU.JO",
+    "name": "Equites Property Fund Ltd ZAR",
+    "close": 1783,
+    "mcap": 15613096112,
+    "sector": "Finance",
+    "per": 7.57369807153173,
+    "pb": 1.0227822890590403
+  },
+  {
+    "ticker": "GCT.JO",
+    "name": "Greencoat Renewables Plc",
+    "close": 1480,
+    "mcap": 15421864182.611809,
+    "sector": "Miscellaneous",
+    "per": 31.66603867487896,
+    "pb": 0.8078652790760095
+  },
+  {
+    "ticker": "TFG.JO",
+    "name": "Foschini Group Limited",
+    "close": 4700,
+    "mcap": 15120058258,
+    "sector": "Retail Trade",
+    "per": 12.391247034010018,
+    "pb": 0.5899727231760115
+  },
+  {
+    "ticker": "SSU.JO",
+    "name": "Southern Sun Limited",
+    "close": 1117,
+    "mcap": 14909343105,
+    "sector": "Consumer Services",
+    "per": 11.121067303863002,
+    "pb": 1.5292822641592096
+  },
+  {
+    "ticker": "SDO.JO",
+    "name": "Stadio Holdings Pty Ltd.",
+    "close": 1682,
+    "mcap": 14326627956,
+    "sector": "Commercial Services",
+    "per": 40.805434255215914,
+    "pb": 6.829846673596673
+  },
+  {
+    "ticker": "CML.JO",
+    "name": "Coronation Fund Managers Limited",
+    "close": 3742,
+    "mcap": 14324913361,
+    "sector": "Finance",
+    "per": 8.583750057347341,
+    "pb": 5.529588915996649
+  },
+  {
+    "ticker": "MSP.JO",
+    "name": "MAS P.L.C.",
+    "close": 1905,
+    "mcap": 13622282182,
+    "sector": "Finance",
+    "per": 24.0530303030303,
+    "pb": 0.5556934660657982
+  },
+  {
+    "ticker": "JSE.JO",
+    "name": "JSE Limited",
+    "close": 15137,
+    "mcap": 12801994635,
+    "sector": "Finance",
+    "per": 10.700400107449349,
+    "pb": 2.5972287875967184
+  },
+  {
+    "ticker": "ATT.JO",
+    "name": "Attacq Limited",
+    "close": 1813,
+    "mcap": 12581878897,
+    "sector": "Finance",
+    "per": 8.987705730715843,
+    "pb": 0.9046274212380373
+  },
+  {
+    "ticker": "PPC.JO",
+    "name": "PPC Limited",
+    "close": 822,
+    "mcap": 12538212489,
+    "sector": "Non-Energy Minerals",
+    "per": 12.95100047266425,
+    "pb": 2.0015535172067858
+  },
+  {
+    "ticker": "HCI.JO",
+    "name": "Hosken Consolidated Investments Limited",
+    "close": 15184,
+    "mcap": 12195896319,
+    "sector": "Consumer Services",
+    "per": 4.742628685657172,
+    "pb": 0.4702375755809195
+  },
+  {
+    "ticker": "SPP.JO",
+    "name": "Spar Group Limited",
+    "close": 6163,
+    "mcap": 11840924309,
+    "sector": "Distribution Services",
+    "per": 279.24784775713636,
+    "pb": 2.2895434769929297
+  },
+  {
+    "ticker": "WBC.JO",
+    "name": "We Buy Cars Holdings Ltd.",
+    "close": 2665,
+    "mcap": 11170125962,
+    "sector": "Retail Trade",
+    "per": 14.676726511730365,
+    "pb": 3.1533759463085977
+  },
+  {
+    "ticker": "AEL.JO",
+    "name": "Altron Limited Class A",
+    "close": 2850,
+    "mcap": 11071603347,
+    "sector": "Technology Services",
+    "per": 13.28237871091019,
+    "pb": 2.7504156987937742
+  },
+  {
+    "ticker": "SUI.JO",
+    "name": "Sun International Limited",
+    "close": 4575,
+    "mcap": 10724514995,
+    "sector": "Consumer Services",
+    "per": 6.9464478219279995,
+    "pb": 3.6882579571646126
+  },
+  {
+    "ticker": "SAC.JO",
+    "name": "SA Corporate Real Estate Ltd.",
+    "close": 368,
+    "mcap": 10002573891,
+    "sector": "Finance",
+    "per": 12.525527569775358,
+    "pb": 0.8567005389298226
+  },
+  {
+    "ticker": "AFH.JO",
+    "name": "Alexander Forbes Group Holdings Limited",
+    "close": 828,
+    "mcap": 9879942180,
+    "sector": "Finance",
+    "per": 13.77016464327291,
+    "pb": 3.1077348066298343
+  },
+  {
+    "ticker": "AFE.JO",
+    "name": "AECI Ltd",
+    "close": 10008,
+    "mcap": 9647784146,
+    "sector": "Process Industries",
+    "per": 27.732210152959432,
+    "pb": 0.9069236936261696
+  },
+  {
+    "ticker": "BAT.JO",
+    "name": "Brait PLC",
+    "close": 168,
+    "mcap": 9215585558,
+    "sector": "Finance",
+    "per": 6.962287608785744,
+    "pb": 0.6360721033162832
+  },
+  {
+    "ticker": "WBO.JO",
+    "name": "Wilson Bayly Holmes-Ovcon Limited",
+    "close": 14595,
+    "mcap": 9043207185,
+    "sector": "Industrial Services",
+    "per": 6.338982461931359,
+    "pb": 1.2894592646610061
+  },
+  {
+    "ticker": "ITE.JO",
+    "name": "Italtile Limited",
+    "close": 745,
+    "mcap": 9003241010,
+    "sector": "Retail Trade",
+    "per": 6.6239886191873385,
+    "pb": 1.163028494978683
+  },
+  {
+    "ticker": "DIB.JO",
+    "name": "Dipula Properties Limited Class B",
+    "close": 745,
+    "mcap": 8782961545,
+    "sector": "Finance",
+    "per": 6.2005826050769866,
+    "pb": 0.9369301389674904
+  },
+  {
+    "ticker": "CCD.JO",
+    "name": "Cell C Holdings Ltd.",
+    "close": 2544,
+    "mcap": 8500000000,
+    "sector": "Miscellaneous",
+    "per": 2.079093828916076,
+    "pb": 2.5822639877707876
+  },
+  {
+    "ticker": "BLU.JO",
+    "name": "Blu Label Unlimited Group Ltd",
+    "close": 940,
+    "mcap": 8443322199,
+    "sector": "Distribution Services",
+    "per": 0,
+    "pb": 4.528069212019615
+  },
+  {
+    "ticker": "EXP.JO",
+    "name": "Exemplar REITail Ltd.",
+    "close": 2400,
+    "mcap": 8353748291,
+    "sector": "Finance",
+    "per": 5.213084842955819,
+    "pb": 1.2071766652750604
+  },
+  {
+    "ticker": "SSS.JO",
+    "name": "Stor-Age Property REIT Ltd.",
+    "close": 1620,
+    "mcap": 8265687851.999999,
+    "sector": "Finance",
+    "per": 6.407467468259305,
+    "pb": 0.8677012665224783
+  },
+  {
+    "ticker": "OCE.JO",
+    "name": "Oceana Group Limited",
+    "close": 6749,
+    "mcap": 7855227510,
+    "sector": "Consumer Non-Durables",
+    "per": 8.007926055126426,
+    "pb": 1.0019000323773
+  },
+  {
+    "ticker": "ISO.JO",
+    "name": "ASP Isotopes, Inc.",
+    "close": 5000,
+    "mcap": 7735967656.529518,
+    "sector": "Industrial Services",
+    "per": 0,
+    "pb": 1.3495427169306267
+  },
+  {
+    "ticker": "BTN.JO",
+    "name": "Burstone Group Limited",
+    "close": 939,
+    "mcap": 7542085850,
+    "sector": "Finance",
+    "per": 7.926726321121053,
+    "pb": 0.7854230829068852
+  },
+  {
+    "ticker": "ARL.JO",
+    "name": "Astral Foods Limited",
+    "close": 18900,
+    "mcap": 7312698182,
+    "sector": "Process Industries",
+    "per": 4.2229446660187016,
+    "pb": 1.148581750701121
+  },
+  {
+    "ticker": "RLO.JO",
+    "name": "Reunert Limited",
+    "close": 4685,
+    "mcap": 7306660172,
+    "sector": "Consumer Durables",
+    "per": 16.186428966279713,
+    "pb": 0.9332730673329128
+  },
+  {
+    "ticker": "RBX.JO",
+    "name": "Raubex Group Limited",
+    "close": 3795,
+    "mcap": 6937195041,
+    "sector": "Industrial Services",
+    "per": 6.160714285714286,
+    "pb": 0.9012558448044561
+  },
+  {
+    "ticker": "EMI.JO",
+    "name": "Emira Property Fund Ltd.",
+    "close": 1515,
+    "mcap": 6863638903,
+    "sector": "Finance",
+    "per": 5.90597224387962,
+    "pb": 0.6777792640704068
+  },
+  {
+    "ticker": "SEA.JO",
+    "name": "Spear REIT Ltd.",
+    "close": 1349,
+    "mcap": 6861982149,
+    "sector": "Finance",
+    "per": 5.903203220724663,
+    "pb": 1.012119170467428
+  },
+  {
+    "ticker": "KAP.JO",
+    "name": "KAP Limited",
+    "close": 258,
+    "mcap": 6570918749,
+    "sector": "Transportation",
+    "per": 0,
+    "pb": 0.5307899306269904
+  },
+  {
+    "ticker": "TSG.JO",
+    "name": "Tsogo Sun Limited",
+    "close": 680,
+    "mcap": 6432299899,
+    "sector": "Consumer Services",
+    "per": 5.359817135650666,
+    "pb": 1.138669899596107
+  },
+  {
+    "ticker": "THA.JO",
+    "name": "Tharisa Plc",
+    "close": 2140,
+    "mcap": 6396056154,
+    "sector": "Non-Energy Minerals",
+    "per": 3.1251369072827373,
+    "pb": 0.4439551256797544
+  },
+  {
+    "ticker": "SBP.JO",
+    "name": "Sabvest Capital Ltd.",
+    "close": 16950,
+    "mcap": 6347555948,
+    "sector": "Finance",
+    "per": 5.249140627419406,
+    "pb": 1.0005964617492338
+  },
+  {
+    "ticker": "CAA.JO",
+    "name": "CA Sales Holdings Limited",
+    "close": 1314,
+    "mcap": 6177669233,
+    "sector": "Distribution Services",
+    "per": 8.987688098495212,
+    "pb": 1.7198367594820072
+  },
+  {
+    "ticker": "RCL.JO",
+    "name": "RCL Foods Limited",
+    "close": 697,
+    "mcap": 6120567115,
+    "sector": "Consumer Non-Durables",
+    "per": 8.335326476919397,
+    "pb": 0.5826624077416357
+  },
+  {
+    "ticker": "LSK.JO",
+    "name": "Lesaka Technologies, Inc.",
+    "close": 7397,
+    "mcap": 5658304311.270125,
+    "sector": "Technology Services",
+    "per": 116.54127604166666,
+    "pb": 1.7608024205606003
+  },
+  {
+    "ticker": "OAO.JO",
+    "name": "Oando PLC",
+    "close": 40,
+    "mcap": 5446425999.775494,
+    "sector": "Energy Minerals",
+    "per": 1.9981435429991403,
+    "pb": 0
+  },
+  {
+    "ticker": "SPG.JO",
+    "name": "Super Group Limited",
+    "close": 1617,
+    "mcap": 5305912990,
+    "sector": "Transportation",
+    "per": 14.143269483075308,
+    "pb": 0.4247942164937323
+  },
+  {
+    "ticker": "ACS.JO",
+    "name": "Acsion Limited",
+    "close": 1307,
+    "mcap": 5148822037,
+    "sector": "Finance",
+    "per": 4.360009340494379,
+    "pb": 0.3951124558974993
+  },
+  {
+    "ticker": "AFT.JO",
+    "name": "Afrimat Limited",
+    "close": 3331,
+    "mcap": 5092546553,
+    "sector": "Non-Energy Minerals",
+    "per": 0,
+    "pb": 1.149188150838621
+  },
+  {
+    "ticker": "FBR.JO",
+    "name": "Famous Brands Limited",
+    "close": 5050,
+    "mcap": 5073241449,
+    "sector": "Consumer Services",
+    "per": 9.275074843425717,
+    "pb": 3.986066920143688
+  },
+  {
+    "ticker": "RBO.JO",
+    "name": "Rainbow Chicken Limited",
+    "close": 554,
+    "mcap": 4978972510,
+    "sector": "Process Industries",
+    "per": 3.7044466733533934,
+    "pb": 0.8828235054148634
+  },
+  {
+    "ticker": "WVR.JO",
+    "name": "Weaver Fintech Ltd.",
+    "close": 4591,
+    "mcap": 4828569313,
+    "sector": "Finance",
+    "per": 13.041131689580729,
+    "pb": 1.1787124177905213
+  },
+  {
+    "ticker": "OCT.JO",
+    "name": "Octodec Investments Limited",
+    "close": 1744,
+    "mcap": 4709034630,
+    "sector": "Finance",
+    "per": 9.464886573320308,
+    "pb": 0.6934206152676587
+  },
+  {
+    "ticker": "LEW.JO",
+    "name": "Lewis Group Limited",
+    "close": 8999,
+    "mcap": 4684615974,
+    "sector": "Retail Trade",
+    "per": 5.4609227557664655,
+    "pb": 0.8389320401654445
+  },
+  {
+    "ticker": "HDC.JO",
+    "name": "Hudaco Industries Limited",
+    "close": 17899,
+    "mcap": 4638232138,
+    "sector": "Distribution Services",
+    "per": 10.67647286891064,
+    "pb": 1.4126203290263368
+  },
+  {
+    "ticker": "SYG.JO",
+    "name": "Sygnia Ltd.",
+    "close": 2925,
+    "mcap": 4587488216,
+    "sector": "Finance",
+    "per": 10.592453103498226,
+    "pb": 4.775385459318614
+  },
+  {
+    "ticker": "SAP.JO",
+    "name": "Sappi Limited",
+    "close": 764,
+    "mcap": 4538059734,
+    "sector": "Process Industries",
+    "per": 0,
+    "pb": 0.16668350228218953
+  },
+  {
+    "ticker": "NPK.JO",
+    "name": "Nampak Limited",
+    "close": 55124,
+    "mcap": 4352783942,
+    "sector": "Process Industries",
+    "per": 5.525772369133303,
+    "pb": 1.484649469450046
+  },
+  {
+    "ticker": "KP2.JO",
+    "name": "Kore Potash PLC",
+    "close": 95,
+    "mcap": 4190653818.744186,
+    "sector": "Non-Energy Minerals",
+    "per": 0,
+    "pb": 1.4730703699302659
+  },
+  {
+    "ticker": "CAT.JO",
+    "name": "Caxton and CTP Publishers and Printers Limited",
+    "close": 1089,
+    "mcap": 3820345600,
+    "sector": "Consumer Services",
+    "per": 6.693300553165336,
+    "pb": 0.4884067311327672
+  },
+  {
+    "ticker": "PWR.JO",
+    "name": "PowerFleet, Inc.",
+    "close": 3013,
+    "mcap": 3621378228.9803224,
+    "sector": "Technology Services",
+    "per": 0,
+    "pb": 0.5132936859919297
+  },
+  {
+    "ticker": "YYLBEE.JO",
+    "name": "YeboYethu Limited",
+    "close": 6800,
+    "mcap": 3598285431,
+    "sector": "Finance",
+    "per": 2.226806824507974,
+    "pb": 0.5901064829792463
+  },
+  {
+    "ticker": "SUR.JO",
+    "name": "Spur Corporation Limited",
+    "close": 4198,
+    "mcap": 3463689222,
+    "sector": "Consumer Non-Durables",
+    "per": 20.024804426636138,
+    "pb": 4.300520098631271
+  },
+  {
+    "ticker": "CHP.JO",
+    "name": "Choppies Enterprises Limited",
+    "close": 74,
+    "mcap": 3331192872.289804,
+    "sector": "Retail Trade",
+    "per": 15.056406124093474,
+    "pb": 2.5341420315292846
+  },
+  {
+    "ticker": "CPP.JO",
+    "name": "Collins Property Group Limited",
+    "close": 1010,
+    "mcap": 3330285258,
+    "sector": "Finance",
+    "per": 3.273905996758509,
+    "pb": 0.569176019092756
+  },
+  {
+    "ticker": "MRF.JO",
+    "name": "Merafe Resources Limited",
+    "close": 134,
+    "mcap": 3298847089,
+    "sector": "Non-Energy Minerals",
+    "per": 7.943094250148193,
+    "pb": 0.6656665110133034
+  },
+  {
+    "ticker": "OEL.JO",
+    "name": "Origin Enterprises Ltd",
+    "close": 840,
+    "mcap": 3275999851,
+    "sector": "JSE",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "BEL.JO",
+    "name": "Bell Equipment Limited",
+    "close": 3488,
+    "mcap": 3208365602,
+    "sector": "Producer Manufacturing",
+    "per": 15.974353102816579,
+    "pb": 0.5875898925778535
+  },
+  {
+    "ticker": "KAL.JO",
+    "name": "KAL Group Limited",
+    "close": 4720,
+    "mcap": 3113100441,
+    "sector": "Commercial Services",
+    "per": 8.030215386709314,
+    "pb": 0.9150086819203007
+  },
+  {
+    "ticker": "SHG.JO",
+    "name": "Sea Harvest Group Ltd.",
+    "close": 894,
+    "mcap": 2988416221,
+    "sector": "Process Industries",
+    "per": 11.095941417401018,
+    "pb": 0.6980704676369378
+  },
+  {
+    "ticker": "IOC.JO",
+    "name": "iOCO Limited",
+    "close": 434,
+    "mcap": 2725827715,
+    "sector": "Technology Services",
+    "per": 7.73067331670823,
+    "pb": 2.6833023166667695
+  },
+  {
+    "ticker": "ART.JO",
+    "name": "Argent Industrial Limited",
+    "close": 4930,
+    "mcap": 2618956015,
+    "sector": "Producer Manufacturing",
+    "per": 8.26959205582394,
+    "pb": 1.2217586037950845
+  },
+  {
+    "ticker": "MPT.JO",
+    "name": "Mpact Limited",
+    "close": 1800,
+    "mcap": 2578524241,
+    "sector": "Process Industries",
+    "per": 14.679497634969827,
+    "pb": 0.4878703240678628
+  },
+  {
+    "ticker": "ZZD.JO",
+    "name": "Zeda Limited",
+    "close": 1400,
+    "mcap": 2571502111,
+    "sector": "Finance",
+    "per": 4.765470760432977,
+    "pb": 0.7598949173885667
+  },
+  {
+    "ticker": "CMH.JO",
+    "name": "Combined Motor Holdings Limited",
+    "close": 3440,
+    "mcap": 2388213387,
+    "sector": "Retail Trade",
+    "per": 6.048989783537604,
+    "pb": 1.5974670859089006
+  },
+  {
+    "ticker": "IVT.JO",
+    "name": "Invicta Holdings Limited",
+    "close": 2882,
+    "mcap": 2379861082,
+    "sector": "Distribution Services",
+    "per": 5.6738984919478685,
+    "pb": 0.46752448704111993
+  },
+  {
+    "ticker": "MCZ.JO",
+    "name": "MC Mining Ltd",
+    "close": 270,
+    "mcap": 2312494684.618068,
+    "sector": "Energy Minerals",
+    "per": 0,
+    "pb": 1.146859632708691
+  },
+  {
+    "ticker": "SDL.JO",
+    "name": "Southern Palladium Ltd.",
+    "close": 1790,
+    "mcap": 2309802191.3050094,
+    "sector": "Non-Energy Minerals",
+    "per": 0,
+    "pb": 4.751429340253313
+  },
+  {
+    "ticker": "CLH.JO",
+    "name": "City Lodge Hotels Limited",
+    "close": 436,
+    "mcap": 2220463258,
+    "sector": "Consumer Services",
+    "per": 11.277806518365237,
+    "pb": 1.8207633842812996
+  },
+  {
+    "ticker": "PPE.JO",
+    "name": "Purple Group Limited",
+    "close": 154,
+    "mcap": 2207207953,
+    "sector": "Finance",
+    "per": 27.69784172661871,
+    "pb": 2.831090521361865
+  },
+  {
+    "ticker": "LBR.JO",
+    "name": "Libstar Holdings Ltd.",
+    "close": 360,
+    "mcap": 2144924063.9999998,
+    "sector": "Consumer Non-Durables",
+    "per": 93.75,
+    "pb": 0.47422457695215864
+  },
+  {
+    "ticker": "CSB.JO",
+    "name": "Cashbuild Limited",
+    "close": 10749,
+    "mcap": 2107354670.0000002,
+    "sector": "Retail Trade",
+    "per": 13.877914633201643,
+    "pb": 1.2142589174151432
+  },
+  {
+    "ticker": "OAS.JO",
+    "name": "Oasis Crescent Property Fund",
+    "close": 2940,
+    "mcap": 1987171662,
+    "sector": "Miscellaneous",
+    "per": 16.265560165975103,
+    "pb": 1.0195641883280708
+  },
+  {
+    "ticker": "MKR.JO",
+    "name": "Montauk Renewables, Inc.",
+    "close": 1500,
+    "mcap": 1960691878.3542042,
+    "sector": "Process Industries",
+    "per": 26.769911504424776,
+    "pb": 0.4864908330652942
+  },
+  {
+    "ticker": "NVS.JO",
+    "name": "Novus Holdings Ltd.",
+    "close": 602,
+    "mcap": 1898686462,
+    "sector": "Commercial Services",
+    "per": 2.3284598127949256,
+    "pb": 0.6392863779966549
+  },
+  {
+    "ticker": "FTH.JO",
+    "name": "Frontier Transport Holdings Limited",
+    "close": 625,
+    "mcap": 1863116837,
+    "sector": "Transportation",
+    "per": 5.123790785374651,
+    "pb": 1.0083491308030494
+  },
+  {
+    "ticker": "MDI.JO",
+    "name": "Master Drilling Group Ltd.",
+    "close": 1349,
+    "mcap": 1857852042,
+    "sector": "Non-Energy Minerals",
+    "per": 4.088622173728557,
+    "pb": 0.5466436122728583
+  },
+  {
+    "ticker": "QFH.JO",
+    "name": "Quantum Foods Holdings Ltd",
+    "close": 880,
+    "mcap": 1774259890,
+    "sector": "Process Industries",
+    "per": 5.227205227205228,
+    "pb": 0.6835487677091563
+  },
+  {
+    "ticker": "ACL.JO",
+    "name": "ArcelorMittal South Africa Limited",
+    "close": 158,
+    "mcap": 1727649965,
+    "sector": "Non-Energy Minerals",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "CPR.JO",
+    "name": "Copper 360 Limited",
+    "close": 56,
+    "mcap": 1662229988,
+    "sector": "Non-Energy Minerals",
+    "per": 0,
+    "pb": 1.3545219263236823
+  },
+  {
+    "ticker": "SCD.JO",
+    "name": "Schroder European Real Estate Investment Trust Plc",
+    "close": 1240,
+    "mcap": 1660335545.1180677,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0.6234780304559393
+  },
+  {
+    "ticker": "ORN.JO",
+    "name": "Orion Minerals Limited",
+    "close": 470,
+    "mcap": 1641491569.743113,
+    "sector": "Non-Energy Minerals",
+    "per": 0,
+    "pb": 1.3744434573483844
+  },
+  {
+    "ticker": "ZED.JO",
+    "name": "Zeder Investments Limited",
+    "close": 105,
+    "mcap": 1611918347,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0.7465392573000874
+  },
+  {
+    "ticker": "BRN.JO",
+    "name": "Brimstone Investment Corporation Limited Class N",
+    "close": 600,
+    "mcap": 1468300367,
+    "sector": "Process Industries",
+    "per": 51.63511187607573,
+    "pb": 0.4542158039846838
+  },
+  {
+    "ticker": "BRT.JO",
+    "name": "Brimstone Investment Corporation Limited",
+    "close": 550,
+    "mcap": 1468300367,
+    "sector": "Process Industries",
+    "per": 47.332185886402755,
+    "pb": 0.4163644869859602
+  },
+  {
+    "ticker": "TPC.JO",
+    "name": "Transpaco Limited",
+    "close": 4874,
+    "mcap": 1356891813,
+    "sector": "Process Industries",
+    "per": 8.999095289968796,
+    "pb": 1.2775891363507923
+  },
+  {
+    "ticker": "MMP.JO",
+    "name": "Marshall Monteagle PLC",
+    "close": 2856,
+    "mcap": 1342823034,
+    "sector": "Distribution Services",
+    "per": 6.589755422242733,
+    "pb": 0.6998708326625013
+  },
+  {
+    "ticker": "DNB.JO",
+    "name": "Deneb Investments Limited",
+    "close": 299,
+    "mcap": 1326567322,
+    "sector": "Distribution Services",
+    "per": 6.790824437883261,
+    "pb": 0.6351850002867891
+  },
+  {
+    "ticker": "GML.JO",
+    "name": "Gemfields Group Limited",
+    "close": 71,
+    "mcap": 1224203596,
+    "sector": "Non-Energy Minerals",
+    "per": 0,
+    "pb": 0.30085893106093026
+  },
+  {
+    "ticker": "AXX.JO",
+    "name": "Araxi Limited",
+    "close": 96,
+    "mcap": 1078732369,
+    "sector": "Finance",
+    "per": 10.180275715800637,
+    "pb": 0.7413871662792404
+  },
+  {
+    "ticker": "EMH.JO",
+    "name": "eMedia Holdings Limited",
+    "close": 180,
+    "mcap": 1040288166.9999999,
+    "sector": "Commercial Services",
+    "per": 3.8668098818474754,
+    "pb": 0.26305713308644935
+  },
+  {
+    "ticker": "EMN.JO",
+    "name": "eMedia Holdings Limited Class N",
+    "close": 159,
+    "mcap": 1040288166.9999999,
+    "sector": "Commercial Services",
+    "per": 3.4156820622986035,
+    "pb": 0.23236713422636357
+  },
+  {
+    "ticker": "SNV.JO",
+    "name": "Santova Limited",
+    "close": 805,
+    "mcap": 992195750,
+    "sector": "Transportation",
+    "per": 6.5118912797282,
+    "pb": 0.7463592964381509
+  },
+  {
+    "ticker": "SSK.JO",
+    "name": "Stefanutti Stocks Holdings Limited",
+    "close": 580,
+    "mcap": 970013392,
+    "sector": "Industrial Services",
+    "per": 1.3652841203333177,
+    "pb": 1.3478968161747618
+  },
+  {
+    "ticker": "JBL.JO",
+    "name": "Jubilee Metals Group PLC",
+    "close": 30,
+    "mcap": 906128446.9946332,
+    "sector": "Non-Energy Minerals",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "BCF.JO",
+    "name": "Bowler Metcalf Limited",
+    "close": 1330,
+    "mcap": 905110715,
+    "sector": "Producer Manufacturing",
+    "per": 6.642361284522799,
+    "pb": 0.9446707076791075
+  },
+  {
+    "ticker": "SZK.JO",
+    "name": "SAB Zenzele Kabili Holdings (RF) Limited",
+    "close": 3400,
+    "mcap": 902136508,
+    "sector": "Commercial Services",
+    "per": 2.296428378451397,
+    "pb": 0.29680527531220857
+  },
+  {
+    "ticker": "YRK.JO",
+    "name": "York Timber Holdings Limited",
+    "close": 195,
+    "mcap": 897735557,
+    "sector": "Industrial Services",
+    "per": 9.878419452887538,
+    "pb": 0.2871861938550991
+  },
+  {
+    "ticker": "RMH.JO",
+    "name": "RMB Holdings Limited",
+    "close": 63,
+    "mcap": 841862904,
+    "sector": "Finance",
+    "per": 7.118644067796611,
+    "pb": 1.0891739566405034
+  },
+  {
+    "ticker": "MST.JO",
+    "name": "Mustek Limited",
+    "close": 1570,
+    "mcap": 839508622,
+    "sector": "Electronic Technology",
+    "per": 7.897781578550229,
+    "pb": 0.5049796785884757
+  },
+  {
+    "ticker": "APF.JO",
+    "name": "Accelerate Property Fund Ltd.",
+    "close": 41,
+    "mcap": 838652891,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0.23166721287391656
+  },
+  {
+    "ticker": "GPL.JO",
+    "name": "Grand Parade Investments Limited",
+    "close": 196,
+    "mcap": 834177942,
+    "sector": "Consumer Services",
+    "per": 25,
+    "pb": 0.7302723990566072
+  },
+  {
+    "ticker": "TEX.JO",
+    "name": "Texton Property Fund Limited",
+    "close": 256,
+    "mcap": 763132170,
+    "sector": "Finance",
+    "per": 23.209428830462375,
+    "pb": 0.5081068850467716
+  },
+  {
+    "ticker": "EPE.JO",
+    "name": "EPE Capital Partners Ltd. Class A",
+    "close": 500,
+    "mcap": 737664349,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0.8901548869503293
+  },
+  {
+    "ticker": "NTU.JO",
+    "name": "Nutun Limited",
+    "close": 94,
+    "mcap": 737263846,
+    "sector": "Commercial Services",
+    "per": 0,
+    "pb": 0.5559169672955231
+  },
+  {
+    "ticker": "ADR.JO",
+    "name": "Adcorp Holdings Limited",
+    "close": 667,
+    "mcap": 715933459,
+    "sector": "Commercial Services",
+    "per": 4.634519177320733,
+    "pb": 0.4398845352557233
+  },
+  {
+    "ticker": "HLM.JO",
+    "name": "Hulamin Limited",
+    "close": 207,
+    "mcap": 681112859,
+    "sector": "Non-Energy Minerals",
+    "per": 6.534090909090908,
+    "pb": 0.17311658356513115
+  },
+  {
+    "ticker": "PBT.JO",
+    "name": "PBT Holdings Limited",
+    "close": 815,
+    "mcap": 669360192,
+    "sector": "Technology Services",
+    "per": 10.25544230527243,
+    "pb": 3.232113326221362
+  },
+  {
+    "ticker": "SEB.JO",
+    "name": "Sebata Holdings Limited",
+    "close": 550,
+    "mcap": 632032967,
+    "sector": "Technology Services",
+    "per": 948.2758620689656,
+    "pb": 1.389057259465794
+  },
+  {
+    "ticker": "WEZ.JO",
+    "name": "Wesizwe Platinum Limited",
+    "close": 31,
+    "mcap": 553461236,
+    "sector": "Non-Energy Minerals",
+    "per": 0,
+    "pb": 0.08377246318065126
+  },
+  {
+    "ticker": "NWL.JO",
+    "name": "Nu-World Holdings Limited",
+    "close": 2649,
+    "mcap": 547301732,
+    "sector": "Distribution Services",
+    "per": 6.765765075473144,
+    "pb": 0.34330610125832245
+  },
+  {
+    "ticker": "MHB.JO",
+    "name": "Mahube Infrastructure Ltd.",
+    "close": 930,
+    "mcap": 512904320,
+    "sector": "Finance",
+    "per": 27.312775330396473,
+    "pb": 0.8777468521449585
+  },
+  {
+    "ticker": "AEG.JO",
+    "name": "Aveng Limited",
+    "close": 390,
+    "mcap": 462310572,
+    "sector": "Industrial Services",
+    "per": 0,
+    "pb": 0.2544826465673227
+  },
+  {
+    "ticker": "ACT.JO",
+    "name": "AfroCentric Investment Corporation Limited",
+    "close": 54,
+    "mcap": 453468841,
+    "sector": "Retail Trade",
+    "per": 0,
+    "pb": 0.22375443365266684
+  },
+  {
+    "ticker": "SEP.JO",
+    "name": "Sephaku Holdings Limited",
+    "close": 208,
+    "mcap": 445351261,
+    "sector": "Non-Energy Minerals",
+    "per": 5.104294478527607,
+    "pb": 0.338576935097406
+  },
+  {
+    "ticker": "ISA.JO",
+    "name": "ISA Holdings Limited",
+    "close": 275,
+    "mcap": 428990643,
+    "sector": "Technology Services",
+    "per": 7.947976878612718,
+    "pb": 4.824646046421867
+  },
+  {
+    "ticker": "MTA.JO",
+    "name": "Metair Investments Limited",
+    "close": 249,
+    "mcap": 423977164,
+    "sector": "Producer Manufacturing",
+    "per": 0,
+    "pb": 0.20717887274724178
+  },
+  {
+    "ticker": "HUG.JO",
+    "name": "Huge Group Limited",
+    "close": 255,
+    "mcap": 415432719,
+    "sector": "Communications",
+    "per": 19.968676585747843,
+    "pb": 0.2647983327050863
+  },
+  {
+    "ticker": "AME.JO",
+    "name": "African Media Entertainment Limited",
+    "close": 6001,
+    "mcap": 413086681,
+    "sector": "Consumer Services",
+    "per": 8.295663473368446,
+    "pb": 1.1562814251414235
+  },
+  {
+    "ticker": "ENX.JO",
+    "name": "enX Group Limited",
+    "close": 220,
+    "mcap": 396925918,
+    "sector": "Distribution Services",
+    "per": 0,
+    "pb": 0.7660647255050803
+  },
+  {
+    "ticker": "PPR.JO",
+    "name": "Putprop Limited",
+    "close": 886,
+    "mcap": 375709458,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0.5907891569518746
+  },
+  {
+    "ticker": "4SI.JO",
+    "name": "4Sight Holdings Limited",
+    "close": 65,
+    "mcap": 357197878,
+    "sector": "Commercial Services",
+    "per": 6.25,
+    "pb": 0.84364089451893
+  },
+  {
+    "ticker": "VUN.JO",
+    "name": "Vunani Limited",
+    "close": 220,
+    "mcap": 353936455,
+    "sector": "Finance",
+    "per": 14.976174268209666,
+    "pb": 1.196647212083961
+  },
+  {
+    "ticker": "CKS.JO",
+    "name": "Crookes Brothers Limited",
+    "close": 2200,
+    "mcap": 335814985,
+    "sector": "Process Industries",
+    "per": 0,
+    "pb": 0.43524959882846637
+  },
+  {
+    "ticker": "FGL.JO",
+    "name": "Finbond Group Limited",
+    "close": 64,
+    "mcap": 330060852,
+    "sector": "Finance",
+    "per": 12.307692307692307,
+    "pb": 0.6076257025672186
+  },
+  {
+    "ticker": "GRSP.JO",
+    "name": "Goldrush Holdings Limited Non-Cum Pref Registered Shs",
+    "close": 600,
+    "mcap": 295220741,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0.683763021412039
+  },
+  {
+    "ticker": "EPS.JO",
+    "name": "Eastern Platinum Limited",
+    "close": 225,
+    "mcap": 294777784.22898036,
+    "sector": "Non-Energy Minerals",
+    "per": 0,
+    "pb": 0.5357160503515707
+  },
+  {
+    "ticker": "CGR.JO",
+    "name": "Calgro M3 Holdings Limited",
+    "close": 291,
+    "mcap": 275668958,
+    "sector": "Finance",
+    "per": 1.8048750232586985,
+    "pb": 0.169342688498489
+  },
+  {
+    "ticker": "ISB.JO",
+    "name": "Insimbi Industrial Holdings Limited",
+    "close": 80,
+    "mcap": 266735342,
+    "sector": "Non-Energy Minerals",
+    "per": 135.59322033898306,
+    "pb": 0.4485863921317947
+  },
+  {
+    "ticker": "CCC.JO",
+    "name": "Cilo Cybin Holdings Limited",
+    "close": 90,
+    "mcap": 259279898.39999998,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 2.8012948207171315
+  },
+  {
+    "ticker": "TMT.JO",
+    "name": "Trematon Capital Investments Limited",
+    "close": 114,
+    "mcap": 249647907,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 1.028324012267725
+  },
+  {
+    "ticker": "DLT.JO",
+    "name": "Delta Property Fund Limited",
+    "close": 33,
+    "mcap": 235698360,
+    "sector": "Finance",
+    "per": 1.6524787180771157,
+    "pb": 0.09030407846056175
+  },
+  {
+    "ticker": "RNG.JO",
+    "name": "Randgold & Exploration Company Ltd",
+    "close": 286,
+    "mcap": 204733609,
+    "sector": "Non-Energy Minerals",
+    "per": 0,
+    "pb": 6.294014084507042
+  },
+  {
+    "ticker": "SLG.JO",
+    "name": "Salungano Group Limited",
+    "close": 40,
+    "mcap": 192727653,
+    "sector": "Energy Minerals",
+    "per": 0,
+    "pb": 2.2437875133224883
+  },
+  {
+    "ticker": "PMV.JO",
+    "name": "Primeserv Group Limited",
+    "close": 300,
+    "mcap": 188067780,
+    "sector": "Commercial Services",
+    "per": 6.37213254035684,
+    "pb": 0.9213051823416507
+  },
+  {
+    "ticker": "BAC.JO",
+    "name": "Africa Bitcoin Corporation Limited",
+    "close": 399,
+    "mcap": 136082114.07,
+    "sector": "Technology Services",
+    "per": 0,
+    "pb": 1.00636100868144
+  },
+  {
+    "ticker": "RHB.JO",
+    "name": "RH Bophelo Ltd.",
+    "close": 190,
+    "mcap": 125501125,
+    "sector": "Finance",
+    "per": 2.030565352142781,
+    "pb": 0.1061575870268724
+  },
+  {
+    "ticker": "C4A.JO",
+    "name": "Cables 4 Africa Holdings Limited",
+    "close": 56,
+    "mcap": 124721178,
+    "sector": "Producer Manufacturing",
+    "per": 4.381846635367762,
+    "pb": 0.15624912807406208
+  },
+  {
+    "ticker": "TRL.JO",
+    "name": "Trellidor Holdings Ltd.",
+    "close": 126,
+    "mcap": 119964377,
+    "sector": "Producer Manufacturing",
+    "per": 0,
+    "pb": 0.7704160246533128
+  },
+  {
+    "ticker": "NCS.JO",
+    "name": "Nictus Ltd.",
+    "close": 211,
+    "mcap": 112765780,
+    "sector": "Distribution Services",
+    "per": 3.04253785147801,
+    "pb": 0.682002566398283
+  },
+  {
+    "ticker": "EUZ.JO",
+    "name": "Europa Metals Limited",
+    "close": 275,
+    "mcap": 92173959,
+    "sector": "Non-Energy Minerals",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "TLM.JO",
+    "name": "TeleMasters Holdings Ltd.",
+    "close": 119,
+    "mcap": 67714174,
+    "sector": "Communications",
+    "per": 25.42735042735043,
+    "pb": 1.8858954041204437
+  },
+  {
+    "ticker": "MTU.JO",
+    "name": "Mantengu Limited",
+    "close": 17,
+    "mcap": 50245119,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 4.926108374384237
+  },
+  {
+    "ticker": "XII.JO",
+    "name": "Numeral Limited",
+    "close": 13,
+    "mcap": 16152498.999999998,
+    "sector": "Health Technology",
+    "per": 0,
+    "pb": 1.3297872340425532
+  }
+]

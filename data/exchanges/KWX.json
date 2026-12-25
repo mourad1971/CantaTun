@@ -1,0 +1,1235 @@
+[
+  {
+    "ticker": "KFH.KW",
+    "name": "Kuwait Finance House K.S.C.",
+    "close": 772,
+    "mcap": 15281472904,
+    "sector": "Finance",
+    "per": 22.639296187683282,
+    "pb": 2.4883158742949236
+  },
+  {
+    "ticker": "NBK.KW",
+    "name": "National Bank of Kuwait K.S.C.",
+    "close": 875,
+    "mcap": 8124214351,
+    "sector": "Finance",
+    "per": 14.274061990212072,
+    "pb": 1.728190239181529
+  },
+  {
+    "ticker": "BOUBYAN.KW",
+    "name": "Boubyan Bank K.S.C.",
+    "close": 649,
+    "mcap": 3076892469,
+    "sector": "Finance",
+    "per": 31.970443349753698,
+    "pb": 3.0794780545670224
+  },
+  {
+    "ticker": "ZAIN.KW",
+    "name": "Mobile Telecommunications Company K.S.C.P",
+    "close": 569,
+    "mcap": 2462096642,
+    "sector": "Communications",
+    "per": 6.75771971496437,
+    "pb": 1.7531967339393004
+  },
+  {
+    "ticker": "MABANEE.KW",
+    "name": "Mabanee Company (SAKC)",
+    "close": 969,
+    "mcap": 1505867566,
+    "sector": "Finance",
+    "per": 23.925925925925927,
+    "pb": 2.01803527917196
+  },
+  {
+    "ticker": "GBK.KW",
+    "name": "Gulf Bank K.S.C.",
+    "close": 324,
+    "mcap": 1350458898,
+    "sector": "Finance",
+    "per": 24.3609022556391,
+    "pb": 1.5756455770072462
+  },
+  {
+    "ticker": "WARBABANK.KW",
+    "name": "Warba Bank KSC",
+    "close": 247,
+    "mcap": 1166612329,
+    "sector": "Finance",
+    "per": 29.058823529411764,
+    "pb": 1.4127202013269275
+  },
+  {
+    "ticker": "CBK.KW",
+    "name": "Commercial Bank of Kuwait K.S.C.",
+    "close": 506,
+    "mcap": 1073948273,
+    "sector": "Finance",
+    "per": 8.590831918505943,
+    "pb": 1.246029205348568
+  },
+  {
+    "ticker": "OOREDOO.KW",
+    "name": "National Mobile Telecommunications Company K.S.C.",
+    "close": 1950,
+    "mcap": 978768978,
+    "sector": "Communications",
+    "per": 16.971279373368144,
+    "pb": 1.670435855263158
+  },
+  {
+    "ticker": "ABK.KW",
+    "name": "Al Ahli Bank Of Kuwait",
+    "close": 258,
+    "mcap": 903767901,
+    "sector": "Finance",
+    "per": 11.727272727272727,
+    "pb": 1.0760760760760761
+  },
+  {
+    "ticker": "BURG.KW",
+    "name": "Burgan Bank",
+    "close": 180,
+    "mcap": 772628878,
+    "sector": "Finance",
+    "per": 27.692307692307693,
+    "pb": 0.737221494102228
+  },
+  {
+    "ticker": "BOURSA.KW",
+    "name": "Boursa Kuwait Securities Company (K.P.S.C)",
+    "close": 3050,
+    "mcap": 614373804,
+    "sector": "Finance",
+    "per": 23.588553750966742,
+    "pb": 8.208192044781741
+  },
+  {
+    "ticker": "GFH.KW",
+    "name": "GFH Bank B.S.C.",
+    "close": 162,
+    "mcap": 606974986,
+    "sector": "Finance",
+    "per": 11.824817518248175,
+    "pb": 1.7583848909150113
+  },
+  {
+    "ticker": "STC.KW",
+    "name": "Kuwait Telecommunications Co.",
+    "close": 572,
+    "mcap": 571275705,
+    "sector": "Communications",
+    "per": 16.53179190751445,
+    "pb": 2.5056947608200457
+  },
+  {
+    "ticker": "NIND.KW",
+    "name": "National Industries Group (Holding) SAK",
+    "close": 202,
+    "mcap": 502676624,
+    "sector": "Finance",
+    "per": 12.86624203821656,
+    "pb": 0.883600892349416
+  },
+  {
+    "ticker": "KRE.KW",
+    "name": "Kuwait Real Estate Company",
+    "close": 346,
+    "mcap": 436930033,
+    "sector": "Finance",
+    "per": 29.57264957264957,
+    "pb": 1.9074921439991182
+  },
+  {
+    "ticker": "KIB.KW",
+    "name": "Kuwait International Bank KSC",
+    "close": 244,
+    "mcap": 422621110,
+    "sector": "Finance",
+    "per": 14.104046242774565,
+    "pb": 1.1357289145410538
+  },
+  {
+    "ticker": "BPCC.KW",
+    "name": "Boubyan Petrochemical Co. (K.S.C.)",
+    "close": 700,
+    "mcap": 383731713,
+    "sector": "Process Industries",
+    "per": 13.671875,
+    "pb": 1.679623764276802
+  },
+  {
+    "ticker": "GINS.KW",
+    "name": "Gulf Insurance Group K.S.C.",
+    "close": 1300,
+    "mcap": 381645195,
+    "sector": "Finance",
+    "per": 7.549361207897793,
+    "pb": 1.272165029161937
+  },
+  {
+    "ticker": "KPROJ.KW",
+    "name": "Kuwait Projects Company Holding (K.S.C.P.)",
+    "close": 73.7,
+    "mcap": 361539837,
+    "sector": "Finance",
+    "per": 105.28571428571429,
+    "pb": 0.5294159902305868
+  },
+  {
+    "ticker": "MKHZN.KW",
+    "name": "Agility Public Warehousing Co. K.S.C.",
+    "close": 146,
+    "mcap": 359678993,
+    "sector": "Transportation",
+    "per": 0,
+    "pb": 1.3657623947614594
+  },
+  {
+    "ticker": "ALG.KW",
+    "name": "Ali Alghanim Sons Automotive Company",
+    "close": 910,
+    "mcap": 359100187,
+    "sector": "Distribution Services",
+    "per": 13.663663663663662,
+    "pb": 3.5508038083346336
+  },
+  {
+    "ticker": "NRE.KW",
+    "name": "National Real Estate Co. S.A.K.",
+    "close": 174,
+    "mcap": 349575697,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 1.886178861788618
+  },
+  {
+    "ticker": "MEZZAN.KW",
+    "name": "Mezzan Holding Company KSCC",
+    "close": 1017,
+    "mcap": 323734309,
+    "sector": "Consumer Non-Durables",
+    "per": 16.754530477759474,
+    "pb": 2.457352727975644
+  },
+  {
+    "ticker": "CABLE.KW",
+    "name": "Gulf Cables and Electrical Industries Group Co.(K.S.C.P)",
+    "close": 1590,
+    "mcap": 322172084,
+    "sector": "Producer Manufacturing",
+    "per": 20.463320463320464,
+    "pb": 1.0392292709708626
+  },
+  {
+    "ticker": "JAZEERA.KW",
+    "name": "Jazeera Airways Co. (KSC)",
+    "close": 1312,
+    "mcap": 287980003,
+    "sector": "Transportation",
+    "per": 19.999999999999996,
+    "pb": 6.390959130985435
+  },
+  {
+    "ticker": "ALTIJARIA.KW",
+    "name": "Commercial Real Estate Co.",
+    "close": 156,
+    "mcap": 287086018,
+    "sector": "Miscellaneous",
+    "per": 18.352941176470587,
+    "pb": 0.9479248951813818
+  },
+  {
+    "ticker": "HUMANSOFT.KW",
+    "name": "Human Soft Holding Co. KSCC",
+    "close": 2111,
+    "mcap": 283261639,
+    "sector": "Commercial Services",
+    "per": 8.363708399366086,
+    "pb": 2.8990482991609103
+  },
+  {
+    "ticker": "ARZAN.KW",
+    "name": "Arzan Financial Group for Financing and Investment (KPSC)",
+    "close": 299,
+    "mcap": 281285724,
+    "sector": "Finance",
+    "per": 21.666666666666668,
+    "pb": 1.2722862856899706
+  },
+  {
+    "ticker": "URC.KW",
+    "name": "United Real Estate Company",
+    "close": 218,
+    "mcap": 278728556,
+    "sector": "Finance",
+    "per": 57.36842105263158,
+    "pb": 1.4761646803900323
+  },
+  {
+    "ticker": "KCEM.KW",
+    "name": "Kuwait Cement Company K.P.S.C.",
+    "close": 377,
+    "mcap": 258096469,
+    "sector": "Non-Energy Minerals",
+    "per": 30.403225806451612,
+    "pb": 1.1814478219993731
+  },
+  {
+    "ticker": "NOOR.KW",
+    "name": "Noor Financial Investment Co. KSC",
+    "close": 469,
+    "mcap": 237973046,
+    "sector": "Finance",
+    "per": 6.48686030428769,
+    "pb": 1.2620758321896612
+  },
+  {
+    "ticker": "IFA.KW",
+    "name": "International Financial Advisors Holding K.P.S.C.",
+    "close": 408,
+    "mcap": 235481887,
+    "sector": "Finance",
+    "per": 41.21212121212121,
+    "pb": 1.5587988079773825
+  },
+  {
+    "ticker": "TROLLEY.KW",
+    "name": "Trolley General Trading Company K.S.C.C.",
+    "close": 845,
+    "mcap": 233750000,
+    "sector": "Retail Trade",
+    "per": 0,
+    "pb": 6.121414082874529
+  },
+  {
+    "ticker": "AINS.KW",
+    "name": "Al Ahleia Insurance and Reinsurance Company",
+    "close": 840,
+    "mcap": 208774748,
+    "sector": "Finance",
+    "per": 7.394366197183098,
+    "pb": 1.0726051536123808
+  },
+  {
+    "ticker": "TAMINV.KW",
+    "name": "Tamdeen Investment Co., (K.S.C)",
+    "close": 872,
+    "mcap": 199658950,
+    "sector": "Finance",
+    "per": 9.920364050056882,
+    "pb": 0.45729868631512705
+  },
+  {
+    "ticker": "AAYAN.KW",
+    "name": "A'ayan Leasing & Investment Co.",
+    "close": 305,
+    "mcap": 198570441,
+    "sector": "Finance",
+    "per": 22.761194029850746,
+    "pb": 1.6809964726631395
+  },
+  {
+    "ticker": "SRE.KW",
+    "name": "Salhia Real Estate Co. K.S.C.",
+    "close": 328,
+    "mcap": 195062622,
+    "sector": "Finance",
+    "per": 17.17277486910995,
+    "pb": 1.0869205023693542
+  },
+  {
+    "ticker": "IFAHR.KW",
+    "name": "IFA Hotels & Resorts Co. (K.P.S.C)",
+    "close": 519,
+    "mcap": 185455953,
+    "sector": "Consumer Services",
+    "per": 41.52,
+    "pb": 3.4606921384276856
+  },
+  {
+    "ticker": "MIDAN.KW",
+    "name": "Al-Maidan Clinic for Oral Health Services Co. (K.S.C.C)",
+    "close": 900,
+    "mcap": 182236194,
+    "sector": "Health Services",
+    "per": 15.41095890410959,
+    "pb": 1.8062858748444588
+  },
+  {
+    "ticker": "NINV.KW",
+    "name": "National Investments Co. KSC Closed",
+    "close": 227,
+    "mcap": 176190128,
+    "sector": "Finance",
+    "per": 12.971428571428572,
+    "pb": 0.8496462926226747
+  },
+  {
+    "ticker": "ACICO.KW",
+    "name": "ACICO Industries Co. (K.S.C)",
+    "close": 497,
+    "mcap": 164104313,
+    "sector": "Non-Energy Minerals",
+    "per": 20.36885245901639,
+    "pb": 4.313487241798299
+  },
+  {
+    "ticker": "DIGITUS.KW",
+    "name": "Digitus Group for Digital Infrastructure Data Centers & Communications KSCP",
+    "close": 1600,
+    "mcap": 163236477,
+    "sector": "Industrial Services",
+    "per": 0,
+    "pb": 20.449897750511244
+  },
+  {
+    "ticker": "VALMORE.KW",
+    "name": "Valmore Holding",
+    "close": 194,
+    "mcap": 161180029.89350444,
+    "sector": "Finance",
+    "per": 6.696738758029978,
+    "pb": 1.4234559107098297
+  },
+  {
+    "ticker": "TAM.KW",
+    "name": "Tamdeen Real Estate Co. K.S.C.C.",
+    "close": 393,
+    "mcap": 159863779,
+    "sector": "Finance",
+    "per": 7.4573055028463004,
+    "pb": 0.5251342900665438
+  },
+  {
+    "ticker": "IPG.KW",
+    "name": "Independent Petroleum Group SAK",
+    "close": 803,
+    "mcap": 144991577,
+    "sector": "Distribution Services",
+    "per": 11.45506419400856,
+    "pb": 1.2303119445976587
+  },
+  {
+    "ticker": "AZNOULA.KW",
+    "name": "Shamal Az-Zour Al-Oula Power and Water Company",
+    "close": 128,
+    "mcap": 141899993,
+    "sector": "Utilities",
+    "per": 9.696969696969697,
+    "pb": 0.8963585434173669
+  },
+  {
+    "ticker": "ALFTAQA.KW",
+    "name": "Action Energy Company K.S.C.C.",
+    "close": 248,
+    "mcap": 139359004,
+    "sector": "Industrial Services",
+    "per": 17.84172661870504,
+    "pb": 1.6250573356922877
+  },
+  {
+    "ticker": "OULAFUEL.KW",
+    "name": "Oula Fuel Marketing Company K.S.C.",
+    "close": 293,
+    "mcap": 132172401.00000001,
+    "sector": "Energy Minerals",
+    "per": 17.757575757575758,
+    "pb": 1.4455572549213085
+  },
+  {
+    "ticker": "CGC.KW",
+    "name": "Combined Group Contracting Co. SAKC",
+    "close": 767,
+    "mcap": 129508236.00000001,
+    "sector": "Industrial Services",
+    "per": 11.312684365781712,
+    "pb": 1.7340779091587348
+  },
+  {
+    "ticker": "GIH.KW",
+    "name": "Gulf Investment House KSCC",
+    "close": 313,
+    "mcap": 126013658,
+    "sector": "Finance",
+    "per": 782.5,
+    "pb": 2.520940721649484
+  },
+  {
+    "ticker": "FACIL.KW",
+    "name": "Commercial Facilities Co. SAK",
+    "close": 242,
+    "mcap": 122892855,
+    "sector": "Finance",
+    "per": 11.74757281553398,
+    "pb": 0.7631180625630676
+  },
+  {
+    "ticker": "KUWAITRE.KW",
+    "name": "Kuwait Reinsurance Co.",
+    "close": 352,
+    "mcap": 119390520,
+    "sector": "Finance",
+    "per": 5.818181818181818,
+    "pb": 1.0280073595981427
+  },
+  {
+    "ticker": "SOOR.KW",
+    "name": "Soor Fuel Marketing Co. KSC",
+    "close": 264,
+    "mcap": 111506726,
+    "sector": "Utilities",
+    "per": 15.808383233532934,
+    "pb": 1.0250038825904644
+  },
+  {
+    "ticker": "RASIYAT.KW",
+    "name": "Rasiyat Holding Company",
+    "close": 742,
+    "mcap": 110100004,
+    "sector": "Finance",
+    "per": 21.38328530259366,
+    "pb": 6.5832667908792475
+  },
+  {
+    "ticker": "NAPESCO.KW",
+    "name": "National Petroleum Services Co. KSCC",
+    "close": 1170,
+    "mcap": 109901002,
+    "sector": "Energy Minerals",
+    "per": 7.692307692307691,
+    "pb": 1.7322298387693766
+  },
+  {
+    "ticker": "SHIP.KW",
+    "name": "Heavy Engineering Industries & Shipbuilding Co. (KSC)",
+    "close": 555,
+    "mcap": 109640911,
+    "sector": "Producer Manufacturing",
+    "per": 15.546218487394956,
+    "pb": 1.3767271103614218
+  },
+  {
+    "ticker": "ATC.KW",
+    "name": "Advanced Technology Co.",
+    "close": 590,
+    "mcap": 106920004,
+    "sector": "Distribution Services",
+    "per": 0,
+    "pb": 2.660413942372729
+  },
+  {
+    "ticker": "FTI.KW",
+    "name": "First Takaful Insurance Co. KSCC",
+    "close": 563,
+    "mcap": 92463005,
+    "sector": "Finance",
+    "per": 1126,
+    "pb": 6.1597374179431075
+  },
+  {
+    "ticker": "INTEGRATED.KW",
+    "name": "Integrated Holding Co. KCSC",
+    "close": 354,
+    "mcap": 91649248,
+    "sector": "Finance",
+    "per": 23.91891891891892,
+    "pb": 1.4889589905362777
+  },
+  {
+    "ticker": "BEYOUT.KW",
+    "name": "Beyout Holding Company K.S.C",
+    "close": 300,
+    "mcap": 90819100,
+    "sector": "Commercial Services",
+    "per": 14.218009478672984,
+    "pb": 1.6225864027259453
+  },
+  {
+    "ticker": "ARKAN.KW",
+    "name": "Arkan Al-Kuwait Real Estate Co. (K.S.C.)",
+    "close": 285,
+    "mcap": 88749249,
+    "sector": "Finance",
+    "per": 29.081632653061227,
+    "pb": 1.8320905116996657
+  },
+  {
+    "ticker": "KINS.KW",
+    "name": "Kuwait Insurance and Reinsurance Company (K.P.J.S.C.)",
+    "close": 370,
+    "mcap": 88094971,
+    "sector": "Finance",
+    "per": 13.35740072202166,
+    "pb": 0.5270204825798365
+  },
+  {
+    "ticker": "KINV.KW",
+    "name": "Kuwait Investment Company S.A.K.",
+    "close": 157,
+    "mcap": 84815500,
+    "sector": "Miscellaneous",
+    "per": 9.181286549707602,
+    "pb": 0.6368134988237202
+  },
+  {
+    "ticker": "ARABREC.KW",
+    "name": "Al-Arabiya Real Estate Co.",
+    "close": 219,
+    "mcap": 83142762,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 1.9690703110951269
+  },
+  {
+    "ticker": "NICBM.KW",
+    "name": "National Industries Company for Building Materials",
+    "close": 217,
+    "mcap": 81228846,
+    "sector": "Distribution Services",
+    "per": 21.485148514851485,
+    "pb": 0.8517820693986498
+  },
+  {
+    "ticker": "AAYANRE.KW",
+    "name": "A'ayan Real Estate Company",
+    "close": 179,
+    "mcap": 78119971,
+    "sector": "Finance",
+    "per": 18.645833333333336,
+    "pb": 1.1370855037479353
+  },
+  {
+    "ticker": "SANAM.KW",
+    "name": "Sanam Group Holding Co K.S.C.C.",
+    "close": 339,
+    "mcap": 77259377,
+    "sector": "Finance",
+    "per": 42.375,
+    "pb": 3.0005310674455656
+  },
+  {
+    "ticker": "ASC.KW",
+    "name": "Automated Systems Co. KSCC",
+    "close": 778,
+    "mcap": 76599997,
+    "sector": "Technology Services",
+    "per": 0,
+    "pb": 7.159948463095895
+  },
+  {
+    "ticker": "UPAC.KW",
+    "name": "United Projects Company for Aviation Services KSCP",
+    "close": 204,
+    "mcap": 76290492,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0.7489811653265778
+  },
+  {
+    "ticker": "ALKOUT.KW",
+    "name": "Al-Kout Industrial Projects Co. KSC",
+    "close": 804,
+    "mcap": 73758482,
+    "sector": "Process Industries",
+    "per": 16.08,
+    "pb": 2.1593747482072354
+  },
+  {
+    "ticker": "CLEANING.KW",
+    "name": "National Cleaning Company",
+    "close": 292,
+    "mcap": 66865189,
+    "sector": "Commercial Services",
+    "per": 16.878612716763005,
+    "pb": 1.8052550231839257
+  },
+  {
+    "ticker": "MUNSHAAT.KW",
+    "name": "Munshaat Real Estate Projects Co. K.S.C.C.",
+    "close": 199,
+    "mcap": 64078000,
+    "sector": "Finance",
+    "per": 4.772182254196642,
+    "pb": 1.31448576524209
+  },
+  {
+    "ticker": "ABAR.KW",
+    "name": "Burgan Co. for Well Drilling, Trading & Maintenance SAK",
+    "close": 251,
+    "mcap": 63579418,
+    "sector": "Industrial Services",
+    "per": 6.657824933687003,
+    "pb": 0.7239688491491203
+  },
+  {
+    "ticker": "JTC.KW",
+    "name": "JTC Logistics Transportation & Stevedoring Co. K.S.C.P",
+    "close": 385,
+    "mcap": 63360001,
+    "sector": "Transportation",
+    "per": 10.23936170212766,
+    "pb": 1.0653605622890032
+  },
+  {
+    "ticker": "PHC.KW",
+    "name": "Privatization Holding Co. KSCC",
+    "close": 160,
+    "mcap": 63321748,
+    "sector": "Commercial Services",
+    "per": 0,
+    "pb": 1.5618898867629833
+  },
+  {
+    "ticker": "AREEC.KW",
+    "name": "Ajial Real Estate Entertainment Co.(K.S.C.)",
+    "close": 290,
+    "mcap": 60689375,
+    "sector": "Finance",
+    "per": 9.830508474576272,
+    "pb": 0.42157903153120413
+  },
+  {
+    "ticker": "ALIMTIAZ.KW",
+    "name": "Alimtiaz Group Holding Company (K.S.C.P)",
+    "close": 63.8,
+    "mcap": 59862968,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0.7409127859714318
+  },
+  {
+    "ticker": "MARKAZ.KW",
+    "name": "Kuwait Financial Centre KPSC",
+    "close": 118,
+    "mcap": 58762296,
+    "sector": "Finance",
+    "per": 32.77777777777778,
+    "pb": 0.5188409620542584
+  },
+  {
+    "ticker": "KAMCO.KW",
+    "name": "KAMCO Investment Company K.S.C.P.",
+    "close": 157,
+    "mcap": 53746222,
+    "sector": "Finance",
+    "per": 19.38271604938272,
+    "pb": 0.7966308098234219
+  },
+  {
+    "ticker": "PCEM.KW",
+    "name": "Kuwait Portland Cement Co. KSC",
+    "close": 521,
+    "mcap": 52416086,
+    "sector": "Non-Energy Minerals",
+    "per": 21.440329218107,
+    "pb": 0.6838257491238893
+  },
+  {
+    "ticker": "ALDEERA.KW",
+    "name": "Al-Deera Holding Company",
+    "close": 369,
+    "mcap": 50150776,
+    "sector": "Finance",
+    "per": 6.624775583482944,
+    "pb": 1.0059978189749181
+  },
+  {
+    "ticker": "SPEC.KW",
+    "name": "Specialties Group Holding Company K.S.C. (Closed)",
+    "close": 249,
+    "mcap": 48781515,
+    "sector": "Process Industries",
+    "per": 20.578512396694215,
+    "pb": 1.397227989450648
+  },
+  {
+    "ticker": "UNICAP.KW",
+    "name": "UniCap Investment and Finance-Kuwaiti Public Shareholding Company",
+    "close": 215,
+    "mcap": 48521431,
+    "sector": "Commercial Services",
+    "per": 0,
+    "pb": 3.467182712465731
+  },
+  {
+    "ticker": "KFIC.KW",
+    "name": "KFIC Invest K.S.C.P",
+    "close": 164,
+    "mcap": 47638899,
+    "sector": "Finance",
+    "per": 19.294117647058822,
+    "pb": 1.3091721880737608
+  },
+  {
+    "ticker": "ALOLA.KW",
+    "name": "First Investment Co. K.S.C.P.",
+    "close": 105,
+    "mcap": 47273748,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 1.3113525665043086
+  },
+  {
+    "ticker": "INJAZZAT.KW",
+    "name": "Injazzat Real Estate Development. Co. C.S.C. Closed",
+    "close": 139,
+    "mcap": 44697713,
+    "sector": "Finance",
+    "per": 12.87037037037037,
+    "pb": 0.7755830822452852
+  },
+  {
+    "ticker": "QIC.KW",
+    "name": "Umm Al-Qaiwain General Investments Co PSC",
+    "close": 131,
+    "mcap": 42714205.28140376,
+    "sector": "Finance",
+    "per": 11.410402467388877,
+    "pb": 0.7168201843467058
+  },
+  {
+    "ticker": "WINSRE.KW",
+    "name": "Warba Insurance and Reinsurance Company",
+    "close": 170,
+    "mcap": 41626488,
+    "sector": "Finance",
+    "per": 6.692913385826772,
+    "pb": 0.7470228940545767
+  },
+  {
+    "ticker": "KCPC.KW",
+    "name": "Kuwait Co for Process Plant Construction & Contracting KSC",
+    "close": 303,
+    "mcap": 39219699,
+    "sector": "Industrial Services",
+    "per": 8.657142857142857,
+    "pb": 1.0451879958606416
+  },
+  {
+    "ticker": "SOKOUK.KW",
+    "name": "Sokouk Holding Co.",
+    "close": 68.4,
+    "mcap": 39043381,
+    "sector": "Consumer Services",
+    "per": 5.261538461538462,
+    "pb": 0.8588648920140634
+  },
+  {
+    "ticker": "MAZAYA.KW",
+    "name": "Al-Mazaya Holding Co. SAKC",
+    "close": 73,
+    "mcap": 36984133,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0.866366009969143
+  },
+  {
+    "ticker": "ALENMA.KW",
+    "name": "Al-Enmaa Real Estate Company KSCP",
+    "close": 104,
+    "mcap": 36455609,
+    "sector": "Finance",
+    "per": 14.444444444444445,
+    "pb": 0.9794688265210021
+  },
+  {
+    "ticker": "KBT.KW",
+    "name": "Kuwait Business Town Real Estate Co. KSC",
+    "close": 60.5,
+    "mcap": 36127223,
+    "sector": "Consumer Non-Durables",
+    "per": 14.756097560975608,
+    "pb": 0.6527837721191196
+  },
+  {
+    "ticker": "TIJARA.KW",
+    "name": "Tijara & Realestate Investment Co. K.S.C. Closed",
+    "close": 98,
+    "mcap": 35853000,
+    "sector": "Finance",
+    "per": 17.5,
+    "pb": 0.8543283061633684
+  },
+  {
+    "ticker": "MARAKEZ.KW",
+    "name": "Marakez Real Estate Development Company K.P.S.C",
+    "close": 247,
+    "mcap": 35797498,
+    "sector": "Finance",
+    "per": 41.166666666666664,
+    "pb": 1.6244656363038477
+  },
+  {
+    "ticker": "ALSAFAT.KW",
+    "name": "Al Safat Investment Co. KSCC",
+    "close": 116,
+    "mcap": 35315783,
+    "sector": "Finance",
+    "per": 48.333333333333336,
+    "pb": 0.9652188384090531
+  },
+  {
+    "ticker": "NIH.KW",
+    "name": "National International Co. (Holding) (K.S.C.)",
+    "close": 144,
+    "mcap": 35014676,
+    "sector": "Process Industries",
+    "per": 0,
+    "pb": 0.8599581964765602
+  },
+  {
+    "ticker": "SECH.KW",
+    "name": "Securities House (K.S.C)",
+    "close": 83.7,
+    "mcap": 33766831,
+    "sector": "Finance",
+    "per": 209.25,
+    "pb": 0.7713574785734034
+  },
+  {
+    "ticker": "ARGAN.KW",
+    "name": "Alargan International Real Estate Co.",
+    "close": 104,
+    "mcap": 32629198.000000004,
+    "sector": "Consumer Services",
+    "per": 0,
+    "pb": 0.5168472318854984
+  },
+  {
+    "ticker": "ASIYA.KW",
+    "name": "Asiya Capital Investments Company (K.S.C.P)",
+    "close": 38.7,
+    "mcap": 31759515,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0.6319399085564991
+  },
+  {
+    "ticker": "COAST.KW",
+    "name": "Coast Investment & Development Co. K.S.C.C.",
+    "close": 66.1,
+    "mcap": 30459262,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0.6453187542712095
+  },
+  {
+    "ticker": "CATTL.KW",
+    "name": "Livestock Transport & Trading Co. KSC",
+    "close": 144,
+    "mcap": 28452994,
+    "sector": "Process Industries",
+    "per": 0,
+    "pb": 1.5502206911400582
+  },
+  {
+    "ticker": "THURAYA.KW",
+    "name": "Dar Al-Thuraya Real Estate Co.",
+    "close": 185,
+    "mcap": 27102500,
+    "sector": "Finance",
+    "per": 308.33333333333337,
+    "pb": 1.326925835604648
+  },
+  {
+    "ticker": "NCCI.KW",
+    "name": "National Consumer Holding Company",
+    "close": 89,
+    "mcap": 26970001,
+    "sector": "Process Industries",
+    "per": 0,
+    "pb": 0.8878691141260974
+  },
+  {
+    "ticker": "KMEFIC.KW",
+    "name": "Kuwait & Middle East Financial Investment Co. KSCC",
+    "close": 120,
+    "mcap": 26620000,
+    "sector": "Finance",
+    "per": 16.216216216216214,
+    "pb": 0.9476427386875148
+  },
+  {
+    "ticker": "ALMANAR.KW",
+    "name": "Al Manar Financing & Leasing Company K.S.C.",
+    "close": 100,
+    "mcap": 26374759,
+    "sector": "Finance",
+    "per": 8,
+    "pb": 0.7710100231303006
+  },
+  {
+    "ticker": "INOVEST.KW",
+    "name": "Inovest BSC",
+    "close": 85.4,
+    "mcap": 26133989,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0.7073635384742815
+  },
+  {
+    "ticker": "OSOUL.KW",
+    "name": "Osoul Investment Co. (K.S.C.) Closed",
+    "close": 217,
+    "mcap": 25594553,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 2.0921712302352486
+  },
+  {
+    "ticker": "KFOUC.KW",
+    "name": "Kuwait Foundry Company (S.A.K)",
+    "close": 388,
+    "mcap": 25349999,
+    "sector": "Non-Energy Minerals",
+    "per": 16.51063829787234,
+    "pb": 1.5342032423882956
+  },
+  {
+    "ticker": "MUBARRAD.KW",
+    "name": "Mubarrad Holding Co. (K.S.C.C)",
+    "close": 137,
+    "mcap": 23890960,
+    "sector": "Finance",
+    "per": 13.431372549019606,
+    "pb": 1.0596333823188182
+  },
+  {
+    "ticker": "MENA.KW",
+    "name": "MENA Real Estate Company KSC",
+    "close": 123,
+    "mcap": 23560000,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 1.306287170773152
+  },
+  {
+    "ticker": "AQAR.KW",
+    "name": "Aqar Real Estate Investments Company (K.S.C.P)",
+    "close": 89.5,
+    "mcap": 22546561,
+    "sector": "Finance",
+    "per": 10.529411764705882,
+    "pb": 0.6445340630851216
+  },
+  {
+    "ticker": "TAHSSILAT.KW",
+    "name": "Credit Rating & Collection KSC",
+    "close": 132,
+    "mcap": 21945000,
+    "sector": "Commercial Services",
+    "per": 1320,
+    "pb": 4.3478260869565215
+  },
+  {
+    "ticker": "WARBACAP.KW",
+    "name": "Warba Capital Holding Co.",
+    "close": 740,
+    "mcap": 21510000,
+    "sector": "Non-Energy Minerals",
+    "per": 75.51020408163266,
+    "pb": 6.623702112423917
+  },
+  {
+    "ticker": "MASHAER.KW",
+    "name": "Mashaer Holding Company K.S.C.(Public)",
+    "close": 132,
+    "mcap": 21494694,
+    "sector": "Commercial Services",
+    "per": 6.111111111111111,
+    "pb": 1.1235955056179774
+  },
+  {
+    "ticker": "MUNTAZAHAT.KW",
+    "name": "Kuwait Resorts Company K.P.S.C.",
+    "close": 104,
+    "mcap": 21031309,
+    "sector": "Consumer Services",
+    "per": 24.186046511627907,
+    "pb": 0.5946255002858776
+  },
+  {
+    "ticker": "MADAR.KW",
+    "name": "Al Madar Kuwait Holding Co.",
+    "close": 100.4,
+    "mcap": 20391820,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0.9237280338577607
+  },
+  {
+    "ticker": "SENERGY.KW",
+    "name": "Senergy Holding Company (K.S.C.P)",
+    "close": 198,
+    "mcap": 20155219,
+    "sector": "Industrial Services",
+    "per": 36,
+    "pb": 2.0286885245901636
+  },
+  {
+    "ticker": "SHUAIBA.KW",
+    "name": "Shuaiba Industrial Co. (K.S.C)",
+    "close": 205,
+    "mcap": 20145265,
+    "sector": "Process Industries",
+    "per": 18.98148148148148,
+    "pb": 1.102387610238761
+  },
+  {
+    "ticker": "OSOS.KW",
+    "name": "Osos Holding Group Company (K.S.C.)",
+    "close": 178,
+    "mcap": 20101536,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 1.1126390798849854
+  },
+  {
+    "ticker": "EMIRATES.KW",
+    "name": "Kuwait Emirates Holding Company K.S.C.P",
+    "close": 114,
+    "mcap": 20095565,
+    "sector": "Finance",
+    "per": 28.5,
+    "pb": 1.5750207239568943
+  },
+  {
+    "ticker": "MANAZEL.KW",
+    "name": "Manazel Holding Co.",
+    "close": 42,
+    "mcap": 18164147,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 2.7131782945736433
+  },
+  {
+    "ticker": "AMAR.KW",
+    "name": "Amar Finance & Leasing Co. KSCC",
+    "close": 81.3,
+    "mcap": 16555633,
+    "sector": "Finance",
+    "per": 23.228571428571428,
+    "pb": 0.6922094508301404
+  },
+  {
+    "ticker": "FUTUREKID.KW",
+    "name": "Future Kid Entertainment Real Estate Co. KSCC",
+    "close": 137,
+    "mcap": 15728940,
+    "sector": "Consumer Services",
+    "per": 0,
+    "pb": 1.2759616280152744
+  },
+  {
+    "ticker": "BAYANINV.KW",
+    "name": "Bayan Investment Holding Company",
+    "close": 65,
+    "mcap": 14375280,
+    "sector": "Finance",
+    "per": 38.23529411764706,
+    "pb": 1.0356915232632251
+  },
+  {
+    "ticker": "GFC.KW",
+    "name": "Gulf Franchising Holding Co. Kscc",
+    "close": 355,
+    "mcap": 14193178,
+    "sector": "Consumer Services",
+    "per": 11.128526645768025,
+    "pb": 6.060088767497439
+  },
+  {
+    "ticker": "MRC.KW",
+    "name": "Metal & Recycling Co. K.S.C.C.",
+    "close": 162,
+    "mcap": 14055721,
+    "sector": "Retail Trade",
+    "per": 0,
+    "pb": 1.939190806799138
+  },
+  {
+    "ticker": "KHOT.KW",
+    "name": "Kuwait Hotels Co. SAK",
+    "close": 182,
+    "mcap": 11819577,
+    "sector": "Consumer Services",
+    "per": 18.01980198019802,
+    "pb": 1.38804148871263
+  },
+  {
+    "ticker": "PAPCO.KW",
+    "name": "Palms Agro Production Co. KSCC",
+    "close": 216,
+    "mcap": 11718739,
+    "sector": "Commercial Services",
+    "per": 10.640394088669952,
+    "pb": 1.6239380497706941
+  },
+  {
+    "ticker": "ZEMAM.KW",
+    "name": "Zemam Capital Holding Co.(K.S.C.P)",
+    "close": 143,
+    "mcap": 11440001,
+    "sector": "Finance",
+    "per": 28.039215686274506,
+    "pb": 1.361904761904762
+  },
+  {
+    "ticker": "WETHAQ.KW",
+    "name": "Wethaq Takaful Insurance Co. KCSC",
+    "close": 103,
+    "mcap": 11309863,
+    "sector": "Finance",
+    "per": 8.583333333333334,
+    "pb": 1.8265649937932258
+  },
+  {
+    "ticker": "ALAQARIA.KW",
+    "name": "Kuwait Real Estate Holding Co. KSHC",
+    "close": 52,
+    "mcap": 9933170,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 3.936411809235428
+  },
+  {
+    "ticker": "EKTTITAB.KW",
+    "name": "Ekttitab Holding Co. (S.A.K.)",
+    "close": 30.6,
+    "mcap": 9813626,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 9.5625
+  },
+  {
+    "ticker": "ENERGYH.KW",
+    "name": "Energy House Holding Co.",
+    "close": 205,
+    "mcap": 9429250,
+    "sector": "Miscellaneous",
+    "per": 0,
+    "pb": 4.30672268907563
+  },
+  {
+    "ticker": "MASAKEN.KW",
+    "name": "Al Masaken International Real Estate Development Co.",
+    "close": 183,
+    "mcap": 7246707,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "ESTATE.KW",
+    "name": "Estate Capital Investment Company",
+    "close": 98.6,
+    "mcap": 0,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0
+  }
+]

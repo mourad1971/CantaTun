@@ -1,0 +1,59 @@
+name: BTAQ.AI 24/7 Social Broadcaster
+
+on:
+  schedule:
+    # Alertes d'Ouverture (Tunis UTC+1 -> UTC)
+    - cron: '55 5 * * 0-4'   # 06:55 KWX, DFM, ADX
+    - cron: '25 6 * * 0-4'   # 07:25 QSE
+    - cron: '55 6 * * 0-5'   # 07:55 TADAWUL, ASE, JSE
+    - cron: '55 7 * * 0-5'   # 08:55 EGX, BVMT
+    - cron: '25 8 * * 1-5'   # 09:25 BRVM, CSE
+    # Clotures de Marches (Tunis UTC+1 -> UTC)
+    - cron: '55 9 * * 0-3'   # 10:55 KWX
+    - cron: '45 10 * * 0-3'  # 11:45 QSE
+    - cron: '55 10 * * 0-3'  # 11:55 ASE
+    - cron: '15 11 * * 1-5'  # 12:15 DFM, ADX
+    - cron: '15 12 * * 0-3'  # 13:15 TADAWUL
+    - cron: '45 12 * * 0-3'  # 13:45 EGX
+    - cron: '25 13 * * 1-5'  # 14:25 BVMT
+    - cron: '45 14 * * 1-5'  # 15:45 CSE
+    - cron: '15 15 * * 1-5'  # 16:15 BRVM, JSE
+    # Point Pedagogique BTAQ.AI + YouTube Short (19:30 Tunis = 18:30 UTC, 7j/7)
+    - cron: '30 18 * * *'
+  workflow_dispatch:
+
+jobs:
+  broadcast:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
+          pip install requests pillow edge-tts moviepy google-api-python-client google-auth-oauthlib
+      - name: Restore Secrets
+        env:
+          ENV_FILE: ${{ secrets.ENV_FILE }}
+          YT_TOKEN: ${{ secrets.YOUTUBE_TOKEN_JSON }}
+        run: |
+          printf "%s" "$ENV_FILE" > .env
+          printf "%s" "$YT_TOKEN" > youtube_token.json
+      - name: Run Scheduled Broadcast
+        run: |
+          python - << 'EOF'
+          import datetime, subprocess
+          now = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=1)
+          hhmm, wd = now.strftime("%H:%M"), now.weekday()
+          print("Heure Tunis :", hhmm, "Jour :", wd)
+          if hhmm == "19:30":
+              subprocess.run(["python", "feature_spotlight.py"], check=False)
+          OPEN_MAP = {"06:55":["KWX","DFM","ADX"],"07:25":["QSE"],"07:55":["TADAWUL","ASE","JSE"],"08:55":["EGX","BVMT"],"09:25":["BRVM","CSE"]}
+          CLOSE_MAP = {"10:55":["KWX"],"11:45":["QSE"],"11:55":["ASE"],"12:15":["DFM","ADX"],"13:15":["TADAWUL"],"13:45":["EGX"],"14:25":["BVMT"],"15:45":["CSE"],"16:15":["BRVM","JSE"]}
+          for mk in OPEN_MAP.get(hhmm, []):
+              subprocess.run(["python", "social_broadcaster.py", "--market", mk, "--theme", "open", "--live"], check=False)
+          for mk in CLOSE_MAP.get(hhmm, []):
+              subprocess.run(["python", "social_broadcaster.py", "--market", mk, "--live"], check=False)
+          EOF

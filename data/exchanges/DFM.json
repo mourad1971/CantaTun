@@ -1,0 +1,560 @@
+[
+  {
+    "ticker": "EMIRATESNBD.AE",
+    "name": "Emirates NBD Bank (P.J.S.C)",
+    "close": 39,
+    "mcap": 235609124185,
+    "sector": "Finance",
+    "per": 10.39833626619741,
+    "pb": 1.6754830009361226
+  },
+  {
+    "ticker": "DEWA.AE",
+    "name": "Dubai Electricity & Water Authority PJSC",
+    "close": 2.96,
+    "mcap": 147500002384,
+    "sector": "Utilities",
+    "per": 16.290588882773804,
+    "pb": 1.6885628390674114
+  },
+  {
+    "ticker": "EMAAR.AE",
+    "name": "Emaar Properties (P.J.S.C)",
+    "close": 14.58,
+    "mcap": 128161591797,
+    "sector": "Finance",
+    "per": 6.631191158411789,
+    "pb": 1.310895265941808
+  },
+  {
+    "ticker": "DIB.AE",
+    "name": "Dubai Islamic Bank PJSC",
+    "close": 10.34,
+    "mcap": 72704738081,
+    "sector": "Finance",
+    "per": 10.456062291434927,
+    "pb": 1.658909579801733
+  },
+  {
+    "ticker": "DU.AE",
+    "name": "Emirates Integrated Telecommunications Company PJSC",
+    "close": 15.28,
+    "mcap": 68990826904,
+    "sector": "Communications",
+    "per": 22.04906204906205,
+    "pb": 7.23423193099073
+  },
+  {
+    "ticker": "MASQ.AE",
+    "name": "Mashreqbank PSC",
+    "close": 313,
+    "mcap": 63974474444,
+    "sector": "Finance",
+    "per": 8.761665892206317,
+    "pb": 1.6519637494763724
+  },
+  {
+    "ticker": "EMAARDEV.AE",
+    "name": "Emaar Development PJSC",
+    "close": 14.7,
+    "mcap": 58639999390,
+    "sector": "Finance",
+    "per": 4.395144411887819,
+    "pb": 1.3886947025548202
+  },
+  {
+    "ticker": "SALIK.AE",
+    "name": "Salik Company PJSC",
+    "close": 6.04,
+    "mcap": 45749999285,
+    "sector": "Transportation",
+    "per": 31.1340206185567,
+    "pb": 32.983835736129315
+  },
+  {
+    "ticker": "CBD.AE",
+    "name": "Commercial Bank of Dubai(PSC)",
+    "close": 10,
+    "mcap": 29851918945,
+    "sector": "Finance",
+    "per": 8.60733344809778,
+    "pb": 1.7172777026945805
+  },
+  {
+    "ticker": "TALABAT.AE",
+    "name": "Talabat Holding Plc",
+    "close": 1.15,
+    "mcap": 26781475714,
+    "sector": "Transportation",
+    "per": 13.264129181084197,
+    "pb": 13.236648250460405
+  },
+  {
+    "ticker": "AIRARABIA.AE",
+    "name": "Air Arabia PJSC",
+    "close": 5.29,
+    "mcap": 24453507955,
+    "sector": "Transportation",
+    "per": 22.97003907946157,
+    "pb": 3.021182544532459
+  },
+  {
+    "ticker": "PARKIN.AE",
+    "name": "Parkin Co. PJSC",
+    "close": 6.74,
+    "mcap": 20640000343,
+    "sector": "Consumer Services",
+    "per": 27.532679738562095,
+    "pb": 28.05878189917156
+  },
+  {
+    "ticker": "DIC.AE",
+    "name": "Dubai Investment (P.J.S.C)",
+    "close": 4.12,
+    "mcap": 17773440911,
+    "sector": "Non-Energy Minerals",
+    "per": 11.15624153804495,
+    "pb": 1.178105537667923
+  },
+  {
+    "ticker": "TECOM.AE",
+    "name": "TECOM Group PJSC",
+    "close": 3.4,
+    "mcap": 17400000095,
+    "sector": "Finance",
+    "per": 7.739585704529933,
+    "pb": 2.063019167875151
+  },
+  {
+    "ticker": "DUBAIRESI.AE",
+    "name": "Dubai Residential REIT",
+    "close": 1.325,
+    "mcap": 17355000496,
+    "sector": "Finance",
+    "per": 7.858837485172004,
+    "pb": 0.7628006585992101
+  },
+  {
+    "ticker": "EMPOWER.AE",
+    "name": "Emirates Central Cooling Systems Corporation PJSC",
+    "close": 1.665,
+    "mcap": 16900000572,
+    "sector": "Utilities",
+    "per": 15.589887640449438,
+    "pb": 5.217473050889947
+  },
+  {
+    "ticker": "DFM.AE",
+    "name": "Dubai Financial Market (DFM) - PJSC",
+    "close": 1.535,
+    "mcap": 12113581109,
+    "sector": "Finance",
+    "per": 18.71951219512195,
+    "pb": 1.3236752468417194
+  },
+  {
+    "ticker": "DIP.AE",
+    "name": "DIP Holding PLC",
+    "close": 1.22,
+    "mcap": 10628364587,
+    "sector": "Miscellaneous",
+    "per": 9.355828220858896,
+    "pb": 2.152244861956426
+  },
+  {
+    "ticker": "ETIHADENERGY.AE",
+    "name": "Etihad Energy Holding P.J.S.C.",
+    "close": 2.28,
+    "mcap": 7812056007,
+    "sector": "Transportation",
+    "per": 0,
+    "pb": 7.321302421167555
+  },
+  {
+    "ticker": "TABREED.AE",
+    "name": "National Central Cooling Co. (P.S.C.) (Tabreed)",
+    "close": 2.5,
+    "mcap": 7283893587,
+    "sector": "Utilities",
+    "per": 19.425019425019425,
+    "pb": 1.1484748254318264
+  },
+  {
+    "ticker": "ALEC.AE",
+    "name": "ALEC Holdings PJSC",
+    "close": 1.46,
+    "mcap": 7250000238,
+    "sector": "Consumer Durables",
+    "per": 8.633944411590775,
+    "pb": 4.2113764855197875
+  },
+  {
+    "ticker": "GFH.AE",
+    "name": "GFH Bank B.S.C.",
+    "close": 1.63,
+    "mcap": 7170012028.398439,
+    "sector": "Finance",
+    "per": 9.999693080407518,
+    "pb": 1.4869835580330295
+  },
+  {
+    "ticker": "ALANSARI.AE",
+    "name": "Al Ansari Financial Services PJSC",
+    "close": 0.93,
+    "mcap": 7036252611,
+    "sector": "Commercial Services",
+    "per": 21.232876712328768,
+    "pb": 3.6238943225655613
+  },
+  {
+    "ticker": "SALAM.AE",
+    "name": "Al Salam Bank B.S.C.",
+    "close": 2.22,
+    "mcap": 6960270986.281542,
+    "sector": "Finance",
+    "per": 9.04441782755855,
+    "pb": 1.4358932101964057
+  },
+  {
+    "ticker": "DTC.AE",
+    "name": "Dubai Taxi Co. PJSC",
+    "close": 2.49,
+    "mcap": 6250000000,
+    "sector": "Transportation",
+    "per": 29.784688995215316,
+    "pb": 13.716741034539746
+  },
+  {
+    "ticker": "SPINNEYS.AE",
+    "name": "Spinneys 1961 Holding plc",
+    "close": 1.3,
+    "mcap": 4806000137,
+    "sector": "Retail Trade",
+    "per": 13.03911735205617,
+    "pb": 11.860231730681507
+  },
+  {
+    "ticker": "MKHZN.AE",
+    "name": "Agility Public Warehousing Co. K.S.C.",
+    "close": 1.73,
+    "mcap": 4248779217.6863084,
+    "sector": "Transportation",
+    "per": 0,
+    "pb": 1.3601538373615536
+  },
+  {
+    "ticker": "AJMANBANK.AE",
+    "name": "Ajman Bank PJSC",
+    "close": 1.55,
+    "mcap": 4221385892.9999995,
+    "sector": "Finance",
+    "per": 9.456985967053082,
+    "pb": 1.2782345519169396
+  },
+  {
+    "ticker": "DEYAAR.AE",
+    "name": "Deyaar Development (P.J.S.C)",
+    "close": 0.925,
+    "mcap": 3986387932,
+    "sector": "Finance",
+    "per": 6.275440976933514,
+    "pb": 0.6933357319001896
+  },
+  {
+    "ticker": "AMANAT.AE",
+    "name": "Amanat Holdings PJSC",
+    "close": 1.62,
+    "mcap": 3982912169,
+    "sector": "Finance",
+    "per": 23.964497041420124,
+    "pb": 1.4835164835164836
+  },
+  {
+    "ticker": "UNIONCOOP.AE",
+    "name": "Union Coop",
+    "close": 2.17,
+    "mcap": 3805342866,
+    "sector": "Retail Trade",
+    "per": 10.68439192516002,
+    "pb": 1.4700901022965924
+  },
+  {
+    "ticker": "NCC.AE",
+    "name": "National Cement Company PSC",
+    "close": 9.93,
+    "mcap": 3566471728,
+    "sector": "Non-Energy Minerals",
+    "per": 24.107793153678077,
+    "pb": 1.0661163945725765
+  },
+  {
+    "ticker": "SUKOON.AE",
+    "name": "Sukoon Insurance PJSC",
+    "close": 7.52,
+    "mcap": 3473278419,
+    "sector": "Finance",
+    "per": 7.236335642802156,
+    "pb": 0.9445598627373646
+  },
+  {
+    "ticker": "TAALEEM.AE",
+    "name": "Taaleem Holdings PJSC",
+    "close": 3.19,
+    "mcap": 3123543012,
+    "sector": "Consumer Services",
+    "per": 25.078616352201255,
+    "pb": 1.818275089631272
+  },
+  {
+    "ticker": "UPP.AE",
+    "name": "Union Properties (P.J.S.C)",
+    "close": 0.711,
+    "mcap": 3058442046,
+    "sector": "Finance",
+    "per": 8.68131868131868,
+    "pb": 0.8584571918428455
+  },
+  {
+    "ticker": "IFA.AE",
+    "name": "International Financial Advisors Holding K.P.S.C.",
+    "close": 5.95,
+    "mcap": 2781676347.795924,
+    "sector": "Finance",
+    "per": 50.51279552887271,
+    "pb": 1.910585603025292
+  },
+  {
+    "ticker": "ARMX.AE",
+    "name": "Aramex PJSC",
+    "close": 1.835,
+    "mcap": 2723225976,
+    "sector": "Transportation",
+    "per": 22.43276283618582,
+    "pb": 1.0135377715425107
+  },
+  {
+    "ticker": "DRC.AE",
+    "name": "Dubai Refreshment Company P.J.S.C",
+    "close": 29,
+    "mcap": 2577599945,
+    "sector": "Consumer Non-Durables",
+    "per": 14.919230373495216,
+    "pb": 2.4034835593436665
+  },
+  {
+    "ticker": "AMLAK.AE",
+    "name": "Amlak Finance PJSC",
+    "close": 1.365,
+    "mcap": 2032500029,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0.8225666489900207
+  },
+  {
+    "ticker": "DIN.AE",
+    "name": "Dubai Insurance CompanyPSC",
+    "close": 19,
+    "mcap": 1900000000,
+    "sector": "Finance",
+    "per": 8.195307108350587,
+    "pb": 1.4618375759963194
+  },
+  {
+    "ticker": "ALRAMZ.AE",
+    "name": "Al Ramz Corporation Investment & Development PJSC",
+    "close": 2.6,
+    "mcap": 1351456115,
+    "sector": "Finance",
+    "per": 22.589052997393573,
+    "pb": 2.41483077608946
+  },
+  {
+    "ticker": "SALAMA.AE",
+    "name": "Islamic Arab Insurance Co. (Salama)",
+    "close": 1.56,
+    "mcap": 1229966492,
+    "sector": "Finance",
+    "per": 27.956989247311828,
+    "pb": 2.6541897065078692
+  },
+  {
+    "ticker": "NGI.AE",
+    "name": "National General Insurance Co (P.J.S.C)",
+    "close": 5.95,
+    "mcap": 981449545,
+    "sector": "Finance",
+    "per": 9.598322310050008,
+    "pb": 1.3976880595156718
+  },
+  {
+    "ticker": "SHUAA.AE",
+    "name": "Shuaa Capital (P.S.C)",
+    "close": 0.229,
+    "mcap": 826939172,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 1.4437019291388222
+  },
+  {
+    "ticker": "AMCREIT.AE",
+    "name": "Al Mal Capital REIT",
+    "close": 1.135,
+    "mcap": 795878287,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "DSI.AE",
+    "name": "Drake & Scull International (P J S C)",
+    "close": 0.251,
+    "mcap": 716160828,
+    "sector": "Industrial Services",
+    "per": 14.85207100591716,
+    "pb": 0
+  },
+  {
+    "ticker": "EIBANK.AE",
+    "name": "Emirates Investment Bank PJSC",
+    "close": 70.9,
+    "mcap": 709000015,
+    "sector": "Finance",
+    "per": 23.865625420762086,
+    "pb": 0.4877505138922904
+  },
+  {
+    "ticker": "ITHMR.AE",
+    "name": "Ithmaar Holding BSC",
+    "close": 0.192,
+    "mcap": 555840496,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 12.167300380228138
+  },
+  {
+    "ticker": "BHMCAPITAL.AE",
+    "name": "BHM Capital Financial Services P.S.C",
+    "close": 1.09,
+    "mcap": 501399749,
+    "sector": "Finance",
+    "per": 10.15843429636533,
+    "pb": 0.97466758470219
+  },
+  {
+    "ticker": "ERC.AE",
+    "name": "Emirates Reem Investments PJSC",
+    "close": 1.545,
+    "mcap": 498998840,
+    "sector": "Consumer Non-Durables",
+    "per": 0,
+    "pb": 1.4352733522225836
+  },
+  {
+    "ticker": "DNIR.AE",
+    "name": "Dubai National Insurance & Reinsurance Co. (P.S.C.)",
+    "close": 3.94,
+    "mcap": 455070007,
+    "sector": "Finance",
+    "per": 6.7837465564738295,
+    "pb": 0.4347471073869492
+  },
+  {
+    "ticker": "MAZAYA.AE",
+    "name": "Al-Mazaya Holding Co. SAKC",
+    "close": 0.918,
+    "mcap": 436882383.27153677,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0.9156739510269353
+  },
+  {
+    "ticker": "NIH.AE",
+    "name": "National International Co. (Holding) (K.S.C.)",
+    "close": 1.825,
+    "mcap": 413617783.07364076,
+    "sector": "Process Industries",
+    "per": 0,
+    "pb": 0.9160039577527548
+  },
+  {
+    "ticker": "TAKAFUL_EM.AE",
+    "name": "Takaful Emarat - Insurance (PSC)",
+    "close": 1.745,
+    "mcap": 366534469,
+    "sector": "Finance",
+    "per": 32.61682242990654,
+    "pb": 1.8157601739800007
+  },
+  {
+    "ticker": "UFC.AE",
+    "name": "United Foods Co. PSC",
+    "close": 10.12,
+    "mcap": 305525012,
+    "sector": "Consumer Non-Durables",
+    "per": 5.87041011659609,
+    "pb": 0.8258534567108345
+  },
+  {
+    "ticker": "WATANIA.AE",
+    "name": "Watania International Holding PJSC",
+    "close": 1.225,
+    "mcap": 304382801,
+    "sector": "Finance",
+    "per": 8.96778916544656,
+    "pb": 1.087188043594022
+  },
+  {
+    "ticker": "SUKOONTAKAFL.AE",
+    "name": "Sukoon Takaful PJSC",
+    "close": 1.34,
+    "mcap": 214829997,
+    "sector": "Finance",
+    "per": 5.173745173745174,
+    "pb": 0.8181757123929198
+  },
+  {
+    "ticker": "ALFIRDOUS.AE",
+    "name": "Al Firdous Holdings PJSC",
+    "close": 0.27,
+    "mcap": 161399996,
+    "sector": "Consumer Services",
+    "per": 0,
+    "pb": 0.2867337836115713
+  },
+  {
+    "ticker": "UNIKAI.AE",
+    "name": "Unikai Foods PJSC",
+    "close": 4.1,
+    "mcap": 159248095,
+    "sector": "Consumer Non-Durables",
+    "per": 22.994952327537856,
+    "pb": 1.6555088064992853
+  },
+  {
+    "ticker": "AMAN.AE",
+    "name": "Dubai Islamic Insurance & Reinsurance Co.",
+    "close": 0.573,
+    "mcap": 124839744,
+    "sector": "Finance",
+    "per": 5.5523255813953485,
+    "pb": 1.7877757324264452
+  },
+  {
+    "ticker": "EKTTITAB.AE",
+    "name": "Ekttitab Holding Co. (S.A.K.)",
+    "close": 0.382,
+    "mcap": 115925397.3971897,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 10.033050952263173
+  },
+  {
+    "ticker": "ALSALAMSUDAN.AE",
+    "name": "Al Salam Bank Sudan",
+    "close": 0.607,
+    "mcap": 73977753,
+    "sector": "Finance",
+    "per": 2.0240080026675558,
+    "pb": 0.08580827293533562
+  }
+]

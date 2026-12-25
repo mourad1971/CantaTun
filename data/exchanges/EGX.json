@@ -1,0 +1,2693 @@
+[
+  {
+    "ticker": "COMI.CA",
+    "name": "Commercial International Bank - Egypt (CIB) S.A.E.",
+    "close": 127.75,
+    "mcap": 442565845609,
+    "sector": "Finance",
+    "per": 6.470156246043202,
+    "pb": 1.6834109503279784
+  },
+  {
+    "ticker": "ETEL.CA",
+    "name": "Telecom Egypt",
+    "close": 144.85,
+    "mcap": 248378925842,
+    "sector": "Communications",
+    "per": 8.250834482051514,
+    "pb": 2.989424639463212
+  },
+  {
+    "ticker": "SWDY.CA",
+    "name": "El Sewedy Electric Company",
+    "close": 110.99,
+    "mcap": 236655534836,
+    "sector": "Producer Manufacturing",
+    "per": 13.27329913058037,
+    "pb": 3.15855016884114
+  },
+  {
+    "ticker": "TMGH.CA",
+    "name": "Talaat Moustafa Group Holding",
+    "close": 85.05,
+    "mcap": 174949511494,
+    "sector": "Finance",
+    "per": 11.219280541374806,
+    "pb": 1.7448283431516256
+  },
+  {
+    "ticker": "QNBE.CA",
+    "name": "Qatar National Bank",
+    "close": 56.39,
+    "mcap": 121682857330,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "EGAL.CA",
+    "name": "Egypt Aluminum",
+    "close": 276.39,
+    "mcap": 113474623489,
+    "sector": "Non-Energy Minerals",
+    "per": 7.359703897003023,
+    "pb": 3.3639016439412526
+  },
+  {
+    "ticker": "HDBK.CA",
+    "name": "Housing & Development Bank",
+    "close": 97,
+    "mcap": 104134797607,
+    "sector": "Finance",
+    "per": 5.1797977208890025,
+    "pb": 2.2090785842129224
+  },
+  {
+    "ticker": "MFPC.CA",
+    "name": "Misr Fertilizers Production Company MOPCO",
+    "close": 36.29,
+    "mcap": 101015899116,
+    "sector": "Process Industries",
+    "per": 6.650052225541039,
+    "pb": 2.2026498563634367
+  },
+  {
+    "ticker": "EAST.CA",
+    "name": "Eastern Company",
+    "close": 33,
+    "mcap": 99359996796,
+    "sector": "Consumer Non-Durables",
+    "per": 8.375421943605492,
+    "pb": 5.082639091039308
+  },
+  {
+    "ticker": "ABUK.CA",
+    "name": "Abou Kir Fertilizers & Chemical Industries Co.",
+    "close": 71.01,
+    "mcap": 87233465916,
+    "sector": "Process Industries",
+    "per": 0,
+    "pb": 2.777934259076698
+  },
+  {
+    "ticker": "ALCN.CA",
+    "name": "Alexandria Containers & Goods",
+    "close": 29.33,
+    "mcap": 87001601883,
+    "sector": "Transportation",
+    "per": 13.55799010770582,
+    "pb": 10.78455525200119
+  },
+  {
+    "ticker": "EFIH.CA",
+    "name": "e-finance for Digital and Financial Investments S.A.E.",
+    "close": 24.04,
+    "mcap": 86742104880,
+    "sector": "Technology Services",
+    "per": 34.835531082451816,
+    "pb": 8.025558934777312
+  },
+  {
+    "ticker": "ORAS.CA",
+    "name": "Orascom Construction Plc",
+    "close": 729.32,
+    "mcap": 84618343507.78181,
+    "sector": "Industrial Services",
+    "per": 5.429342563347043,
+    "pb": 1.4069752195498393
+  },
+  {
+    "ticker": "BQDC.CA",
+    "name": "Banque du Caire",
+    "close": 5.28,
+    "mcap": 80520003200,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "ADIB.CA",
+    "name": "Abu Dhabi Islamic Bank-Egypt",
+    "close": 45.76,
+    "mcap": 68550001143.99999,
+    "sector": "Finance",
+    "per": 4.177927105397706,
+    "pb": 1.447668797675631
+  },
+  {
+    "ticker": "EMFD.CA",
+    "name": "Emaar Misr for Development SAE",
+    "close": 11.95,
+    "mcap": 64818461203,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0.855313825020685
+  },
+  {
+    "ticker": "FWRY.CA",
+    "name": "Fawry For Banking Technology And Electronic Payment",
+    "close": 17.98,
+    "mcap": 60670176254,
+    "sector": "Technology Services",
+    "per": 17.283475920407575,
+    "pb": 6.039130069695188
+  },
+  {
+    "ticker": "EFID.CA",
+    "name": "Edita Food Industries SAE",
+    "close": 22.14,
+    "mcap": 45430526907,
+    "sector": "Consumer Non-Durables",
+    "per": 13.323704639826683,
+    "pb": 6.664298743596073
+  },
+  {
+    "ticker": "CANA.CA",
+    "name": "Suez Canal Bank SAE",
+    "close": 30.21,
+    "mcap": 45045001030,
+    "sector": "Finance",
+    "per": 7.391006507804473,
+    "pb": 1.956442758344672
+  },
+  {
+    "ticker": "GPPL.CA",
+    "name": "Golden Pyramids Plaza",
+    "close": 1.4,
+    "mcap": 44552501813.87577,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "SCTS.CA",
+    "name": "Sues Canal Co. for Technology Settling",
+    "close": 480.22,
+    "mcap": 43607458731,
+    "sector": "Commercial Services",
+    "per": 0,
+    "pb": 11.06525486469591
+  },
+  {
+    "ticker": "ORHD.CA",
+    "name": "Orascom Development Egypt (S.A.E)",
+    "close": 10.23,
+    "mcap": 36756814181,
+    "sector": "Consumer Durables",
+    "per": 0,
+    "pb": 1.8312985571587126
+  },
+  {
+    "ticker": "HRHO.CA",
+    "name": "EFG Holding S.A.E.",
+    "close": 25.51,
+    "mcap": 36313733877,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 1.014044778563785
+  },
+  {
+    "ticker": "FAITA.CA",
+    "name": "Faisal Islamic Bank of Egypt",
+    "close": 1.02,
+    "mcap": 33240276166.215336,
+    "sector": "Finance",
+    "per": 4.4079515989628355,
+    "pb": 0.6840725116862388
+  },
+  {
+    "ticker": "FAIT.CA",
+    "name": "Faisal Islamic Bank of Egypt",
+    "close": 48,
+    "mcap": 33240276005,
+    "sector": "Finance",
+    "per": 4.231237107949436,
+    "pb": 0.6544349145389806
+  },
+  {
+    "ticker": "PHDC.CA",
+    "name": "Palm Hills Development Co.",
+    "close": 11.18,
+    "mcap": 31859446358,
+    "sector": "Finance",
+    "per": 7.826391319565977,
+    "pb": 1.5755488349676012
+  },
+  {
+    "ticker": "HALN.CA",
+    "name": "MNT-Halan",
+    "close": 19.14,
+    "mcap": 30768000000,
+    "sector": "Technology Services",
+    "per": 0,
+    "pb": 3.5740695094897705
+  },
+  {
+    "ticker": "OCDI.CA",
+    "name": "Six of October Development & Investment (SODIC)",
+    "close": 23.21,
+    "mcap": 29834252633,
+    "sector": "Finance",
+    "per": 8.747267656591543,
+    "pb": 1.7476514756774504
+  },
+  {
+    "ticker": "JUFO.CA",
+    "name": "Juhayna Food Industries",
+    "close": 20.21,
+    "mcap": 29418911133,
+    "sector": "Consumer Non-Durables",
+    "per": 11.119669876203577,
+    "pb": 3.165444188097241
+  },
+  {
+    "ticker": "CIEB.CA",
+    "name": "Credit Agricole Egypt",
+    "close": 22.99,
+    "mcap": 28737499714,
+    "sector": "Finance",
+    "per": 4.496909475001956,
+    "pb": 1.1924465590473705
+  },
+  {
+    "ticker": "VLMR.CA",
+    "name": "Valmore Holding",
+    "close": 0.625,
+    "mcap": 28518652920.684612,
+    "sector": "Finance",
+    "per": 6.691648822269808,
+    "pb": 1.4178444227671787
+  },
+  {
+    "ticker": "VLMRA.CA",
+    "name": "Valmore Holding",
+    "close": 24.32,
+    "mcap": 28518652782.36915,
+    "sector": "Finance",
+    "per": 4.668710920770879,
+    "pb": 1.0399764070688051
+  },
+  {
+    "ticker": "BIOC.CA",
+    "name": "GlaxoSmithKline S.A.E.",
+    "close": 317.75,
+    "mcap": 26148298387,
+    "sector": "Distribution Services",
+    "per": 0,
+    "pb": 12.16570630013209
+  },
+  {
+    "ticker": "RAYA.CA",
+    "name": "Raya Holding for Financial Investments SAE",
+    "close": 5.94,
+    "mcap": 24831528356,
+    "sector": "Technology Services",
+    "per": 12.242374278647981,
+    "pb": 3.524051353852726
+  },
+  {
+    "ticker": "HELI.CA",
+    "name": "Heliopolis Housing",
+    "close": 6.34,
+    "mcap": 24712427452,
+    "sector": "Consumer Durables",
+    "per": 0,
+    "pb": 2.4286256047622516
+  },
+  {
+    "ticker": "IRAX.CA",
+    "name": "El Ezz Aldekhela Steel-Alexandria",
+    "close": 1250,
+    "mcap": 24448582708,
+    "sector": "Non-Energy Minerals",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "EXPA.CA",
+    "name": "Export Development Bank of Egypt",
+    "close": 13.21,
+    "mcap": 23831999588,
+    "sector": "Finance",
+    "per": 3.626928779309209,
+    "pb": 0.8351794529416525
+  },
+  {
+    "ticker": "IRON.CA",
+    "name": "Egyptian Iron & Steel",
+    "close": 23.29,
+    "mcap": 22907655088,
+    "sector": "Non-Energy Minerals",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "FERC.CA",
+    "name": "Ferchem Misr Co. for Fertilizers & Chemicals",
+    "close": 56.63,
+    "mcap": 22139999390,
+    "sector": "Process Industries",
+    "per": 17.296884544899207,
+    "pb": 6.0196907560595525
+  },
+  {
+    "ticker": "BTFH.CA",
+    "name": "Beltone Holding",
+    "close": 2.05,
+    "mcap": 22079300676,
+    "sector": "Finance",
+    "per": 25.30864197530864,
+    "pb": 0.9109451166676293
+  },
+  {
+    "ticker": "CCAP.CA",
+    "name": "QALA For Financial Investments",
+    "close": 5.78,
+    "mcap": 21803555178,
+    "sector": "Finance",
+    "per": 8.778857837181045,
+    "pb": 0
+  },
+  {
+    "ticker": "SCEM.CA",
+    "name": "Sinai Cement Co.",
+    "close": 81.6,
+    "mcap": 21436177504,
+    "sector": "Non-Energy Minerals",
+    "per": 6.893405646510213,
+    "pb": 2.8131645066895397
+  },
+  {
+    "ticker": "CIRA.CA",
+    "name": "Cairo For Investment And Real Estate Developments -CIRA Education",
+    "close": 36.76,
+    "mcap": 21155286836,
+    "sector": "Consumer Services",
+    "per": 20.01306620209059,
+    "pb": 9.021368077216628
+  },
+  {
+    "ticker": "ARCC.CA",
+    "name": "Arabian Cement Company",
+    "close": 55,
+    "mcap": 20771404330,
+    "sector": "Non-Energy Minerals",
+    "per": 0,
+    "pb": 3.644078240347499
+  },
+  {
+    "ticker": "GBCO.CA",
+    "name": "GB Corp",
+    "close": 18.75,
+    "mcap": 20396545994,
+    "sector": "Distribution Services",
+    "per": 8.063822466884568,
+    "pb": 0.5869297781561953
+  },
+  {
+    "ticker": "EGCH.CA",
+    "name": "Egyptian Chemical Industries",
+    "close": 9.65,
+    "mcap": 19170486394,
+    "sector": "Process Industries",
+    "per": 0,
+    "pb": 0.5230088673037078
+  },
+  {
+    "ticker": "CLHO.CA",
+    "name": "Cleopatra Hospital Company",
+    "close": 12.89,
+    "mcap": 18920122511,
+    "sector": "Health Services",
+    "per": 39.527752223244406,
+    "pb": 4.61294559300865
+  },
+  {
+    "ticker": "EGSA.CA",
+    "name": "Egyptian Satellite Co.",
+    "close": 8.95,
+    "mcap": 18343739703.292206,
+    "sector": "Consumer Services",
+    "per": 0,
+    "pb": 0.497537882367591
+  },
+  {
+    "ticker": "VALU.CA",
+    "name": "U Consumer Finance S.A.E",
+    "close": 8.56,
+    "mcap": 17925093832,
+    "sector": "Finance",
+    "per": 20.571977889930306,
+    "pb": 5.979490905026685
+  },
+  {
+    "ticker": "MOIL.CA",
+    "name": "Maridive & Oil Services SAE",
+    "close": 0.679,
+    "mcap": 17566577330.37696,
+    "sector": "Industrial Services",
+    "per": 3.3966983491745877,
+    "pb": 0.9975318798848212
+  },
+  {
+    "ticker": "TAQA.CA",
+    "name": "TAQA Arabia",
+    "close": 12.97,
+    "mcap": 17512980931,
+    "sector": "Utilities",
+    "per": 0,
+    "pb": 3.286531303133734
+  },
+  {
+    "ticker": "SAUD.CA",
+    "name": "Al Baraka Bank Egypt",
+    "close": 23.1,
+    "mcap": 16789641909.999998,
+    "sector": "Finance",
+    "per": 4.997728305315766,
+    "pb": 1.039024126949857
+  },
+  {
+    "ticker": "MBSC.CA",
+    "name": "Misr Beni Suef Cement Co. SAE",
+    "close": 315,
+    "mcap": 16710412743,
+    "sector": "Non-Energy Minerals",
+    "per": 0,
+    "pb": 3.4630363198851724
+  },
+  {
+    "ticker": "SKPC.CA",
+    "name": "Sidi Kerir Petrochemicals",
+    "close": 14.5,
+    "mcap": 16443000000,
+    "sector": "Process Industries",
+    "per": 18.678346000257633,
+    "pb": 2.113342185079221
+  },
+  {
+    "ticker": "UBEE.CA",
+    "name": "United Bank SAE",
+    "close": 14.29,
+    "mcap": 15972000504,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "PHAR.CA",
+    "name": "Egyptian International Pharmaceutical Industries Co.",
+    "close": 94.78,
+    "mcap": 15893416828,
+    "sector": "Health Technology",
+    "per": 14.680689580396834,
+    "pb": 2.550946942833543
+  },
+  {
+    "ticker": "MCQE.CA",
+    "name": "Misr Cement Co. (Qena)",
+    "close": 164.87,
+    "mcap": 15787199707,
+    "sector": "Non-Energy Minerals",
+    "per": 6.196280052164958,
+    "pb": 3.714949975371867
+  },
+  {
+    "ticker": "ORWE.CA",
+    "name": "Oriental Weavers Carpet",
+    "close": 23.26,
+    "mcap": 15483696975,
+    "sector": "Consumer Durables",
+    "per": 4.881939343058034,
+    "pb": 0.7152479736434505
+  },
+  {
+    "ticker": "MTIE.CA",
+    "name": "MM Group for Industry & International Trade",
+    "close": 6.49,
+    "mcap": 14592590462,
+    "sector": "Distribution Services",
+    "per": 0,
+    "pb": 2.9068986213507
+  },
+  {
+    "ticker": "TALM.CA",
+    "name": "Taaleem Management Services S.A.E",
+    "close": 19.8,
+    "mcap": 14467871957,
+    "sector": "Consumer Services",
+    "per": 23.695548109143132,
+    "pb": 6.4499946250044795
+  },
+  {
+    "ticker": "AMOC.CA",
+    "name": "Alexandria Mineral Oils Co.",
+    "close": 11,
+    "mcap": 14322735197,
+    "sector": "Energy Minerals",
+    "per": 4.122629488044375,
+    "pb": 1.8702807291374435
+  },
+  {
+    "ticker": "EFIC.CA",
+    "name": "Egyptian Financial & Industrial Co.",
+    "close": 142.38,
+    "mcap": 14175999451,
+    "sector": "Process Industries",
+    "per": 0,
+    "pb": 3.9723902417248844
+  },
+  {
+    "ticker": "EGBE.CA",
+    "name": "Egyptian Gulf Bank",
+    "close": 0.492,
+    "mcap": 14122897919.735723,
+    "sector": "Finance",
+    "per": 3.290969899665552,
+    "pb": 0.8493448650888188
+  },
+  {
+    "ticker": "EGTS.CA",
+    "name": "Egyptian for Tourism Resorts",
+    "close": 12.78,
+    "mcap": 13219500160,
+    "sector": "Utilities",
+    "per": 0,
+    "pb": 27.063656770149507
+  },
+  {
+    "ticker": "MASR.CA",
+    "name": "Madinet Masr for Housing & Development",
+    "close": 6.11,
+    "mcap": 12831350489,
+    "sector": "Finance",
+    "per": 4.63264841913716,
+    "pb": 0.9711407486525621
+  },
+  {
+    "ticker": "MHOT.CA",
+    "name": "Misr Hotels Co.",
+    "close": 15.27,
+    "mcap": 12204719879,
+    "sector": "Consumer Services",
+    "per": 11.901792673421669,
+    "pb": 3.5132685131074597
+  },
+  {
+    "ticker": "ATQA.CA",
+    "name": "Misr National Steel",
+    "close": 9.52,
+    "mcap": 11520000458,
+    "sector": "Producer Manufacturing",
+    "per": 0,
+    "pb": 4.628076674396333
+  },
+  {
+    "ticker": "POUL.CA",
+    "name": "Cairo Poultry Co.",
+    "close": 6.3,
+    "mcap": 11183445740,
+    "sector": "Process Industries",
+    "per": 0,
+    "pb": 1.3511166013626974
+  },
+  {
+    "ticker": "CPME.CA",
+    "name": "Catalyst Partners Middle East",
+    "close": 36.11,
+    "mcap": 11019421175,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "NIPH.CA",
+    "name": "El-Nile Co. for Pharmaceuticals & Chemical Industries",
+    "close": 218.02,
+    "mcap": 10886499786,
+    "sector": "Health Technology",
+    "per": 35.021605384479464,
+    "pb": 9.547461199480281
+  },
+  {
+    "ticker": "BINV.CA",
+    "name": "B Investments Holding SAE",
+    "close": 49.3,
+    "mcap": 10885384136,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 1.815596526576024
+  },
+  {
+    "ticker": "ISPH.CA",
+    "name": "Ibnsina Pharma",
+    "close": 9.49,
+    "mcap": 10527999573,
+    "sector": "Distribution Services",
+    "per": 9.833177909024972,
+    "pb": 2.832852733449155
+  },
+  {
+    "ticker": "CSAG.CA",
+    "name": "Canal Shipping Agencies Co.",
+    "close": 34.98,
+    "mcap": 10364999771,
+    "sector": "Transportation",
+    "per": 0,
+    "pb": 4.6043157891965745
+  },
+  {
+    "ticker": "RMDA.CA",
+    "name": "Tenth of Ramadan Pharmaceutical Industries & Diagnostic-Rameda",
+    "close": 4.95,
+    "mcap": 10062445657,
+    "sector": "Health Technology",
+    "per": 26.612903225806452,
+    "pb": 3.9775649267163797
+  },
+  {
+    "ticker": "CICH.CA",
+    "name": "CI Capital Holding for Financial Investments",
+    "close": 10.18,
+    "mcap": 10029999733,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "GTHE.CA",
+    "name": "Global Telecom Holding S.A.E.",
+    "close": 3.46,
+    "mcap": 8828498294,
+    "sector": "Communications",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "PHTV.CA",
+    "name": "Pyramisa Hotels",
+    "close": 335,
+    "mcap": 8492250128,
+    "sector": "Consumer Services",
+    "per": 0,
+    "pb": 2.7824336244229566
+  },
+  {
+    "ticker": "MIPH.CA",
+    "name": "Minapharm Pharmaceuticals",
+    "close": 758.9,
+    "mcap": 8451330185.000001,
+    "sector": "Health Technology",
+    "per": 121.64198243251906,
+    "pb": 1.3292823472775617
+  },
+  {
+    "ticker": "SVCE.CA",
+    "name": "South Valley Cement Co.",
+    "close": 8.48,
+    "mcap": 8111559833,
+    "sector": "Non-Energy Minerals",
+    "per": 0,
+    "pb": 0.541386024834807
+  },
+  {
+    "ticker": "SUGR.CA",
+    "name": "Delta Sugar",
+    "close": 58.5,
+    "mcap": 8034191200,
+    "sector": "Process Industries",
+    "per": 0,
+    "pb": 3.079425489747092
+  },
+  {
+    "ticker": "OIH.CA",
+    "name": "Orascom Investment Holding SAE",
+    "close": 1.5,
+    "mcap": 7920992499,
+    "sector": "Communications",
+    "per": 0,
+    "pb": 6.666962976132273
+  },
+  {
+    "ticker": "IFAP.CA",
+    "name": "International Agricultural Products",
+    "close": 16.29,
+    "mcap": 7906884744,
+    "sector": "Process Industries",
+    "per": 0,
+    "pb": 1.925566056135747
+  },
+  {
+    "ticker": "AMES.CA",
+    "name": "Alexandria New Medical Center Co.",
+    "close": 32.7,
+    "mcap": 7851068626,
+    "sector": "Health Services",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "BONY.CA",
+    "name": "Bonyan for Development and Trade",
+    "close": 3.93,
+    "mcap": 7611114558,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "OLFI.CA",
+    "name": "Obour Land for Food Industries",
+    "close": 18.9,
+    "mcap": 7568000031,
+    "sector": "Consumer Non-Durables",
+    "per": 0,
+    "pb": 4.823286521083376
+  },
+  {
+    "ticker": "AMIA.CA",
+    "name": "Arab Moltaqa Investments Company",
+    "close": 14.2,
+    "mcap": 7270524610,
+    "sector": "Finance",
+    "per": 17.325524646168862,
+    "pb": 4.172604792618603
+  },
+  {
+    "ticker": "CPCI.CA",
+    "name": "Kahira Pharmaceuticals & Chemical Industries Co.",
+    "close": 464.62,
+    "mcap": 6954042505,
+    "sector": "Health Technology",
+    "per": 12.814982347749337,
+    "pb": 4.866162720367408
+  },
+  {
+    "ticker": "ARAB.CA",
+    "name": "Arab Developers Holding",
+    "close": 0.289,
+    "mcap": 6931859605,
+    "sector": "Finance",
+    "per": 32.471910112359545,
+    "pb": 2.124531353377931
+  },
+  {
+    "ticker": "MPCI.CA",
+    "name": "Memphis Pharmaceutical & Chemical Industries",
+    "close": 302.49,
+    "mcap": 6819767250,
+    "sector": "Health Technology",
+    "per": 13.277820697404923,
+    "pb": 6.939687192148741
+  },
+  {
+    "ticker": "MPRC.CA",
+    "name": "Egyptian Media Production City",
+    "close": 30.4,
+    "mcap": 6682500172,
+    "sector": "Consumer Services",
+    "per": 0,
+    "pb": 1.6580582174783332
+  },
+  {
+    "ticker": "EGAS.CA",
+    "name": "Egypt Gas Co.",
+    "close": 45.63,
+    "mcap": 6575097007,
+    "sector": "Utilities",
+    "per": 0,
+    "pb": 1.3163098667852875
+  },
+  {
+    "ticker": "MOIN.CA",
+    "name": "Mohandes Insurance Co.",
+    "close": 26.93,
+    "mcap": 6518199921,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 3.2669985830470307
+  },
+  {
+    "ticker": "PRDC.CA",
+    "name": "Pioneers Properties for Urban Development",
+    "close": 6.39,
+    "mcap": 6482677831,
+    "sector": "Finance",
+    "per": 10.863651819109148,
+    "pb": 0.9284390019934557
+  },
+  {
+    "ticker": "ISMQ.CA",
+    "name": "Iron & Steel for Mines & Quarries",
+    "close": 6.64,
+    "mcap": 6398513446,
+    "sector": "Non-Energy Minerals",
+    "per": 0,
+    "pb": 5.993374793526432
+  },
+  {
+    "ticker": "DOMT.CA",
+    "name": "Arabian Food Industries Co.",
+    "close": 21.97,
+    "mcap": 6175000282,
+    "sector": "Consumer Non-Durables",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "AJWA.CA",
+    "name": "Ajwa for Food Industries Co. Egypt",
+    "close": 305,
+    "mcap": 6129066706,
+    "sector": "Consumer Non-Durables",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "ZMID.CA",
+    "name": "Zahraa Maadi Investment & Development",
+    "close": 6.3,
+    "mcap": 6099999905,
+    "sector": "Finance",
+    "per": 11.683976261127595,
+    "pb": 2.469106771231379
+  },
+  {
+    "ticker": "AXPH.CA",
+    "name": "Alexandria Company for Pharmaceuticals and Chemical Industries",
+    "close": 1214.02,
+    "mcap": 6081049805,
+    "sector": "Health Technology",
+    "per": 0,
+    "pb": 5.59140757590084
+  },
+  {
+    "ticker": "NBKE.CA",
+    "name": "National Bank of Kuwait - Egypt",
+    "close": 34,
+    "mcap": 6009999495,
+    "sector": "Finance",
+    "per": 2.5976208848719144,
+    "pb": 0.5539139067906261
+  },
+  {
+    "ticker": "SPIN.CA",
+    "name": "Alexandria Spinning & Weaving",
+    "close": 15.09,
+    "mcap": 5576745387,
+    "sector": "Process Industries",
+    "per": 0,
+    "pb": 6.421905122629023
+  },
+  {
+    "ticker": "SPHT.CA",
+    "name": "El Shams Pyramids Co. for Hotels & Touristic Projects SAE",
+    "close": 1.42,
+    "mcap": 5284701788.716203,
+    "sector": "Consumer Services",
+    "per": 0,
+    "pb": 2.2202417249089232
+  },
+  {
+    "ticker": "GOUR.CA",
+    "name": "Gourmet Egypt.Com Foods",
+    "close": 12.99,
+    "mcap": 5116000000,
+    "sector": "Retail Trade",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "ENGC.CA",
+    "name": "Industrial Engineering Co. for Construction & Development",
+    "close": 34.93,
+    "mcap": 5040119911,
+    "sector": "Producer Manufacturing",
+    "per": 5.145466597922958,
+    "pb": 1.521999715033549
+  },
+  {
+    "ticker": "ALEX.CA",
+    "name": "Alexandria Cement Co.",
+    "close": 18.3,
+    "mcap": 5038324280,
+    "sector": "Non-Energy Minerals",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "ELEC.CA",
+    "name": "Electro Cable Egypt",
+    "close": 1.55,
+    "mcap": 5036581167,
+    "sector": "Producer Manufacturing",
+    "per": 0,
+    "pb": 1.4355706624927065
+  },
+  {
+    "ticker": "ACAP.CA",
+    "name": "A Capital Holding",
+    "close": 6.54,
+    "mcap": 4738563295,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "KABO.CA",
+    "name": "El Nasr Clothing & Textiles Co.",
+    "close": 8.58,
+    "mcap": 4703899199,
+    "sector": "Consumer Non-Durables",
+    "per": 0,
+    "pb": 6.836108676599474
+  },
+  {
+    "ticker": "EGS3E071C013-EGP.CA",
+    "name": "Acrow Misr",
+    "close": 84.98,
+    "mcap": 4679097773,
+    "sector": "Producer Manufacturing",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "CNFN.CA",
+    "name": "Contact Financial Holding SAE",
+    "close": 3.92,
+    "mcap": 4644259253,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "SAIB.CA",
+    "name": "Societe Arabe Internationale de Banque",
+    "close": 3.03,
+    "mcap": 4614287956.263594,
+    "sector": "Finance",
+    "per": 6.319082377476538,
+    "pb": 0.2542795329312975
+  },
+  {
+    "ticker": "SDTI.CA",
+    "name": "Sharm Dreams Co. for Tourism Investment",
+    "close": 85.69,
+    "mcap": 4520189650,
+    "sector": "Consumer Services",
+    "per": 0,
+    "pb": 9.259659481398554
+  },
+  {
+    "ticker": "MICH.CA",
+    "name": "Misr Chemical Industries Ltd.",
+    "close": 41.75,
+    "mcap": 4464281334,
+    "sector": "Process Industries",
+    "per": 8.498381745272457,
+    "pb": 3.4014658484681592
+  },
+  {
+    "ticker": "OCPH.CA",
+    "name": "October Pharma Co.",
+    "close": 176.28,
+    "mcap": 4248480103,
+    "sector": "Health Technology",
+    "per": 0,
+    "pb": 4.812856124869973
+  },
+  {
+    "ticker": "MCRO.CA",
+    "name": "Macro Group Pharmaceutical S.A.E.",
+    "close": 1.21,
+    "mcap": 4095766569,
+    "sector": "Health Technology",
+    "per": 0,
+    "pb": 4.512231503579952
+  },
+  {
+    "ticker": "GSSC.CA",
+    "name": "General Silos & Storage Co.",
+    "close": 226.21,
+    "mcap": 4016949883,
+    "sector": "Retail Trade",
+    "per": 0,
+    "pb": 7.664544948773152
+  },
+  {
+    "ticker": "NINH.CA",
+    "name": "Nozha International Hospital",
+    "close": 13.2,
+    "mcap": 3968999863,
+    "sector": "Health Services",
+    "per": 22.323693556570266,
+    "pb": 4.67188832771173
+  },
+  {
+    "ticker": "AFMC.CA",
+    "name": "Alexandria Flour Mills Co.",
+    "close": 120.48,
+    "mcap": 3943395129,
+    "sector": "Retail Trade",
+    "per": 0,
+    "pb": 15.785356880348097
+  },
+  {
+    "ticker": "UNIT.CA",
+    "name": "United Housing Construction SA",
+    "close": 16.7,
+    "mcap": 3931574542,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 3.2236021727464705
+  },
+  {
+    "ticker": "ACGC.CA",
+    "name": "Arab Cotton Ginning Co.",
+    "close": 13.67,
+    "mcap": 3829555626,
+    "sector": "Process Industries",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "WCDF.CA",
+    "name": "Middle & West Delta Flour Mills Co.",
+    "close": 491,
+    "mcap": 3682199936,
+    "sector": "Process Industries",
+    "per": 0,
+    "pb": 3.3736367261102376
+  },
+  {
+    "ticker": "DSCW.CA",
+    "name": "Dice Sports & Casual Wear Manufacturers SAE",
+    "close": 1.36,
+    "mcap": 3617955899,
+    "sector": "Consumer Non-Durables",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "ICFC.CA",
+    "name": "International Co. for Fertilizers & Chemicals",
+    "close": 29.12,
+    "mcap": 3281377587,
+    "sector": "Process Industries",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "AMER.CA",
+    "name": "Amer Group Holding",
+    "close": 3.77,
+    "mcap": 3186847950,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 1.7582561084242387
+  },
+  {
+    "ticker": "AIFI.CA",
+    "name": "Atlas for Investment & Food Industries SAE",
+    "close": 2.72,
+    "mcap": 3154522008,
+    "sector": "Process Industries",
+    "per": 0,
+    "pb": 19.12126537785589
+  },
+  {
+    "ticker": "OFH.CA",
+    "name": "O B Financial Holding",
+    "close": 0.69,
+    "mcap": 3010543550,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "MFSC.CA",
+    "name": "Misr Duty Free Shops Co.",
+    "close": 32.39,
+    "mcap": 3003750086,
+    "sector": "Retail Trade",
+    "per": 10.211223203026481,
+    "pb": 8.632798236659674
+  },
+  {
+    "ticker": "UEFM.CA",
+    "name": "Upper Egypt Flour Mills Co.",
+    "close": 413.05,
+    "mcap": 2940490051,
+    "sector": "Process Industries",
+    "per": 0,
+    "pb": 4.364067511664808
+  },
+  {
+    "ticker": "INFI.CA",
+    "name": "Ismailia National Food Industries",
+    "close": 141.12,
+    "mcap": 2902226372,
+    "sector": "Consumer Non-Durables",
+    "per": 0,
+    "pb": 10.355531095211889
+  },
+  {
+    "ticker": "KZPC.CA",
+    "name": "Kafr El Zayat Pesticides & Chemical Co.",
+    "close": 9.7,
+    "mcap": 2708208221,
+    "sector": "Process Industries",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "ZEOT.CA",
+    "name": "Extracted Oils & Derivatives Co.",
+    "close": 13.08,
+    "mcap": 2689999962,
+    "sector": "Process Industries",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "GDWA.CA",
+    "name": "Gadwa For Industrial Development",
+    "close": 0.499,
+    "mcap": 2654968558,
+    "sector": "Producer Manufacturing",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "GPIM.CA",
+    "name": "GPI For Urban Growth",
+    "close": 1.63,
+    "mcap": 2650909117,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 14.10400622999048
+  },
+  {
+    "ticker": "NCGC.CA",
+    "name": "Nile Cotton Ginning",
+    "close": 50,
+    "mcap": 2649625015,
+    "sector": "Process Industries",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "CFGH.CA",
+    "name": "Concrete Fashion Group for Commercial and Industrial Investments S.A.E",
+    "close": 0.104,
+    "mcap": 2642727230.448081,
+    "sector": "Retail Trade",
+    "per": 0,
+    "pb": 1.0227160979447338
+  },
+  {
+    "ticker": "ASCM.CA",
+    "name": "ASEC Co. for Mining",
+    "close": 47.39,
+    "mcap": 2585000000,
+    "sector": "Non-Energy Minerals",
+    "per": 0,
+    "pb": 0.8458868728495839
+  },
+  {
+    "ticker": "ETRS.CA",
+    "name": "Egyptian Transport And Commercial Services Co. (Egytrans Nosco)",
+    "close": 11.44,
+    "mcap": 2582423760,
+    "sector": "Transportation",
+    "per": 14.147909967845658,
+    "pb": 2.1345832338189634
+  },
+  {
+    "ticker": "LCSW.CA",
+    "name": "Lecico Egypt SAE",
+    "close": 30.88,
+    "mcap": 2574166694,
+    "sector": "Producer Manufacturing",
+    "per": 30.842988413903313,
+    "pb": 0.5960522348677432
+  },
+  {
+    "ticker": "ELKA.CA",
+    "name": "El Kahera Housing",
+    "close": 1.37,
+    "mcap": 2506632155,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0.41001146236423985
+  },
+  {
+    "ticker": "ADCI.CA",
+    "name": "Arab Pharmaceuticals",
+    "close": 211,
+    "mcap": 2490240051,
+    "sector": "Health Technology",
+    "per": 12.46897529842808,
+    "pb": 3.251434175254459
+  },
+  {
+    "ticker": "NAHO.CA",
+    "name": "Naeem Holding Co.",
+    "close": 0.123,
+    "mcap": 2404026457.94052,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "ELSH.CA",
+    "name": "El-Shams Housing & Development SA",
+    "close": 10.75,
+    "mcap": 2368574905,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 1.7262476354421923
+  },
+  {
+    "ticker": "ACTF.CA",
+    "name": "Act Financial",
+    "close": 1.95,
+    "mcap": 2228014068,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "MPCO.CA",
+    "name": "Mansourah Poultry Co.",
+    "close": 2.17,
+    "mcap": 2170000076,
+    "sector": "Process Industries",
+    "per": 0,
+    "pb": 9.740114008707751
+  },
+  {
+    "ticker": "EDFM.CA",
+    "name": "East Delta Flour Mills Co.",
+    "close": 352.01,
+    "mcap": 2153759949,
+    "sector": "Consumer Non-Durables",
+    "per": 0,
+    "pb": 3.552855551759446
+  },
+  {
+    "ticker": "ACAMD.CA",
+    "name": "Arab Co. for Asset Management & Development",
+    "close": 1.61,
+    "mcap": 2118526985,
+    "sector": "Finance",
+    "per": 11.864406779661019,
+    "pb": 0
+  },
+  {
+    "ticker": "SNFC.CA",
+    "name": "Sharkia National Food",
+    "close": 12.33,
+    "mcap": 2016303657,
+    "sector": "Process Industries",
+    "per": 0,
+    "pb": 42.73237679351216
+  },
+  {
+    "ticker": "GTWL.CA",
+    "name": "Golden Textiles & Clothes Wool",
+    "close": 39.78,
+    "mcap": 1999956512,
+    "sector": "Process Industries",
+    "per": 0,
+    "pb": 1.658852656103331
+  },
+  {
+    "ticker": "SMFR.CA",
+    "name": "Samad Misr-EGYFERT",
+    "close": 208.05,
+    "mcap": 1992480108,
+    "sector": "Distribution Services",
+    "per": 0,
+    "pb": 0.9537638832699363
+  },
+  {
+    "ticker": "ATLC.CA",
+    "name": "Al Tawfeek Leasing Company-A.T.LEASE",
+    "close": 5,
+    "mcap": 1988000107,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 1.4928893679404995
+  },
+  {
+    "ticker": "ICID.CA",
+    "name": "International Company for Investment & Development",
+    "close": 18.81,
+    "mcap": 1875000000,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 12.861714348230402
+  },
+  {
+    "ticker": "DAPH.CA",
+    "name": "Development & Engineering Consultants",
+    "close": 77.95,
+    "mcap": 1807461122,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 2.5175843334231205
+  },
+  {
+    "ticker": "ISMA.CA",
+    "name": "Ismailia Misr Poultry",
+    "close": 19.64,
+    "mcap": 1783651382,
+    "sector": "Process Industries",
+    "per": 0,
+    "pb": 8.41394555783088
+  },
+  {
+    "ticker": "CEFM.CA",
+    "name": "Middle Egypt Flour Mills",
+    "close": 113.11,
+    "mcap": 1675470016,
+    "sector": "Process Industries",
+    "per": 0,
+    "pb": 3.024441530494157
+  },
+  {
+    "ticker": "NARE.CA",
+    "name": "Naeem Real Estate Holding Group",
+    "close": 12.92,
+    "mcap": 1661963111,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0.687780974764507
+  },
+  {
+    "ticker": "MOSC.CA",
+    "name": "Misr Oils & Soap Co.",
+    "close": 271.37,
+    "mcap": 1634579956,
+    "sector": "Process Industries",
+    "per": 0,
+    "pb": 10.803461948819212
+  },
+  {
+    "ticker": "DEIN.CA",
+    "name": "Delta Insurance",
+    "close": 8.66,
+    "mcap": 1623749971,
+    "sector": "Finance",
+    "per": 1.7958608104184814,
+    "pb": 0.462300859634035
+  },
+  {
+    "ticker": "RACC.CA",
+    "name": "Raya Contact Center",
+    "close": 8.2,
+    "mcap": 1609586140,
+    "sector": "Commercial Services",
+    "per": 0,
+    "pb": 1.06618956850528
+  },
+  {
+    "ticker": "NDRL.CA",
+    "name": "National Drilling Co.",
+    "close": 4.69,
+    "mcap": 1548209318.803581,
+    "sector": "Industrial Services",
+    "per": 0,
+    "pb": 0.36039165120850314
+  },
+  {
+    "ticker": "MENA.CA",
+    "name": "Mena Touristic & Real Estate Investment",
+    "close": 6.4,
+    "mcap": 1524106417,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 14.869197527995912
+  },
+  {
+    "ticker": "EALR.CA",
+    "name": "El Arabia for Land Reclamation",
+    "close": 281.01,
+    "mcap": 1458547896,
+    "sector": "Finance",
+    "per": 198.6919324047232,
+    "pb": 19.993937996806775
+  },
+  {
+    "ticker": "ECAP.CA",
+    "name": "El Ezz Ceramics & Porcelain Co. (Gemma)",
+    "close": 26.61,
+    "mcap": 1416243707,
+    "sector": "Producer Manufacturing",
+    "per": 0,
+    "pb": 0.8655406506484724
+  },
+  {
+    "ticker": "IDRE.CA",
+    "name": "Ismailia Development & Real Estate Co.",
+    "close": 38.77,
+    "mcap": 1411641552,
+    "sector": "Consumer Durables",
+    "per": 0,
+    "pb": 9.37451640359022
+  },
+  {
+    "ticker": "ADPC.CA",
+    "name": "Arab Dairy Products Co. Arab Dairy - Panda",
+    "close": 2.9,
+    "mcap": 1401829439,
+    "sector": "Consumer Non-Durables",
+    "per": 0,
+    "pb": 2.6114598060315717
+  },
+  {
+    "ticker": "NCCW.CA",
+    "name": "Nasr Co. for Civil Works",
+    "close": 5.45,
+    "mcap": 1360800024,
+    "sector": "Industrial Services",
+    "per": 0,
+    "pb": 4.189310723866773
+  },
+  {
+    "ticker": "AALR.CA",
+    "name": "General Co. for Land Reclamation Development & Reconstruction",
+    "close": 207.66,
+    "mcap": 1351736444,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "MILS.CA",
+    "name": "North Cairo Mills Co.",
+    "close": 125.01,
+    "mcap": 1338997970,
+    "sector": "Process Industries",
+    "per": 0,
+    "pb": 5.579690124336795
+  },
+  {
+    "ticker": "WKOL.CA",
+    "name": "Wadi Kom Ombo Land Reclamation",
+    "close": 160.4,
+    "mcap": 1332575934,
+    "sector": "Industrial Services",
+    "per": 0,
+    "pb": 1.983430932396785
+  },
+  {
+    "ticker": "EHDR.CA",
+    "name": "Egyptians Housing Development & Reconstruction",
+    "close": 1.97,
+    "mcap": 1310400032,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 1.8932113477358345
+  },
+  {
+    "ticker": "KRDI.CA",
+    "name": "Al Khair River for Development Agriculture Investment and Environmental Services",
+    "close": 0.326,
+    "mcap": 1255799988,
+    "sector": "Finance",
+    "per": 155.23809523809524,
+    "pb": 2.1291881653713016
+  },
+  {
+    "ticker": "AIH.CA",
+    "name": "Arabia Investments Holding SAE",
+    "close": 0.796,
+    "mcap": 1241828627,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 7.597594731316216
+  },
+  {
+    "ticker": "MAAL.CA",
+    "name": "Marseilla Al Masreia Al Khalegeya for Holding Investment",
+    "close": 5.81,
+    "mcap": 1231934111,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 3.900533050471957
+  },
+  {
+    "ticker": "ASPI.CA",
+    "name": "Aspire Capital Holding for Financial Investments",
+    "close": 0.314,
+    "mcap": 1216800025,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 1.004093118444615
+  },
+  {
+    "ticker": "ODIN.CA",
+    "name": "ODIN Investments",
+    "close": 1.98,
+    "mcap": 1182000017,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 2.863796120857982
+  },
+  {
+    "ticker": "DTPP.CA",
+    "name": "Delta for Printing & Packaging",
+    "close": 52.88,
+    "mcap": 1167039946,
+    "sector": "Process Industries",
+    "per": 0,
+    "pb": 15.69004447688478
+  },
+  {
+    "ticker": "MBEG.CA",
+    "name": "MB for Engineering & Contracting",
+    "close": 5.71,
+    "mcap": 1164629265,
+    "sector": "Distribution Services",
+    "per": 0,
+    "pb": 5.701163197044581
+  },
+  {
+    "ticker": "SCFM.CA",
+    "name": "South Cairo & Giza Mills & Bakeries",
+    "close": 183.7,
+    "mcap": 1102199982,
+    "sector": "Process Industries",
+    "per": 0,
+    "pb": 10.074492011426898
+  },
+  {
+    "ticker": "CAED.CA",
+    "name": "Cairo Educational Services",
+    "close": 90.9,
+    "mcap": 1086839996,
+    "sector": "Consumer Services",
+    "per": 104.43474264705884,
+    "pb": 12.779346102369733
+  },
+  {
+    "ticker": "SIPC.CA",
+    "name": "Sabaa International Company for Pharmaceutial and Chemical Industry",
+    "close": 4.26,
+    "mcap": 1065000057,
+    "sector": "Health Technology",
+    "per": 0,
+    "pb": 9.956295136373198
+  },
+  {
+    "ticker": "GGCC.CA",
+    "name": "Giza General Contracting & Real Estate Investment",
+    "close": 0.485,
+    "mcap": 1053902098.9999999,
+    "sector": "Industrial Services",
+    "per": 7.82258064516129,
+    "pb": 1.1044816906540353
+  },
+  {
+    "ticker": "UEGC.CA",
+    "name": "El-Saeed Contracting & Real Estate Investment Co. SCCD",
+    "close": 1.41,
+    "mcap": 1022092011,
+    "sector": "Industrial Services",
+    "per": 0,
+    "pb": 0.7760941000335757
+  },
+  {
+    "ticker": "COSG.CA",
+    "name": "Cairo Oils & Soap",
+    "close": 1.62,
+    "mcap": 1017119997,
+    "sector": "Consumer Non-Durables",
+    "per": 0,
+    "pb": 2.3060169961993426
+  },
+  {
+    "ticker": "CERA.CA",
+    "name": "Arab Ceramic Co. - Ceramica Remas",
+    "close": 0.917,
+    "mcap": 985406223,
+    "sector": "Producer Manufacturing",
+    "per": 28.836477987421382,
+    "pb": 2.116023629315119
+  },
+  {
+    "ticker": "EGS3I0S1C019.CA",
+    "name": "Future Care For Medical Industries",
+    "close": 8.33,
+    "mcap": 961684563,
+    "sector": "Distribution Services",
+    "per": 0,
+    "pb": 11.007307372120987
+  },
+  {
+    "ticker": "PACH.CA",
+    "name": "Paints & Chemical Industries Co.",
+    "close": 75,
+    "mcap": 955199982,
+    "sector": "Process Industries",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "CRST.CA",
+    "name": "Creast Mark For Contracting And Real Estate Development",
+    "close": 0.811,
+    "mcap": 942909609,
+    "sector": "Industrial Services",
+    "per": 0,
+    "pb": 3.2669996777312282
+  },
+  {
+    "ticker": "MEGM.CA",
+    "name": "Middle East Glass Manufacturing SAE",
+    "close": 12.54,
+    "mcap": 941924978,
+    "sector": "Process Industries",
+    "per": 0.8674718797991117,
+    "pb": 0.3689440873179442
+  },
+  {
+    "ticker": "IEEC.CA",
+    "name": "Industrial & Engineering Enterprises Co.",
+    "close": 0.627,
+    "mcap": 902502000,
+    "sector": "Industrial Services",
+    "per": 44.154929577464785,
+    "pb": 2.5461928934010154
+  },
+  {
+    "ticker": "NHPS.CA",
+    "name": "National Housing for Professional Syndicates",
+    "close": 55.75,
+    "mcap": 886239990,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 3.9398068187278983
+  },
+  {
+    "ticker": "OBRI.CA",
+    "name": "El Obour Real Estate Investment",
+    "close": 22.46,
+    "mcap": 879199982,
+    "sector": "Finance",
+    "per": 11.54933922970124,
+    "pb": 2.501183217795596
+  },
+  {
+    "ticker": "PRCL.CA",
+    "name": "General Co. for Ceramic & Porcelain Products",
+    "close": 17.27,
+    "mcap": 867300731,
+    "sector": "Retail Trade",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "TANM.CA",
+    "name": "Tanmiya for Real Estate Investment",
+    "close": 6,
+    "mcap": 861360011,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 3.241701244813278
+  },
+  {
+    "ticker": "AFDI.CA",
+    "name": "Alahly For Development & Investment",
+    "close": 48,
+    "mcap": 853019989,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 2.4981238049340027
+  },
+  {
+    "ticker": "MEPA.CA",
+    "name": "Medical Packaging Company",
+    "close": 1.33,
+    "mcap": 851499969,
+    "sector": "Process Industries",
+    "per": 0,
+    "pb": 3.803368697989648
+  },
+  {
+    "ticker": "EBSC.CA",
+    "name": "Osool ESB Securities Brokerage",
+    "close": 1.57,
+    "mcap": 810128515,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 3.897135481308643
+  },
+  {
+    "ticker": "ALUM.CA",
+    "name": "Arab Aluminum Co. SAE",
+    "close": 19,
+    "mcap": 804567889,
+    "sector": "Non-Energy Minerals",
+    "per": 0,
+    "pb": 6.486922023783104
+  },
+  {
+    "ticker": "RUBX.CA",
+    "name": "Rubex International for Plastic & Acrylic Manufacturing",
+    "close": 7.17,
+    "mcap": 799598002,
+    "sector": "Consumer Durables",
+    "per": 0,
+    "pb": 2.885311871227364
+  },
+  {
+    "ticker": "ICLE.CA",
+    "name": "International Co. for Leasing SAE",
+    "close": 15.76,
+    "mcap": 788000011,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0.5960816707533814
+  },
+  {
+    "ticker": "UNIP.CA",
+    "name": "Universal Co. for Paper & Packaging Materials-Unipack",
+    "close": 0.31,
+    "mcap": 708055663,
+    "sector": "Process Industries",
+    "per": 0,
+    "pb": 1.4375811537748098
+  },
+  {
+    "ticker": "COPR.CA",
+    "name": "Cooper for Commercial Investment & Real Estate Development",
+    "close": 0.441,
+    "mcap": 707912409,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 2.7842666835027465
+  },
+  {
+    "ticker": "PRMH.CA",
+    "name": "Prime Holding",
+    "close": 2.02,
+    "mcap": 706999993,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 1.333350935325879
+  },
+  {
+    "ticker": "APSW.CA",
+    "name": "Arab Polvara Spinning & Weaving Co.",
+    "close": 7.4,
+    "mcap": 701712325,
+    "sector": "Process Industries",
+    "per": 0,
+    "pb": 30.176983932795043
+  },
+  {
+    "ticker": "RTVC.CA",
+    "name": "Remco for Touristic Villages Construction",
+    "close": 2.68,
+    "mcap": 695969796,
+    "sector": "Industrial Services",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "KWIN.CA",
+    "name": "El Kahera El Watania Investment",
+    "close": 64.09,
+    "mcap": 679769978,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 3.502134121518426
+  },
+  {
+    "ticker": "RAKT.CA",
+    "name": "Rakta Paper Manufacturing",
+    "close": 21.25,
+    "mcap": 670500011,
+    "sector": "Process Industries",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "TYCN.CA",
+    "name": "Tycoon Holding Company For Financial Investments",
+    "close": 12.16,
+    "mcap": 637449990,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "AMII.CA",
+    "name": "Arabian Metal Industries and Industrial Investments",
+    "close": 8.25,
+    "mcap": 619776821,
+    "sector": "Producer Manufacturing",
+    "per": 0,
+    "pb": 5.788742474634783
+  },
+  {
+    "ticker": "RREI.CA",
+    "name": "Arab Real Estate Investment Co.",
+    "close": 2.58,
+    "mcap": 613535987,
+    "sector": "Consumer Durables",
+    "per": 0,
+    "pb": 1.3902060522458835
+  },
+  {
+    "ticker": "EASB.CA",
+    "name": "Egyptian Arabian Company for Securities Brokerage EAC",
+    "close": 4.63,
+    "mcap": 587499976,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 3.5469414333320564
+  },
+  {
+    "ticker": "ROTO.CA",
+    "name": "Rowad Tourism (Al Rowad) Co",
+    "close": 30.13,
+    "mcap": 519700244,
+    "sector": "Finance",
+    "per": 17.234870152156503,
+    "pb": 3.4390383932739574
+  },
+  {
+    "ticker": "EEII.CA",
+    "name": "El Arabia Engineering Industries",
+    "close": 1.94,
+    "mcap": 514560020,
+    "sector": "Electronic Technology",
+    "per": 0,
+    "pb": 2.092411234306916
+  },
+  {
+    "ticker": "SEIG.CA",
+    "name": "Saudi Egyptian Investment & Finance Co. SAE",
+    "close": 205.55,
+    "mcap": 513875008,
+    "sector": "Finance",
+    "per": 23.75723812715988,
+    "pb": 1.710412053283309
+  },
+  {
+    "ticker": "SPMD.CA",
+    "name": "Speed Medical SAE",
+    "close": 0.314,
+    "mcap": 512424770.99999994,
+    "sector": "Health Services",
+    "per": 0,
+    "pb": 5.554572793207147
+  },
+  {
+    "ticker": "CCRS.CA",
+    "name": "Gulf Canadian Real Estate Investment Co.",
+    "close": 2.2,
+    "mcap": 457800014,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 3.1972561728843614
+  },
+  {
+    "ticker": "AREH.CA",
+    "name": "Egyptian Real Estate Group",
+    "close": 1.11,
+    "mcap": 455999994,
+    "sector": "Industrial Services",
+    "per": 0,
+    "pb": 3.6462781683200842
+  },
+  {
+    "ticker": "MOED.CA",
+    "name": "Egyptian Modern Education Systems",
+    "close": 0.454,
+    "mcap": 447224993,
+    "sector": "Commercial Services",
+    "per": 0,
+    "pb": 0.11641801761143052
+  },
+  {
+    "ticker": "DCRC.CA",
+    "name": "Delta Construction & Rebuilding Co.",
+    "close": 55,
+    "mcap": 425382175,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "EGREF.CA",
+    "name": "Egyptians Real Estate Fund",
+    "close": 22.02,
+    "mcap": 403823473,
+    "sector": "Miscellaneous",
+    "per": 0,
+    "pb": 1.131082844883956
+  },
+  {
+    "ticker": "EPCO.CA",
+    "name": "Egypt for Poultry Co.",
+    "close": 8.42,
+    "mcap": 353331006,
+    "sector": "Process Industries",
+    "per": 0,
+    "pb": 5.086445408305042
+  },
+  {
+    "ticker": "TRTO.CA",
+    "name": "TransOceans Tours",
+    "close": 0.059,
+    "mcap": 330578514,
+    "sector": "Commercial Services",
+    "per": 31.052631578947366,
+    "pb": 2.8162291169451072
+  },
+  {
+    "ticker": "LKGP.CA",
+    "name": "The Holding Company for Financial Investment - The Lakah Group",
+    "close": 2.19,
+    "mcap": 328473743,
+    "sector": "Health Services",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "ELNA.CA",
+    "name": "El Nasr for Manufacturing Agricultural Crops",
+    "close": 39.22,
+    "mcap": 324684877,
+    "sector": "Process Industries",
+    "per": 0,
+    "pb": 13.380824684585098
+  },
+  {
+    "ticker": "GRCA.CA",
+    "name": "Grand Investment Capital",
+    "close": 30.43,
+    "mcap": 317927985,
+    "sector": "Finance",
+    "per": 10.381767936951999,
+    "pb": 3.7993095569553086
+  },
+  {
+    "ticker": "MMAT.CA",
+    "name": "Marsa Marsa Alam for Tourism Development",
+    "close": 6.29,
+    "mcap": 305999994,
+    "sector": "Consumer Services",
+    "per": 0,
+    "pb": 12.965864116094988
+  },
+  {
+    "ticker": "GIHD.CA",
+    "name": "Gharbia Islamic Housing Development",
+    "close": 50.38,
+    "mcap": 283500009,
+    "sector": "Consumer Durables",
+    "per": 0,
+    "pb": 4.471735224989171
+  },
+  {
+    "ticker": "IBCT.CA",
+    "name": "International Business Corp. for Trading & Agencies",
+    "close": 9.87,
+    "mcap": 249485002,
+    "sector": "Distribution Services",
+    "per": 9.427834559174705,
+    "pb": 2.8935286978241366
+  },
+  {
+    "ticker": "UTOP.CA",
+    "name": "Utopia Real Estate Investment & Tourism SAE",
+    "close": 81.25,
+    "mcap": 244410004,
+    "sector": "Finance",
+    "per": 15.98151062155783,
+    "pb": 4.8754612186312825
+  },
+  {
+    "ticker": "ELWA.CA",
+    "name": "Elwadi for International Investment & Development",
+    "close": 0.956,
+    "mcap": 174902005,
+    "sector": "Consumer Services",
+    "per": 0,
+    "pb": 0.5627236767752872
+  },
+  {
+    "ticker": "NEDA.CA",
+    "name": "Northern Upper Egypt Development & Agricultural Production",
+    "close": 2.37,
+    "mcap": 149851870,
+    "sector": "Process Industries",
+    "per": 0,
+    "pb": 2.5818962230235423
+  },
+  {
+    "ticker": "FNAR.CA",
+    "name": "Al Fanar Contracting Construction Trade Import & Export Co.",
+    "close": 9.29,
+    "mcap": 142080002,
+    "sector": "Industrial Services",
+    "per": 0,
+    "pb": 3.372724137305088
+  },
+  {
+    "ticker": "EGS30AJ1C016-EGP.CA",
+    "name": "International Dry Ice Co.",
+    "close": 14.45,
+    "mcap": 101149999,
+    "sector": "Process Industries",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "VERT.CA",
+    "name": "Vertika for Industry & Trade",
+    "close": 3.74,
+    "mcap": 95584506,
+    "sector": "Technology Services",
+    "per": 61.111111111111114,
+    "pb": 12.485394758804876
+  },
+  {
+    "ticker": "AMPI.CA",
+    "name": "AL Moasher Pay for Electronic Payment and Collection (S.A.E)",
+    "close": 2.86,
+    "mcap": 84086513,
+    "sector": "Technology Services",
+    "per": 0,
+    "pb": 21.197746812926177
+  },
+  {
+    "ticker": "EPPK.CA",
+    "name": "El Ahram Co. for Printing & Packing",
+    "close": 9.78,
+    "mcap": 81369595,
+    "sector": "Process Industries",
+    "per": 0,
+    "pb": 0.9781252000256032
+  },
+  {
+    "ticker": "RKAZ.CA",
+    "name": "REKAZ Financial Holding",
+    "close": 3.5,
+    "mcap": 69400001,
+    "sector": "Process Industries",
+    "per": 0,
+    "pb": 3.6612027574087054
+  },
+  {
+    "ticker": "BIGP.CA",
+    "name": "ElBarbary Investment Group",
+    "close": 0.201,
+    "mcap": 64956138.99999999,
+    "sector": "Distribution Services",
+    "per": 0,
+    "pb": 2.5510851630917633
+  },
+  {
+    "ticker": "GMCI.CA",
+    "name": "GMC Group for Industrial Commercial & Financial Investments",
+    "close": 1.56,
+    "mcap": 62840662,
+    "sector": "Distribution Services",
+    "per": 0,
+    "pb": 123.51543942992873
+  },
+  {
+    "ticker": "FIRE.CA",
+    "name": "First Investment & Real Estate Development",
+    "close": 3.87,
+    "mcap": 51700000,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "BIDI.CA",
+    "name": "El Badr Investment and Development - BID",
+    "close": 2.12,
+    "mcap": 48653999,
+    "sector": "Process Industries",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "MISR.CA",
+    "name": "MISR Intercontinental for Granite & Marble",
+    "close": 5.51,
+    "mcap": 47661500,
+    "sector": "Non-Energy Minerals",
+    "per": 0,
+    "pb": 31.663027238248475
+  },
+  {
+    "ticker": "EOSB.CA",
+    "name": "El Orouba Securities Brokerage",
+    "close": 1.6,
+    "mcap": 39445000,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 3.892944038929441
+  },
+  {
+    "ticker": "APPC.CA",
+    "name": "Advanced Pharmaceutical Packaging Co.",
+    "close": 1.18,
+    "mcap": 19043202,
+    "sector": "Process Industries",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "EGS659O1C015.CA",
+    "name": "Misr Kuwait Investment & Trading Co.",
+    "close": 0.8,
+    "mcap": 16000000,
+    "sector": "Distribution Services",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "ACFR.CA",
+    "name": "Alexandria Company For Refractories",
+    "close": 10,
+    "mcap": 0,
+    "sector": "Non-Energy Minerals",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "ADRI.CA",
+    "name": "Arab Development & Real Estate Investment",
+    "close": 10.23,
+    "mcap": 0,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "AIDC.CA",
+    "name": "Arabia for Investment and Development",
+    "close": 0.528,
+    "mcap": 0,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "ALXD.CA",
+    "name": "Alexandria For Investment and Urban Development",
+    "close": 5,
+    "mcap": 0,
+    "sector": "EGX",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "ANCC.CA",
+    "name": "ALNAHDA Industrial Co.",
+    "close": 10,
+    "mcap": 0,
+    "sector": "Non-Energy Minerals",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "APPF.CA",
+    "name": "Alamal Alsharif for Plastics",
+    "close": 100,
+    "mcap": 0,
+    "sector": "EGX",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "CID.CA",
+    "name": "Chemical Development Industries (CID)",
+    "close": 10,
+    "mcap": 0,
+    "sector": "EGX",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "DCCC.CA",
+    "name": "Damietta Container and Cargo Handling",
+    "close": 10,
+    "mcap": 0,
+    "sector": "Transportation",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "DGTZ.CA",
+    "name": "Digitize for Investment And Technology",
+    "close": 1.7,
+    "mcap": 0,
+    "sector": "Technology Services",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "EEP.CA",
+    "name": "Egypt Education Platform - EEP",
+    "close": 1,
+    "mcap": 0,
+    "sector": "EGX",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "EFAC.CA",
+    "name": "Egyptian Ferro All Egp10",
+    "close": 10,
+    "mcap": 0,
+    "sector": "EGX",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "EGOTH.CA",
+    "name": "El Masreyah Touris Egp100",
+    "close": 100,
+    "mcap": 0,
+    "sector": "EGX",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "EGS48271C018-EGP.CA",
+    "name": "Egypt - South Africa for Communication",
+    "close": 0.12,
+    "mcap": 0,
+    "sector": "Communications",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "EGS65101C015.CA",
+    "name": "National Investment & Reconstruction",
+    "close": 5,
+    "mcap": 0,
+    "sector": "Industrial Services",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "EGS65621C012.CA",
+    "name": "El Nasr Housing & Egp5",
+    "close": 5,
+    "mcap": 0,
+    "sector": "EGX",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "EGS65861C014.CA",
+    "name": "Egyptian Contracting Co.-AL- ABD",
+    "close": 5,
+    "mcap": 0,
+    "sector": "Industrial Services",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "EGS72L31C011.CA",
+    "name": "SOLARSOL For Energy",
+    "close": 0.1,
+    "mcap": 0,
+    "sector": "Utilities",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "EGWA.CA",
+    "name": "General Warehouses of Egypt",
+    "close": 5,
+    "mcap": 0,
+    "sector": "Transportation",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "EITP.CA",
+    "name": "Egyptian International Tourism Projects",
+    "close": 7.47,
+    "mcap": 0,
+    "sector": "Consumer Services",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "ELAB.CA",
+    "name": "Egyptian Linear Alkyl Benzene Company",
+    "close": 0.1,
+    "mcap": 0,
+    "sector": "EGX",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "ENPI.CA",
+    "name": "Engineering for the Petroleum and Process Industries",
+    "close": 0.125,
+    "mcap": 0,
+    "sector": "EGX",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "FTNS.CA",
+    "name": "Fitness Prime",
+    "close": 0.809,
+    "mcap": 0,
+    "sector": "Technology Services",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "GEOS.CA",
+    "name": "Geos for trading and contracting",
+    "close": 1,
+    "mcap": 0,
+    "sector": "Industrial Services",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "GGRN.CA",
+    "name": "Gogreen for Agricultural Investment and Development Company",
+    "close": 0.901,
+    "mcap": 0,
+    "sector": "Commercial Services",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "GROV.CA",
+    "name": "Grova Special Purpose Acquisition Company",
+    "close": 1,
+    "mcap": 0,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "GTEX.CA",
+    "name": "G-TEX for Commercial and Industrial Investments S.A.E",
+    "close": 0.039,
+    "mcap": 0,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "HBCO.CA",
+    "name": "Heibco for Commercial Investments & Real Estate Development",
+    "close": 8.37,
+    "mcap": 0,
+    "sector": "Industrial Services",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "HDST.CA",
+    "name": "HEDGESTONE INVESTMENT",
+    "close": 0.1,
+    "mcap": 0,
+    "sector": "EGX",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "INEG.CA",
+    "name": "Integrated Engineering Group S.A.E",
+    "close": 0.33,
+    "mcap": 0,
+    "sector": "Producer Manufacturing",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "KNGC.CA",
+    "name": "EL- Nasr Glass And Crystal",
+    "close": 10,
+    "mcap": 0,
+    "sector": "Consumer Durables",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "KORA.CA",
+    "name": "KORRA",
+    "close": 1.68,
+    "mcap": 0,
+    "sector": "Utilities",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "LUTS.CA",
+    "name": "Lotus For Agricultural Investments And Development",
+    "close": 0.505,
+    "mcap": 0,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "MITR.CA",
+    "name": "Misr Travel&Touris Egp6",
+    "close": 6,
+    "mcap": 0,
+    "sector": "EGX",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "MLIC.CA",
+    "name": "Misr Life Insurance",
+    "close": 11.2,
+    "mcap": 0,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "MMHC.CA",
+    "name": "El Mamoura Company For Construction & Tourism Development",
+    "close": 10,
+    "mcap": 0,
+    "sector": "EGX",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "NAMI.CA",
+    "name": "National Asset Management And Investment",
+    "close": 5,
+    "mcap": 0,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "NAPR.CA",
+    "name": "National Printing",
+    "close": 41.3,
+    "mcap": 0,
+    "sector": "Commercial Services",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "NBCC.CA",
+    "name": "ALNASR For Building And Construction Company",
+    "close": 5,
+    "mcap": 0,
+    "sector": "EGX",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "NFCI.CA",
+    "name": "ELNASR Co For Fertilizers And Chemical Industries",
+    "close": 10,
+    "mcap": 0,
+    "sector": "EGX",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "NMIN.CA",
+    "name": "El Nasr Mining Co Egp10",
+    "close": 10,
+    "mcap": 0,
+    "sector": "EGX",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "OCAP.CA",
+    "name": "OG Capital For Investments SPAC",
+    "close": 1,
+    "mcap": 0,
+    "sector": "EGX",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "PHGC.CA",
+    "name": "Premium Healthcare Group",
+    "close": 0.077,
+    "mcap": 0,
+    "sector": "Health Services",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "PMSC.CA",
+    "name": "Petroleum Marine Services Company",
+    "close": 10,
+    "mcap": 0,
+    "sector": "EGX",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "POCO.CA",
+    "name": "Port Said Container And Cargo Handling",
+    "close": 5,
+    "mcap": 0,
+    "sector": "Transportation",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "RMTV.CA",
+    "name": "Rowad Misr Tourism Investment",
+    "close": 100,
+    "mcap": 0,
+    "sector": "Consumer Services",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "SIEG.CA",
+    "name": "Egyptian Company for Pipes and Cement Products -Siegwart",
+    "close": 10,
+    "mcap": 0,
+    "sector": "Non-Energy Minerals",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "SINA.CA",
+    "name": "Sinai Manganese Company",
+    "close": 15,
+    "mcap": 0,
+    "sector": "Non-Energy Minerals",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "SMPP.CA",
+    "name": "Modern Shorouk Printing & Packaging",
+    "close": 100,
+    "mcap": 0,
+    "sector": "Consumer Services",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "SNFI.CA",
+    "name": "Souhag National Food Industries",
+    "close": 8.8,
+    "mcap": 0,
+    "sector": "Consumer Non-Durables",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "SPRK.CA",
+    "name": "Spark For Acquisition - SPAC",
+    "close": 10,
+    "mcap": 0,
+    "sector": "EGX",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "SUCE.CA",
+    "name": "Suez Cement Co.",
+    "close": 119.8,
+    "mcap": 0,
+    "sector": "Non-Energy Minerals",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "TORA.CA",
+    "name": "Tourah Cement Co",
+    "close": 55.75,
+    "mcap": 0,
+    "sector": "Non-Energy Minerals",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "TOUR.CA",
+    "name": "Tourism Urbanization",
+    "close": 10,
+    "mcap": 0,
+    "sector": "Consumer Services",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "TWSA.CA",
+    "name": "Tawasoa Factoring",
+    "close": 8.46,
+    "mcap": 0,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "UPMS.CA",
+    "name": "Union Pharmacist Company For Medical Services And Investment",
+    "close": 9.09,
+    "mcap": 0,
+    "sector": "Health Services",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "WATP.CA",
+    "name": "Modern Co. for Water Proofing",
+    "close": 36,
+    "mcap": 0,
+    "sector": "Process Industries",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "YAYT.CA",
+    "name": "Spring & Transportation Needs Manufacturing Co.",
+    "close": 10,
+    "mcap": 0,
+    "sector": "Producer Manufacturing",
+    "per": 0,
+    "pb": 0
+  }
+]

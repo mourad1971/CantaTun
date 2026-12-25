@@ -1,0 +1,704 @@
+[
+  {
+    "ticker": "MNG.CS",
+    "name": "Managem SA",
+    "close": 1143,
+    "mcap": 135613245575.00002,
+    "sector": "Non-Energy Minerals",
+    "per": 21.19123279950461,
+    "pb": 8.783810369291983
+  },
+  {
+    "ticker": "ATW.CS",
+    "name": "Attijariwafa Bank SA",
+    "close": 664,
+    "mcap": 134071059082,
+    "sector": "Finance",
+    "per": 12.49447251310132,
+    "pb": 1.9080217429422306
+  },
+  {
+    "ticker": "IAM.CS",
+    "name": "Maroc Telecom SA",
+    "close": 90.61,
+    "mcap": 79689999165,
+    "sector": "Communications",
+    "per": 14.93612461880821,
+    "pb": 4.10401487790318
+  },
+  {
+    "ticker": "MSA.CS",
+    "name": "Marsa Maroc SA",
+    "close": 768,
+    "mcap": 55780655518,
+    "sector": "Transportation",
+    "per": 33.45035149002152,
+    "pb": 13.711952233843062
+  },
+  {
+    "ticker": "BCP.CS",
+    "name": "Banque Centrale Populaire SA",
+    "close": 248,
+    "mcap": 50380830558,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 1.2659690122435028
+  },
+  {
+    "ticker": "BOA.CS",
+    "name": "Bank of Africa SA",
+    "close": 175.7,
+    "mcap": 39445826721,
+    "sector": "Finance",
+    "per": 9.392055507742967,
+    "pb": 1.1375823274222217
+  },
+  {
+    "ticker": "LHM.CS",
+    "name": "Holcim Maroc S.A",
+    "close": 1555,
+    "mcap": 36904203129,
+    "sector": "Non-Energy Minerals",
+    "per": 17.329149077487486,
+    "pb": 0
+  },
+  {
+    "ticker": "TQM.CS",
+    "name": "TAQA Morocco SA",
+    "close": 1379,
+    "mcap": 31844532967,
+    "sector": "Utilities",
+    "per": 32.32922829499073,
+    "pb": 5.250942904087473
+  },
+  {
+    "ticker": "TGC.CS",
+    "name": "Travaux Generaux de Construction de Casablanca S.A.",
+    "close": 575,
+    "mcap": 19868392044,
+    "sector": "Industrial Services",
+    "per": 20.548630567785466,
+    "pb": 4.471315886492031
+  },
+  {
+    "ticker": "CMA.CS",
+    "name": "Ciments du Maroc SA",
+    "close": 1280,
+    "mcap": 18189364643,
+    "sector": "Non-Energy Minerals",
+    "per": 14.316856644643314,
+    "pb": 5.592598510455079
+  },
+  {
+    "ticker": "WAA.CS",
+    "name": "Wafa Assurance SA",
+    "close": 5200,
+    "mcap": 17332000000,
+    "sector": "Finance",
+    "per": 16.63765741783557,
+    "pb": 1.2387032968986307
+  },
+  {
+    "ticker": "SAH.CS",
+    "name": "Sanlam Maroc",
+    "close": 3200,
+    "mcap": 17093997191.999998,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 2.3890424002093815
+  },
+  {
+    "ticker": "CSR.CS",
+    "name": "COSUMAR SA",
+    "close": 168,
+    "mcap": 15779351852,
+    "sector": "Process Industries",
+    "per": 24.451301158525936,
+    "pb": 3.1609862051175237
+  },
+  {
+    "ticker": "ADH.CS",
+    "name": "Douja Promotion Groupe Addoha SA",
+    "close": 35.85,
+    "mcap": 14491844604,
+    "sector": "Finance",
+    "per": 29.503744547773845,
+    "pb": 1.473364770594845
+  },
+  {
+    "ticker": "AKT.CS",
+    "name": "Akdital",
+    "close": 975,
+    "mcap": 13876023197,
+    "sector": "Health Services",
+    "per": 29.087979951669205,
+    "pb": 4.743901799383847
+  },
+  {
+    "ticker": "GAZ.CS",
+    "name": "Afriquia Gaz",
+    "close": 3640,
+    "mcap": 12512500000,
+    "sector": "Distribution Services",
+    "per": 16.630914768846278,
+    "pb": 3.9651755192024245
+  },
+  {
+    "ticker": "SOT.CS",
+    "name": "Sothema",
+    "close": 305,
+    "mcap": 11799326508,
+    "sector": "Health Technology",
+    "per": 28.61807536405945,
+    "pb": 4.3893683454297605
+  },
+  {
+    "ticker": "CIH.CS",
+    "name": "Credit Immobilier et Hotelier SA",
+    "close": 300.2,
+    "mcap": 11789472566,
+    "sector": "Finance",
+    "per": 9.350510197724978,
+    "pb": 1.0391309293201971
+  },
+  {
+    "ticker": "CDM.CS",
+    "name": "Credit du Maroc (Ste) SA",
+    "close": 920,
+    "mcap": 11742764168,
+    "sector": "Finance",
+    "per": 10.27029863125944,
+    "pb": 1.1779469232736974
+  },
+  {
+    "ticker": "TMA.CS",
+    "name": "TotalEnergies Marketing Maroc",
+    "close": 1179,
+    "mcap": 10572800045,
+    "sector": "Retail Trade",
+    "per": 13.013417396256905,
+    "pb": 7.194517667697251
+  },
+  {
+    "ticker": "ADI.CS",
+    "name": "Alliances Developpement Immobiliere (Ste) SA",
+    "close": 325.75,
+    "mcap": 7263855612,
+    "sector": "Finance",
+    "per": 16.84620436786008,
+    "pb": 1.7396914270730166
+  },
+  {
+    "ticker": "LES.CS",
+    "name": "Lesieur Cristal SA",
+    "close": 243,
+    "mcap": 6907877445,
+    "sector": "Consumer Non-Durables",
+    "per": 0,
+    "pb": 4.134517813136129
+  },
+  {
+    "ticker": "SID.CS",
+    "name": "SONASID SA",
+    "close": 1750,
+    "mcap": 6883500168,
+    "sector": "Non-Energy Minerals",
+    "per": 19.97641641353693,
+    "pb": 3.4926564801910094
+  },
+  {
+    "ticker": "CFG.CS",
+    "name": "CFG Bank SA Class A",
+    "close": 188.9,
+    "mcap": 6648011632,
+    "sector": "Finance",
+    "per": 16.98863227570329,
+    "pb": 3.1053715530211368
+  },
+  {
+    "ticker": "ATL.CS",
+    "name": "AtlantaSanad",
+    "close": 111.25,
+    "mcap": 6570911552,
+    "sector": "Finance",
+    "per": 13.977711047731527,
+    "pb": 2.759236124390581
+  },
+  {
+    "ticker": "GTM.CS",
+    "name": "Societe Generale des Travaux du Maroc",
+    "close": 541,
+    "mcap": 6420000000,
+    "sector": "Industrial Services",
+    "per": 23.25581395348837,
+    "pb": 8.959821081813104
+  },
+  {
+    "ticker": "CMT.CS",
+    "name": "Compagnie Miniere de Touissit SA",
+    "close": 3752,
+    "mcap": 6220562279,
+    "sector": "Non-Energy Minerals",
+    "per": 20.4222151462948,
+    "pb": 5.775077863887971
+  },
+  {
+    "ticker": "LPH.CS",
+    "name": "Laprophan",
+    "close": 322,
+    "mcap": 5627610731,
+    "sector": "Health Technology",
+    "per": 34.98935106706654,
+    "pb": 6.294246648069318
+  },
+  {
+    "ticker": "ARD.CS",
+    "name": "Aradei Capital SA",
+    "close": 427,
+    "mcap": 5404295702,
+    "sector": "Commercial Services",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "SBM.CS",
+    "name": "Societe des Boissons du Maroc SA",
+    "close": 1900,
+    "mcap": 5376340747,
+    "sector": "Consumer Non-Durables",
+    "per": 16.007022870665782,
+    "pb": 4.139301977307519
+  },
+  {
+    "ticker": "LBG.CS",
+    "name": "Label Vie Groupe",
+    "close": 5020,
+    "mcap": 5304814682,
+    "sector": "Retail Trade",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "CAP.CS",
+    "name": "Cash plus S.A",
+    "close": 203.5,
+    "mcap": 4996553815,
+    "sector": "Commercial Services",
+    "per": 18.79317350670459,
+    "pb": 7.205470634077876
+  },
+  {
+    "ticker": "SMI.CS",
+    "name": "Societe Metallurgique d'Imiter SA",
+    "close": 3020,
+    "mcap": 4984622651,
+    "sector": "Non-Energy Minerals",
+    "per": 9.325765670065527,
+    "pb": 2.975559454195297
+  },
+  {
+    "ticker": "RIS.CS",
+    "name": "Risma SA",
+    "close": 295,
+    "mcap": 4643518467,
+    "sector": "Consumer Services",
+    "per": 9.768050197844406,
+    "pb": 2.009178335282009
+  },
+  {
+    "ticker": "T2S.CS",
+    "name": "T2S Group Holding",
+    "close": 202.6,
+    "mcap": 4293240831.7999997,
+    "sector": "Distribution Services",
+    "per": 0,
+    "pb": 3.084736931776916
+  },
+  {
+    "ticker": "RDS.CS",
+    "name": "Residences Dar Saada S.A.",
+    "close": 160,
+    "mcap": 4226176894,
+    "sector": "Finance",
+    "per": 235.91860808021232,
+    "pb": 1.1155339709028302
+  },
+  {
+    "ticker": "JET.CS",
+    "name": "Jet Contractors SA",
+    "close": 1360,
+    "mcap": 4150445061.0000005,
+    "sector": "Industrial Services",
+    "per": 20.213790561348855,
+    "pb": 2.965243293197457
+  },
+  {
+    "ticker": "CMG.CS",
+    "name": "CMGP GROUP",
+    "close": 240.5,
+    "mcap": 4113367768,
+    "sector": "Producer Manufacturing",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "HPS.CS",
+    "name": "Hightech Payment Systems SA",
+    "close": 509,
+    "mcap": 3740125909,
+    "sector": "Technology Services",
+    "per": 20.06860387178173,
+    "pb": 4.760890583977948
+  },
+  {
+    "ticker": "DHO.CS",
+    "name": "Delta Holding SA",
+    "close": 42.5,
+    "mcap": 3722999935,
+    "sector": "Industrial Services",
+    "per": 12.122076440387907,
+    "pb": 1.4571207089080818
+  },
+  {
+    "ticker": "NKL.CS",
+    "name": "Ennakl",
+    "close": 43.85,
+    "mcap": 3138458842.1288686,
+    "sector": "Retail Trade",
+    "per": 7.807629943388973,
+    "pb": 0.8464352418026212
+  },
+  {
+    "ticker": "ATH.CS",
+    "name": "Auto Hall SA",
+    "close": 58.29,
+    "mcap": 3086013016,
+    "sector": "Retail Trade",
+    "per": 24.983926964124983,
+    "pb": 2.0817901752646613
+  },
+  {
+    "ticker": "VCN.CS",
+    "name": "Vicenne",
+    "close": 287,
+    "mcap": 2817080038,
+    "sector": "Distribution Services",
+    "per": 0,
+    "pb": 2.3663024677071856
+  },
+  {
+    "ticker": "NRJ.CS",
+    "name": "Jet Energy",
+    "close": 205,
+    "mcap": 2677500000,
+    "sector": "Industrial Services",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "EQD.CS",
+    "name": "Societe d'Equipement Domestique et Menager SA",
+    "close": 1470,
+    "mcap": 2455267586,
+    "sector": "Finance",
+    "per": 28.432278953537402,
+    "pb": 1.7041060702391253
+  },
+  {
+    "ticker": "OUL.CS",
+    "name": "Les Eaux Minerales d'Oulmes SA",
+    "close": 1129,
+    "mcap": 2235420022,
+    "sector": "Consumer Non-Durables",
+    "per": 22.13703787217772,
+    "pb": 3.068027407023076
+  },
+  {
+    "ticker": "UMR.CS",
+    "name": "Unimer SA",
+    "close": 185,
+    "mcap": 2111567864,
+    "sector": "Consumer Non-Durables",
+    "per": 96.7623829698206,
+    "pb": 1.9820915351298938
+  },
+  {
+    "ticker": "MUT.CS",
+    "name": "Mutandis SCA",
+    "close": 223.6,
+    "mcap": 2080515933.0000002,
+    "sector": "Consumer Non-Durables",
+    "per": 38.932999024933835,
+    "pb": 1.4290427241593477
+  },
+  {
+    "ticker": "PRO.CS",
+    "name": "Promopharm SA",
+    "close": 1447,
+    "mcap": 1447000000,
+    "sector": "Health Technology",
+    "per": 35.76274495750239,
+    "pb": 2.571477934462393
+  },
+  {
+    "ticker": "DWY.CS",
+    "name": "Disway SA",
+    "close": 736,
+    "mcap": 1395463862,
+    "sector": "Distribution Services",
+    "per": 14.510554654122398,
+    "pb": 2.107210278055558
+  },
+  {
+    "ticker": "SLF.CS",
+    "name": "Salafin SA",
+    "close": 406,
+    "mcap": 1268392235,
+    "sector": "Finance",
+    "per": 12.75241777674474,
+    "pb": 1.5333878202174542
+  },
+  {
+    "ticker": "MIC.CS",
+    "name": "Microdata SA",
+    "close": 749.8,
+    "mcap": 1259663940,
+    "sector": "Technology Services",
+    "per": 15.74826302833763,
+    "pb": 6.821726133261301
+  },
+  {
+    "ticker": "MAB.CS",
+    "name": "Maghrebail SA",
+    "close": 885,
+    "mcap": 1225001049,
+    "sector": "Finance",
+    "per": 7.693859170210769,
+    "pb": 0.989999849318667
+  },
+  {
+    "ticker": "AFM.CS",
+    "name": "AFMA SA",
+    "close": 1200,
+    "mcap": 1200000000,
+    "sector": "Finance",
+    "per": 15.185106447596198,
+    "pb": 17.98237727027513
+  },
+  {
+    "ticker": "COL.CS",
+    "name": "Colorado SA",
+    "close": 69,
+    "mcap": 1128232765,
+    "sector": "Process Industries",
+    "per": 16.629310968115103,
+    "pb": 3.3566972434218463
+  },
+  {
+    "ticker": "DRI.CS",
+    "name": "DARI Couspate S.A. Class A",
+    "close": 3742,
+    "mcap": 1116519289,
+    "sector": "Consumer Non-Durables",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "CTM.CS",
+    "name": "Compagnie de Transport au Maroc SA",
+    "close": 759,
+    "mcap": 942041538,
+    "sector": "Transportation",
+    "per": 30.220381835918058,
+    "pb": 2.8421073443348974
+  },
+  {
+    "ticker": "MLE.CS",
+    "name": "Maroc Leasing SA",
+    "close": 336.1,
+    "mcap": 933271731,
+    "sector": "Finance",
+    "per": 8.486366517105294,
+    "pb": 0.7499555738902822
+  },
+  {
+    "ticker": "ALM.CS",
+    "name": "Aluminium du Maroc",
+    "close": 1790,
+    "mcap": 848036290,
+    "sector": "Producer Manufacturing",
+    "per": 11.56628125319042,
+    "pb": 3.3109929479179696
+  },
+  {
+    "ticker": "IMO.CS",
+    "name": "Immorente Invest SA",
+    "close": 91,
+    "mcap": 820537683,
+    "sector": "Finance",
+    "per": 19.20682158762321,
+    "pb": 1.0073668404946414
+  },
+  {
+    "ticker": "SNA.CS",
+    "name": "Stokvis Nord Afrique (Ste) SA",
+    "close": 40.65,
+    "mcap": 734348741,
+    "sector": "Distribution Services",
+    "per": 36.97807695806422,
+    "pb": 0
+  },
+  {
+    "ticker": "SNP.CS",
+    "name": "Nationale d'Electrolyse et de Petrochimie (Ste) SA",
+    "close": 237,
+    "mcap": 555600022,
+    "sector": "Process Industries",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "FBR.CS",
+    "name": "Fenie Brossette (Ste) SA",
+    "close": 275,
+    "mcap": 402915530,
+    "sector": "Distribution Services",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "BAL.CS",
+    "name": "Societe Immobiliere Balima SA",
+    "close": 199,
+    "mcap": 347055992,
+    "sector": "Finance",
+    "per": 23.71503819432031,
+    "pb": 2.651868441206411
+  },
+  {
+    "ticker": "DYT.CS",
+    "name": "Disty Technologies SA",
+    "close": 338.05,
+    "mcap": 337411072,
+    "sector": "Distribution Services",
+    "per": 11.467135234515721,
+    "pb": 1.857135236637375
+  },
+  {
+    "ticker": "S2M.CS",
+    "name": "Societe Maghrebine de Monetique SA",
+    "close": 405,
+    "mcap": 328888355,
+    "sector": "Technology Services",
+    "per": 9.610889493755295,
+    "pb": 2.217581909262462
+  },
+  {
+    "ticker": "MOX.CS",
+    "name": "Maghreb Oxygene SA",
+    "close": 329,
+    "mcap": 266500000,
+    "sector": "Process Industries",
+    "per": 17.997221097775785,
+    "pb": 0.8233638939816629
+  },
+  {
+    "ticker": "M2M.CS",
+    "name": "M2M Group SA",
+    "close": 335,
+    "mcap": 213151001,
+    "sector": "Technology Services",
+    "per": 17.150375516431083,
+    "pb": 1.3271159338372096
+  },
+  {
+    "ticker": "STR.CS",
+    "name": "STROC Industrie SA",
+    "close": 121.5,
+    "mcap": 154815861,
+    "sector": "Industrial Services",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "ZDJ.CS",
+    "name": "Zellidja (Ste) SA",
+    "close": 240,
+    "mcap": 137483754,
+    "sector": "Non-Energy Minerals",
+    "per": 6.897641868686143,
+    "pb": 1.657249461687396
+  },
+  {
+    "ticker": "SRM.CS",
+    "name": "Societe de Realisations Mecaniques SA",
+    "close": 413,
+    "mcap": 132159997,
+    "sector": "Distribution Services",
+    "per": 47.434189369228655,
+    "pb": 0.78129225398294
+  },
+  {
+    "ticker": "MDP.CS",
+    "name": "Med Paper SA",
+    "close": 20.36,
+    "mcap": 97302961,
+    "sector": "Process Industries",
+    "per": 15.89383294301327,
+    "pb": 2.3137310162688474
+  },
+  {
+    "ticker": "AFI.CS",
+    "name": "Afric Industries SA",
+    "close": 324.05,
+    "mcap": 94883251,
+    "sector": "Process Industries",
+    "per": 11.365509597814231,
+    "pb": 1.9997524145444483
+  },
+  {
+    "ticker": "CRS.CS",
+    "name": "Cartier Saada SA",
+    "close": 17.49,
+    "mcap": 93190502,
+    "sector": "Consumer Non-Durables",
+    "per": 0,
+    "pb": 0.5511607306330344
+  },
+  {
+    "ticker": "INV.CS",
+    "name": "Involys SA",
+    "close": 100,
+    "mcap": 36358020,
+    "sector": "Technology Services",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "IBC.CS",
+    "name": "IBMaroc.com",
+    "close": 43.03,
+    "mcap": 19834758,
+    "sector": "Technology Services",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "REB.CS",
+    "name": "Rebab Company SA Limited",
+    "close": 84.79,
+    "mcap": 14961704,
+    "sector": "Non-Energy Minerals",
+    "per": 22.248753607976912,
+    "pb": 0.5780835103297913
+  },
+  {
+    "ticker": "WTC.CS",
+    "name": "WATEC",
+    "close": 281.65,
+    "mcap": 0,
+    "sector": "CSE",
+    "per": 0,
+    "pb": 0
+  }
+]

@@ -1,0 +1,3494 @@
+[
+  {
+    "ticker": "2222.SR",
+    "name": "Saudi Arabian Oil Co.",
+    "close": 26.28,
+    "mcap": 6361911873259,
+    "sector": "Energy Minerals",
+    "per": 14.17169974115617,
+    "pb": 3.886665542669021
+  },
+  {
+    "ticker": "1120.SR",
+    "name": "Al Rajhi Bank",
+    "close": 58.95,
+    "mcap": 353700004578,
+    "sector": "Finance",
+    "per": 13.796250789861688,
+    "pb": 2.9554338622030842
+  },
+  {
+    "ticker": "1180.SR",
+    "name": "Saudi National Bank",
+    "close": 36.08,
+    "mcap": 214360351755,
+    "sector": "Finance",
+    "per": 8.658091764254175,
+    "pb": 1.140825555504262
+  },
+  {
+    "ticker": "1211.SR",
+    "name": "Saudi Arabian Mining Co.",
+    "close": 55.5,
+    "mcap": 214270858934,
+    "sector": "Non-Energy Minerals",
+    "per": 30.069892181828035,
+    "pb": 3.219731909457658
+  },
+  {
+    "ticker": "7010.SR",
+    "name": "Saudi Telecom Co.",
+    "close": 40.94,
+    "mcap": 204783180701,
+    "sector": "Communications",
+    "per": 14.391169853768277,
+    "pb": 2.384215028940783
+  },
+  {
+    "ticker": "2010.SR",
+    "name": "Saudi Basic Industries Corp.",
+    "close": 48.38,
+    "mcap": 145979999542,
+    "sector": "Process Industries",
+    "per": 0,
+    "pb": 1.182299139277429
+  },
+  {
+    "ticker": "2082.SR",
+    "name": "ACWA Power",
+    "close": 168.1,
+    "mcap": 130073442223,
+    "sector": "Utilities",
+    "per": 69.22253335529567,
+    "pb": 3.823724699100617
+  },
+  {
+    "ticker": "1010.SR",
+    "name": "Riyad Bank",
+    "close": 19.89,
+    "mcap": 79680000305,
+    "sector": "Finance",
+    "per": 7.83255887217453,
+    "pb": 1.1869036018257668
+  },
+  {
+    "ticker": "4013.SR",
+    "name": "Dr. Sulaiman Al-Habib Medical Services Group Co.",
+    "close": 198.2,
+    "mcap": 69300000000,
+    "sector": "Health Services",
+    "per": 27.76221425369789,
+    "pb": 8.182333096092462
+  },
+  {
+    "ticker": "5110.SR",
+    "name": "Saudi Energy Co.",
+    "close": 15.79,
+    "mcap": 65832182044.99999,
+    "sector": "Utilities",
+    "per": 14.941332323996972,
+    "pb": 0.7301403219646
+  },
+  {
+    "ticker": "1060.SR",
+    "name": "Saudi Awwal Bank",
+    "close": 31.52,
+    "mcap": 65095888283,
+    "sector": "Finance",
+    "per": 8.239015082207178,
+    "pb": 0.949050843773043
+  },
+  {
+    "ticker": "1150.SR",
+    "name": "Alinma Bank",
+    "close": 20.95,
+    "mcap": 62539941255,
+    "sector": "Finance",
+    "per": 10.111491867368116,
+    "pb": 1.6420039502147536
+  },
+  {
+    "ticker": "2020.SR",
+    "name": "SABIC Agri-Nutrients Co.",
+    "close": 109,
+    "mcap": 51649840942,
+    "sector": "Process Industries",
+    "per": 16.861580347750756,
+    "pb": 2.584486018049197
+  },
+  {
+    "ticker": "7203.SR",
+    "name": "Elm Company",
+    "close": 621,
+    "mcap": 50240000000,
+    "sector": "Technology Services",
+    "per": 20.23150576483888,
+    "pb": 9.95588468937239
+  },
+  {
+    "ticker": "7020.SR",
+    "name": "Etihad Etisalat Co.",
+    "close": 60,
+    "mcap": 46392500000,
+    "sector": "Communications",
+    "per": 12.625465564042674,
+    "pb": 2.22088064580248
+  },
+  {
+    "ticker": "1050.SR",
+    "name": "Banque Saudi Fransi",
+    "close": 18.35,
+    "mcap": 45376777109,
+    "sector": "Finance",
+    "per": 8.05531167690957,
+    "pb": 1.0682404827631977
+  },
+  {
+    "ticker": "4280.SR",
+    "name": "Kingdom Holding Co.",
+    "close": 12.38,
+    "mcap": 45211763649,
+    "sector": "Finance",
+    "per": 32.34909851058271,
+    "pb": 0.7119926477269721
+  },
+  {
+    "ticker": "1080.SR",
+    "name": "Arab National Bank",
+    "close": 20.95,
+    "mcap": 41979999542,
+    "sector": "Finance",
+    "per": 8.651304922365377,
+    "pb": 0.9873133765646207
+  },
+  {
+    "ticker": "2280.SR",
+    "name": "Almarai Company",
+    "close": 40.3,
+    "mcap": 40659999847,
+    "sector": "Consumer Non-Durables",
+    "per": 16.445623342175065,
+    "pb": 1.8895738659274666
+  },
+  {
+    "ticker": "2380.SR",
+    "name": "Rabigh Refining & Petrochemical Co. Class A",
+    "close": 13,
+    "mcap": 35272302854,
+    "sector": "Energy Minerals",
+    "per": 3.562815172111379,
+    "pb": 1.1010762596947647
+  },
+  {
+    "ticker": "4030.SR",
+    "name": "National Shipping Co. of Saudi Arabia",
+    "close": 34.96,
+    "mcap": 32225974873,
+    "sector": "Transportation",
+    "per": 2.943851258041699,
+    "pb": 1.4210134394703553
+  },
+  {
+    "ticker": "1140.SR",
+    "name": "Bank Albilad",
+    "close": 19.9,
+    "mcap": 30135000229,
+    "sector": "Finance",
+    "per": 9.659725256055532,
+    "pb": 1.575666015813669
+  },
+  {
+    "ticker": "7202.SR",
+    "name": "Arabian Internet and Communications Services Company",
+    "close": 94,
+    "mcap": 22439006949,
+    "sector": "Technology Services",
+    "per": 17.20760795943398,
+    "pb": 4.98515325899091
+  },
+  {
+    "ticker": "6015.SR",
+    "name": "Americana Restaurants International PLC",
+    "close": 2.65,
+    "mcap": 22154155261,
+    "sector": "Consumer Services",
+    "per": 19.717261904761905,
+    "pb": 14.633607598431718
+  },
+  {
+    "ticker": "8210.SR",
+    "name": "Bupa Arabia for Cooperative Insurance Co.",
+    "close": 144.6,
+    "mcap": 21794270598,
+    "sector": "Finance",
+    "per": 19.705104794091195,
+    "pb": 3.6417202116227285
+  },
+  {
+    "ticker": "4325.SR",
+    "name": "Umm Al Qura for Development and Construction Company",
+    "close": 15.26,
+    "mcap": 21392687580,
+    "sector": "Finance",
+    "per": 21.988472622478387,
+    "pb": 1.3074168920661384
+  },
+  {
+    "ticker": "4300.SR",
+    "name": "Dar Al Arkan Real Estate Development Co.",
+    "close": 19.62,
+    "mcap": 21383999176,
+    "sector": "Finance",
+    "per": 17.375132837407016,
+    "pb": 0.9222754914924552
+  },
+  {
+    "ticker": "8010.SR",
+    "name": "Company for Cooperative Insurance",
+    "close": 91.5,
+    "mcap": 20475000000,
+    "sector": "Finance",
+    "per": 18.500171859520005,
+    "pb": 3.4571483626718655
+  },
+  {
+    "ticker": "4250.SR",
+    "name": "Jabal Omar Development Co.",
+    "close": 17.28,
+    "mcap": 20437995006,
+    "sector": "Consumer Services",
+    "per": 15.629522431259048,
+    "pb": 1.342692813951573
+  },
+  {
+    "ticker": "4190.SR",
+    "name": "Jarir Marketing Co.",
+    "close": 15.15,
+    "mcap": 18479999542,
+    "sector": "Retail Trade",
+    "per": 15.500306936771025,
+    "pb": 9.993601456493202
+  },
+  {
+    "ticker": "2382.SR",
+    "name": "Ades Holding Company",
+    "close": 8.08,
+    "mcap": 18105419611,
+    "sector": "Industrial Services",
+    "per": 26.20823872851119,
+    "pb": 2.610206942892032
+  },
+  {
+    "ticker": "2223.SR",
+    "name": "Saudi Aramco Base Oil Company - Luberef",
+    "close": 104.3,
+    "mcap": 17617500257,
+    "sector": "Energy Minerals",
+    "per": 10.714028906306178,
+    "pb": 3.6566122101398593
+  },
+  {
+    "ticker": "2290.SR",
+    "name": "Yanbu National Petrochemical Co.",
+    "close": 30.48,
+    "mcap": 17336247947,
+    "sector": "Process Industries",
+    "per": 37.76483707099492,
+    "pb": 1.6825026896306938
+  },
+  {
+    "ticker": "1030.SR",
+    "name": "Saudi Investment Bank",
+    "close": 10.38,
+    "mcap": 15586893280,
+    "sector": "Finance",
+    "per": 7.64415641799838,
+    "pb": 0.8919510440897074
+  },
+  {
+    "ticker": "4142.SR",
+    "name": "Riyadh Cables Group Co.",
+    "close": 91.65,
+    "mcap": 13841382305,
+    "sector": "Producer Manufacturing",
+    "per": 11.659711973945347,
+    "pb": 3.9528726148521915
+  },
+  {
+    "ticker": "1020.SR",
+    "name": "Bank Aljazira",
+    "close": 10.24,
+    "mcap": 13196875244,
+    "sector": "Finance",
+    "per": 10.483210483210483,
+    "pb": 0.8577773347417412
+  },
+  {
+    "ticker": "4263.SR",
+    "name": "SAL Saudi Logistics Services Company",
+    "close": 157.8,
+    "mcap": 12688000488,
+    "sector": "Transportation",
+    "per": 16.151980101743145,
+    "pb": 7.051688249241877
+  },
+  {
+    "ticker": "4100.SR",
+    "name": "Makkah Construction & Development Co.",
+    "close": 62.4,
+    "mcap": 12600000000,
+    "sector": "Finance",
+    "per": 24.473467466760795,
+    "pb": 3.0050782933659526
+  },
+  {
+    "ticker": "1111.SR",
+    "name": "Saudi Tadawul Group Holding Company",
+    "close": 102.1,
+    "mcap": 12240000000,
+    "sector": "Finance",
+    "per": 41.925019504783805,
+    "pb": 3.783865316630959
+  },
+  {
+    "ticker": "2083.SR",
+    "name": "Power and Water Utility Company for Jubail and Yanbu (Marafiq)",
+    "close": 48.08,
+    "mcap": 12060000420,
+    "sector": "Utilities",
+    "per": 41.96927374301676,
+    "pb": 2.2142753521402434
+  },
+  {
+    "ticker": "4164.SR",
+    "name": "Nahdi Medical Company",
+    "close": 90.55,
+    "mcap": 11446500397,
+    "sector": "Distribution Services",
+    "per": 0,
+    "pb": 4.366610068713226
+  },
+  {
+    "ticker": "8313.SR",
+    "name": "Rasan Information Technology Co.",
+    "close": 147.2,
+    "mcap": 11440034232,
+    "sector": "Technology Services",
+    "per": 30.282457981032316,
+    "pb": 10.52028979396098
+  },
+  {
+    "ticker": "4002.SR",
+    "name": "Mouwasat Medical Services Co.",
+    "close": 56,
+    "mcap": 11319999695,
+    "sector": "Health Services",
+    "per": 13.353044971147884,
+    "pb": 2.6965859295998458
+  },
+  {
+    "ticker": "4200.SR",
+    "name": "Aldrees Petroleum & Transport Services Co.",
+    "close": 109.3,
+    "mcap": 10950000000,
+    "sector": "Distribution Services",
+    "per": 22.774154564207283,
+    "pb": 5.867769571132077
+  },
+  {
+    "ticker": "1303.SR",
+    "name": "Electrical Industries Co.",
+    "close": 9.19,
+    "mcap": 10289174571,
+    "sector": "Producer Manufacturing",
+    "per": 13.083712984054669,
+    "pb": 7.750499692172754
+  },
+  {
+    "ticker": "8230.SR",
+    "name": "Al Rajhi Co. for Cooperative Insurance",
+    "close": 46.82,
+    "mcap": 9440000153,
+    "sector": "Finance",
+    "per": 20.26050456532087,
+    "pb": 3.293764078695776
+  },
+  {
+    "ticker": "1212.SR",
+    "name": "Astra Industrial Group",
+    "close": 105,
+    "mcap": 8615999756,
+    "sector": "Health Technology",
+    "per": 12.873799977930629,
+    "pb": 2.6263959294364954
+  },
+  {
+    "ticker": "7200.SR",
+    "name": "Al Moammar Information Systems Company",
+    "close": 275,
+    "mcap": 8550000000,
+    "sector": "Technology Services",
+    "per": 101.49848674983392,
+    "pb": 22.41830768678934
+  },
+  {
+    "ticker": "2310.SR",
+    "name": "Sahara International Petrochemical Company",
+    "close": 11.02,
+    "mcap": 8125333052,
+    "sector": "Process Industries",
+    "per": 0,
+    "pb": 0.643280896016737
+  },
+  {
+    "ticker": "2381.SR",
+    "name": "Arabian Drilling Co.",
+    "close": 90.85,
+    "mcap": 8103450272,
+    "sector": "Industrial Services",
+    "per": 0,
+    "pb": 1.4037174950943279
+  },
+  {
+    "ticker": "4015.SR",
+    "name": "Jamjoom Pharmaceuticals Factory Co.",
+    "close": 113.9,
+    "mcap": 8063999786,
+    "sector": "Health Technology",
+    "per": 16.468819132169866,
+    "pb": 4.362873061078308
+  },
+  {
+    "ticker": "7030.SR",
+    "name": "Mobile Telecommunications Company Saudi Arabia",
+    "close": 8.84,
+    "mcap": 7953753648,
+    "sector": "Communications",
+    "per": 10.277874665736542,
+    "pb": 0.7247452118854935
+  },
+  {
+    "ticker": "2250.SR",
+    "name": "Saudi Industrial Investment Group",
+    "close": 11.39,
+    "mcap": 7818973440,
+    "sector": "Process Industries",
+    "per": 56.69487307117969,
+    "pb": 0.856896739805073
+  },
+  {
+    "ticker": "4090.SR",
+    "name": "Taiba Investment Company",
+    "close": 15.3,
+    "mcap": 7635000229,
+    "sector": "Consumer Durables",
+    "per": 25.43640897755611,
+    "pb": 1.0480593434490468
+  },
+  {
+    "ticker": "2350.SR",
+    "name": "Saudi Kayan Petrochemical Co.",
+    "close": 4.9,
+    "mcap": 7410000086,
+    "sector": "Process Industries",
+    "per": 0,
+    "pb": 0.9354429799777022
+  },
+  {
+    "ticker": "4004.SR",
+    "name": "Dallah Healthcare Co.",
+    "close": 55.6,
+    "mcap": 6746596078,
+    "sector": "Health Services",
+    "per": 9.125525210084033,
+    "pb": 1.4934846731135423
+  },
+  {
+    "ticker": "4264.SR",
+    "name": "Flynas Co.",
+    "close": 38.86,
+    "mcap": 6666641146,
+    "sector": "Transportation",
+    "per": 0,
+    "pb": 1.9181446812207414
+  },
+  {
+    "ticker": "4310.SR",
+    "name": "Knowledge Economic City",
+    "close": 19.58,
+    "mcap": 6619742840,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "4017.SR",
+    "name": "Dr. Soliman Abdul Kader Fakeeh Hospital Co.",
+    "close": 27.94,
+    "mcap": 6468159805,
+    "sector": "Health Services",
+    "per": 25.065039921054993,
+    "pb": 2.000923833838816
+  },
+  {
+    "ticker": "4321.SR",
+    "name": "Arabian Centres Co.",
+    "close": 11.91,
+    "mcap": 6217081735,
+    "sector": "Finance",
+    "per": 5.7300938176569645,
+    "pb": 0.3735856442736943
+  },
+  {
+    "ticker": "2050.SR",
+    "name": "Savola Group",
+    "close": 21.25,
+    "mcap": 6205317448,
+    "sector": "Process Industries",
+    "per": 9.197541551246537,
+    "pb": 1.1697258437851779
+  },
+  {
+    "ticker": "2270.SR",
+    "name": "Saudia Dairy & Foodstuff Co.",
+    "close": 187.9,
+    "mcap": 6035153071,
+    "sector": "Consumer Non-Durables",
+    "per": 20.99652479020237,
+    "pb": 3.8526424739582694
+  },
+  {
+    "ticker": "2330.SR",
+    "name": "Advanced Petrochemical Co.",
+    "close": 22.42,
+    "mcap": 5746000099,
+    "sector": "Process Industries",
+    "per": 0,
+    "pb": 2.039808101550054
+  },
+  {
+    "ticker": "4003.SR",
+    "name": "United Electronics Co.",
+    "close": 69.35,
+    "mcap": 5237999897,
+    "sector": "Finance",
+    "per": 11.873170230615143,
+    "pb": 3.1857550124536145
+  },
+  {
+    "ticker": "4020.SR",
+    "name": "Saudi Real Estate Co.",
+    "close": 13.94,
+    "mcap": 5223750114,
+    "sector": "Consumer Durables",
+    "per": 8.201929865850788,
+    "pb": 0.8720490149099112
+  },
+  {
+    "ticker": "4084.SR",
+    "name": "Derayah Financial Company",
+    "close": 21.8,
+    "mcap": 5145676146,
+    "sector": "Finance",
+    "per": 13.623297087864017,
+    "pb": 4.221999717242221
+  },
+  {
+    "ticker": "4220.SR",
+    "name": "Emaar, The Economic City",
+    "close": 5.86,
+    "mcap": 5120993418,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0.5851959407773719
+  },
+  {
+    "ticker": "1322.SR",
+    "name": "Al Masane Al Kobra Mining Co.",
+    "close": 57.9,
+    "mcap": 5113257751,
+    "sector": "Non-Energy Minerals",
+    "per": 22.76122336661687,
+    "pb": 3.463268715557972
+  },
+  {
+    "ticker": "1810.SR",
+    "name": "Seera Holding Group",
+    "close": 17.63,
+    "mcap": 4935616160,
+    "sector": "Finance",
+    "per": 44.13016270337922,
+    "pb": 0.8223818473317838
+  },
+  {
+    "ticker": "2230.SR",
+    "name": "Saudi Chemical Co.",
+    "close": 5.81,
+    "mcap": 4915856007,
+    "sector": "Process Industries",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "4072.SR",
+    "name": "MBC Group Company",
+    "close": 14.73,
+    "mcap": 4877775025,
+    "sector": "Consumer Services",
+    "per": 0,
+    "pb": 1.2127309581480206
+  },
+  {
+    "ticker": "3040.SR",
+    "name": "Qassim Cement Co.",
+    "close": 43.64,
+    "mcap": 4820372149,
+    "sector": "Non-Energy Minerals",
+    "per": 21.140338129147896,
+    "pb": 1.8768988332605052
+  },
+  {
+    "ticker": "2080.SR",
+    "name": "National Gas & Industrialization Co.",
+    "close": 62.6,
+    "mcap": 4709999943,
+    "sector": "Utilities",
+    "per": 15.255269891555988,
+    "pb": 2.222462061933556
+  },
+  {
+    "ticker": "4161.SR",
+    "name": "BinDawood Holding Company",
+    "close": 3.99,
+    "mcap": 4606290240,
+    "sector": "Retail Trade",
+    "per": 17.22054380664653,
+    "pb": 2.784757118927973
+  },
+  {
+    "ticker": "1321.SR",
+    "name": "East Pipes Integrated Company for Industry",
+    "close": 146.7,
+    "mcap": 4599000000,
+    "sector": "Non-Energy Minerals",
+    "per": 8.796546141392337,
+    "pb": 2.8123333951267075
+  },
+  {
+    "ticker": "2320.SR",
+    "name": "Al-Babtain Power & Telecommunication Co.",
+    "close": 48.16,
+    "mcap": 4594589986,
+    "sector": "Producer Manufacturing",
+    "per": 5.280991282416799,
+    "pb": 1.835115483482055
+  },
+  {
+    "ticker": "2060.SR",
+    "name": "National Industrialization Co.",
+    "close": 6.54,
+    "mcap": 4394766307,
+    "sector": "Producer Manufacturing",
+    "per": 0,
+    "pb": 0.6660684950620289
+  },
+  {
+    "ticker": "4291.SR",
+    "name": "National Co. for Learning & Education",
+    "close": 100,
+    "mcap": 4386000000,
+    "sector": "Consumer Services",
+    "per": 25.189551374090026,
+    "pb": 4.491126208281367
+  },
+  {
+    "ticker": "4018.SR",
+    "name": "Almoosa Health Co.",
+    "close": 101,
+    "mcap": 4363902376,
+    "sector": "Health Services",
+    "per": 39.8422090729783,
+    "pb": 2.3303967258156733
+  },
+  {
+    "ticker": "4005.SR",
+    "name": "National Medical Care Co.",
+    "close": 89.55,
+    "mcap": 4231597288,
+    "sector": "Health Services",
+    "per": 13.146304941425173,
+    "pb": 2.0516986827888255
+  },
+  {
+    "ticker": "6004.SR",
+    "name": "CATRION Catering Holding Company",
+    "close": 50.45,
+    "mcap": 4177900063,
+    "sector": "Transportation",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "8200.SR",
+    "name": "Saudi Reinsurance Company",
+    "close": 24.57,
+    "mcap": 4129779088.9999995,
+    "sector": "Finance",
+    "per": 19.080531179622582,
+    "pb": 1.7218663713961344
+  },
+  {
+    "ticker": "1830.SR",
+    "name": "Leejam Sports Co.",
+    "close": 76,
+    "mcap": 4038756822,
+    "sector": "Consumer Services",
+    "per": 14.482811189877276,
+    "pb": 3.3898395803021772
+  },
+  {
+    "ticker": "3020.SR",
+    "name": "Yamamah Saudi Cement Co.",
+    "close": 17.82,
+    "mcap": 3640949907,
+    "sector": "Non-Energy Minerals",
+    "per": 6.886424237740078,
+    "pb": 0.7067706806772782
+  },
+  {
+    "ticker": "3030.SR",
+    "name": "Saudi Cement Co.",
+    "close": 23.17,
+    "mcap": 3549600117,
+    "sector": "Non-Energy Minerals",
+    "per": 9.329575196295552,
+    "pb": 1.598341091645581
+  },
+  {
+    "ticker": "4031.SR",
+    "name": "Saudi Ground Services Co.",
+    "close": 18.76,
+    "mcap": 3519359871,
+    "sector": "Transportation",
+    "per": 45.45674824327599,
+    "pb": 0
+  },
+  {
+    "ticker": "6010.SR",
+    "name": "National Agricultural Development Co.",
+    "close": 11.52,
+    "mcap": 3477909288,
+    "sector": "Consumer Non-Durables",
+    "per": 13.753581661891117,
+    "pb": 0.7252183996469597
+  },
+  {
+    "ticker": "4150.SR",
+    "name": "Arriyadh Development Co.",
+    "close": 14.43,
+    "mcap": 3448140184,
+    "sector": "Finance",
+    "per": 17.55260917163362,
+    "pb": 0.8121076642027669
+  },
+  {
+    "ticker": "4165.SR",
+    "name": "Al Majed for Oud Company",
+    "close": 132,
+    "mcap": 3300000000,
+    "sector": "Retail Trade",
+    "per": 14.701132655447774,
+    "pb": 4.9731956059556275
+  },
+  {
+    "ticker": "4322.SR",
+    "name": "Retal Urban Development Company",
+    "close": 5.97,
+    "mcap": 3274500053,
+    "sector": "Finance",
+    "per": 15.117751329450494,
+    "pb": 2.7010274762811783
+  },
+  {
+    "ticker": "2283.SR",
+    "name": "First Milling Co.",
+    "close": 56.85,
+    "mcap": 3177375000,
+    "sector": "Process Industries",
+    "per": 10.3551912568306,
+    "pb": 2.850325568849276
+  },
+  {
+    "ticker": "4210.SR",
+    "name": "Saudi Research and Media Group",
+    "close": 39.3,
+    "mcap": 3112000122,
+    "sector": "Commercial Services",
+    "per": 0,
+    "pb": 1.1735750320568141
+  },
+  {
+    "ticker": "4001.SR",
+    "name": "Abdullah Al Othaim Markets Co.",
+    "close": 3.41,
+    "mcap": 3069000077,
+    "sector": "Retail Trade",
+    "per": 136.94779116465864,
+    "pb": 2.926084195712986
+  },
+  {
+    "ticker": "4163.SR",
+    "name": "Al Dawaa Medical Services Co.",
+    "close": 35.58,
+    "mcap": 3022600117,
+    "sector": "Distribution Services",
+    "per": 18.769782654568473,
+    "pb": 2.16576568460535
+  },
+  {
+    "ticker": "4162.SR",
+    "name": "Almunajem Foods Company",
+    "close": 50.2,
+    "mcap": 2987999954,
+    "sector": "Distribution Services",
+    "per": 11.138476558166367,
+    "pb": 2.566055482004386
+  },
+  {
+    "ticker": "4007.SR",
+    "name": "Al Hammadi Holding",
+    "close": 18.35,
+    "mcap": 2987200012,
+    "sector": "Health Services",
+    "per": 12.912532545211457,
+    "pb": 1.4189497452076616
+  },
+  {
+    "ticker": "2190.SR",
+    "name": "Sustained Infrastructure Holding Company",
+    "close": 36.24,
+    "mcap": 2937599945,
+    "sector": "Transportation",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "4019.SR",
+    "name": "Specialized Medical Company",
+    "close": 11.23,
+    "mcap": 2782499859,
+    "sector": "Health Services",
+    "per": 11.070583596214512,
+    "pb": 2.7440171629354877
+  },
+  {
+    "ticker": "2070.SR",
+    "name": "Saudi Pharmaceutical Industries & Medical Appliances Corp.",
+    "close": 22.28,
+    "mcap": 2685599899,
+    "sector": "Health Technology",
+    "per": 0,
+    "pb": 1.6229142674414117
+  },
+  {
+    "ticker": "4260.SR",
+    "name": "United International Transportation Co. Ltd.",
+    "close": 25.58,
+    "mcap": 2655372569,
+    "sector": "Finance",
+    "per": 8.985843257104717,
+    "pb": 0.8853251302895407
+  },
+  {
+    "ticker": "2081.SR",
+    "name": "Alkhorayef Water & Power Technologies",
+    "close": 74.9,
+    "mcap": 2628499947,
+    "sector": "Industrial Services",
+    "per": 10.094067545349182,
+    "pb": 2.130247120042412
+  },
+  {
+    "ticker": "7040.SR",
+    "name": "Etihad Atheeb Telecommunication Co.",
+    "close": 70.7,
+    "mcap": 2458187141,
+    "sector": "Communications",
+    "per": 8.821070755717475,
+    "pb": 2.1045719220337964
+  },
+  {
+    "ticker": "4327.SR",
+    "name": "Alramz Real Estate Co.",
+    "close": 57.15,
+    "mcap": 2440714293.85,
+    "sector": "Finance",
+    "per": 21.723430135320054,
+    "pb": 1.3260980741761021
+  },
+  {
+    "ticker": "1320.SR",
+    "name": "Saudi Steel Pipe Co.",
+    "close": 47.36,
+    "mcap": 2405814004,
+    "sector": "Non-Energy Minerals",
+    "per": 15.73840223315167,
+    "pb": 2.591363907706736
+  },
+  {
+    "ticker": "4071.SR",
+    "name": "Arabian Contracting Services Co.",
+    "close": 40.4,
+    "mcap": 2236299992,
+    "sector": "Commercial Services",
+    "per": 33.01732592350441,
+    "pb": 2.0225322103273298
+  },
+  {
+    "ticker": "2284.SR",
+    "name": "Modern Mills for Food Products Co.",
+    "close": 26.66,
+    "mcap": 2196370912,
+    "sector": "Process Industries",
+    "per": 9.231621593545482,
+    "pb": 6.305000248321465
+  },
+  {
+    "ticker": "9618.SR",
+    "name": "Al-Fakhera Men Tailoring Co.",
+    "close": 70,
+    "mcap": 2192400055,
+    "sector": "Distribution Services",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "4146.SR",
+    "name": "Gas Arabian Services Co",
+    "close": 13.52,
+    "mcap": 2178585537,
+    "sector": "Industrial Services",
+    "per": 13.066589349569924,
+    "pb": 4.091675317089705
+  },
+  {
+    "ticker": "6019.SR",
+    "name": "Al Masar Al Shamil Education Co.",
+    "close": 20.66,
+    "mcap": 2162716089.6,
+    "sector": "Finance",
+    "per": 13.839764201500538,
+    "pb": 1.6197137826196715
+  },
+  {
+    "ticker": "4016.SR",
+    "name": "Middle East Pharmaceutical Industries Company",
+    "close": 61.45,
+    "mcap": 2119249973,
+    "sector": "Health Technology",
+    "per": 18.595854138296264,
+    "pb": 4.947876197615519
+  },
+  {
+    "ticker": "4050.SR",
+    "name": "Saudi Automotive Services Co.",
+    "close": 30.24,
+    "mcap": 2097199936,
+    "sector": "Retail Trade",
+    "per": 61.891117478510026,
+    "pb": 2.338137701156002
+  },
+  {
+    "ticker": "3092.SR",
+    "name": "Riyadh Cement Co.",
+    "close": 17.34,
+    "mcap": 2089199982,
+    "sector": "Non-Energy Minerals",
+    "per": 10.61004711497277,
+    "pb": 1.2331403262488212
+  },
+  {
+    "ticker": "3080.SR",
+    "name": "Eastern Province Cement Co.",
+    "close": 23.21,
+    "mcap": 2008100033,
+    "sector": "Non-Energy Minerals",
+    "per": 8.571850648151567,
+    "pb": 0.8120577810075045
+  },
+  {
+    "ticker": "8030.SR",
+    "name": "Mediterranean & Gulf Cooperative Insurance & Reinsurance Co.",
+    "close": 14.58,
+    "mcap": 2006052741,
+    "sector": "Finance",
+    "per": 18.39979808177688,
+    "pb": 1.1988376701436796
+  },
+  {
+    "ticker": "2286.SR",
+    "name": "Fourth Milling Company",
+    "close": 3.69,
+    "mcap": 2003400021,
+    "sector": "Process Industries",
+    "per": 8.989037758830694,
+    "pb": 2.448232164064729
+  },
+  {
+    "ticker": "4009.SR",
+    "name": "Middle East Healthcare Company",
+    "close": 21.65,
+    "mcap": 1969655984,
+    "sector": "Health Services",
+    "per": 14.813547724940129,
+    "pb": 1.2964848194502663
+  },
+  {
+    "ticker": "3050.SR",
+    "name": "Southern Province Cement Co.",
+    "close": 14.02,
+    "mcap": 1965599995,
+    "sector": "Non-Energy Minerals",
+    "per": 0,
+    "pb": 0.642355511245345
+  },
+  {
+    "ticker": "2285.SR",
+    "name": "Arabian Mills for Food Products Company",
+    "close": 38.3,
+    "mcap": 1950996561,
+    "sector": "Process Industries",
+    "per": 7.403255112691846,
+    "pb": 1.4036749162192985
+  },
+  {
+    "ticker": "2040.SR",
+    "name": "Saudi Ceramic Co.",
+    "close": 19,
+    "mcap": 1908217416,
+    "sector": "Producer Manufacturing",
+    "per": 16.953689658249306,
+    "pb": 1.2028513908760556
+  },
+  {
+    "ticker": "4192.SR",
+    "name": "Al-Saif Stores for Development & Investment Co.",
+    "close": 5.35,
+    "mcap": 1862000060,
+    "sector": "Retail Trade",
+    "per": 36.94751381215469,
+    "pb": 3.617406826418564
+  },
+  {
+    "ticker": "3060.SR",
+    "name": "Yanbu Cement Co.",
+    "close": 11.5,
+    "mcap": 1834874940,
+    "sector": "Non-Energy Minerals",
+    "per": 19.807096107475026,
+    "pb": 0.7355386701460843
+  },
+  {
+    "ticker": "6022.SR",
+    "name": "Armah Sports Company",
+    "close": 53.6,
+    "mcap": 1762894263,
+    "sector": "Consumer Services",
+    "per": 0,
+    "pb": 3.0548986953416786
+  },
+  {
+    "ticker": "7211.SR",
+    "name": "Saudi Azm for Communication and Information Technology Co.",
+    "close": 29.64,
+    "mcap": 1752822168,
+    "sector": "Technology Services",
+    "per": 32.79486612082319,
+    "pb": 8.176326170312542
+  },
+  {
+    "ticker": "1831.SR",
+    "name": "Maharah Human Resources Co.",
+    "close": 3.03,
+    "mcap": 1725000000,
+    "sector": "Commercial Services",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "9557.SR",
+    "name": "Edarat Communication and Information Technology Co.",
+    "close": 218.1,
+    "mcap": 1706300043,
+    "sector": "Technology Services",
+    "per": 40.249506339158835,
+    "pb": 14.311765504904782
+  },
+  {
+    "ticker": "4340.SR",
+    "name": "Al Rajhi REIT Fund",
+    "close": 6.21,
+    "mcap": 1692230096,
+    "sector": "Finance",
+    "per": 13.895726113224434,
+    "pb": 0.768397933615863
+  },
+  {
+    "ticker": "3010.SR",
+    "name": "Arabian Cement Co.",
+    "close": 16.64,
+    "mcap": 1646999931,
+    "sector": "Non-Energy Minerals",
+    "per": 9.574223245109321,
+    "pb": 0.6505664502412453
+  },
+  {
+    "ticker": "1304.SR",
+    "name": "Al Yamamah Steel Industries Co.",
+    "close": 31.66,
+    "mcap": 1626615999,
+    "sector": "Producer Manufacturing",
+    "per": 9.691144510086014,
+    "pb": 2.0887156575825787
+  },
+  {
+    "ticker": "1833.SR",
+    "name": "Almawarid Manpower Company",
+    "close": 79.4,
+    "mcap": 1580000000,
+    "sector": "Commercial Services",
+    "per": 8.322153278551065,
+    "pb": 2.594980705958945
+  },
+  {
+    "ticker": "1834.SR",
+    "name": "Saudi Manpower Solutions Company",
+    "close": 3.96,
+    "mcap": 1576000023,
+    "sector": "Commercial Services",
+    "per": 9.383886255924171,
+    "pb": 2.4650013383214335
+  },
+  {
+    "ticker": "8250.SR",
+    "name": "Gulf Insurance Group - GIG",
+    "close": 30.5,
+    "mcap": 1564499960,
+    "sector": "Finance",
+    "per": 12.110383164582093,
+    "pb": 1.32793451758969
+  },
+  {
+    "ticker": "4083.SR",
+    "name": "United International Holding Co.",
+    "close": 20.44,
+    "mcap": 1541999960,
+    "sector": "Finance",
+    "per": 7.336683417085427,
+    "pb": 1.0059436307379759
+  },
+  {
+    "ticker": "2300.SR",
+    "name": "Saudi Paper Manufacturing Co.",
+    "close": 40.82,
+    "mcap": 1528025433,
+    "sector": "Process Industries",
+    "per": 12.32748467369311,
+    "pb": 2.2661713141128845
+  },
+  {
+    "ticker": "6017.SR",
+    "name": "Jahez International Company for Information Systems Technology",
+    "close": 7.14,
+    "mcap": 1494762159,
+    "sector": "Technology Services",
+    "per": 0,
+    "pb": 1.0977134045565868
+  },
+  {
+    "ticker": "4323.SR",
+    "name": "Sumou Real Estate Co.",
+    "close": 29.76,
+    "mcap": 1482999992,
+    "sector": "Finance",
+    "per": 10.888336016391044,
+    "pb": 1.8182329171029976
+  },
+  {
+    "ticker": "4342.SR",
+    "name": "Jadwa REIT Saudi Fund",
+    "close": 7.95,
+    "mcap": 1477157479,
+    "sector": "Finance",
+    "per": 22.74027459954233,
+    "pb": 0.9127680753911985
+  },
+  {
+    "ticker": "2170.SR",
+    "name": "Alujain Corporation",
+    "close": 21.32,
+    "mcap": 1468423888,
+    "sector": "Process Industries",
+    "per": 0,
+    "pb": 0.5815447377566011
+  },
+  {
+    "ticker": "7204.SR",
+    "name": "Perfect Presentation for Commercial Services Co.",
+    "close": 4.53,
+    "mcap": 1465200019,
+    "sector": "Technology Services",
+    "per": 9.67741935483871,
+    "pb": 1.9209403702792784
+  },
+  {
+    "ticker": "9540.SR",
+    "name": "National Environmental Recycling Co.",
+    "close": 6.37,
+    "mcap": 1440699233,
+    "sector": "Distribution Services",
+    "per": 15.059101654846337,
+    "pb": 3.8212128301569876
+  },
+  {
+    "ticker": "9523.SR",
+    "name": "Group Five Pipe Saudi Ltd.",
+    "close": 50.9,
+    "mcap": 1414000000,
+    "sector": "Non-Energy Minerals",
+    "per": 8.755031132821907,
+    "pb": 2.780917768425492
+  },
+  {
+    "ticker": "3003.SR",
+    "name": "City Cement Co.",
+    "close": 9.83,
+    "mcap": 1365000000,
+    "sector": "Non-Energy Minerals",
+    "per": 14.569438268860235,
+    "pb": 0.7780413462094031
+  },
+  {
+    "ticker": "8060.SR",
+    "name": "Walaa Cooperative Insurance Co.",
+    "close": 10.53,
+    "mcap": 1349567087,
+    "sector": "Finance",
+    "per": 78.81736526946108,
+    "pb": 0.773918149887293
+  },
+  {
+    "ticker": "4326.SR",
+    "name": "Dar Al Majed Real Estate Co.",
+    "close": 4.5,
+    "mcap": 1346999931,
+    "sector": "Consumer Durables",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "4347.SR",
+    "name": "Bonyan REIT Fund",
+    "close": 8.13,
+    "mcap": 1320965694,
+    "sector": "Finance",
+    "per": 13.916466963368709,
+    "pb": 1.000895019285388
+  },
+  {
+    "ticker": "1302.SR",
+    "name": "Bawan Co.",
+    "close": 21.7,
+    "mcap": 1305600014,
+    "sector": "Non-Energy Minerals",
+    "per": 6.5137779912349165,
+    "pb": 1.1160926675797709
+  },
+  {
+    "ticker": "2110.SR",
+    "name": "Saudi Cable Co.",
+    "close": 185.1,
+    "mcap": 1284534390,
+    "sector": "Producer Manufacturing",
+    "per": 8.541368649347053,
+    "pb": 0
+  },
+  {
+    "ticker": "2084.SR",
+    "name": "Miahona Co.",
+    "close": 7.86,
+    "mcap": 1261656355,
+    "sector": "Utilities",
+    "per": 174.27937915742794,
+    "pb": 2.4590702461885976
+  },
+  {
+    "ticker": "4012.SR",
+    "name": "Thob Al-Aseel Co.",
+    "close": 3.1,
+    "mcap": 1243999958,
+    "sector": "Distribution Services",
+    "per": 11.231884057971014,
+    "pb": 2.0075899853640213
+  },
+  {
+    "ticker": "2200.SR",
+    "name": "Arabian Pipes Co.",
+    "close": 4.83,
+    "mcap": 1237319962,
+    "sector": "Non-Energy Minerals",
+    "per": 27.87074437391806,
+    "pb": 2.4870754464377667
+  },
+  {
+    "ticker": "6014.SR",
+    "name": "AlAmar Foods Co.",
+    "close": 47.16,
+    "mcap": 1206149981,
+    "sector": "Consumer Services",
+    "per": 21.20598947794415,
+    "pb": 4.064210387521943
+  },
+  {
+    "ticker": "2150.SR",
+    "name": "National Co. for Glass Industries",
+    "close": 35.84,
+    "mcap": 1174530080,
+    "sector": "Process Industries",
+    "per": 9.334305656839256,
+    "pb": 1.3481068389715722
+  },
+  {
+    "ticker": "4040.SR",
+    "name": "Saudi Public Transport Co.",
+    "close": 9.15,
+    "mcap": 1162500024,
+    "sector": "Transportation",
+    "per": 9.033468259453057,
+    "pb": 1.080722276816086
+  },
+  {
+    "ticker": "2240.SR",
+    "name": "Advanced Building Industries Co.",
+    "close": 19.98,
+    "mcap": 1153199959,
+    "sector": "Producer Manufacturing",
+    "per": 11.961923007842904,
+    "pb": 2.469807285807879
+  },
+  {
+    "ticker": "2282.SR",
+    "name": "Naqi Water Company",
+    "close": 58,
+    "mcap": 1151999969,
+    "sector": "Consumer Non-Durables",
+    "per": 340.97589653145207,
+    "pb": 4.182296195985284
+  },
+  {
+    "ticker": "4240.SR",
+    "name": "AFG International Company",
+    "close": 10.02,
+    "mcap": 1151107453,
+    "sector": "Retail Trade",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "1183.SR",
+    "name": "SHL Finance Co.",
+    "close": 11.17,
+    "mcap": 1113000011,
+    "sector": "Finance",
+    "per": 17.637770408968894,
+    "pb": 0.6441415127579809
+  },
+  {
+    "ticker": "4143.SR",
+    "name": "Al Taiseer Group Talco Industrial Co.",
+    "close": 28,
+    "mcap": 1103199997,
+    "sector": "Non-Energy Minerals",
+    "per": 12.131715771230503,
+    "pb": 2.1251436369404613
+  },
+  {
+    "ticker": "4320.SR",
+    "name": "Alandalus Property Co.",
+    "close": 11.9,
+    "mcap": 1095733342,
+    "sector": "Finance",
+    "per": 57.404727448142786,
+    "pb": 1.135018565660824
+  },
+  {
+    "ticker": "3004.SR",
+    "name": "Northern Region Cement Co.",
+    "close": 6.05,
+    "mcap": 1085400038,
+    "sector": "Non-Energy Minerals",
+    "per": 14.741715399610136,
+    "pb": 0.4792629648553695
+  },
+  {
+    "ticker": "6070.SR",
+    "name": "Al-Jouf Agriculture Development Co.",
+    "close": 36.1,
+    "mcap": 1080600014,
+    "sector": "Process Industries",
+    "per": 37.05604598645042,
+    "pb": 1.3379458491434553
+  },
+  {
+    "ticker": "1323.SR",
+    "name": "United Carton Industries Company",
+    "close": 26.7,
+    "mcap": 1079199982,
+    "sector": "Process Industries",
+    "per": 9.392148585901223,
+    "pb": 1.6317849710770698
+  },
+  {
+    "ticker": "4344.SR",
+    "name": "SEDCO Capital REIT Fund",
+    "close": 5.59,
+    "mcap": 1065583288,
+    "sector": "Finance",
+    "per": 7.425611052072263,
+    "pb": 0.7136546779489641
+  },
+  {
+    "ticker": "1202.SR",
+    "name": "Middle East Paper Co.",
+    "close": 12.53,
+    "mcap": 1063173634,
+    "sector": "Process Industries",
+    "per": 43.71946964410328,
+    "pb": 0
+  },
+  {
+    "ticker": "4261.SR",
+    "name": "Theeb Rent a Car Company",
+    "close": 15.7,
+    "mcap": 1046967764,
+    "sector": "Finance",
+    "per": 9.685976926398913,
+    "pb": 1.0714068800699894
+  },
+  {
+    "ticker": "4262.SR",
+    "name": "Lumi Rental Company",
+    "close": 19.09,
+    "mcap": 1033450049.9999999,
+    "sector": "Finance",
+    "per": 10.511535708386102,
+    "pb": 0.7144086761921157
+  },
+  {
+    "ticker": "4292.SR",
+    "name": "Ataa Educational Company",
+    "close": 24.4,
+    "mcap": 1030715895.9999999,
+    "sector": "Consumer Services",
+    "per": 10.71256091671423,
+    "pb": 1.215776998595379
+  },
+  {
+    "ticker": "2370.SR",
+    "name": "Middle East Specialized Cables Co.",
+    "close": 25.18,
+    "mcap": 996399994,
+    "sector": "Producer Manufacturing",
+    "per": 8.64549356223176,
+    "pb": 1.6952553049103156
+  },
+  {
+    "ticker": "2281.SR",
+    "name": "Tanmiah Food Company",
+    "close": 49.26,
+    "mcap": 981999969,
+    "sector": "Consumer Non-Durables",
+    "per": 1303.1746031746031,
+    "pb": 1.5427579789807837
+  },
+  {
+    "ticker": "1820.SR",
+    "name": "BAAN Holding Group Company",
+    "close": 1.58,
+    "mcap": 973348021,
+    "sector": "Consumer Services",
+    "per": 0,
+    "pb": 1.092601428680096
+  },
+  {
+    "ticker": "4081.SR",
+    "name": "Nayifat Finance Company",
+    "close": 8.06,
+    "mcap": 968399963,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0.7109527295821609
+  },
+  {
+    "ticker": "6018.SR",
+    "name": "Sport Clubs Co.",
+    "close": 8.14,
+    "mcap": 933503995,
+    "sector": "Consumer Services",
+    "per": 16.790429042904293,
+    "pb": 3.038254384753487
+  },
+  {
+    "ticker": "4193.SR",
+    "name": "Nice One Beauty Digital Marketing Co.",
+    "close": 8.18,
+    "mcap": 929775022,
+    "sector": "Retail Trade",
+    "per": 0,
+    "pb": 2.5462717973939624
+  },
+  {
+    "ticker": "6001.SR",
+    "name": "Halwani Brothers Company",
+    "close": 27.04,
+    "mcap": 912214273,
+    "sector": "Consumer Non-Durables",
+    "per": 19.38629194149699,
+    "pb": 2.6063353998951295
+  },
+  {
+    "ticker": "1835.SR",
+    "name": "Tamkeen Human Resources Company",
+    "close": 34.14,
+    "mcap": 898350040,
+    "sector": "Commercial Services",
+    "per": 9.536046479148627,
+    "pb": 2.5098862611296253
+  },
+  {
+    "ticker": "9541.SR",
+    "name": "Academy of Learning Co.",
+    "close": 5.64,
+    "mcap": 855224973,
+    "sector": "Technology Services",
+    "per": 21.818181818181817,
+    "pb": 5.546158989891043
+  },
+  {
+    "ticker": "8070.SR",
+    "name": "Arabian Shield Cooperative Insurance Co.",
+    "close": 10.74,
+    "mcap": 850831086,
+    "sector": "Finance",
+    "per": 49.42475839852738,
+    "pb": 0.5169575555705305
+  },
+  {
+    "ticker": "4110.SR",
+    "name": "Batic Investments and Logistics Co.",
+    "close": 1.45,
+    "mcap": 845999980,
+    "sector": "Transportation",
+    "per": 43.543543543543535,
+    "pb": 2.0018499855038447
+  },
+  {
+    "ticker": "9521.SR",
+    "name": "INMAR Company For Real Estate Development and Investment",
+    "close": 20.72,
+    "mcap": 828799973,
+    "sector": "Finance",
+    "per": 8.70405377021634,
+    "pb": 1.1344299489506524
+  },
+  {
+    "ticker": "9649.SR",
+    "name": "Jamjoom Fashion Trading Co.",
+    "close": 104,
+    "mcap": 826571200,
+    "sector": "Retail Trade",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "9601.SR",
+    "name": "Mohammed Hadi Al Rasheed and Partners Co.",
+    "close": 44.48,
+    "mcap": 809639992,
+    "sector": "Non-Energy Minerals",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "4080.SR",
+    "name": "Sinad Holding Company",
+    "close": 6.33,
+    "mcap": 793722275,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0.8010123378677634
+  },
+  {
+    "ticker": "4328.SR",
+    "name": "Ladun Investment Company",
+    "close": 1.6,
+    "mcap": 789999962,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 1.5874275736169539
+  },
+  {
+    "ticker": "4230.SR",
+    "name": "Red Sea International Co.",
+    "close": 16.24,
+    "mcap": 780483596,
+    "sector": "Producer Manufacturing",
+    "per": 0,
+    "pb": 2.018687778362004
+  },
+  {
+    "ticker": "4338.SR",
+    "name": "AlAhli REIT Fund 1",
+    "close": 5.66,
+    "mcap": 778249979,
+    "sector": "Finance",
+    "per": 18.54521625163827,
+    "pb": 0.673930670870597
+  },
+  {
+    "ticker": "4145.SR",
+    "name": "Obeikan Glass Co",
+    "close": 23.98,
+    "mcap": 770683756,
+    "sector": "Process Industries",
+    "per": 9.646017699115044,
+    "pb": 1.2456748123825685
+  },
+  {
+    "ticker": "3002.SR",
+    "name": "Najran Cement Co.",
+    "close": 4.51,
+    "mcap": 765000000,
+    "sector": "Non-Energy Minerals",
+    "per": 67.92168674698794,
+    "pb": 0.3655791430208834
+  },
+  {
+    "ticker": "4014.SR",
+    "name": "Scientific and Medical Equipment House",
+    "close": 25.42,
+    "mcap": 756599979,
+    "sector": "Consumer Services",
+    "per": 26.763529164034537,
+    "pb": 1.5048454603039292
+  },
+  {
+    "ticker": "9559.SR",
+    "name": "Balady Poultry Trading Co.",
+    "close": 113.8,
+    "mcap": 755550020,
+    "sector": "Process Industries",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "4144.SR",
+    "name": "Raoom trading Company",
+    "close": 58,
+    "mcap": 743750000,
+    "sector": "Process Industries",
+    "per": 0,
+    "pb": 5.733848588830661
+  },
+  {
+    "ticker": "1210.SR",
+    "name": "Basic Chemical Industries Co.",
+    "close": 27.16,
+    "mcap": 739749990,
+    "sector": "Process Industries",
+    "per": 16.65644548019134,
+    "pb": 1.188274582430424
+  },
+  {
+    "ticker": "1182.SR",
+    "name": "Amlak International for Real Estate Finance Company",
+    "close": 7.15,
+    "mcap": 727744508,
+    "sector": "Finance",
+    "per": 10.046367851622875,
+    "pb": 0.560621183953532
+  },
+  {
+    "ticker": "6002.SR",
+    "name": "Herfy Food Services Co.",
+    "close": 11.34,
+    "mcap": 724415991,
+    "sector": "Consumer Services",
+    "per": 0,
+    "pb": 0.8615914825527725
+  },
+  {
+    "ticker": "4349.SR",
+    "name": "Alinma Hospitality REIT Fund",
+    "close": 6.99,
+    "mcap": 716054727,
+    "sector": "Finance",
+    "per": 14.508094645080947,
+    "pb": 0.7081858790369887
+  },
+  {
+    "ticker": "9510.SR",
+    "name": "National Building & Marketing Co.",
+    "close": 65.4,
+    "mcap": 714000000,
+    "sector": "Distribution Services",
+    "per": 47.982391782831996,
+    "pb": 2.150404696957342
+  },
+  {
+    "ticker": "2140.SR",
+    "name": "AYYAN Investment Company",
+    "close": 7.05,
+    "mcap": 706467032,
+    "sector": "Industrial Services",
+    "per": 0,
+    "pb": 0.9090897368281923
+  },
+  {
+    "ticker": "2120.SR",
+    "name": "Saudi Advanced Industries Co.",
+    "close": 11.8,
+    "mcap": 703200016,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0.6874678113588326
+  },
+  {
+    "ticker": "4348.SR",
+    "name": "Alkhabeer REIT Fund",
+    "close": 4.69,
+    "mcap": 676842507,
+    "sector": "Finance",
+    "per": 17.539267015706805,
+    "pb": 0.6531505811508264
+  },
+  {
+    "ticker": "4147.SR",
+    "name": "Consolidated Grunenfelder Saady Holding Co.",
+    "close": 6.81,
+    "mcap": 675000000,
+    "sector": "Producer Manufacturing",
+    "per": 14.89827171297309,
+    "pb": 3.4920569805244748
+  },
+  {
+    "ticker": "7205.SR",
+    "name": "Dar Albalad For Business Solutions Company",
+    "close": 9.87,
+    "mcap": 671573000,
+    "sector": "Technology Services",
+    "per": 13.467048710601718,
+    "pb": 3.3149171270718227
+  },
+  {
+    "ticker": "4330.SR",
+    "name": "Riyad REIT",
+    "close": 3.86,
+    "mcap": 655882960,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0.6260461133240778
+  },
+  {
+    "ticker": "2030.SR",
+    "name": "Saudi Arabia Refineries Co.",
+    "close": 43.7,
+    "mcap": 652800007,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 2.5609545269413005
+  },
+  {
+    "ticker": "2340.SR",
+    "name": "ARTEX Industrial Investment Company",
+    "close": 7.93,
+    "mcap": 634562495,
+    "sector": "Consumer Durables",
+    "per": 22.42647058823529,
+    "pb": 0.620889931796063
+  },
+  {
+    "ticker": "1324.SR",
+    "name": "Saleh Abdulaziz Al Rashed & Sons Co.",
+    "close": 33.88,
+    "mcap": 624588000,
+    "sector": "Distribution Services",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "4290.SR",
+    "name": "Al Khaleej Training & Education Co.",
+    "close": 9.6,
+    "mcap": 622699995,
+    "sector": "Consumer Services",
+    "per": 0,
+    "pb": 1.2209981150841598
+  },
+  {
+    "ticker": "9517.SR",
+    "name": "MOBI Industry Company",
+    "close": 12.69,
+    "mcap": 619500017,
+    "sector": "Consumer Non-Durables",
+    "per": 15.108941540659602,
+    "pb": 7.042331683278208
+  },
+  {
+    "ticker": "8300.SR",
+    "name": "Wataniya Insurance Co.",
+    "close": 14.98,
+    "mcap": 593199997,
+    "sector": "Finance",
+    "per": 11.218452782146334,
+    "pb": 0.870444403123838
+  },
+  {
+    "ticker": "9655.SR",
+    "name": "MSGA Investment Company",
+    "close": 5.29,
+    "mcap": 587777751,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "4170.SR",
+    "name": "Tourism Enterprise Co.",
+    "close": 10.34,
+    "mcap": 583440333,
+    "sector": "Consumer Services",
+    "per": 0,
+    "pb": 1.2585107703692524
+  },
+  {
+    "ticker": "9544.SR",
+    "name": "Future Care Trading Co.",
+    "close": 1.15,
+    "mcap": 574999988,
+    "sector": "Health Services",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "3007.SR",
+    "name": "Zahrat Al Waha For Trading Co.",
+    "close": 2.6,
+    "mcap": 564749998,
+    "sector": "Process Industries",
+    "per": 11.149228130360207,
+    "pb": 1.7304031839418585
+  },
+  {
+    "ticker": "2288.SR",
+    "name": "Nofoth Food Products Co",
+    "close": 6.03,
+    "mcap": 563979914,
+    "sector": "Consumer Non-Durables",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "8280.SR",
+    "name": "LIVA Insurance Company",
+    "close": 14.2,
+    "mcap": 562400017,
+    "sector": "Finance",
+    "per": 13.254923924204238,
+    "pb": 1.1105184870045874
+  },
+  {
+    "ticker": "4194.SR",
+    "name": "Marketing Home Group for Trading Co.",
+    "close": 35.62,
+    "mcap": 561920000,
+    "sector": "Retail Trade",
+    "per": 14.215021150929843,
+    "pb": 2.0469535045027802
+  },
+  {
+    "ticker": "8012.SR",
+    "name": "AlJazira Takaful Taawuni Co.",
+    "close": 8.56,
+    "mcap": 560339985,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0.5956303278819706
+  },
+  {
+    "ticker": "1214.SR",
+    "name": "Al Hassan Ghazi Ibrahim Shaker Co.",
+    "close": 8.26,
+    "mcap": 557930377,
+    "sector": "Distribution Services",
+    "per": 0,
+    "pb": 0.6287546395393802
+  },
+  {
+    "ticker": "4324.SR",
+    "name": "Banan Real Estate Company",
+    "close": 2.81,
+    "mcap": 557911443,
+    "sector": "Finance",
+    "per": 14.986666666666666,
+    "pb": 1.270826172687639
+  },
+  {
+    "ticker": "4180.SR",
+    "name": "Fitaihi Holding Group",
+    "close": 2.01,
+    "mcap": 547250003,
+    "sector": "Distribution Services",
+    "per": 0,
+    "pb": 1.1489259542944679
+  },
+  {
+    "ticker": "8240.SR",
+    "name": "Chubb Arabia Cooperative Insurance Company",
+    "close": 13.69,
+    "mcap": 540000000,
+    "sector": "Finance",
+    "per": 54.025256511444354,
+    "pb": 1.139014706518592
+  },
+  {
+    "ticker": "4191.SR",
+    "name": "Abdullah Saad Mohammed Abo Moati for Bookstores Co.",
+    "close": 27.24,
+    "mcap": 539599991,
+    "sector": "Retail Trade",
+    "per": 22.346185397867103,
+    "pb": 2.1616062543743957
+  },
+  {
+    "ticker": "8120.SR",
+    "name": "Gulf Union Alahlia Cooperative Insurance Co.",
+    "close": 11.89,
+    "mcap": 539265404,
+    "sector": "Finance",
+    "per": 186.36363636363637,
+    "pb": 0.9560967450896511
+  },
+  {
+    "ticker": "4265.SR",
+    "name": "Cherry Trading Co.",
+    "close": 17.7,
+    "mcap": 534000000,
+    "sector": "Finance",
+    "per": 8.124856552673858,
+    "pb": 0.8595383259398469
+  },
+  {
+    "ticker": "1325.SR",
+    "name": "Watani Iron Steel Co",
+    "close": 2.96,
+    "mcap": 530417996,
+    "sector": "Non-Energy Minerals",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "4082.SR",
+    "name": "Morabaha Marina Financing Company",
+    "close": 7.39,
+    "mcap": 528571452,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0.6796520990581438
+  },
+  {
+    "ticker": "4148.SR",
+    "name": "Alwasail Industrial Company",
+    "close": 2.13,
+    "mcap": 527499973.99999994,
+    "sector": "Producer Manufacturing",
+    "per": 20,
+    "pb": 1.3889432293908213
+  },
+  {
+    "ticker": "9527.SR",
+    "name": "AME Company for Medical Supplies",
+    "close": 74.05,
+    "mcap": 518350020.99999994,
+    "sector": "Distribution Services",
+    "per": 15.382218529289572,
+    "pb": 2.6976674375328784
+  },
+  {
+    "ticker": "8040.SR",
+    "name": "Mutakamela Insurance Company",
+    "close": 8.69,
+    "mcap": 516360121.00000006,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0.7255815506905131
+  },
+  {
+    "ticker": "2287.SR",
+    "name": "Arabian Company for Agricultural and Industrial Investment",
+    "close": 17.1,
+    "mcap": 512099991.00000006,
+    "sector": "Process Industries",
+    "per": 0,
+    "pb": 1.9546766496156374
+  },
+  {
+    "ticker": "9637.SR",
+    "name": "Axelerated Solutions for Information & Communication Tech",
+    "close": 9.47,
+    "mcap": 509040009,
+    "sector": "Technology Services",
+    "per": 19.753858990404673,
+    "pb": 1.877065118500885
+  },
+  {
+    "ticker": "4345.SR",
+    "name": "Alinma Retail REIT Fund",
+    "close": 4.3,
+    "mcap": 506219995,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0.6928198088461811
+  },
+  {
+    "ticker": "4333.SR",
+    "name": "Taleem REIT Fund",
+    "close": 9.89,
+    "mcap": 504390018,
+    "sector": "Finance",
+    "per": 13.86319035604149,
+    "pb": 0.9136115183410515
+  },
+  {
+    "ticker": "4339.SR",
+    "name": "Derayah REIT Fund",
+    "close": 4.54,
+    "mcap": 484856749,
+    "sector": "Finance",
+    "per": 75.79298831385643,
+    "pb": 0.5915224667789778
+  },
+  {
+    "ticker": "9634.SR",
+    "name": "Adeer Real Estate Co.",
+    "close": 94.2,
+    "mcap": 470999985,
+    "sector": "Technology Services",
+    "per": 4.462065339415385,
+    "pb": 2.719549490171081
+  },
+  {
+    "ticker": "4008.SR",
+    "name": "Saudi Co. for Hardware",
+    "close": 13.14,
+    "mcap": 469800007,
+    "sector": "Retail Trade",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "9640.SR",
+    "name": "ASAS Makeen Real Estate Development and Investment Company",
+    "close": 14.1,
+    "mcap": 465000000,
+    "sector": "Finance",
+    "per": 2.774825835399693,
+    "pb": 0.8288476607391323
+  },
+  {
+    "ticker": "4334.SR",
+    "name": "AL Maather REIT Fund",
+    "close": 7.42,
+    "mcap": 455365397,
+    "sector": "Miscellaneous",
+    "per": 14.603424522731746,
+    "pb": 0.9049045337912329
+  },
+  {
+    "ticker": "3005.SR",
+    "name": "Umm Al-Qura Cement Company",
+    "close": 8.13,
+    "mcap": 453750000,
+    "sector": "Non-Energy Minerals",
+    "per": 9.113328102230692,
+    "pb": 0.49964539312197864
+  },
+  {
+    "ticker": "9628.SR",
+    "name": "Lamasat Company Limited",
+    "close": 5.5,
+    "mcap": 453599992,
+    "sector": "Consumer Services",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "3090.SR",
+    "name": "Tabuk Cement Co.",
+    "close": 5.04,
+    "mcap": 452700019,
+    "sector": "Non-Energy Minerals",
+    "per": 416.52892561983475,
+    "pb": 0.4037423066663142
+  },
+  {
+    "ticker": "3091.SR",
+    "name": "Al Jouf Cement Co.",
+    "close": 4.14,
+    "mcap": 450017973,
+    "sector": "Non-Energy Minerals",
+    "per": 0,
+    "pb": 0.5380599429968379
+  },
+  {
+    "ticker": "9552.SR",
+    "name": "Saudi Top for Trading Company",
+    "close": 11.4,
+    "mcap": 450000000,
+    "sector": "Process Industries",
+    "per": 57.604850934815566,
+    "pb": 6.025975124351811
+  },
+  {
+    "ticker": "4051.SR",
+    "name": "Baazeem Trading Co.",
+    "close": 4.44,
+    "mcap": 449550006,
+    "sector": "Distribution Services",
+    "per": 15.411315515446026,
+    "pb": 2.1295678991620823
+  },
+  {
+    "ticker": "8020.SR",
+    "name": "Malath Cooperative Insurance Co.",
+    "close": 8.87,
+    "mcap": 438999987,
+    "sector": "Finance",
+    "per": 34.56742010911925,
+    "pb": 0.9441614207340828
+  },
+  {
+    "ticker": "2130.SR",
+    "name": "Saudi Industrial Development Co.",
+    "close": 14.71,
+    "mcap": 436800013,
+    "sector": "Consumer Durables",
+    "per": 0,
+    "pb": 4.0443420452108505
+  },
+  {
+    "ticker": "9596.SR",
+    "name": "Quara Finance Company",
+    "close": 14.36,
+    "mcap": 430799990,
+    "sector": "Technology Services",
+    "per": 24.126344086021508,
+    "pb": 0.8845027843975187
+  },
+  {
+    "ticker": "1301.SR",
+    "name": "United Wire Factories Co.",
+    "close": 15.31,
+    "mcap": 430185590,
+    "sector": "Producer Manufacturing",
+    "per": 17.215787698189587,
+    "pb": 1.1336265015368006
+  },
+  {
+    "ticker": "9546.SR",
+    "name": "Naba Alsaha Medical Services Co.",
+    "close": 20,
+    "mcap": 420000000,
+    "sector": "Health Services",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "9568.SR",
+    "name": "Mayar Holding Co.",
+    "close": 3.5,
+    "mcap": 419891853,
+    "sector": "Producer Manufacturing",
+    "per": 0,
+    "pb": 7.817909714311242
+  },
+  {
+    "ticker": "4011.SR",
+    "name": "Lazurde Company for Jewelry",
+    "close": 7.32,
+    "mcap": 419174998,
+    "sector": "Consumer Durables",
+    "per": 0,
+    "pb": 1.7815160409456638
+  },
+  {
+    "ticker": "9514.SR",
+    "name": "Mohammed Hassan Al Naqool Sons Co. Ltd",
+    "close": 71.9,
+    "mcap": 412670022,
+    "sector": "Non-Energy Minerals",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "9611.SR",
+    "name": "United Arab Float Glass Co.",
+    "close": 24.24,
+    "mcap": 412003300,
+    "sector": "Process Industries",
+    "per": 7.888570684717521,
+    "pb": 0.8356476821118995
+  },
+  {
+    "ticker": "4061.SR",
+    "name": "Anaam International Holding Group",
+    "close": 12.86,
+    "mcap": 410444992,
+    "sector": "Distribution Services",
+    "per": 12.244120727411214,
+    "pb": 1.4189687208979003
+  },
+  {
+    "ticker": "4130.SR",
+    "name": "Saudi Darb Investment Co.",
+    "close": 2.03,
+    "mcap": 403845752,
+    "sector": "Finance",
+    "per": 57.183098591549296,
+    "pb": 1.8803957167735
+  },
+  {
+    "ticker": "4350.SR",
+    "name": "Alistithmar AREIC Diversified REIT Fund",
+    "close": 6.6,
+    "mcap": 402325006,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0.7575227170732994
+  },
+  {
+    "ticker": "9543.SR",
+    "name": "Saudi Networkers Services Co., Ltd.",
+    "close": 53.45,
+    "mcap": 400875006,
+    "sector": "Technology Services",
+    "per": 13.693541362436912,
+    "pb": 3.4243306218443466
+  },
+  {
+    "ticker": "9560.SR",
+    "name": "WAJA company",
+    "close": 5.71,
+    "mcap": 399700003,
+    "sector": "Industrial Services",
+    "per": 422.962962962963,
+    "pb": 3.8808688796454884
+  },
+  {
+    "ticker": "4006.SR",
+    "name": "Saudi Marketing Co.",
+    "close": 9.14,
+    "mcap": 399600005,
+    "sector": "Retail Trade",
+    "per": 18.290974584750852,
+    "pb": 0.5646701807191699
+  },
+  {
+    "ticker": "2100.SR",
+    "name": "Wafrah for Industry & Development",
+    "close": 17.08,
+    "mcap": 397967522,
+    "sector": "Consumer Non-Durables",
+    "per": 0,
+    "pb": 2.603309312165441
+  },
+  {
+    "ticker": "9575.SR",
+    "name": "Marble Design Company",
+    "close": 5.3,
+    "mcap": 397500014,
+    "sector": "Non-Energy Minerals",
+    "per": 0,
+    "pb": 3.864241186978236
+  },
+  {
+    "ticker": "4336.SR",
+    "name": "Mulkia Gulf Real Estate REIT Fund",
+    "close": 3.8,
+    "mcap": 395348421,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0.55943808860616
+  },
+  {
+    "ticker": "9610.SR",
+    "name": "First Avenue Real Estate Development Company",
+    "close": 1.37,
+    "mcap": 387472214,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0.5694760820045558
+  },
+  {
+    "ticker": "2180.SR",
+    "name": "Filing & Packing Materials Manufacturing Co.",
+    "close": 32.3,
+    "mcap": 374670021,
+    "sector": "Process Industries",
+    "per": 49.358190709046454,
+    "pb": 2.753228864067209
+  },
+  {
+    "ticker": "2160.SR",
+    "name": "Saudi Arabian Amiantit Co.",
+    "close": 8.49,
+    "mcap": 370175631,
+    "sector": "Non-Energy Minerals",
+    "per": 0,
+    "pb": 0.5532941530689253
+  },
+  {
+    "ticker": "6050.SR",
+    "name": "Saudi Fisheries Co.",
+    "close": 56.5,
+    "mcap": 368423226,
+    "sector": "Consumer Non-Durables",
+    "per": 0,
+    "pb": 4.344041973440604
+  },
+  {
+    "ticker": "9607.SR",
+    "name": "ASG Plastic Factory Company",
+    "close": 26,
+    "mcap": 366600010,
+    "sector": "Producer Manufacturing",
+    "per": 0,
+    "pb": 2.1248166324108086
+  },
+  {
+    "ticker": "9580.SR",
+    "name": "Al Rashid Industrial Co",
+    "close": 30.72,
+    "mcap": 366240005,
+    "sector": "Producer Manufacturing",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "9639.SR",
+    "name": "Anmat Technology for Trading Co.",
+    "close": 8.2,
+    "mcap": 352599992,
+    "sector": "Communications",
+    "per": 0,
+    "pb": 2.01277869007381
+  },
+  {
+    "ticker": "7201.SR",
+    "name": "Arab Sea Information Systems Co.",
+    "close": 3.5,
+    "mcap": 343000007,
+    "sector": "Distribution Services",
+    "per": 0,
+    "pb": 3.327597189606488
+  },
+  {
+    "ticker": "1832.SR",
+    "name": "Sadr Logistics Co.",
+    "close": 1.98,
+    "mcap": 339500010,
+    "sector": "Producer Manufacturing",
+    "per": 40.824742268041234,
+    "pb": 2.022017524151876
+  },
+  {
+    "ticker": "8160.SR",
+    "name": "Arabia Insurance Cooperative Co.",
+    "close": 6.39,
+    "mcap": 338669993,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0.648527517763463
+  },
+  {
+    "ticker": "4070.SR",
+    "name": "Tihama Advertising & Public Relations Co.",
+    "close": 14.65,
+    "mcap": 335802330,
+    "sector": "Commercial Services",
+    "per": 0,
+    "pb": 3.532665703723888
+  },
+  {
+    "ticker": "6060.SR",
+    "name": "Ash-Sharqiyah Development Co.",
+    "close": 11.38,
+    "mcap": 333599997,
+    "sector": "Process Industries",
+    "per": 0,
+    "pb": 0.9947161169359597
+  },
+  {
+    "ticker": "6016.SR",
+    "name": "Shatirah House Restaurant Burgerizzr Co.",
+    "close": 5.97,
+    "mcap": 333199989,
+    "sector": "Consumer Services",
+    "per": 18.041704442429737,
+    "pb": 3.7738950136542933
+  },
+  {
+    "ticker": "6020.SR",
+    "name": "Al Gassim Investment Holding Co.",
+    "close": 11.11,
+    "mcap": 332399998,
+    "sector": "Process Industries",
+    "per": 47.94993526111351,
+    "pb": 1.078545487728754
+  },
+  {
+    "ticker": "9613.SR",
+    "name": "Shalfa Facilities Management Co.",
+    "close": 79,
+    "mcap": 331799985,
+    "sector": "Commercial Services",
+    "per": 0,
+    "pb": 2.5413647321626756
+  },
+  {
+    "ticker": "4140.SR",
+    "name": "Saudi Industrial Export Co.",
+    "close": 1.75,
+    "mcap": 328536001,
+    "sector": "Distribution Services",
+    "per": 0,
+    "pb": 3.527301312156088
+  },
+  {
+    "ticker": "9627.SR",
+    "name": "Twareat Medical Care Co.",
+    "close": 8.2,
+    "mcap": 327999992,
+    "sector": "Health Services",
+    "per": 0,
+    "pb": 5.478719850337408
+  },
+  {
+    "ticker": "2090.SR",
+    "name": "National Gypsum Co.",
+    "close": 10.07,
+    "mcap": 321416667,
+    "sector": "Non-Energy Minerals",
+    "per": 0,
+    "pb": 0.5853249105446835
+  },
+  {
+    "ticker": "4021.SR",
+    "name": "Canadian Medical Center Co.",
+    "close": 4.19,
+    "mcap": 318779990,
+    "sector": "Health Services",
+    "per": 44.24498416050687,
+    "pb": 3.3493740907128813
+  },
+  {
+    "ticker": "9614.SR",
+    "name": "Purity For Information Technology Co.",
+    "close": 15.94,
+    "mcap": 316599998,
+    "sector": "Technology Services",
+    "per": 0,
+    "pb": 7.607284667073916
+  },
+  {
+    "ticker": "9625.SR",
+    "name": "Itmam Consultancy Co.",
+    "close": 14.9,
+    "mcap": 312899992,
+    "sector": "Commercial Services",
+    "per": 18.47260104140838,
+    "pb": 2.9362498768351566
+  },
+  {
+    "ticker": "6090.SR",
+    "name": "Jazan Development and Investment Company",
+    "close": 6.06,
+    "mcap": 304999995,
+    "sector": "Process Industries",
+    "per": 0,
+    "pb": 1.0256063093404642
+  },
+  {
+    "ticker": "2220.SR",
+    "name": "National Metal Manufacturing & Casting Co.",
+    "close": 8.7,
+    "mcap": 302316012,
+    "sector": "Non-Energy Minerals",
+    "per": 0,
+    "pb": 1.424265889159372
+  },
+  {
+    "ticker": "9530.SR",
+    "name": "Arabian International Healthcare Holding Co.",
+    "close": 14.53,
+    "mcap": 298829021,
+    "sector": "Health Technology",
+    "per": 9.829522392098498,
+    "pb": 0.8302629413593227
+  },
+  {
+    "ticker": "9585.SR",
+    "name": "Mulkia Investment Company",
+    "close": 32,
+    "mcap": 288000000,
+    "sector": "Finance",
+    "per": 19.788510296209264,
+    "pb": 2.9240300444087066
+  },
+  {
+    "ticker": "9548.SR",
+    "name": "Arabian Plastic Industrial Co.",
+    "close": 27,
+    "mcap": 286415994,
+    "sector": "Producer Manufacturing",
+    "per": 9.515418502202644,
+    "pb": 2.095150889663146
+  },
+  {
+    "ticker": "4332.SR",
+    "name": "Jadwa REIT Al-Haramain Fund",
+    "close": 4.14,
+    "mcap": 272580008,
+    "sector": "Finance",
+    "per": 10.265311182742375,
+    "pb": 0.5117998294000569
+  },
+  {
+    "ticker": "9564.SR",
+    "name": "Horizon Food Company",
+    "close": 34,
+    "mcap": 272000000,
+    "sector": "Consumer Non-Durables",
+    "per": 47.019775964596874,
+    "pb": 2.158783614324418
+  },
+  {
+    "ticker": "2001.SR",
+    "name": "Methanol Chemicals Co.",
+    "close": 18.26,
+    "mcap": 271049995,
+    "sector": "Process Industries",
+    "per": 0,
+    "pb": 1.6881225876534078
+  },
+  {
+    "ticker": "8100.SR",
+    "name": "Saudi Arabian Cooperative Insurance Co.",
+    "close": 8.98,
+    "mcap": 269699993,
+    "sector": "Finance",
+    "per": 23.650250197524365,
+    "pb": 0.6127170864142609
+  },
+  {
+    "ticker": "9574.SR",
+    "name": "Professional Medical Expertise Co.",
+    "close": 76.75,
+    "mcap": 268449989,
+    "sector": "Distribution Services",
+    "per": 6.1164151033614385,
+    "pb": 1.5391791793076561
+  },
+  {
+    "ticker": "9594.SR",
+    "name": "Almodawat Specialized Medical Hospital Company",
+    "close": 3.77,
+    "mcap": 262912504,
+    "sector": "Health Services",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "6040.SR",
+    "name": "Tabuk Agricultural Development Co.",
+    "close": 33.52,
+    "mcap": 260948877.99999997,
+    "sector": "Consumer Non-Durables",
+    "per": 0,
+    "pb": 4.276606630016114
+  },
+  {
+    "ticker": "4335.SR",
+    "name": "Musharaka REIT Fund",
+    "close": 2.91,
+    "mcap": 256080008.00000003,
+    "sector": "Miscellaneous",
+    "per": 0,
+    "pb": 0.42631928237719147
+  },
+  {
+    "ticker": "9566.SR",
+    "name": "Saudi Lime Industries Company",
+    "close": 11,
+    "mcap": 254100004,
+    "sector": "Non-Energy Minerals",
+    "per": 21.10514198004605,
+    "pb": 0.8200662762654182
+  },
+  {
+    "ticker": "1213.SR",
+    "name": "Naseej International Trading Co.",
+    "close": 9.32,
+    "mcap": 249820621,
+    "sector": "Consumer Durables",
+    "per": 0,
+    "pb": 1.8449563604474613
+  },
+  {
+    "ticker": "8180.SR",
+    "name": "Al Sagr Cooperative Insurance Co.",
+    "close": 8.26,
+    "mcap": 245400009,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0.7182839795715167
+  },
+  {
+    "ticker": "9600.SR",
+    "name": "Qomel Company",
+    "close": 35,
+    "mcap": 245000000,
+    "sector": "Health Technology",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "9641.SR",
+    "name": "Hawyia Auctions Co.",
+    "close": 12,
+    "mcap": 240000000,
+    "sector": "Commercial Services",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "1201.SR",
+    "name": "Takween Advanced Industries Co.",
+    "close": 3.17,
+    "mcap": 237804920,
+    "sector": "Process Industries",
+    "per": 0,
+    "pb": 3.7287976098054436
+  },
+  {
+    "ticker": "9650.SR",
+    "name": "Sahat Almajd Trading Co.",
+    "close": 5.89,
+    "mcap": 231918750,
+    "sector": "Retail Trade",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "8310.SR",
+    "name": "Amana Cooperative Insurance Co.",
+    "close": 5.28,
+    "mcap": 228329998,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0.8646340125404683
+  },
+  {
+    "ticker": "4270.SR",
+    "name": "Saudi Printing & Packaging Co.",
+    "close": 33,
+    "mcap": 225959934,
+    "sector": "Commercial Services",
+    "per": 0,
+    "pb": 33.482482573889754
+  },
+  {
+    "ticker": "8170.SR",
+    "name": "Al-Etihad Cooperative Insurance Co.",
+    "close": 4.45,
+    "mcap": 223000002,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0.6989733730413038
+  },
+  {
+    "ticker": "9648.SR",
+    "name": "Hamad Mohammed Bin Saedan Real Estate Co.",
+    "close": 7.53,
+    "mcap": 219952940.26,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "4141.SR",
+    "name": "Al-Omran Industrial & Trading Co.",
+    "close": 17.97,
+    "mcap": 214200005,
+    "sector": "Producer Manufacturing",
+    "per": 0,
+    "pb": 1.5238692881401923
+  },
+  {
+    "ticker": "9631.SR",
+    "name": "Hedab Alkhaleej Trading Co.",
+    "close": 30,
+    "mcap": 214050007,
+    "sector": "Distribution Services",
+    "per": 8.352358149117434,
+    "pb": 1.0715598375086663
+  },
+  {
+    "ticker": "4337.SR",
+    "name": "Al Aziziah REIT Fund",
+    "close": 3.7,
+    "mcap": 209498411,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0.9472290988779175
+  },
+  {
+    "ticker": "9602.SR",
+    "name": "Yaqeen Capital Company",
+    "close": 7.98,
+    "mcap": 205019999,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0.704232188352988
+  },
+  {
+    "ticker": "9576.SR",
+    "name": "Paper Home Company",
+    "close": 33.44,
+    "mcap": 200639992,
+    "sector": "Process Industries",
+    "per": 9.15612507529708,
+    "pb": 1.795464197831805
+  },
+  {
+    "ticker": "9545.SR",
+    "name": "International Human Resources Company",
+    "close": 3.95,
+    "mcap": 200000000,
+    "sector": "Commercial Services",
+    "per": 0,
+    "pb": 2.9991951526932015
+  },
+  {
+    "ticker": "8050.SR",
+    "name": "SALAMA Cooperative Insurance Co.",
+    "close": 6.56,
+    "mcap": 195000000,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0.8057611925265649
+  },
+  {
+    "ticker": "9598.SR",
+    "name": "Al Mohafaza Company for Education",
+    "close": 23.97,
+    "mcap": 191759995,
+    "sector": "Consumer Services",
+    "per": 0,
+    "pb": 1.6663341413582466
+  },
+  {
+    "ticker": "9550.SR",
+    "name": "Sure Global Technology Company",
+    "close": 24.47,
+    "mcap": 188947180,
+    "sector": "Technology Services",
+    "per": 20.88418537168217,
+    "pb": 1.6180191927360392
+  },
+  {
+    "ticker": "8150.SR",
+    "name": "Allied Cooperative Insurance Group",
+    "close": 6.4,
+    "mcap": 187694997,
+    "sector": "Finance",
+    "per": 89.63585434173669,
+    "pb": 0.8352659734829155
+  },
+  {
+    "ticker": "6013.SR",
+    "name": "Development Works Food Co.",
+    "close": 60.85,
+    "mcap": 184200005,
+    "sector": "Consumer Services",
+    "per": 0,
+    "pb": 14.340727193883806
+  },
+  {
+    "ticker": "9604.SR",
+    "name": "Miral Dental Clinics Co.",
+    "close": 90.6,
+    "mcap": 181199997,
+    "sector": "Health Services",
+    "per": 9.694505376919373,
+    "pb": 2.373713714406084
+  },
+  {
+    "ticker": "4346.SR",
+    "name": "MEFIC REIT Fund",
+    "close": 2.41,
+    "mcap": 178062615,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0.34599989663073627
+  },
+  {
+    "ticker": "8311.SR",
+    "name": "Saudi Enaya Cooperative Insurance Company",
+    "close": 7.5,
+    "mcap": 172500000,
+    "sector": "Health Services",
+    "per": 0,
+    "pb": 1.4530462630556207
+  },
+  {
+    "ticker": "9603.SR",
+    "name": "Horizon Educational Company",
+    "close": 67.5,
+    "mcap": 171499996,
+    "sector": "Consumer Services",
+    "per": 11.118798181458786,
+    "pb": 1.9804065906757762
+  },
+  {
+    "ticker": "9516.SR",
+    "name": "Natural Gas Distribution Company",
+    "close": 32.2,
+    "mcap": 170000000,
+    "sector": "Utilities",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "4160.SR",
+    "name": "THIMAR Development Holding Co.",
+    "close": 25.04,
+    "mcap": 160550005,
+    "sector": "Distribution Services",
+    "per": 0,
+    "pb": 50.652371801355315
+  },
+  {
+    "ticker": "9636.SR",
+    "name": "Ethrad Trading Company",
+    "close": 39.8,
+    "mcap": 156907431,
+    "sector": "Consumer Services",
+    "per": 0,
+    "pb": 1.1403567081626618
+  },
+  {
+    "ticker": "2360.SR",
+    "name": "Saudi Vitrified Clay Pipes Co.",
+    "close": 34.66,
+    "mcap": 155366322,
+    "sector": "Producer Manufacturing",
+    "per": 0,
+    "pb": 1.5022388386384842
+  },
+  {
+    "ticker": "3008.SR",
+    "name": "Al Kathiri Holding Company",
+    "close": 7.92,
+    "mcap": 152658329,
+    "sector": "Distribution Services",
+    "per": 0,
+    "pb": 13.267665091969041
+  },
+  {
+    "ticker": "9558.SR",
+    "name": "Alqemam for Computer Systems Co.",
+    "close": 49,
+    "mcap": 147000000,
+    "sector": "Technology Services",
+    "per": 23.914104441190826,
+    "pb": 0
+  },
+  {
+    "ticker": "9569.SR",
+    "name": "Almuneef Co. for Trading Industry Agriculture & Contraracting",
+    "close": 2.6,
+    "mcap": 145349997,
+    "sector": "Distribution Services",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "9612.SR",
+    "name": "SAMA Healthy Water Factory company",
+    "close": 2.9,
+    "mcap": 145000005,
+    "sector": "Consumer Non-Durables",
+    "per": 16.347237880496053,
+    "pb": 1.4187866927592954
+  },
+  {
+    "ticker": "9615.SR",
+    "name": "Mufeed Company",
+    "close": 21.47,
+    "mcap": 141701993,
+    "sector": "Consumer Services",
+    "per": 0,
+    "pb": 1.1079609081254251
+  },
+  {
+    "ticker": "9592.SR",
+    "name": "Almujtama Alraida Medical Co.",
+    "close": 14,
+    "mcap": 133000000,
+    "sector": "Health Services",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "9555.SR",
+    "name": "Leen Alkhair Trading Co",
+    "close": 16.08,
+    "mcap": 131205727,
+    "sector": "Distribution Services",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "9591.SR",
+    "name": "View United Real Estate Development Company",
+    "close": 2,
+    "mcap": 129360003,
+    "sector": "Finance",
+    "per": 16.528925619834713,
+    "pb": 1.5438769838819244
+  },
+  {
+    "ticker": "9551.SR",
+    "name": "Knowledge Tower Trading Co.",
+    "close": 8,
+    "mcap": 127750003,
+    "sector": "Distribution Services",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "8260.SR",
+    "name": "Gulf General Cooperative Insurance Co.",
+    "close": 4.05,
+    "mcap": 124500003,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 1.6118761442330654
+  },
+  {
+    "ticker": "9570.SR",
+    "name": "Tam Development Company",
+    "close": 40.34,
+    "mcap": 121877997,
+    "sector": "Technology Services",
+    "per": 11.955780800806142,
+    "pb": 0.8560517382900866
+  },
+  {
+    "ticker": "9581.SR",
+    "name": "Clean life company",
+    "close": 80.5,
+    "mcap": 120750000,
+    "sector": "Commercial Services",
+    "per": 15.556758010280989,
+    "pb": 4.690521708375408
+  },
+  {
+    "ticker": "9626.SR",
+    "name": "Basma Adeem Medical Co.",
+    "close": 6.43,
+    "mcap": 119599998,
+    "sector": "Health Services",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "9624.SR",
+    "name": "Alshehili Company for metal industries",
+    "close": 44,
+    "mcap": 110000000,
+    "sector": "Producer Manufacturing",
+    "per": 10.198405340255887,
+    "pb": 1.2970443895755364
+  },
+  {
+    "ticker": "4331.SR",
+    "name": "AlJazira REIT Fund",
+    "close": 9.32,
+    "mcap": 109975998,
+    "sector": "Finance",
+    "per": 24.18266735858848,
+    "pb": 1.2117713444681077
+  },
+  {
+    "ticker": "9588.SR",
+    "name": "Riyadh Steel Company",
+    "close": 1.56,
+    "mcap": 109199996,
+    "sector": "Producer Manufacturing",
+    "per": 11.74698795180723,
+    "pb": 1.278007618891574
+  },
+  {
+    "ticker": "9538.SR",
+    "name": "Naseej for Technology Co.",
+    "close": 14.25,
+    "mcap": 108149999,
+    "sector": "Technology Services",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "9644.SR",
+    "name": "Naf Company for Feed for Industry",
+    "close": 5.3,
+    "mcap": 101999998,
+    "sector": "Process Industries",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "9549.SR",
+    "name": "Abdulaziz and Mansour Ibrahim Albabtin Co.",
+    "close": 29.98,
+    "mcap": 101932001,
+    "sector": "Consumer Non-Durables",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "9542.SR",
+    "name": "KEIR International Co.",
+    "close": 0.87,
+    "mcap": 97200000,
+    "sector": "Communications",
+    "per": 0,
+    "pb": 2.1981353748199806
+  },
+  {
+    "ticker": "9587.SR",
+    "name": "Lana Medical Co.",
+    "close": 1.79,
+    "mcap": 96119998,
+    "sector": "Health Services",
+    "per": 34.48940269749518,
+    "pb": 1.4391612664619144
+  },
+  {
+    "ticker": "9635.SR",
+    "name": "Dkhoun National Trading Co.",
+    "close": 46,
+    "mcap": 92000000,
+    "sector": "Retail Trade",
+    "per": 0,
+    "pb": 1.5428558395751915
+  },
+  {
+    "ticker": "6012.SR",
+    "name": "Raydan Food Co.",
+    "close": 12.32,
+    "mcap": 90322999,
+    "sector": "Consumer Services",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "9522.SR",
+    "name": "Alhasoob Co.",
+    "close": 32.56,
+    "mcap": 90103999,
+    "sector": "Distribution Services",
+    "per": 10.716519106079058,
+    "pb": 1.8038921077504204
+  },
+  {
+    "ticker": "9606.SR",
+    "name": "Altharwah Albashariyyah Co.",
+    "close": 21,
+    "mcap": 89926594,
+    "sector": "Commercial Services",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "9608.SR",
+    "name": "Al Ashghal Almoysra Company",
+    "close": 17.8,
+    "mcap": 86592008,
+    "sector": "Commercial Services",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "9622.SR",
+    "name": "Shmoh Almadi Co.",
+    "close": 8.8,
+    "mcap": 82719998,
+    "sector": "Retail Trade",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "9645.SR",
+    "name": "National Signage Industria Co.",
+    "close": 10.77,
+    "mcap": 80775000,
+    "sector": "Producer Manufacturing",
+    "per": 8.289716748768473,
+    "pb": 0.834217640178772
+  },
+  {
+    "ticker": "9532.SR",
+    "name": "Al-Jouf Healthy Water Bottling Company",
+    "close": 0.89,
+    "mcap": 80625001,
+    "sector": "Consumer Non-Durables",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "9619.SR",
+    "name": "Multi Business Group for Projects Company",
+    "close": 1.79,
+    "mcap": 80549998,
+    "sector": "Industrial Services",
+    "per": 45.08816120906801,
+    "pb": 0.8927458168125483
+  },
+  {
+    "ticker": "9537.SR",
+    "name": "Amwaj International Co",
+    "close": 13.1,
+    "mcap": 78600002,
+    "sector": "Retail Trade",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "9651.SR",
+    "name": "Abdulaziz Altwijri Trading Co.",
+    "close": 15.27,
+    "mcap": 76350000,
+    "sector": "Distribution Services",
+    "per": 0,
+    "pb": 1.0114666000745849
+  },
+  {
+    "ticker": "9584.SR",
+    "name": "Riyal Investment and Development Company",
+    "close": 9.49,
+    "mcap": 75919998,
+    "sector": "Finance",
+    "per": 70.24426350851222,
+    "pb": 0.44734567045755586
+  },
+  {
+    "ticker": "9609.SR",
+    "name": "Naas Petrol Factory Company",
+    "close": 24.98,
+    "mcap": 74939999,
+    "sector": "Process Industries",
+    "per": 106.75213675213675,
+    "pb": 0
+  },
+  {
+    "ticker": "9605.SR",
+    "name": "Neft Alsharq Co. for Chemical Industries",
+    "close": 2.88,
+    "mcap": 73000002,
+    "sector": "Process Industries",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "9524.SR",
+    "name": "Advance International Company for Communication and Information Technology",
+    "close": 1.11,
+    "mcap": 71040001,
+    "sector": "Technology Services",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "9586.SR",
+    "name": "Osool & Bakheet Investment Company",
+    "close": 8.3,
+    "mcap": 67230005,
+    "sector": "Finance",
+    "per": 0,
+    "pb": 0.5290566855554777
+  },
+  {
+    "ticker": "9589.SR",
+    "name": "Fad International Company",
+    "close": 56,
+    "mcap": 67200003,
+    "sector": "Consumer Non-Durables",
+    "per": 12.631104093831057,
+    "pb": 2.4802520999098694
+  },
+  {
+    "ticker": "9623.SR",
+    "name": "Albattal Factory for Chemical Industries Co.",
+    "close": 20,
+    "mcap": 66700001,
+    "sector": "Process Industries",
+    "per": 0,
+    "pb": 2.711140210682706
+  },
+  {
+    "ticker": "9562.SR",
+    "name": "Food Gate Trading Company",
+    "close": 20.14,
+    "mcap": 63441000,
+    "sector": "Consumer Services",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "9515.SR",
+    "name": "Fesh Fash Snack Food Production Co.",
+    "close": 3.04,
+    "mcap": 61302497,
+    "sector": "Consumer Non-Durables",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "9539.SR",
+    "name": "Aqaseem Factory for Chemicals and Plastics Co.",
+    "close": 2.42,
+    "mcap": 61250001,
+    "sector": "Process Industries",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "9578.SR",
+    "name": "Atlas Elevators General Trading and Contracting Company",
+    "close": 6.84,
+    "mcap": 60527781,
+    "sector": "Distribution Services",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "9536.SR",
+    "name": "Arabian Food & Dairy Factories Co.",
+    "close": 39.98,
+    "mcap": 56371798,
+    "sector": "Consumer Non-Durables",
+    "per": 46.19295205083766,
+    "pb": 1.7228629690470731
+  },
+  {
+    "ticker": "9597.SR",
+    "name": "Leaf Global Environmental Services Company",
+    "close": 12.22,
+    "mcap": 55549998,
+    "sector": "Commercial Services",
+    "per": 43.90945023356091,
+    "pb": 1.5877759442849162
+  },
+  {
+    "ticker": "9599.SR",
+    "name": "Taqat Mineral Trading Co",
+    "close": 4.47,
+    "mcap": 54792559,
+    "sector": "Non-Energy Minerals",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "9647.SR",
+    "name": "Wajd Life Trading Co.",
+    "close": 4.29,
+    "mcap": 53625000,
+    "sector": "Distribution Services",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "9579.SR",
+    "name": "Rimath Hospitality Company",
+    "close": 27.22,
+    "mcap": 53430001,
+    "sector": "Retail Trade",
+    "per": 0,
+    "pb": 1.2307536489675368
+  },
+  {
+    "ticker": "9620.SR",
+    "name": "Balsm Alofoq Medical Company",
+    "close": 19.65,
+    "mcap": 49124999,
+    "sector": "Health Services",
+    "per": 34.395238928758964,
+    "pb": 1.5497957660999329
+  },
+  {
+    "ticker": "9621.SR",
+    "name": "Digital Research Company",
+    "close": 16.51,
+    "mcap": 46504906,
+    "sector": "Technology Services",
+    "per": 0,
+    "pb": 1.923011965537203
+  },
+  {
+    "ticker": "9595.SR",
+    "name": "WSM for Information Technology Co.",
+    "close": 17.03,
+    "mcap": 45384951,
+    "sector": "Technology Services",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "9567.SR",
+    "name": "Ghida Al-Sultan Co.",
+    "close": 13.45,
+    "mcap": 43488001,
+    "sector": "Consumer Services",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "9632.SR",
+    "name": "Future Vision for Health Training Co.",
+    "close": 2.16,
+    "mcap": 42900900,
+    "sector": "Commercial Services",
+    "per": 0,
+    "pb": 1.8023129683093304
+  },
+  {
+    "ticker": "9571.SR",
+    "name": "Munawla Cargo Company",
+    "close": 14,
+    "mcap": 42000000,
+    "sector": "Transportation",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "9630.SR",
+    "name": "Ratio Specialty Company For Trading",
+    "close": 2.07,
+    "mcap": 41799998,
+    "sector": "Consumer Services",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "9561.SR",
+    "name": "Knowledge Net Company",
+    "close": 7.47,
+    "mcap": 39217499,
+    "sector": "Technology Services",
+    "per": 12.371646240476979,
+    "pb": 0.5889606539592032
+  },
+  {
+    "ticker": "9533.SR",
+    "name": "Saudi Parts Center Co",
+    "close": 12.61,
+    "mcap": 39000000,
+    "sector": "Distribution Services",
+    "per": 0,
+    "pb": 1.3430710421741348
+  },
+  {
+    "ticker": "9633.SR",
+    "name": "Service Equipment Co.",
+    "close": 15.7,
+    "mcap": 38280001,
+    "sector": "Distribution Services",
+    "per": 7.327545972183329,
+    "pb": 0.7854052691188653
+  },
+  {
+    "ticker": "9572.SR",
+    "name": "Al Razi Medical Company",
+    "close": 22.99,
+    "mcap": 36024001,
+    "sector": "Retail Trade",
+    "per": 28.809523809523807,
+    "pb": 0
+  },
+  {
+    "ticker": "9565.SR",
+    "name": "Meyar Company",
+    "close": 25.96,
+    "mcap": 34448919,
+    "sector": "Commercial Services",
+    "per": 0,
+    "pb": 1.21194239445457
+  },
+  {
+    "ticker": "9617.SR",
+    "name": "Arabica Star Company",
+    "close": 23.47,
+    "mcap": 31968750,
+    "sector": "Consumer Services",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "9653.SR",
+    "name": "Khaled Dhafer & Bros for Logistic Services Co.",
+    "close": 8.6,
+    "mcap": 30100000,
+    "sector": "Transportation",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "9642.SR",
+    "name": "Time Entertainment Co.",
+    "close": 28.9,
+    "mcap": 26500000,
+    "sector": "Consumer Services",
+    "per": 0,
+    "pb": 5.068370387388351
+  },
+  {
+    "ticker": "9577.SR",
+    "name": "DAR ALMARKABAH For Renting Cars Company",
+    "close": 8.56,
+    "mcap": 21400001,
+    "sector": "Transportation",
+    "per": 0,
+    "pb": 0
+  },
+  {
+    "ticker": "9553.SR",
+    "name": "Molan Steel Company",
+    "close": 6.37,
+    "mcap": 16944200,
+    "sector": "Distribution Services",
+    "per": 0,
+    "pb": 0
+  }
+]

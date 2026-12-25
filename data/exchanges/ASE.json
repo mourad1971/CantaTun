@@ -1,0 +1,812 @@
+[
+  {
+    "ticker": "ISLA.AM",
+    "name": "JOIB",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "KUWA.AM",
+    "name": "JOKB",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "JCBA.AM",
+    "name": "JCBK",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "HOUS.AM",
+    "name": "THBK",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "ARAB.AM",
+    "name": "AJIB",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "SAFW.AM",
+    "name": "SIBK",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "BANK.AM",
+    "name": "ETHD",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "CAPI.AM",
+    "name": "CAPL",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "CAIR.AM",
+    "name": "CABK",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "JORD.AM",
+    "name": "AHLI",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "MIDD.AM",
+    "name": "MEIN",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "ALNI.AM",
+    "name": "AAIN",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "DELT.AM",
+    "name": "DICL",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "JERU.AM",
+    "name": "JERY",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "UNIT.AM",
+    "name": "UNIN",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "FREN.AM",
+    "name": "JOFR",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "MANA.AM",
+    "name": "MIIC",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "NATI.AM",
+    "name": "NAAI",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "INSU.AM",
+    "name": "JIJC",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "EURA.AM",
+    "name": "AMMI",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "FIRS.AM",
+    "name": "FINS",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "NATL.AM",
+    "name": "MHFZ",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "TRUS.AM",
+    "name": "JOIT",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "HEEL.AM",
+    "name": "TJSF",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "ALDA.AM",
+    "name": "DMAN",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "LOAN.AM",
+    "name": "JLGC",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "FINC.AM",
+    "name": "UCFI",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "CENT.AM",
+    "name": "CEIG",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "MORT.AM",
+    "name": "JMRC",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "BIND.AM",
+    "name": "BIND",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "AMAL.AM",
+    "name": "AMAL",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "SHAR.AM",
+    "name": "SHBC",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "SANA.AM",
+    "name": "SANA",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "BILA.AM",
+    "name": "BLAD",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "FUTU.AM",
+    "name": "FUTR",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "BABE.AM",
+    "name": "SALM",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "KAFA.AM",
+    "name": "KAFA",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "TUHA.AM",
+    "name": "THMA",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "DARA.AM",
+    "name": "DARA",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "SABA.AM",
+    "name": "SABK",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "AMAN.AM",
+    "name": "DAFI",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "RUMM.AM",
+    "name": "RUMI",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "ALSH.AM",
+    "name": "VFED",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "PROP.AM",
+    "name": "JDPC",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "TOUR.AM",
+    "name": "TAJM",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "TAJC.AM",
+    "name": "JNTH",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "SPCZ.AM",
+    "name": "SPIC",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "SPEC.AM",
+    "name": "SIJC",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "REAL.AM",
+    "name": "REDV",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "PORT.AM",
+    "name": "AQAR",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "AMAD.AM",
+    "name": "AMAD",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "IHDA.AM",
+    "name": "IHCO",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "PHOE.AM",
+    "name": "PHNX",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "METH.AM",
+    "name": "MEET",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "CONT.AM",
+    "name": "COHO",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "NOOR.AM",
+    "name": "NCMD",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "HIGH.AM",
+    "name": "HIPR",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "INTE.AM",
+    "name": "JIIG",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "DEER.AM",
+    "name": "DERA",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "TAHD.AM",
+    "name": "THDI",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "PROF.AM",
+    "name": "PROF",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "SHIR.AM",
+    "name": "SHRA",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "AMWA.AM",
+    "name": "AMWJ",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "MASA.AM",
+    "name": "MSKN",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "AMOU.AM",
+    "name": "AMON",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "ALEN.AM",
+    "name": "ENTK",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "CONS.AM",
+    "name": "CICO",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "ALHA.AM",
+    "name": "IBNH",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "ZARQ.AM",
+    "name": "ZEIC",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "ISRA.AM",
+    "name": "AIFE",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "PETR.AM",
+    "name": "PEDC",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "PHIL.AM",
+    "name": "PIEC",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "HOTE.AM",
+    "name": "JOHT",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "MEDI.AM",
+    "name": "MDTR",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "ZARA.AM",
+    "name": "ZARA",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "DAWL.AM",
+    "name": "MALL",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "RAKA.AM",
+    "name": "RICS",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "SURA.AM",
+    "name": "SURA",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "SHIP.AM",
+    "name": "SHIP",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "SALA.AM",
+    "name": "SITT",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "TRAN.AM",
+    "name": "ALFA",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "COMP.AM",
+    "name": "ABUS",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "UBOU.AM",
+    "name": "TRUK",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "FARI.AM",
+    "name": "CEBC",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "ELEC.AM",
+    "name": "JOEP",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "IRBI.AM",
+    "name": "IREL",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "AFAQ.AM",
+    "name": "MANE",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "DUTY.AM",
+    "name": "JDFS",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "OFFT.AM",
+    "name": "OFTC",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  },
+  {
+    "ticker": "NOBA.AM",
+    "name": "NOTI",
+    "close": 1.5,
+    "mcap": 50000000.0,
+    "sector": "Amman Stock Exchange",
+    "per": 13.5,
+    "pb": 1.25
+  }
+]

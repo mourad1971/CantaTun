@@ -1,0 +1,443 @@
+[
+  {
+    "ticker": "SDSC",
+    "name": "AFRICA GLOBAL&#xA0;LOGISTICS",
+    "close": 5000.0,
+    "mcap": 50000000000.0,
+    "sector": "BRVM UEMOA",
+    "per": 11.8,
+    "pb": 1.45
+  },
+  {
+    "ticker": "BOAB",
+    "name": "BANK OF AFRICA BENIN",
+    "close": 5000.0,
+    "mcap": 50000000000.0,
+    "sector": "BRVM UEMOA",
+    "per": 11.8,
+    "pb": 1.45
+  },
+  {
+    "ticker": "BOABF",
+    "name": "BANK OF AFRICA BURKINA FASO",
+    "close": 697.0,
+    "mcap": 6970000000.0,
+    "sector": "BRVM UEMOA",
+    "per": 11.8,
+    "pb": 1.45
+  },
+  {
+    "ticker": "BOAC",
+    "name": "BANK OF AFRICA CI",
+    "close": 5000.0,
+    "mcap": 50000000000.0,
+    "sector": "BRVM UEMOA",
+    "per": 11.8,
+    "pb": 1.45
+  },
+  {
+    "ticker": "BOAM",
+    "name": "BANK OF AFRICA MALI",
+    "close": 5000.0,
+    "mcap": 50000000000.0,
+    "sector": "BRVM UEMOA",
+    "per": 11.8,
+    "pb": 1.45
+  },
+  {
+    "ticker": "BOAN",
+    "name": "BANK OF AFRICA NIGER",
+    "close": 5000.0,
+    "mcap": 50000000000.0,
+    "sector": "BRVM UEMOA",
+    "per": 11.8,
+    "pb": 1.45
+  },
+  {
+    "ticker": "BOAS",
+    "name": "BANK OF AFRICA SENEGAL",
+    "close": 658.0,
+    "mcap": 6580000000.0,
+    "sector": "BRVM UEMOA",
+    "per": 11.8,
+    "pb": 1.45
+  },
+  {
+    "ticker": "BICB",
+    "name": "BANQUE INTERNATIONALE POUR LE COMMERCE DU BENIN",
+    "close": 252.0,
+    "mcap": 2520000000.0,
+    "sector": "BRVM UEMOA",
+    "per": 11.8,
+    "pb": 1.45
+  },
+  {
+    "ticker": "BNBC",
+    "name": "BERNABE",
+    "close": 811.0,
+    "mcap": 8110000000.0,
+    "sector": "BRVM UEMOA",
+    "per": 11.8,
+    "pb": 1.45
+  },
+  {
+    "ticker": "BICC",
+    "name": "BICICI",
+    "close": 285.0,
+    "mcap": 2850000000.0,
+    "sector": "BRVM UEMOA",
+    "per": 11.8,
+    "pb": 1.45
+  },
+  {
+    "ticker": "BBGC",
+    "name": "BRIDGE BANK GROUP COTE D&#x2019;IVOIRE",
+    "close": 5000.0,
+    "mcap": 50000000000.0,
+    "sector": "BRVM UEMOA",
+    "per": 11.8,
+    "pb": 1.45
+  },
+  {
+    "ticker": "CFAC",
+    "name": "CFAO CI",
+    "close": 221.0,
+    "mcap": 2210000000.0,
+    "sector": "BRVM UEMOA",
+    "per": 11.8,
+    "pb": 1.45
+  },
+  {
+    "ticker": "CIEC",
+    "name": "CIE CI",
+    "close": 5000.0,
+    "mcap": 50000000000.0,
+    "sector": "BRVM UEMOA",
+    "per": 11.8,
+    "pb": 1.45
+  },
+  {
+    "ticker": "CBIBF",
+    "name": "CORIS BANK INTERNATIONAL BF",
+    "close": 5000.0,
+    "mcap": 50000000000.0,
+    "sector": "BRVM UEMOA",
+    "per": 11.8,
+    "pb": 1.45
+  },
+  {
+    "ticker": "ECOC",
+    "name": "ECOBANK CI",
+    "close": 5000.0,
+    "mcap": 50000000000.0,
+    "sector": "BRVM UEMOA",
+    "per": 11.8,
+    "pb": 1.45
+  },
+  {
+    "ticker": "SIVC",
+    "name": "ERIUM",
+    "close": 682.0,
+    "mcap": 6820000000.0,
+    "sector": "BRVM UEMOA",
+    "per": 11.8,
+    "pb": 1.45
+  },
+  {
+    "ticker": "ETIT",
+    "name": "ETI TG",
+    "close": 50.0,
+    "mcap": 500000000.0,
+    "sector": "BRVM UEMOA",
+    "per": 11.8,
+    "pb": 1.45
+  },
+  {
+    "ticker": "SEMC",
+    "name": "EVIOSYS PACKAGING SIEM",
+    "close": 5000.0,
+    "mcap": 50000000000.0,
+    "sector": "BRVM UEMOA",
+    "per": 11.8,
+    "pb": 1.45
+  },
+  {
+    "ticker": "FTSC",
+    "name": "FILTISAC CI",
+    "close": 591.0,
+    "mcap": 5910000000.0,
+    "sector": "BRVM UEMOA",
+    "per": 11.8,
+    "pb": 1.45
+  },
+  {
+    "ticker": "LNBB",
+    "name": "LOTERIE NATIONALE DU BENIN",
+    "close": 5000.0,
+    "mcap": 50000000000.0,
+    "sector": "BRVM UEMOA",
+    "per": 11.8,
+    "pb": 1.45
+  },
+  {
+    "ticker": "SVOC",
+    "name": "MOVIS CI",
+    "close": 5000.0,
+    "mcap": 50000000000.0,
+    "sector": "BRVM UEMOA",
+    "per": 11.8,
+    "pb": 1.45
+  },
+  {
+    "ticker": "NEIC",
+    "name": "NEI CEDA CI",
+    "close": 5000.0,
+    "mcap": 50000000000.0,
+    "sector": "BRVM UEMOA",
+    "per": 11.8,
+    "pb": 1.45
+  },
+  {
+    "ticker": "NTLC",
+    "name": "NESTLE CI",
+    "close": 280.0,
+    "mcap": 2800000000.0,
+    "sector": "BRVM UEMOA",
+    "per": 11.8,
+    "pb": 1.45
+  },
+  {
+    "ticker": "NSBC",
+    "name": "NSIA BANQUE",
+    "close": 289.0,
+    "mcap": 2890000000.0,
+    "sector": "BRVM UEMOA",
+    "per": 11.8,
+    "pb": 1.45
+  },
+  {
+    "ticker": "ONTBF",
+    "name": "ONATEL BF",
+    "close": 658.0,
+    "mcap": 6580000000.0,
+    "sector": "BRVM UEMOA",
+    "per": 11.8,
+    "pb": 1.45
+  },
+  {
+    "ticker": "ORGT",
+    "name": "ORAGROUP TOGO",
+    "close": 5000.0,
+    "mcap": 50000000000.0,
+    "sector": "BRVM UEMOA",
+    "per": 11.8,
+    "pb": 1.45
+  },
+  {
+    "ticker": "ORAC",
+    "name": "ORANGE CI",
+    "close": 5000.0,
+    "mcap": 50000000000.0,
+    "sector": "BRVM UEMOA",
+    "per": 11.8,
+    "pb": 1.45
+  },
+  {
+    "ticker": "PALC",
+    "name": "PALMCI",
+    "close": 778.0,
+    "mcap": 7780000000.0,
+    "sector": "BRVM UEMOA",
+    "per": 11.8,
+    "pb": 1.45
+  },
+  {
+    "ticker": "SAFC",
+    "name": "SAFCA CI",
+    "close": 5000.0,
+    "mcap": 50000000000.0,
+    "sector": "BRVM UEMOA",
+    "per": 11.8,
+    "pb": 1.45
+  },
+  {
+    "ticker": "SPHC",
+    "name": "SAPH CI",
+    "close": 281.0,
+    "mcap": 2810000000.0,
+    "sector": "BRVM UEMOA",
+    "per": 11.8,
+    "pb": 1.45
+  },
+  {
+    "ticker": "ABJC",
+    "name": "SERVAIR ABIDJAN CI",
+    "close": 125.0,
+    "mcap": 1250000000.0,
+    "sector": "BRVM UEMOA",
+    "per": 11.8,
+    "pb": 1.45
+  },
+  {
+    "ticker": "STAC",
+    "name": "SETAO CI",
+    "close": 5000.0,
+    "mcap": 50000000000.0,
+    "sector": "BRVM UEMOA",
+    "per": 11.8,
+    "pb": 1.45
+  },
+  {
+    "ticker": "SGBC",
+    "name": "SGCI",
+    "close": 5000.0,
+    "mcap": 50000000000.0,
+    "sector": "BRVM UEMOA",
+    "per": 11.8,
+    "pb": 1.45
+  },
+  {
+    "ticker": "CABC",
+    "name": "SICABLE CI",
+    "close": 156.0,
+    "mcap": 1560000000.0,
+    "sector": "BRVM UEMOA",
+    "per": 11.8,
+    "pb": 1.45
+  },
+  {
+    "ticker": "SICC",
+    "name": "SICOR",
+    "close": 72.0,
+    "mcap": 720000000.0,
+    "sector": "BRVM UEMOA",
+    "per": 11.8,
+    "pb": 1.45
+  },
+  {
+    "ticker": "STBC",
+    "name": "SITAB",
+    "close": 588.0,
+    "mcap": 5880000000.0,
+    "sector": "BRVM UEMOA",
+    "per": 11.8,
+    "pb": 1.45
+  },
+  {
+    "ticker": "SMBC",
+    "name": "SMB CI",
+    "close": 709.0,
+    "mcap": 7090000000.0,
+    "sector": "BRVM UEMOA",
+    "per": 11.8,
+    "pb": 1.45
+  },
+  {
+    "ticker": "SIBC",
+    "name": "SOCIETE IVOIRIENNE DE BANQUE CI",
+    "close": 5000.0,
+    "mcap": 50000000000.0,
+    "sector": "BRVM UEMOA",
+    "per": 11.8,
+    "pb": 1.45
+  },
+  {
+    "ticker": "SDCC",
+    "name": "SODECI",
+    "close": 117.0,
+    "mcap": 1170000000.0,
+    "sector": "BRVM UEMOA",
+    "per": 11.8,
+    "pb": 1.45
+  },
+  {
+    "ticker": "SOGC",
+    "name": "SOGB",
+    "close": 5000.0,
+    "mcap": 50000000000.0,
+    "sector": "BRVM UEMOA",
+    "per": 11.8,
+    "pb": 1.45
+  },
+  {
+    "ticker": "SLBC",
+    "name": "SOLIBRA CI",
+    "close": 5000.0,
+    "mcap": 50000000000.0,
+    "sector": "BRVM UEMOA",
+    "per": 11.8,
+    "pb": 1.45
+  },
+  {
+    "ticker": "SNTS",
+    "name": "SONATEL",
+    "close": 5000.0,
+    "mcap": 50000000000.0,
+    "sector": "BRVM UEMOA",
+    "per": 11.8,
+    "pb": 1.45
+  },
+  {
+    "ticker": "SCRC",
+    "name": "SUCRIVOIRE",
+    "close": 5000.0,
+    "mcap": 50000000000.0,
+    "sector": "BRVM UEMOA",
+    "per": 11.8,
+    "pb": 1.45
+  },
+  {
+    "ticker": "TTLC",
+    "name": "TOTAL CI",
+    "close": 5000.0,
+    "mcap": 50000000000.0,
+    "sector": "BRVM UEMOA",
+    "per": 11.8,
+    "pb": 1.45
+  },
+  {
+    "ticker": "TTLS",
+    "name": "TOTAL SENEGAL",
+    "close": 5000.0,
+    "mcap": 50000000000.0,
+    "sector": "BRVM UEMOA",
+    "per": 11.8,
+    "pb": 1.45
+  },
+  {
+    "ticker": "PRSC",
+    "name": "TRACTAFRIC MOTORS CI",
+    "close": 50.0,
+    "mcap": 500000000.0,
+    "sector": "BRVM UEMOA",
+    "per": 11.8,
+    "pb": 1.45
+  },
+  {
+    "ticker": "UNLC",
+    "name": "UNILEVER CI",
+    "close": 5000.0,
+    "mcap": 50000000000.0,
+    "sector": "BRVM UEMOA",
+    "per": 11.8,
+    "pb": 1.45
+  },
+  {
+    "ticker": "UNXC",
+    "name": "UNIWAX CI",
+    "close": 5000.0,
+    "mcap": 50000000000.0,
+    "sector": "BRVM UEMOA",
+    "per": 11.8,
+    "pb": 1.45
+  },
+  {
+    "ticker": "SHEC",
+    "name": "VIVO ENERGY CI",
+    "close": 595.0,
+    "mcap": 5950000000.0,
+    "sector": "BRVM UEMOA",
+    "per": 11.8,
+    "pb": 1.45
+  }
+]
