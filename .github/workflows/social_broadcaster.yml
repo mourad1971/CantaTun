@@ -38,7 +38,7 @@ jobs:
         env:
           ENV_FILE: ${{ secrets.ENV_FILE }}
           YT_TOKEN: ${{ secrets.YOUTUBE_TOKEN_JSON }}
-        TT_TOKEN: ${{ secrets.TIKTOK_TOKEN_JSON }}
+          TT_TOKEN: ${{ secrets.TIKTOK_TOKEN_JSON }}
         run: |
           printf "%s" "$ENV_FILE" > .env
           printf "%s" "$YT_TOKEN" > youtube_token.json
