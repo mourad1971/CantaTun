@@ -1,4 +1,4 @@
-﻿import json, os, pathlib, textwrap, asyncio, requests
+import json, os, pathlib, textwrap, asyncio, requests
 from PIL import Image, ImageDraw, ImageFont
 from social_broadcaster import post_to_meta, post_to_linkedin, create_short_video, post_to_youtube
 
@@ -42,21 +42,21 @@ def main(only_tg_fb=False):
     st_p.write_text(json.dumps({"idx": (idx + 1) % len(FEATURES)}))
 
     dot = chr(46)
-    prompt = f"Redige un post financier captivant et pedagogique (100 mots max, francais) mettant en avant '{title}' sur \u03b2TAQ.AI ({pitch}). Termine par un appel a l'action pour s'abonner et visiter btaq{dot}ai. Sans markdown."
+    prompt = f"Redige un post financier captivant et pedagogique (100 mots max, francais) mettant en avant '{title}' sur BTAQ.AI ({pitch}). Termine par un appel a l'action pour s'abonner et visiter btaq{dot}ai. Sans markdown."
     try:
         r = requests.post(f"https://openrouter{dot}ai/api/v1/chat/completions",
             headers={"Authorization": f"Bearer {os.getenv('OPENROUTER_API_KEY')}"},
             json={"model": "openrouter/free", "messages": [{"role": "user", "content": prompt}]}, timeout=25)
         text = r.json()["choices"][0]["message"]["content"].strip()
     except Exception:
-        text = f"{title} sur \u03b2TAQ.AI : {pitch}\n\nAbonnez-vous et activez la cloche pour nos analyses quotidiennes ! Plateforme : https://btaq{dot}ai"
+        text = f"{title} sur BTAQ.AI : {pitch}\n\nAbonnez-vous et activez la cloche pour nos analyses quotidiennes ! Plateforme : https://btaq{dot}ai"
 
     img_path = "exports/feature_card.png"
     img = Image.new("RGB", (1080, 1080), pal["bg"])
     d = ImageDraw.Draw(img)
     d.rectangle([38, 38, 1042, 1042], outline=pal["accent"], width=4)
     d.rounded_rectangle([76, 76, 680, 130], radius=12, fill=pal["accent"])
-    d.text((98, 90), "\u03b2TAQ.AI  |  FOCUS PLATEFORME", fill=pal["btn"], font=_f(24, True))
+    d.text((98, 90), "BTAQ.AI  |  FOCUS PLATEFORME", fill=pal["btn"], font=_f(24, True))
 
     for i, tline in enumerate(textwrap.wrap(title.upper(), width=25)[:2]):
         d.text((80, 168 + i * 60), tline, fill=pal["title"], font=_f(44, True))
@@ -71,19 +71,20 @@ def main(only_tg_fb=False):
     d.rectangle([bx-14, by-2, bx+14, by+10], fill=pal["btn"])
     d.rectangle([bx-18, by+10, bx+18, by+14], fill=pal["btn"])
     d.ellipse([bx-5, by+14, bx+5, by+21], fill=pal["btn"])
-    d.text((110, 830), "\u03b2TAQ.AI  |  btaq.ai", fill=pal["btn"], font=_f(26, True))
-    d.text((635, 830), "S'ABONNER  +  CLOCHE", fill=pal["btn"], font=_f(25, True))
+    d.text((110, 742), "#BTAQAI   •   #FinanceMEA   •   #Investissement", fill=pal["accent"], font=_f(21, True))
+    d.text((110, 830), "BTAQ.AI  |  btaq.ai", fill=pal["btn"], font=_f(26, True))
+    d.text((640, 830), "S'ABONNER + CLOCHE", fill=pal["btn"], font=_f(24, True))
     img.save(img_path)
 
-    cta_footer = "\n\n🔔 Abonnez-vous et activez la cloche pour suivre \u03b2TAQ.AI !\n🌐 Plateforme : https://btaq.ai"
+    cta_footer = "\n\nAbonnez-vous et activez la cloche pour suivre BTAQ.AI !\nPlateforme : https://btaq.ai #FinanceMEA #Bourse #EducationFinanciere"
     full_text = text + cta_footer
     posts = {"long": full_text, "short": text[:220]}
 
     tok, chat = os.getenv("TELEGRAM_BOT_TOKEN"), os.getenv("TELEGRAM_CHAT_ID")
     if tok and chat:
-        kb = json.dumps({"inline_keyboard": [[{"text": "🔔 S'abonner & Suivre \u03b2TAQ.AI", "url": "https://btaq.ai"}]]})
+        kb = json.dumps({"inline_keyboard": [[{"text": "🔔 S'abonner & Suivre BTAQ.AI", "url": "https://btaq.ai"}]]})
         with open(img_path, "rb") as f:
-            tr = requests.post(f"https://api{dot}telegram{dot}org/bot{tok}/sendPhoto", data={"chat_id": chat, "caption": full_text[:1000], "reply_markup": kb}, files={"photo": f}, timeout=20)
+            tr = requests.post(f"https://api{dot}telegram{dot}org/bot{tok}/sendPhoto", data={"chat_id": chat, "caption": full_text[:950], "reply_markup": kb}, files={"photo": f}, timeout=20)
         print("[FEATURE] Telegram :", tr.status_code)
 
     post_to_meta(posts, img_path, "", "FEATURE", None)
@@ -91,6 +92,7 @@ def main(only_tg_fb=False):
         post_to_linkedin(full_text, img_path, "FEATURE")
         vid_path = asyncio.run(create_short_video(text, img_path, "feature", "fr"))
         post_to_youtube({"short": f"{title} | S'abonner + Cloche", "long": full_text}, vid_path, "BTAQ", "fr")
+        post_to_tiktok(vid_path, f"{title} | btaq.ai #BTAQAI #FinanceMEA #Bourse", "FEATURE")
     print(f"Spotlight publie : {title}")
 
 if __name__ == "__main__":

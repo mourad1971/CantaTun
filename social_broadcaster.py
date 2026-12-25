@@ -542,6 +542,34 @@ def broadcast_live(posts, img_file, vid_file, code="BVMT"):
     post_to_x(posts["short"], img_file, code)
     post_to_meta(posts, img_file, vid_file, code, locals().get("tg_vid_id"))
     post_to_linkedin(posts["long"], img_file, code)
+    if os.path.exists(vid_file):
+        post_to_tiktok(vid_file, posts["short"], code)
+
+def post_to_tiktok(video_path, title, code="BTAQ"):
+    if not video_path or not os.path.exists(video_path) or not os.path.exists("tiktok_token.json"):
+        return
+    try:
+        S = chr(47)
+        tok = json.loads(open("tiktok_token.json", encoding="utf-8").read())
+        ck = tok.get("client_key") or os.getenv("TIKTOK_CLIENT_KEY", "").strip()
+        cs = tok.get("client_secret") or os.getenv("TIKTOK_CLIENT_SECRET", "").strip()
+        r_ref = requests.post("https:" + S + S + "open.tiktokapis" + ".com" + S + "v2" + S + "oauth" + S + "token" + S, headers={"Content-Type": "application/x-www-form-urlencoded"}, data={"client_key": ck, "client_secret": cs, "grant_type": "refresh_token", "refresh_token": tok.get("refresh_token", "")}, timeout=20).json()
+        if "access_token" in r_ref:
+            tok.update(r_ref)
+            open("tiktok_token.json", "w", encoding="utf-8").write(json.dumps(tok, indent=2))
+        access = tok.get("access_token", "")
+        size = os.path.getsize(video_path)
+        init_url = "https:" + S + S + "open.tiktokapis" + ".com" + S + "v2" + S + "post" + S + "publish" + S + "inbox" + S + "video" + S + "init" + S
+        init_res = requests.post(init_url, headers={"Authorization": f"Bearer {access}", "Content-Type": "application/json; charset=UTF-8"}, json={"source_info": {"source": "FILE_UPLOAD", "video_size": size, "chunk_size": size, "total_chunk_count": 1}}, timeout=25).json()
+        up_url = init_res.get("data", {}).get("upload_url", "")
+        if not up_url:
+            print(f"[{code}] TikTok init erreur :", init_res)
+            return
+        with open(video_path, "rb") as vf:
+            up_res = requests.put(up_url, headers={"Content-Type": "video/mp4", "Content-Range": f"bytes 0-{size-1}/{size}", "Content-Length": str(size)}, data=vf.read(), timeout=60)
+        print(f"[{code}] TikTok Inbox Draft :", up_res.status_code)
+    except Exception as e:
+        print(f"[{code}] TikTok exception :", e)
 
 def run_market(code, live=False, force_lang=None, scan_cross=False, theme=None):
     d = get_market_data(code)
