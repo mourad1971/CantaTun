@@ -81,9 +81,11 @@ def get_market_data(code="BVMT"):
                 dt_c = cols.get("date") or cols.get("session_date") or cols.get("updated_at")
                 if tk_c and cl_c:
                     where_dt = f"AND {dt_c} = (SELECT MAX({dt_c}) FROM {t} WHERE UPPER({tk_c}) NOT IN ('PX1','PX20','TUNINDEX','TUNINDEX20'))" if dt_c else ""
-                    sel = f"SELECT {tk_c}, MAX({nm_c}), MAX({cl_c}), MAX({mc_c or 0}), MAX({pr_c or 0}) FROM {t} WHERE UPPER({tk_c}) NOT IN ('PX1','PX20','TUNINDEX','TUNINDEX20') {where_dt} GROUP BY {tk_c}"
+                    sel = f"""SELECT a.{tk_c}, MAX(a.{nm_c}), MAX(a.{cl_c}), MAX(a.{mc_c or 'a.volume'}), MAX(a.{pr_c or 0}),
+    (SELECT b.{cl_c} FROM {t} b WHERE b.{tk_c}=a.{tk_c} AND b.{dt_c}<a.{dt_c} ORDER BY b.{dt_c} DESC LIMIT 1)
+    FROM {t} a WHERE UPPER(a.{tk_c}) NOT IN ('PX1','PX20','TUNINDEX','TUNINDEX20') {where_dt.replace(dt_c, 'a.'+dt_c).replace(tk_c, 'a.'+tk_c)} GROUP BY a.{tk_c}"""
                     q = cur.execute(sel).fetchall()
-                    valid_q = [{"ticker": r[0], "name": r[1], "close": _num(r[2]), "mcap": _num(r[3]), "per": _num(r[4])} for r in q if _num(r[2])]
+                    valid_q = [{"ticker": r[0], "name": r[1], "close": _num(r[2]), "mcap": _num(r[3]), "per": _num(r[4]), "var_txt": f" ({((_num(r[2])-_num(r[5]))/_num(r[5])*100):+.2f}%)".replace(".",",") if len(r)>5 and _num(r[5]) else ""} for r in q if _num(r[2])]
                     if valid_q:
                         rows = valid_q
                         break
