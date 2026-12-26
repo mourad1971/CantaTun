@@ -182,23 +182,53 @@ def movers_signals():
 
 @router.post("/cea/simulate")
 async def cea_simulate(req: Request):
-    import cea_simulator
+    import datetime, cea_simulator
     b = await req.json()
-    rev, per, prof = float(b.get("revenu_brut") or 36000), str(b.get("periodicite") or "annuel").lower(), str(b.get("profil") or "salarie").lower()
+    rev = float(b.get("revenu_brut") or 0)
+    per = str(b.get("periodicite") or "annuel").lower()
+    prof = str(b.get("profil") or "Salarie").lower()
     rev_an = rev * 12.0 if ("mens" in per and "sal" in prof) else rev
-    cnss, abatt = (0.0, round(rev_an * 0.25, 3)) if "retrait" in prof else ((round(rev_an * 0.0968, 3), min(2000.0, round(max(0.0, rev_an * 0.9032) * 0.10, 3))) if "sal" in prof else (0.0, 0.0))
-    rev_net = max(0.0, rev_an - cnss - abatt)
-    ded_fam = round((300.0 if b.get("chef_famille", True) else 0.0) + int(b.get("nb_enfants") or 0)*100.0 + int(b.get("nb_etudiants_non_boursiers") or 0)*1000.0 + int(b.get("nb_enfants_infirmes") or 0)*2000.0 + min(rev_net*0.05, int(b.get("nb_parents") or 0)*450.0), 3)
+    cnss = round(rev_an * 0.0918, 3) if "sal" in prof else 0.0
+    abatt_sal = round(rev_an * 0.25, 3) if "retrait" in prof else (round(min(2000.0, max(0.0, rev_an - cnss) * 0.10), 3) if "sal" in prof else 0.0)
+    bic = float(b.get("revenus_bic") or 0) * (0.80 if "forf" in str(b.get("regime_bic") or "").lower() else 1.0)
+    lib = float(b.get("revenus_liberaux") or 0) * (0.80 if "forf" in str(b.get("regime_liberal") or "").lower() else 1.0)
+    fonc = float(b.get("revenus_fonciers") or 0) * (0.80 if "forf" in str(b.get("regime_foncier") or "").lower() else 1.0)
+    pens = float(b.get("pension_imposable") or 0) * 0.75
+    rev_net = max(0.0, rev_an - cnss - abatt_sal) + bic + lib + fonc + pens
+    ded_fam = round((300.0 if b.get("chef_famille", True) else 0.0) + int(b.get("nb_enfants") or 0)*100.0 + int(b.get("nb_etudiants_non_boursiers") or 0)*1000.0 + min(100000.0, max(0.0, float(b.get("assurance_vie") or 0))) + max(0.0, float(b.get("interets_logement") or 0)), 3)
     assiette = max(0.0, rev_net - ded_fam)
     ir0 = cea_simulator.calculer_irpp_tunisie_2026(assiette)
+    tmi = round(max(0.0, (cea_simulator.calculer_irpp_tunisie_2026(assiette + 1000.0) - ir0) / 1000.0) * 100.0, 1)
     plancher = round(ir0 * 0.45, 3)
-    vers_opt = next((v for v in range(10, 100010, 10) if cea_simulator.calculer_irpp_tunisie_2026(max(0.0, assiette - v)) <= plancher), min(100000, int(assiette)) if ir0 > 0 else 0)
-    vers = float(vers_opt) if "inv" in str(b.get("mode") or "").lower() else float(b.get("versement_cea") if b.get("versement_cea") is not None else vers_opt)
+    vers_opt = next((v for v in range(10, 100010, 10) if cea_simulator.calculer_irpp_tunisie_2026(max(0.0, assiette - v)) <= plancher), min(100000.0, assiette))
+    vers = float(vers_opt) if "inv" in str(b.get("mode") or "").lower() else float(b.get("versement_cea") or 10000)
     ded = min(100000.0, assiette, max(0.0, vers))
     ir_th = cea_simulator.calculer_irpp_tunisie_2026(max(0.0, assiette - ded))
     ir1 = max(plancher, ir_th) if ir0 > 0 else 0.0
     eco = round(max(0.0, ir0 - ir1), 2)
-    return {"revenu_brut": round(rev_an, 2), "cnss": round(cnss, 2), "frais_pro": round(abatt, 2), "ded_fam": round(ded_fam, 2), "assiette_initiale": round(assiette, 2), "versement_retenu": round(ded, 2), "versement_optimal": vers_opt, "irpp_sans_cea": round(ir0, 2), "plancher_45": round(plancher, 2), "irpp_final_cea": round(ir1, 2), "economie_impot": eco, "economie_mensuelle": round(eco / 12.0, 2), "gain_max": round(max(0.0, ir0 - plancher), 2), "rendement_fiscal_pct": round((eco / ded * 100.0), 2) if ded > 0 else 0.0, "plancher_atteint": ir_th < plancher and ir0 > 0}
+    freq_5y = str(b.get("frequence_5y") or "periodique").lower()
+    r_b = max(0.0, min(0.25, float(b.get("taux_bourse") or 8.0) / 100.0))
+    cap_cea = cap_ep = cumul_eco = tot_v = 0.0
+    yearly = []
+    for yr in range(1, 6):
+        ap = vers if (yr == 1 or freq_5y != "unique") else 0.0
+        tot_v += ap
+        d_y = min(100000.0, assiette, max(0.0, ap))
+        eco_y = round(max(0.0, ir0 - (max(plancher, cea_simulator.calculer_irpp_tunisie_2026(max(0.0, assiette - d_y))) if ir0 > 0 else 0.0)), 2) if ap > 0 else 0.0
+        cumul_eco += eco_y
+        cap_cea, cap_ep = (cap_cea + ap) * (1.0 + r_b), (cap_ep + ap) * 1.06
+        yearly.append({"annee": yr, "verse_cumul": round(tot_v), "capital_cea": round(cap_cea), "eco_cumul": round(cumul_eco), "patrimoine_cea": round(cap_cea + cumul_eco), "epargne_classique": round(cap_ep)})
+    pat_f = round(cap_cea + cumul_eco)
+    rend_eq = round(((pat_f / tot_v) ** 0.2 - 1.0) * 100.0, 1) if tot_v > 0 else 0.0
+    return {"revenu_brut": round(rev_an, 2), "cnss": round(cnss, 2), "frais_pro": round(abatt_sal, 2), "deductions_famille": round(ded_fam, 2), "assiette_initiale": round(assiette, 2), "irpp_sans_cea": round(ir0, 2), "irpp_final_cea": round(ir1, 2), "minimum_impot": round(plancher, 2), "tmi_pct": tmi, "versement_retenu": round(ded, 2), "versement_optimal": round(vers_opt, 2), "economie_impot": eco, "economie_mensuelle": round(eco / 12.0, 2), "rendement_fiscal_pct": round((eco / ded * 100.0), 1) if ded > 0 else 0.0, "gain_impot_pct": round((eco / ir0 * 100.0), 1) if ir0 > 0 else 0.0, "plancher_atteint": bool(ir0 > 0 and ir_th <= plancher), "unlock_date": f"01/01/{datetime.date.today().year + 6}", "projection_5y": {"frequence": freq_5y, "taux_bourse_pct": round(r_b * 100.0, 1), "total_verse": round(tot_v), "gains_bourse": round(cap_cea - tot_v), "capital_cea": round(cap_cea), "economie_5y": round(cumul_eco), "patrimoine_final": pat_f, "epargne_classique": round(cap_ep), "avantage_vs_epargne": round(pat_f - cap_ep), "rendement_annuel_equiv": rend_eq, "yearly": yearly}}
+
+@router.post("/cea/send-report")
+async def cea_send_report(req: Request):
+    b = await req.json()
+    em, sm = str(b.get("email") or "").strip(), str(b.get("summary") or "").strip()
+    if "@" not in em or not sm: raise HTTPException(status_code=400, detail="E-mail ou rapport invalide.")
+    _send_real_email_otp(em, sm, subject="bTAQ.AI - Votre simulation fiscale & patrimoniale CEA")
+    return {"ok": True, "message": f"Simulation envoyée à {em}"}
 
 _VIRT = {"account": {"account_type": "CTO", "initial_cash": 50000.0, "cash_balance": 50000.0}, "positions": [], "transactions": []}
 
@@ -451,7 +481,7 @@ async def post_auth_update_profile(req: Request):
     if new_pw:
         ok_p, msg_p = auth_manager.change_user_password(uid, new_pw, db_path=db_file)
         if not ok_p: return {"ok": False, "message": str(msg_p)}
-    return {"ok": True, "message": "Param\u00e8tres mis \u00e0 jour apr\u00e8s v\u00e9rification OTP."}
+    return {"ok": True, "message": "Parametres mis \u00e0 jour apres v\u00e9rification OTP."}
 
 @router.get("/comptes")
 def get_comptes(req: Request, uid: int = Depends(current_user_id)):
@@ -507,7 +537,7 @@ async def post_caisse(req: Request, uid: int = Depends(current_user_id)):
         if not row: raise HTTPException(403, "Compte non autorise")
         cur = float(row[0]) if row else 0.0
         if not is_cr and amt > cur + 1e-6:
-            raise HTTPException(400, "Solde esp\u00e8ces insuffisant")
+            raise HTTPException(400, "Solde especes insuffisant")
         new_cash = round(cur + delta, 3)
         c.execute("UPDATE real_accounts SET cash_dt=? WHERE id=?", (new_cash, aid))
         c.execute("INSERT INTO real_cash_movements(account_id, mv_date, mv_type, amount, cash_after) VALUES(?,date('now'),?,?,?)", (aid, mtype, amt, new_cash))
@@ -683,10 +713,29 @@ def get_technical_audit_report(req: Request, ticker: str, days: int = 120, excha
     ex = (req.headers.get("X-Exchange") if req and req.headers.get("X-Exchange") else exchange).strip().upper()
     d = get_analyse_ticker(ticker, days, ex)
     now_s = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    digest = hashlib.sha256(json.dumps({"tk": d["ticker"], "px": d["price"], "rsi": d["rsi14"], "sig": d["signal"], "ts": now_s}, sort_keys=True).encode()).hexdigest().upper()
+    from terminal_charts_engine import compute_models
+    import quant_engine as qe
+    cls = [float(x["close"]) for x in (d.get("series") or []) if x.get("close") is not None] or [float(d["price"])] * 25
+    qm = compute_models(cls[-60:], 15)
+    qb = qe.compute_market_brief_metrics(d["ticker"], ex, cls[-60:])
+    kf_px, slp = qm["kalman"][-1], qm["slopes"][-1]
+    k_sc = max(-1.0, min(1.0, round(slp / 3.0, 2)))
+    ou_m, ou_d, ou_u = qm["ou_mid"][-1], qm["ou_dn"][-1], qm["ou_up"][-1]
+    ou_sig = f'{qb.get("ou", {}).get("signal", "MEAN_REV")} (bpd:{qb.get("ou", {}).get("bpd", 1.0):.1f})'
+    v95, cv95 = qm["var95"] * 100, qm["cvar95"] * 100
+    ks_st = "HALT / WATCH" if qb.get("risk", {}).get("kill_switch") else "ARMED / OK"
+    digest = hashlib.sha256(json.dumps({"tk": d["ticker"], "px": d["price"], "kf": kf_px, "k_sc": k_sc, "ou": ou_sig, "var95": round(v95, 2), "ks": ks_st, "ts": now_s}, sort_keys=True).encode()).hexdigest().upper()
     from api.exchange_rules_guard import get_exchange_rules
     _cur = get_exchange_rules(ex)["currency"]
-    report = f"RAPPORT D'AUDIT TECHNIQUE BTAQ.AI ({ex})\nHorodatage : {now_s}\nValeur : {d['ticker']} \u2014 {d['name']} ({d['sector']})\nCours : {d['price']:.3f} {_cur} ({d['var_pct']:+.2f}%) | Couloir 52s : {d['couloir_pct']}% [{d['low_52w']} - {d['high_52w']}]\nSignal : {d['signal']}\nMM20 : {d['sma20']} | MM50 : {d['sma50']} | RSI(14) : {d['rsi14']} | MACD : {d['macd']} | ATR(14) : {d['atr14']}\nBandes Bollinger (20,2) : [{d['bb_lower']} - {d['bb_upper']}]\nSynth\u00e8se IA : {d['synthese_ia']}\nEmpreinte Audit SHA-256 : {digest}"
+    report = (f"RAPPORT D'AUDIT QUANT & TECHNIQUE BTAQ.AI ({ex})\nHorodatage : {now_s}\n"
+              f"Valeur : {d['ticker']} - {d['name']} ({d['sector']})\n"
+              f"Cours : {d['price']:.3f} {_cur} ({d['var_pct']:+.2f}%) | Couloir 52s : {d['couloir_pct']}% [{d['low_52w']} - {d['high_52w']}]\n"
+              f"Signal Global : {d['signal']} | Kill-Switch : {ks_st}\n"
+              f"Kalman 2D : {kf_px:.3f} {_cur} | Score Tendance : {k_sc:+.2f} | Slope : {slp:+.2f}\n"
+              f"Ornstein-Uhlenbeck : Eq. {ou_m:.3f} | Bandes +/-2sigma [{ou_d:.3f} - {ou_u:.3f}] | {ou_sig}\n"
+              f"Niveaux & Risque : S20 {qm['s20']:.3f} / R20 {qm['r20']:.3f} | VaR 95% : {v95:.2f}% | CVaR 95% : {cv95:.2f}%\n"
+              f"Classique : MM20 {d['sma20']} | MM50 {d['sma50']} | RSI(14) {d['rsi14']} | MACD {d['macd']} | ATR(14) {d['atr14']}\n"
+              f"Synthese IA : {d['synthese_ia']}\nEmpreinte Audit SHA-256 : {digest}")
     return {"ok": True, "ticker": d["ticker"], "sha256": digest, "generated_at": now_s, "report_text": report}
 
 @router.post("/auth/register")
@@ -732,7 +781,7 @@ async def auth_reset_password(req: Request):
     if not ok_o: raise HTTPException(status_code=400, detail=msg_o)
     ok, msg = auth_manager.change_user_password(int(u["id"]), str(b.get("new_password") or ""), db_path=db_file)
     if not ok: raise HTTPException(status_code=400, detail=str(msg))
-    return {"ok": True, "message": "Mot de passe r\u00e9initialis\u00e9 apr\u00e8s v\u00e9rification OTP."}
+    return {"ok": True, "message": "Mot de passe r\u00e9initialis\u00e9 apres v\u00e9rification OTP."}
 
 
 def _ia_seasonality(all_px):
@@ -777,12 +826,12 @@ def _ia_div_report(tk, sec, px, closes, h, score_ia, prob_up, drift, ann_vol, me
     yb, yn = (round((db_v / px) * 100.0, 2), round((dn / px) * 100.0, 2)) if (px > 0 and db_v > 0) else (0.0, 0.0)
     is_fin = any(k in sec for k in ("BANQ", "FINANC", "ASSUR", "LEAS"))
     ago = "Avril \u2013 Mai (accord BCT + AGO)" if is_fin else "Mai \u2013 Juin (AGO annuelle)"
-    det = "Mai \u2013 Juin (sous 15j apr\u00e8s AGO)" if is_fin else "Juin \u2013 Juillet (d\u00e9lai CMF jusqu'au 30/09)"
+    det = "Mai \u2013 Juin (sous 15j apres AGO)" if is_fin else "Juin \u2013 Juillet (d\u00e9lai CMF jusqu'au 30/09)"
     if osts and osts[0][0]: det = f"Dernier d\u00e9tachement : {osts[0][0]} | Fen\u00eatre : {det}"
     s1 = f"Sur {len(closes)} s\u00e9ances (cours {px:.3f} {_cur}), score IA {score_ia}/100 (hausse {prob_up} %), drift {drift*100:+.3f} %/j, volatilit\u00e9 {ann_vol:.1f} %. Cible J+{h} : {mean[-1]:.3f} {_cur} (IC 68 % : {p16[-1]:.3f}-{p84[-1]:.3f} ; IC 95 % : {p02[-1]:.3f}-{p98[-1]:.3f})."
-    s3 = f"AGO usuelle : {ago}. D\u00e9tachement : {det}. " + (f"Dividende ({dy or 'hist.'}) : {db_v:.3f} {_cur} brut ({dn:.3f} {_cur} net apr\u00e8s RAS {_tax_p:g} % = {ras:.3f} {_cur}, Loi de Finances), rendement brut {yb:.2f} % / net {yn:.2f} %" + (f", payout {pay:.1f} %." if pay else ".") if db_v > 0 else "Aucun dividende r\u00e9cent en base ; consulter l'avis CMF/BVMT.")
+    s3 = f"AGO usuelle : {ago}. D\u00e9tachement : {det}. " + (f"Dividende ({dy or 'hist.'}) : {db_v:.3f} {_cur} brut ({dn:.3f} {_cur} net apres RAS {_tax_p:g} % = {ras:.3f} {_cur}, Loi de Finances), rendement brut {yb:.2f} % / net {yn:.2f} %" + (f", payout {pay:.1f} %." if pay else ".") if db_v > 0 else "Aucun dividende r\u00e9cent en base ; consulter l'avis CMF/BVMT.")
     s4 = f"Formule BVMT matin du d\u00e9tachement : P_ex = P_veille - D_brut. Avec P_veille = {px:.3f} {_cur}" + (f" et D_brut = {db_v:.3f} {_cur}, le cours th\u00e9orique d'ouverture est {pex:.3f} {_cur} (-{drop:.2f} % m\u00e9canique compens\u00e9 par {dn:.3f} {_cur} net vers\u00e9, hors exon\u00e9ration CEA)." if db_v > 0 else f", ouverture th\u00e9orique = {px:.3f} - D_brut {_cur} (ajustement technique pur sans perte patrimoniale).")
-    secs = [{"title": "1. Dynamique Quantitative & Corridor", "body": s1}, {"title": f"2. Variations Saisonni\u00e8res {ex}", "body": _ia_seasonality(all_px)}, {"title": "3. Calendrier & Rendement des Dividendes", "body": s3}, {"title": "4. Cours Th\u00e9orique d'Ouverture Ex-Dividende", "body": s4}]
+    secs = [{"title": "1. Dynamique Quantitative & Corridor", "body": s1}, {"title": f"2. Variations Saisonnieres {ex}", "body": _ia_seasonality(all_px)}, {"title": "3. Calendrier & Rendement des Dividendes", "body": s3}, {"title": "4. Cours Th\u00e9orique d'Ouverture Ex-Dividende", "body": s4}]
     calc = {"has_dividend": db_v > 0, "p_veille": round(px, 3), "d_brut": round(db_v, 3), "ras_10": ras, "d_net": dn, "p_ex_theo": pex, "drop_ex_pct": drop, "yield_brut_pct": yb, "yield_net_pct": yn}
     return secs, calc
 
@@ -795,7 +844,7 @@ def get_projection_ticker(ticker: str, req: Request, horizon: int = 15, exchange
     closes = [float(x["close"]) for x in hist if x.get("close")]
     px = float(base.get("price") or (closes[-1] if closes else 1.0))
     rets = [(closes[i] / closes[i - 1]) - 1.0 for i in range(1, len(closes)) if closes[i - 1] > 0]
-    vol_d = (sum((r - (sum(rets) / len(rets))) ** 2 for r in rets) / max(1, len(rets) - 1)) ** 0.5 if len(rets) > 2 else 0.012
+    nz_r = [r for r in rets if abs(r) > 1e-6]; src_r = nz_r if len(nz_r) >= 5 else rets; vol_d = max(0.0085, (sum((r - (sum(src_r) / len(src_r))) ** 2 for r in src_r) / max(1, len(src_r) - 1)) ** 0.5) if len(src_r) > 2 else 0.0125
     from api.exchange_rules_guard import get_exchange_rules as _ger
     _tdays = int(_ger(ex)["trading_days"])
     ann_vol = round(vol_d * math.sqrt(_tdays) * 100.0, 1)
@@ -910,7 +959,7 @@ async def submit_order_ticket(req: Request, uid: int = Depends(current_user_id))
     broker, cref = clean(b.get("broker") or "TUNISIE VALEURS", 60), clean(b.get("broker_client_ref"), 40)
     bmail, bphone = clean(b.get("broker_email"), 120).lower(), clean(b.get("broker_phone"), 30)
     if side not in ("ACHAT", "VENTE") or not tk or qty <= 0 or px <= 0 or not re.match(r"^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$", bmail):
-        raise HTTPException(400, "Param\u00e8tres du ticket ou e-mail courtier invalides")
+        raise HTTPException(400, "Parametres du ticket ou e-mail courtier invalides")
     with db.get_conn() as c:
         acc = c.execute("SELECT cash_dt, account_name, id FROM real_accounts WHERE (id=? OR ?=0) AND user_id=? ORDER BY id ASC LIMIT 1", (aid, aid, uid)).fetchone()
         if acc: aid = acc[2]
@@ -920,7 +969,7 @@ async def submit_order_ticket(req: Request, uid: int = Depends(current_user_id))
         is_opc = c.execute("SELECT 1 FROM opcvm WHERE code=?", (tk,)).fetchone() is not None
         f = _fees_dict(qty * px, is_opc)
         net = round(qty * px + f["total_fees"], 3) if side == "ACHAT" else round(qty * px - f["total_fees"], 3)
-        if side == "ACHAT" and float(acc[0] or 0) < net: raise HTTPException(400, "Solde esp\u00e8ces insuffisant")
+        if side == "ACHAT" and float(acc[0] or 0) < net: raise HTTPException(400, "Solde especes insuffisant")
         if side == "VENTE":
             held = c.execute("SELECT COALESCE(SUM(CASE WHEN side='ACHAT' THEN qty ELSE -qty END),0) FROM real_transactions WHERE account_id=? AND ticker=?", (aid, tk)).fetchone()[0]
             if float(held or 0) + 1e-6 < qty: raise HTTPException(400, "Quantit\u00e9 de titres d\u00e9tenus insuffisante")
@@ -978,7 +1027,7 @@ def _require_admin(uid: int):
     with db.get_conn() as c:
         r = c.execute("SELECT role FROM users WHERE id=?", (uid,)).fetchone()
     if not r or str(r[0] or "").lower() != "admin":
-        raise HTTPException(status_code=403, detail="Acc\u00e8s r\u00e9serv\u00e9 aux administrateurs.")
+        raise HTTPException(status_code=403, detail="Acces r\u00e9serv\u00e9 aux administrateurs.")
 
 @router.get("/admin/users")
 def admin_list_users(page: int = 1, limit: int = 25, q: str = "", role: str = "", status: str = "", exchange: str = "", uid: int = Depends(current_user_id)):
@@ -1088,15 +1137,16 @@ async def real_portfolio_ai_audit(req: Request, uid: int = Depends(current_user_
         return {"ok": False, "report": f"Erreur technique audit : {e}"}
 
 @router.post("/real-portfolio/ai-simulator")
-async def real_portfolio_ai_simulator(req: Request, uid: int = Depends(current_user_id)):
-    b = await req.json()
+def real_portfolio_ai_simulator(req: Request, b: dict = Body(default={})):
+    _ = _virt_uid(req)
     budget = float(b.get("budget") or 10000.0)
     profile = str(b.get("profile") or "Equilibre")
     atype = str(b.get("account_type") or "CTO")
     horizon = int(b.get("horizon") or 3)
+    exchange = str(b.get("exchange") or "BVMT").strip().upper()
     import ai_financial_agent as afa
     df_kb, macros = afa._load_ai_knowledge_base()
-    rep = afa._run_budget_simulator_3_proposals(budget, profile, atype, horizon, df_kb, macros)
+    rep = afa._run_budget_simulator_3_proposals(budget, profile, atype, horizon, df_kb, macros, exchange=exchange, max_lines=int(b.get('max_lines') or 4), max_pct=float(b.get('max_pct') or 40.0), variant=int(b.get('variant') or 0), reinvest=bool(b.get('reinvest', True)))
     return {"ok": True, "report": rep}
 
 
@@ -1104,7 +1154,7 @@ def _assert_ticker_exchange(tk: str, ex: str):
     e, t = (ex or "BVMT").strip().upper(), (tk or "").strip().upper()
     if not t: return
     import os, sqlite3
-    base = r"C:\Users\DELL\Desktop\CantaTun\data"
+    base = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data")
     dbp = os.path.join(base, "bvmt.db") if e == "BVMT" else os.path.join(base, "exchanges", f"{e}.db")
     if not os.path.exists(dbp): raise HTTPException(400, f"Bourse {e} introuvable.")
     con = sqlite3.connect(dbp)
@@ -1211,17 +1261,33 @@ async def virtual_pf_ai_audit(req: Request):
         cash_pct = (cash / pat * 100.0) if pat > 0 else 100.0
         atype = str(target.get("envelope") or "CTO")
         name = str(target.get("account_name") or "Simulateur")
+        ex_code = str(body.get("exchange") or target.get("exchange") or "BVMT").upper()
+        curr_map = {"BVMT": "TND", "CSE": "MAD", "EGX": "EGP", "ASE": "JOD", "TADAWUL": "SAR", "ADX": "AED", "DFM": "AED", "QSE": "QAR", "KWX": "KWD", "JSE": "ZAR", "BRVM": "XOF"}
+        curr = curr_map.get(ex_code, "TND")
         lines = [
-            f"### AUDIT SIMULATEUR VIRTUEL - {name} ({atype})",
-            f"- **Patrimoine virtuel :** {pat:,.3f} DT | **Especes :** {cash:,.3f} DT ({cash_pct:.1f}%) | **Titres :** {tot_val:,.3f} DT",
-            f"- **Plus/Moins-value latente :** {tot_pnl:+,.3f} DT (**Cout revient :** {tot_cost:,.3f} DT) sur **{len(pos)} ligne(s)**",
+            f"AUDIT SIMULATEUR VIRTUEL ({ex_code}) - {name} ({atype})",
+            f"• Patrimoine total : {pat:,.3f} {curr} | Espèces : {cash:,.3f} {curr} ({cash_pct:.1f}%)",
+            f"• Plus/Moins-value latente : {tot_pnl:+,.3f} {curr} (Coût de revient : {tot_cost:,.3f} {curr})",
+            "",
+            "DÉTAIL DES LIGNES DÉTENUES :",
         ]
         if pos:
+            for item in pos:
+                tk_i = item.get("ticker", "-")
+                q_i = int(float(item.get("qty") or item.get("quantity") or 0))
+                pru_i = float(item.get("avg_price") or item.get("pru") or 0.0)
+                last_i = float(item.get("last_price") or item.get("price") or pru_i)
+                val_i = float(item.get("net_sell_val") or item.get("gross_val") or (q_i * last_i))
+                pnl_i = float(item.get("pnl") or (val_i - q_i * pru_i))
+                w_i = (val_i / pat * 100.0) if pat > 0 else 0.0
+                lines.append(f"  - {tk_i} : {q_i} titres | PRU {pru_i:,.3f} | Cours {last_i:,.3f} {curr} | Val. {val_i:,.3f} {curr} ({pnl_i:+,.3f} {curr} | {w_i:.1f}%)")
             top = max(pos, key=lambda x: float(x.get("net_sell_val") or x.get("gross_val") or 0.0))
-            top_w = (float(top.get("net_sell_val") or top.get("gross_val") or 0.0) / tot_val * 100.0) if tot_val > 0 else 0.0
-            lines.append(f"- **Concentration max :** {top.get('ticker')} (**{top_w:.1f}%** du portefeuille titres)")
+            top_w = (float(top.get("net_sell_val") or top.get("gross_val") or 0.0) / pat * 100.0) if pat > 0 else 0.0
+            lines.append(f"• Concentration max : {top.get('ticker')} ({top_w:.1f}% du portefeuille)")
             if top_w > 35.0:
-                lines.append("  -> **Alerte diversification :** exposition > 35% sur une seule valeur.")
+                lines.append("  -> Alerte diversification : exposition > 35% sur une seule valeur.")
+        else:
+            lines.append("  - Aucune ligne détenue actuellement sur cette salle.")
         if "CEA" in atype.upper() and cash_pct > 20.0:
             lines.append(f"- **Conformite CEA :** {cash_pct:.1f}% en liquidites (rappel regle >= 80% investis en actions BVMT).")
         elif cash_pct > 25.0:
