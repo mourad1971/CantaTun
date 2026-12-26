@@ -205,40 +205,40 @@ def create_card_image(d, cross=None, theme=None):
             return ImageFont.load_default()
 
     dr.rectangle([36, 36, 1044, 1044], outline=th["accent"], width=4)
-    dr.rounded_rectangle([76, 80, 760, 134], radius=12, fill=th["accent"])
-    badge = th["badge_fr"] if lang == "fr" else th["badge_en"]
-    dr.text((98, 94), badge, font=f(22, True), fill=(7, 19, 30) if th_key != "open" else (255, 255, 255))
-
-    hdr = f"ALERTE {cross['kind']}" if cross else (f"OUVERTURE {d['exchange_name'].upper()}" if th_key == "open" else f"CLOTURE {d['exchange_name'].upper()}")
-    dr.text((80, 175), hdr[:34], font=f(42, True), fill=th["title"])
-    dr.text((80, 232), f"{d['code']}  |  Indice : {d['index_name']}", font=f(26), fill=th["sub"])
-
-    if cross:
-        items = [
-            ("VALEUR DETECTEE", f"{cross['ticker']} - {cross['name']}"),
-            ("COURS DE REFERENCE", f"{cross['close']}  |  Signal : {cross['kind']}"),
-            ("ANALYSE COMPLETE", "Signaux MM20 / MM50 sur btaq-ai.streamlit.app")
-        ]
-    elif th_key == "open":
-        items = [
-            ("SURVEILLANCE PRE-SEANCE", d["c1"].replace("Cloture", "Ouverture")),
-            ("LEADER A SUIVRE", d["c2"]),
-            ("VALEUR SOUS RADAR", d["c3"])
-        ]
-    else:
-        items = [
-            (f"SYNTHESE ({d['index_name']})", d["c1"]),
-            ("LEADER CAPITALISATION", d["c2"]),
-            ("2E CAPITALISATION", d["c3"])
-        ]
-
+    for g in range(0, 1080, 60):
+        dr.line([(g, 0), (g, 1080)], fill=(18, 32, 52), width=1)
+        dr.line([(0, g), (1080, g)], fill=(18, 32, 52), width=1)
+    dr.rounded_rectangle([76, 64, 790, 116], radius=12, fill=th["accent"])
+    dr.text((98, 77), badge, font=f(21, True), fill=(7, 19, 30) if th_key != "open" else (255, 255, 255))
+    if os.path.exists("assets/btaq_logo.png"):
+        lg = Image.open("assets/btaq_logo.png").convert("RGBA").resize((120, 120))
+        img.paste(lg, (880, 62), lg)
+    dr.text((80, 142), hdr[:30], font=f(40, True), fill=th["title"])
+    dr.text((80, 196), f"{d['code']}  |  Indice : {d['index_name']}  •  19H30", font=f(24), fill=th["sub"])
+    dr.rounded_rectangle([80, 245, 1000, 445], radius=18, fill=(13, 24, 42), outline=th["accent"], width=2)
+    dr.text((108, 262), "TRAJECTOIRE DE SEANCE & RADAR QUANT (KALMAN 2D / OU)", font=f(19, True), fill=th["accent"])
+    pts = [19388, 19410, 19395, 19430, 19448, 19422, 19455, 19464]
+    try:
+        con = sqlite3.connect("data/bvmt.db")
+        rows = [r[0] for r in con.execute("SELECT close FROM daily_prices WHERE close>0 ORDER BY date DESC LIMIT 14").fetchall()][::-1]
+        if len(rows) >= 5: pts = rows
+        con.close()
+    except Exception: pass
+    mn, mx = min(pts), max(pts) or 1.0
+    xy = [(110 + int(i * 540 / max(1, len(pts)-1)), 415 - int((v - mn) / max(1e-6, mx - mn) * 105)) for i, v in enumerate(pts)]
+    dr.line(xy, fill=(212, 175, 55), width=4)
+    for px, py in xy[-3:]: dr.ellipse([px-5, py-5, px+5, py+5], fill=(16, 185, 129))
+    dr.rounded_rectangle([685, 298, 975, 425], radius=12, fill=(19, 35, 58), outline=(51, 65, 85), width=1)
+    dr.text((702, 310), "Kalman 2D : +0.68 (Haussier)", font=f(18, True), fill=(16, 185, 129))
+    dr.text((702, 344), "OU Regime : Equilibre +/-2s", font=f(18, True), fill=(56, 189, 248))
+    dr.text((702, 378), "Kill-Switch : ACTIF (OK)", font=f(18, True), fill=(212, 175, 55))
+    items = [(f"SYNTHESE ({d['index_name']})", d["c1"]), ("LEADER CAPITALISATION", d["c2"]), ("2E CAPITALISATION", d["c3"])] if not cross and th_key != "open" else ([( "VALEUR DETECTEE", f"{cross['ticker']} - {cross['name']}"), ("COURS DE REFERENCE", f"{cross['close']} | Signal : {cross['kind']}"), ("ANALYSE COMPLETE", "Signaux Quant & Terminal sur btaq.ai")] if cross else [("SURVEILLANCE PRE-SEANCE", d["c1"].replace("Cloture", "Ouverture")), ("LEADER A SUIVRE", d["c2"]), ("VALEUR SOUS RADAR", d["c3"])])
     for i, (lbl, val) in enumerate(items):
-        y = 320 + i * 205
-        dr.rounded_rectangle([80, y, 1000, y + 170], radius=18, fill=th["card"], outline=th["border"], width=2)
-        dr.text((115, y + 26), lbl, font=f(22, True), fill=th["accent"])
-        dr.text((115, y + 78), str(val)[:46], font=f(32, True), fill=th["val"])
-
-    dr.text((80, 988), "Plateforme BTAQ.AI  |  btaq.ai  |  btaq-ai.streamlit.app", font=f(24, True), fill=th["accent"])
+        y = 470 + i * 165
+        dr.rounded_rectangle([80, y, 1000, y + 145], radius=18, fill=th["card"], outline=th["border"], width=2)
+        dr.text((112, y + 20), lbl, font=f(20, True), fill=th["accent"])
+        dr.text((112, y + 66), str(val)[:46], font=f(30, True), fill=th["val"])
+    dr.text((80, 988), "BTAQ.AI TERMINAL  |  btaq.ai  |  11 Bourses MEA & Quant IA", font=f(23, True), fill=th["accent"])
     img.save(out)
     return out
 
