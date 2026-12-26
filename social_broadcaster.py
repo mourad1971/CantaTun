@@ -62,7 +62,8 @@ def get_market_data(code="BVMT"):
                 tk = str(eq.get("marketMnemo") or "").strip().upper()
                 cl = _num(eq.get("marketLastTradePrice")) or _num(eq.get("marketReferencePrice"))
                 if cl and tk and tk not in ("PX1", "PX20", "TUNINDEX", "TUNINDEX20"):
-                    v_num = _num(eq.get("marketVarLastPrice"))
+                    v_num = next((_num(eq.get(k)) for k in ("marketVarLastPrice","marketVariation","variation","varLastPrice") if _num(eq.get(k)) is not None), None)
+                    if v_num is None and _num(eq.get("marketReferencePrice")): v_num = (cl - _num(eq["marketReferencePrice"])) / _num(eq["marketReferencePrice"]) * 100
                     var_s = f" ({v_num:+.2f}%)".replace(".", ",") if v_num is not None else ""
                     rows.append({"ticker": tk, "name": (eq.get("referentielsLibValeur") or tk).strip(), "close": cl, "mcap": _num(eq.get("marketCapit")), "var_txt": var_s})
         except Exception as _e:
