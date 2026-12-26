@@ -68,15 +68,24 @@ def sync_bvmt_index_to_db(ws_data=None):
         try:
             con = sqlite3.connect("data/bvmt.db")
             pcols = [c[1] for c in con.execute("PRAGMA table_info(prices)").fetchall()]
+            dt_ref = None
             for nm, tk in (("TUNINDEX", "PX1"), ("TUNINDEX20", "PX20")):
                 it = idxs.get(nm) or {}
                 lv, dt = it.get("indexLevel"), it.get("dateSeance")
-                if lv and dt and "ticker" in pcols and "date" in pcols and "close" in pcols:
+                if lv and dt and {"ticker","date","close"}.issubset(pcols):
+                    dt_ref = dt
                     con.execute("DELETE FROM prices WHERE ticker=? AND date=?", (tk, dt))
                     row = {"ticker": tk, "date": dt, "open": it.get("openPrice") or lv, "high": it.get("dailyHigh") or lv, "low": it.get("dailyLow") or lv, "close": lv, "volume": (d.get("stats") or {}).get("capitaux") or 0.0}
                     ks = [k for k in row if k in pcols]
                     con.execute(f"INSERT INTO prices({','.join(ks)}) VALUES ({','.join('?'*len(ks))})", [row[k] for k in ks])
+            for eq in (d.get("actions") or []):
+                tk = str(eq.get("marketMnemo") or "").strip().upper()
+                cl = eq.get("marketLastTradePrice") or eq.get("marketReferencePrice")
+                if tk and cl and dt_ref:
+                    con.execute("DELETE FROM prices WHERE ticker=? AND date=?", (tk, dt_ref))
+                    row = {"ticker": tk, "date": dt_ref, "open": eq.get("marketOpenPrice") or cl, "high": eq.get("marketHighPrice") or cl, "low": eq.get("marketLowPrice") or cl, "close": cl, "volume": eq.get("marketCapit") or 0.0}
+                    ks = [k for k in row if k in pcols]
+                    con.execute(f"INSERT INTO prices({','.join(ks)}) VALUES ({','.join('?'*len(ks))})", [row[k] for k in ks])
             con.commit(); con.close()
-        except Exception:
-            pass
+        except Exception: pass
     return d
