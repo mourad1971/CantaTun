@@ -104,11 +104,11 @@ def get_market_data(code="BVMT"):
             c1 = f"{len(rows)} valeurs cotees | Cloture"
         top = sorted([x for x in rows if x.get("mcap")], key=lambda x: x["mcap"], reverse=True) or rows
         t1 = top[0]
-        c2 = f"{t1.get('ticker','')} - {(t1.get('name') or '')[:22]} ({t1['close']:,.3f} {m['cur']}){t1.get('var_txt','')}".replace(",", " ")
+        c2 = f"{t1.get('ticker','') if (t1.get('name') or '').strip().upper()==t1.get('ticker','') else f"{t1.get('ticker','')} - {(t1.get('name') or '')[:20]}"} ({t1['close']:,.3f} {m['cur']}){t1.get('var_txt','')}".replace(",", " ")
         if len(top) > 1:
             t2 = top[1]
             per = f" | PER {t2['per']:.1f}x" if t2.get("per") else ""
-            c3 = f"{t2.get('ticker','')} - {(t2.get('name') or '')[:18]} ({t2['close']:,.2f} {m['cur']}){per}".replace(",", " ")
+            c3 = f"{t2.get('ticker','') if (t2.get('name') or '').strip().upper()==t2.get('ticker','') else f"{t2.get('ticker','')} - {(t2.get('name') or '')[:18]}"} ({t2['close']:,.2f} {m['cur']}){per}".replace(",", " ")
 
     return {"code": code, "exchange_name": m["name"], "index_name": m["index"], "lang": m["lang"], "tags": m["tag"], "c1": c1, "c2": c2, "c3": c3, "rows": rows}
 
@@ -244,7 +244,9 @@ def create_card_image(d, cross=None, theme=None):
         y = 470 + i * 165
         dr.rounded_rectangle([80, y, 1000, y + 145], radius=18, fill=th["card"], outline=th["border"], width=2)
         dr.text((112, y + 20), lbl, font=f(20, True), fill=th["accent"])
-        dr.text((112, y + 66), str(val)[:46], font=f(30, True), fill=th["val"])
+        s_val = str(val)[:54]
+        v_col = (52, 211, 153) if "(+" in s_val else ((248, 113, 113) if "(-" in s_val else th["val"])
+        dr.text((112, y + 66), s_val, font=f(27, True), fill=v_col)
     dr.text((80, 988), "BTAQ.AI TERMINAL  |  btaq.ai  |  11 Bourses MEA & Quant IA", font=f(23, True), fill=th["accent"])
     img.save(out)
     return out
