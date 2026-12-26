@@ -213,7 +213,8 @@ def create_card_image(d, cross=None, theme=None):
     if os.path.exists("assets/btaq_logo.png"):
         lg = Image.open("assets/btaq_logo.png").convert("RGBA").resize((152, 152))
         img.paste(lg, (860, 52), lg)
-    dr.text((80, 142), hdr[:30], font=f(40, True), fill=th["title"])
+    hdr = d.get("title") or (f"CLOTURE {d.get('name', d['code'])}" if th_key == "close" else f"OUVERTURE {d.get('name', d['code'])}" if th_key == "open" else f"SIGNAL {d.get('name', d['code'])}").upper()
+    dr.text((80, 142), hdr[:28], font=f(40, True), fill=th["title"])
     dr.text((80, 196), f"{d['code']}  |  Indice : {d['index_name']}  •  19H30", font=f(24), fill=th["sub"])
     dr.rounded_rectangle([80, 245, 1000, 445], radius=18, fill=(13, 24, 42), outline=th["accent"], width=2)
     dr.text((108, 262), "TRAJECTOIRE DE SEANCE & RADAR QUANT (KALMAN 2D / OU)", font=f(19, True), fill=th["accent"])
