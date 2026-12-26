@@ -112,11 +112,11 @@ def get_market_data(code="BVMT"):
             c1 = f"{len(rows)} valeurs cotees | Cloture"
         top = sorted([x for x in rows if x.get("mcap")], key=lambda x: x["mcap"], reverse=True) or rows
         t1 = top[0]
-        c2 = f"{t1.get('ticker','') if (t1.get('name') or '').strip().upper()==t1.get('ticker','') else f"{t1.get('ticker','')} - {(t1.get('name') or '')[:20]}"} ({t1['close']:,.3f} {m['cur']}){t1.get('var_txt','')}".replace(",", " ")
+        c2 = (f"{t1.get('ticker','') if (t1.get('name') or '').strip().upper()==t1.get('ticker','') else f'{t1.get('ticker','')} - {(t1.get('name') or '')[:20]}'} ({t1['close']:,.3f} {m['cur']})".replace(",", " ") + t1.get("var_txt", ""))
         if len(top) > 1:
             t2 = top[1]
             per = f" | PER {t2['per']:.1f}x" if t2.get("per") else ""
-            c3 = f"{t2.get('ticker','') if (t2.get('name') or '').strip().upper()==t2.get('ticker','') else f"{t2.get('ticker','')} - {(t2.get('name') or '')[:18]}"} ({t2['close']:,.2f} {m['cur']}){per}".replace(",", " ")
+            c3 = (f"{t2.get('ticker','') if (t2.get('name') or '').strip().upper()==t2.get('ticker','') else f'{t2.get('ticker','')} - {(t2.get('name') or '')[:18]}'} ({t2['close']:,.3f} {m['cur']})".replace(",", " ") + t2.get("var_txt", "") + per)
 
     return {"code": code, "exchange_name": m["name"], "index_name": m["index"], "lang": m["lang"], "tags": m["tag"], "c1": c1, "c2": c2, "c3": c3, "rows": rows}
 
