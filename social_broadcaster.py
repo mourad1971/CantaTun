@@ -209,7 +209,7 @@ def create_card_image(d, cross=None, theme=None):
         dr.line([(g, 0), (g, 1080)], fill=(18, 32, 52), width=1)
         dr.line([(0, g), (1080, g)], fill=(18, 32, 52), width=1)
     dr.rounded_rectangle([76, 64, 790, 116], radius=12, fill=th["accent"])
-    dr.text((98, 77), badge, font=f(21, True), fill=(7, 19, 30) if th_key != "open" else (255, 255, 255))
+    dr.text((98, 77), th.get("badge", "BTAQ.AI | 11 BOURSES MEA"), font=f(21, True), fill=(7, 19, 30) if th_key != "open" else (255, 255, 255))
     if os.path.exists("assets/btaq_logo.png"):
         lg = Image.open("assets/btaq_logo.png").convert("RGBA").resize((152, 152))
         img.paste(lg, (860, 52), lg)
