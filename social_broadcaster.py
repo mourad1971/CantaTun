@@ -55,14 +55,15 @@ def get_market_data(code="BVMT"):
             import bvmt_ws_official as bws
             snap = bws.sync_bvmt_index_to_db()
             live = bws.compute_live_tunindex(snap)
-            cap_mdt = float((snap.get("stats") or {}).get("capitaux") or 0) / 1e6
+            cap_mdt = (_num((snap.get("stats") or {}).get("capitaux")) or 0.0) / 1e6
             vol_txt = f" | Vol: {cap_mdt:.2f} MDT".replace(".", ",") if cap_mdt > 0 else ""
             c1 = f"TUNINDEX : {live['tunindex']} pts ({live['tunindex_var']}){vol_txt}"
             for eq in snap.get("actions", []):
                 tk = str(eq.get("marketMnemo") or "").strip().upper()
                 cl = _num(eq.get("marketLastTradePrice")) or _num(eq.get("marketReferencePrice"))
                 if cl and tk and tk not in ("PX1", "PX20", "TUNINDEX", "TUNINDEX20"):
-                    var_s = f" ({float(eq['marketVarLastPrice']):+.2f}%)".replace(".", ",") if eq.get("marketVarLastPrice") is not None else ""
+                    v_num = _num(eq.get("marketVarLastPrice"))
+                    var_s = f" ({v_num:+.2f}%)".replace(".", ",") if v_num is not None else ""
                     rows.append({"ticker": tk, "name": (eq.get("referentielsLibValeur") or tk).strip(), "close": cl, "mcap": _num(eq.get("marketCapit")), "var_txt": var_s})
         except Exception:
             pass
