@@ -14,8 +14,13 @@ def fetch_official_bvmt_ws(ttl=30):
         async with websockets.connect(f"wss://ws.{h}/ws?token={tok}", origin=f"https://{h}", open_timeout=8, max_size=5_000_000) as ws:
             for ch in ("market.statistics", "market.indices", "view.instruments"):
                 await ws.send(json.dumps({"type": "subscribe", "channel": ch}))
-            for _ in range(5):
-                raw = json.loads(await asyncio.wait_for(ws.recv(), 8))
+            for _ in range(8):
+                if out["stats"] and out["indices"] and out["actions"]:
+                    break
+                try:
+                    raw = json.loads(await asyncio.wait_for(ws.recv(), 4))
+                except asyncio.TimeoutError:
+                    break
                 msgs = raw if isinstance(raw, list) else [raw]
                 for msg in msgs:
                     if not isinstance(msg, dict): continue
