@@ -81,12 +81,11 @@ def get_market_data(code="BVMT"):
                 dt_c = cols.get("date") or cols.get("session_date") or cols.get("updated_at")
                 if tk_c and cl_c:
                     where_dt = f"AND {dt_c} = (SELECT MAX({dt_c}) FROM {t} WHERE UPPER({tk_c}) NOT IN ('PX1','PX20','TUNINDEX','TUNINDEX20'))" if dt_c else ""
-                    sel = f"""SELECT a.{tk_c}, MAX(a.{nm_c}), MAX(a.{cl_c}), MAX(a.{mc_c or 'a.volume'}), MAX(a.{pr_c or 0}),
-    (SELECT b.{cl_c} FROM {t} b WHERE b.{tk_c}=a.{tk_c} AND b.{dt_c}<a.{dt_c} ORDER BY b.{dt_c} DESC LIMIT 1)
-    FROM {t} a WHERE UPPER(a.{tk_c}) NOT IN ('PX1','PX20','TUNINDEX','TUNINDEX20') {where_dt.replace(dt_c, 'a.'+dt_c).replace(tk_c, 'a.'+tk_c)} GROUP BY a.{tk_c}"""
-                    q = cur.execute(sel).fetchall()
-                    valid_q = [{"ticker": r[0], "name": r[1], "close": _num(r[2]), "mcap": _num(r[3]), "per": _num(r[4]), "var_txt": f" ({((_num(r[2])-_num(r[5]))/_num(r[5])*100):+.2f}%)".replace(".",",") if len(r)>5 and _num(r[5]) else ""} for r in q if _num(r[2])]
-                    if valid_q:
+                    sel = f"SELECT {tk_c}, MAX({nm_c}), MAX({cl_c}), MAX({mc_c or 'volume'}), MAX({pr_c or 0}), MAX(open) FROM {t} WHERE UPPER({tk_c}) NOT IN ('PX1','PX20','TUNINDEX','TUNINDEX20') {where_dt} GROUP BY {tk_c}"
+                q = cur.execute(sel).fetchall()
+                valid_q = [{"ticker": r[0], "name": r[1], "close": _num(r[2]), "mcap": _num(r[3]), "per": _num(r[4]),
+                            "var_txt": f" ({((_num(r[2])-_num(r[5]))/_num(r[5])*100):+.2f}%)".replace(".",",") if len(r)>5 and _num(r[5]) and _num(r[5])!=_num(r[2]) else ""} for r in q if _num(r[2])]
+                if valid_q:
                         rows = valid_q
                         break
             con.close()
@@ -104,11 +103,13 @@ def get_market_data(code="BVMT"):
     if code == "BVMT" and c1.startswith("BVMT") and os.path.exists("data/bvmt.db"):
         try:
             con = sqlite3.connect("data/bvmt.db")
-            px = con.execute("SELECT close FROM prices WHERE ticker='PX1' AND close>0 ORDER BY date DESC LIMIT 2").fetchall()
+            px = con.execute("SELECT close, open, volume FROM prices WHERE ticker='PX1' AND close>0 ORDER BY date DESC LIMIT 2").fetchall()
             con.close()
             if px:
-                v_pct = ((px[0][0] - px[1][0]) / px[1][0] * 100) if len(px) > 1 and px[1][0] else 0.0
-                c1 = f"TUNINDEX : {px[0][0]:,.2f} pts ({v_pct:+.2f}%)".replace(",", " ").replace(".", ",")
+                ref_p = px[0][1] if (px[0][1] and px[0][1] != px[0][0]) else (px[1][0] if len(px) > 1 else px[0][0])
+                v_pct = ((px[0][0] - ref_p) / ref_p * 100) if ref_p else 0.0
+                v_mdt = f" | Vol: {px[0][2]/1e6:.2f} MDT".replace(".", ",") if px[0][2] else ""
+                c1 = f"TUNINDEX : {px[0][0]:,.2f} pts ({v_pct:+.2f}%){v_mdt}".replace(",", " ").replace(".", ",")
         except Exception: pass
     if rows:
         if c1.startswith(code):
