@@ -425,7 +425,11 @@ from api.global_hub import router as _hub_router
 from api.auth_prefs import router as _prefs_router
 app.include_router(_mobile_router)
 app.include_router(_hub_router)
+from api.vip_engine import router as _vip_router
 app.include_router(_prefs_router)
+app.include_router(_vip_router)
+from api.quant_router import router as _quant_router
+app.include_router(_quant_router)
 
 @app.get("/verify-order/{ref}")
 def verify_order(ref: str):

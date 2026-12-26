@@ -136,7 +136,7 @@ def generate_posts(d, lang="fr", cross=None, theme=None):
     angle_sel = random.choice(angles)
     if key:
         try:
-            ctx = cross if cross else {"c1": d["c1"], "c2": d["c2"], "c3": d["c3"]}
+            q_ctx = __import__("quant_brief_formatter").build_quant_social_context(d, cross=cross, lang=lang); ctx = {**(cross if cross else {"c1": d["c1"], "c2": d["c2"], "c3": d["c3"]}), "quant": q_ctx["kalman"], "levels": q_ctx["levels"], "macro": q_ctx["macro"], "format": q_ctx["editorial_guide"]}
             lbl_t = "OUVERTURE" if theme == "open" else "CLOTURE"; mode = f"ALERTE TECHNIQUE {cross['kind']} sur {cross['ticker']}" if cross else (f"ALERTE OUVERTURE PRE-SEANCE {d['exchange_name']}" if theme == "open" else f"{lbl_t} {d['exchange_name']}")
             pr = f"Analyste BTAQ.AI (11 bourses). {angle_sel} Langue obligatoire : {lang_label}. Sujet : {mode}. Donnees : {json.dumps(ctx, ensure_ascii=False)}. JSON strict avec 'long' (max 900 car, {d['tags']} #BTAQAI), 'short' (max 220 car), 'voiceover' (3 phrases fluides en {lang_label})."
             r = requests.post("https://openrouter" + chr(46) + "ai/api/v1/chat/completions", headers={"Authorization": f"Bearer {key}"}, json={"model": "openrouter/free", "messages": [{"role": "user", "content": pr}], "response_format": {"type": "json_object"}}, timeout=25).json()
