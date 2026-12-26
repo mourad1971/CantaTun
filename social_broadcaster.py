@@ -65,8 +65,8 @@ def get_market_data(code="BVMT"):
                     v_num = _num(eq.get("marketVarLastPrice"))
                     var_s = f" ({v_num:+.2f}%)".replace(".", ",") if v_num is not None else ""
                     rows.append({"ticker": tk, "name": (eq.get("referentielsLibValeur") or tk).strip(), "close": cl, "mcap": _num(eq.get("marketCapit")), "var_txt": var_s})
-        except Exception:
-            pass
+        except Exception as _e:
+            print("ERR_OPTIC:", _e)
     if not rows and code == "BVMT" and os.path.exists("data/bvmt.db"):
         try:
             con = sqlite3.connect("data/bvmt.db")
