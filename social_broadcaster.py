@@ -211,8 +211,8 @@ def create_card_image(d, cross=None, theme=None):
     dr.rounded_rectangle([76, 64, 790, 116], radius=12, fill=th["accent"])
     dr.text((98, 77), badge, font=f(21, True), fill=(7, 19, 30) if th_key != "open" else (255, 255, 255))
     if os.path.exists("assets/btaq_logo.png"):
-        lg = Image.open("assets/btaq_logo.png").convert("RGBA").resize((120, 120))
-        img.paste(lg, (880, 62), lg)
+        lg = Image.open("assets/btaq_logo.png").convert("RGBA").resize((152, 152))
+        img.paste(lg, (860, 52), lg)
     dr.text((80, 142), hdr[:30], font=f(40, True), fill=th["title"])
     dr.text((80, 196), f"{d['code']}  |  Indice : {d['index_name']}  •  19H30", font=f(24), fill=th["sub"])
     dr.rounded_rectangle([80, 245, 1000, 445], radius=18, fill=(13, 24, 42), outline=th["accent"], width=2)

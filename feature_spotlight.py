@@ -56,9 +56,8 @@ def main(only_tg_fb=False):
     d.rounded_rectangle([76, 66, 845, 118], radius=12, fill=pal["accent"])
     d.text((98, 79), f"BTAQ.AI  |  {jour.upper()} • 19H30", fill=pal["btn"], font=_f(19, True))
     if os.path.exists("assets/btaq_logo.png"):
-        lg = Image.open("assets/btaq_logo.png").convert("RGBA").resize((124, 124))
-        d.rounded_rectangle([870, 62, 1006, 198], radius=24, fill=pal["card"], outline=pal["accent"], width=2)
-        img.paste(lg, (876, 68), lg)
+        lg = Image.open("assets/btaq_logo.png").convert("RGBA").resize((156, 156))
+        img.paste(lg, (856, 52), lg)
     for i, tline in enumerate(textwrap.wrap(title.upper(), width=23)[:2]):
         d.text((80, 144 + i * 54), tline, fill=pal["title"], font=_f(39, True))
     d.rounded_rectangle([76, 285, 522, 780], radius=20, fill=(38, 18, 28), outline=(239, 68, 68), width=3)
