@@ -70,28 +70,24 @@ def get_market_data(code="BVMT"):
     if not rows and code == "BVMT" and os.path.exists("data/bvmt.db"):
         try:
             con = sqlite3.connect("data/bvmt.db")
-            cur = con.cursor()
-            for (t,) in cur.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall():
-                cols = {c[1].lower(): c[1] for c in cur.execute(f"PRAGMA table_info({t})").fetchall()}
-                tk_c = cols.get("ticker") or cols.get("symbol") or cols.get("code")
-                cl_c = cols.get("close") or cols.get("last") or cols.get("price") or cols.get("cours")
-                nm_c = cols.get("name") or cols.get("libelle") or tk_c
-                mc_c = cols.get("mcap") or cols.get("market_cap") or cols.get("capitalisation")
-                pr_c = cols.get("per") or cols.get("pe")
-                dt_c = cols.get("date") or cols.get("session_date") or cols.get("updated_at")
-                if tk_c and cl_c:
-                    where_dt = f"AND {dt_c} = (SELECT MAX({dt_c}) FROM {t} WHERE UPPER({tk_c}) NOT IN ('PX1','PX20','TUNINDEX','TUNINDEX20'))" if dt_c else ""
-                    sel = f"SELECT {tk_c}, MAX({nm_c}), MAX({cl_c}), MAX({mc_c or 'volume'}), MAX({pr_c or 0}), MAX(open) FROM {t} WHERE UPPER({tk_c}) NOT IN ('PX1','PX20','TUNINDEX','TUNINDEX20') {where_dt} GROUP BY {tk_c}"
-                q = cur.execute(sel).fetchall()
-                valid_q = [{"ticker": r[0], "name": r[1], "close": _num(r[2]), "mcap": _num(r[3]), "per": _num(r[4]),
-                            "var_txt": f" ({((_num(r[2])-_num(r[5]))/_num(r[5])*100):+.2f}%)".replace(".",",") if len(r)>5 and _num(r[5]) and _num(r[5])!=_num(r[2]) else ""} for r in q if _num(r[2])]
-                if valid_q:
-                        rows = valid_q
+            names = {}
+            for tbl in ("stocks", "companies", "securities", "referentiel"):
+                try:
+                    cols = [c[1].lower() for c in con.execute(f"PRAGMA table_info({tbl})").fetchall()]
+                    if "ticker" in cols and any(k in cols for k in ("name", "libelle", "company_name")):
+                        nc = next(k for k in ("name", "libelle", "company_name") if k in cols)
+                        names = {r[0].upper(): r[1] for r in con.execute(f"SELECT ticker, {nc} FROM {tbl}").fetchall() if r[0] and r[1]}
                         break
+                except Exception: pass
+            last_d = con.execute("SELECT MAX(date) FROM prices WHERE UPPER(ticker) NOT IN ('PX1','PX20','TUNINDEX','TUNINDEX20') AND close>0").fetchone()[0]
+            q = con.execute("SELECT ticker, close, open, volume FROM prices WHERE date=? AND UPPER(ticker) NOT IN ('PX1','PX20','TUNINDEX','TUNINDEX20') AND close>0 ORDER BY (close * COALESCE(volume,0)) DESC", (last_d,)).fetchall()
             con.close()
-        except Exception:
-            pass
-
+            for tk, cl, op, vol in q:
+                vp = ((cl - op) / op * 100) if (op and op > 0 and op != cl) else 0.0
+                vt = f" ({vp:+.2f}%)".replace(".", ",") if vp != 0.0 else ""
+                rows.append({"ticker": tk.upper(), "name": names.get(tk.upper(), tk.upper()), "close": cl, "mcap": cl * (vol or 0), "var_txt": vt})
+        except Exception as _e:
+            print("ERR_DB_BVMT:", _e)
     if not rows and os.path.exists(p_json):
         raw = json.load(open(p_json, encoding="utf-8"))
         raw_rows = [x for x in (raw if isinstance(raw, list) else raw.get("stocks", [])) if isinstance(x, dict)]
@@ -109,7 +105,7 @@ def get_market_data(code="BVMT"):
                 ref_p = px[0][1] if (px[0][1] and px[0][1] != px[0][0]) else (px[1][0] if len(px) > 1 else px[0][0])
                 v_pct = ((px[0][0] - ref_p) / ref_p * 100) if ref_p else 0.0
                 v_mdt = f" | Vol: {px[0][2]/1e6:.2f} MDT".replace(".", ",") if px[0][2] else ""
-                c1 = f"TUNINDEX : {px[0][0]:,.2f} pts ({v_pct:+.2f}%){v_mdt}".replace(",", " ").replace(".", ",")
+                c1 = f"TUNINDEX : {px[0][0]:,.2f} pts ({v_pct:+.2f}%)".replace(",", " ").replace(".", ",") + v_mdt
         except Exception: pass
     if rows:
         if c1.startswith(code):
