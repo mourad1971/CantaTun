@@ -14,7 +14,7 @@ def fetch_official_bvmt_ws(ttl=30):
         async with websockets.connect(f"wss://ws.{h}/ws?token={tok}", origin=f"https://{h}", open_timeout=8, max_size=5_000_000) as ws:
             for ch in ("market.statistics", "market.indices", "view.instruments"):
                 await ws.send(json.dumps({"type": "subscribe", "channel": ch}))
-            for _ in range(3):
+            for _ in range(5):
                 raw = json.loads(await asyncio.wait_for(ws.recv(), 8))
                 msgs = raw if isinstance(raw, list) else [raw]
                 for msg in msgs:
@@ -59,3 +59,19 @@ def compute_live_tunindex(ws_data=None):
         "tunindex20_low": float(t20.get("dailyLow") or v20),
         "tunindex20_high": float(t20.get("dailyHigh") or v20),
     }
+
+def sync_bvmt_index_to_db(ws_data=None):
+    import os, sqlite3
+    d = ws_data or fetch_official_bvmt_ws()
+    idxs = d.get("indices") or {}
+    if idxs and os.path.exists("data/bvmt.db"):
+        con = sqlite3.connect("data/bvmt.db")
+        for nm, tk in (("TUNINDEX", "PX1"), ("TUNINDEX20", "PX20")):
+            it = idxs.get(nm) or {}
+            lv, dt = it.get("indexLevel"), it.get("dateSeance")
+            if lv and dt:
+                con.execute("DELETE FROM prices WHERE ticker=? AND date=?", (tk, dt))
+                con.execute("INSERT INTO prices(ticker,date,open,high,low,close,volume) VALUES (?,?,?,?,?,?,?)",
+                            (tk, dt, it.get("openPrice") or lv, it.get("dailyHigh") or lv, it.get("dailyLow") or lv, lv, (d.get("stats") or {}).get("capitaux") or 0.0))
+        con.commit(); con.close()
+    return d

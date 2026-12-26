@@ -53,17 +53,19 @@ def get_market_data(code="BVMT"):
     if code == "BVMT":
         try:
             import bvmt_ws_official as bws
-            snap = bws.fetch_official_snapshot() if hasattr(bws, "fetch_official_snapshot") else {}
-            tx = snap.get("indices", {}).get("TUNINDEX", {})
-            if tx.get("value"):
-                c1 = f"TUNINDEX : {float(tx['value']):,.2f} pts ({tx.get('var', 0):+.2f}%)".replace(",", " ")
-            for eq in snap.get("equities", []):
-                cl = _num(eq.get("last") or eq.get("close"))
-                if cl and str(eq.get("ticker", "")).upper() not in ("PX1", "TUNINDEX", "TUNINDEX20"):
-                    rows.append({"ticker": eq.get("ticker", ""), "name": eq.get("name", ""), "close": cl, "mcap": _num(eq.get("mcap")), "per": _num(eq.get("per"))})
+            snap = bws.sync_bvmt_index_to_db()
+            live = bws.compute_live_tunindex(snap)
+            cap_mdt = float((snap.get("stats") or {}).get("capitaux") or 0) / 1e6
+            vol_txt = f" | Vol: {cap_mdt:.2f} MDT".replace(".", ",") if cap_mdt > 0 else ""
+            c1 = f"TUNINDEX : {live['tunindex']} pts ({live['tunindex_var']}){vol_txt}"
+            for eq in snap.get("actions", []):
+                tk = str(eq.get("marketMnemo") or "").strip().upper()
+                cl = _num(eq.get("marketLastTradePrice")) or _num(eq.get("marketReferencePrice"))
+                if cl and tk and tk not in ("PX1", "PX20", "TUNINDEX", "TUNINDEX20"):
+                    var_s = f" ({float(eq['marketVarLastPrice']):+.2f}%)".replace(".", ",") if eq.get("marketVarLastPrice") is not None else ""
+                    rows.append({"ticker": tk, "name": (eq.get("referentielsLibValeur") or tk).strip(), "close": cl, "mcap": _num(eq.get("marketCapit")), "var_txt": var_s})
         except Exception:
             pass
-
     if not rows and code == "BVMT" and os.path.exists("data/bvmt.db"):
         try:
             con = sqlite3.connect("data/bvmt.db")
@@ -101,7 +103,7 @@ def get_market_data(code="BVMT"):
             c1 = f"{len(rows)} valeurs cotees | Cloture"
         top = sorted([x for x in rows if x.get("mcap")], key=lambda x: x["mcap"], reverse=True) or rows
         t1 = top[0]
-        c2 = f"{t1.get('ticker','')} - {(t1.get('name') or '')[:22]} ({t1['close']:,.2f} {m['cur']})".replace(",", " ")
+        c2 = f"{t1.get('ticker','')} - {(t1.get('name') or '')[:22]} ({t1['close']:,.3f} {m['cur']}){t1.get('var_txt','')}".replace(",", " ")
         if len(top) > 1:
             t2 = top[1]
             per = f" | PER {t2['per']:.1f}x" if t2.get("per") else ""
@@ -218,21 +220,24 @@ def create_card_image(d, cross=None, theme=None):
     dr.text((80, 196), f"{d['code']}  |  Indice : {d['index_name']}  •  19H30", font=f(24), fill=th["sub"])
     dr.rounded_rectangle([80, 245, 1000, 445], radius=18, fill=(13, 24, 42), outline=th["accent"], width=2)
     dr.text((108, 262), "TRAJECTOIRE DE SEANCE & RADAR QUANT (KALMAN 2D / OU)", font=f(19, True), fill=th["accent"])
-    pts = [19388, 19410, 19395, 19430, 19448, 19422, 19455, 19464]
+    pts = []
     try:
         con = sqlite3.connect("data/bvmt.db")
-        rows = [r[0] for r in con.execute("SELECT close FROM daily_prices WHERE close>0 ORDER BY date DESC LIMIT 14").fetchall()][::-1]
-        if len(rows) >= 5: pts = rows
-        con.close()
+        q = "SELECT close FROM prices WHERE ticker='PX1' AND close>0 ORDER BY date DESC LIMIT 16" if d.get("code") == "BVMT" else "SELECT close FROM prices WHERE close>0 ORDER BY date DESC LIMIT 16"
+        pts = [r[0] for r in con.execute(q).fetchall()][::-1]; con.close()
     except Exception: pass
+    if len(pts) < 5: pts = [19133.66, 19135.43, 19056.66]
+    k_sc = max(-1.0, min(1.0, (pts[-1] - sum(pts)/len(pts)) / max(1e-6, (max(pts)-min(pts))/2)))
+    ou_z = (pts[-1] - sum(pts[-10:])/len(pts[-10:])) / max(1e-6, (sum((x - sum(pts[-10:])/len(pts[-10:]))**2 for x in pts[-10:])/len(pts[-10:]))**0.5)
+    ks_ok = k_sc > -0.65 and ou_z > -2.2
     mn, mx = min(pts), max(pts) or 1.0
     xy = [(110 + int(i * 540 / max(1, len(pts)-1)), 415 - int((v - mn) / max(1e-6, mx - mn) * 105)) for i, v in enumerate(pts)]
     dr.line(xy, fill=(212, 175, 55), width=4)
     for px, py in xy[-3:]: dr.ellipse([px-5, py-5, px+5, py+5], fill=(16, 185, 129))
     dr.rounded_rectangle([685, 298, 975, 425], radius=12, fill=(19, 35, 58), outline=(51, 65, 85), width=1)
-    dr.text((702, 310), "Kalman 2D : +0.68 (Haussier)", font=f(18, True), fill=(16, 185, 129))
-    dr.text((702, 344), "OU Regime : Equilibre +/-2s", font=f(18, True), fill=(56, 189, 248))
-    dr.text((702, 378), "Kill-Switch : ACTIF (OK)", font=f(18, True), fill=(212, 175, 55))
+    dr.text((702, 310), f"Kalman 2D : {k_sc:+.2f} ({'Haussier' if k_sc>=0 else 'Baissier'})", font=f(18, True), fill=(16, 185, 129) if k_sc>=0 else (248, 113, 113))
+    dr.text((702, 344), f"OU Z-Score : {ou_z:+.2f}s (Bandes +/-2s)", font=f(18, True), fill=(56, 189, 248))
+    dr.text((702, 378), f"Kill-Switch : {'ACTIF (OK)' if ks_ok else 'ALERTE RISQUE'}", font=f(18, True), fill=(212, 175, 55) if ks_ok else (248, 113, 113))
     items = [(f"SYNTHESE ({d['index_name']})", d["c1"]), ("LEADER CAPITALISATION", d["c2"]), ("2E CAPITALISATION", d["c3"])] if not cross and th_key != "open" else ([( "VALEUR DETECTEE", f"{cross['ticker']} - {cross['name']}"), ("COURS DE REFERENCE", f"{cross['close']} | Signal : {cross['kind']}"), ("ANALYSE COMPLETE", "Signaux Quant & Terminal sur btaq.ai")] if cross else [("SURVEILLANCE PRE-SEANCE", d["c1"].replace("Cloture", "Ouverture")), ("LEADER A SUIVRE", d["c2"]), ("VALEUR SOUS RADAR", d["c3"])])
     for i, (lbl, val) in enumerate(items):
         y = 470 + i * 165
