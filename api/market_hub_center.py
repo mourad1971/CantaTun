@@ -94,7 +94,7 @@ def get_global_hub_snapshot():
         return _MEM["hub"]["data"]
     from api.global_hub import _legacy_get_global_hub, get_auth_db
     base = _legacy_get_global_hub()
-    markets = dict(base.get(markets) or {})
+    markets = dict(base.get("markets") or {})
     try:
         from api import market_sync
         live = market_sync.fetch_bvmt_live_indices() if hasattr(market_sync, "fetch_bvmt_live_indices") else {}
