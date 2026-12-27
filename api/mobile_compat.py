@@ -363,7 +363,7 @@ def _read_local_secret(key: str, default: str = "") -> str:
     root = Path(__file__).resolve().parent.parent
     env_p = root / ".env"
     if env_p.exists():
-        for line in env_p.read_text(encoding="utf-8").splitlines():
+        for line in env_p.read_text(encoding="utf-8-sig").splitlines():
             line = line.strip()
             if line and not line.startswith("#") and "=" in line:
                 k, v = line.split("=", 1)
@@ -976,11 +976,11 @@ async def submit_order_ticket(req: Request, uid: int = Depends(current_user_id))
         now_s = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         new_cash = round(float(acc[0] or 0) - net, 3) if side == "ACHAT" else round(float(acc[0] or 0) + net, 3)
         c.execute("UPDATE real_accounts SET cash_dt=? WHERE id=?", (new_cash, aid))
-        c.execute("INSERT INTO real_transactions(account_id, ticker, side, qty, price, fees, tx_date, note, created_at) VALUES (?,?,?,?,?,?,?,?,?)", (aid, tk, side, qty, px, f["total_fees"], now_s[:10], f"Ticket courtier {broker} [{ref}]", now_s))
         raw = json.dumps({"uid": uid, "aid": aid, "tk": tk, "side": side, "qty": qty, "px": px, "net": net, "broker": broker, "cref": cref, "ts": now_s}, sort_keys=True)
         sec = os.environ.get("BTAQ_JWT_SECRET", "btaq-bvmt-seal").encode()
         sha = hashlib.sha256(raw.encode()).hexdigest().upper()
         ref = "BTAQ-" + datetime.now().strftime("%Y%m%d") + "-" + hmac.new(sec, raw.encode(), hashlib.sha256).hexdigest()[:10].upper()
+        c.execute("INSERT INTO real_transactions(account_id, ticker, side, qty, price, fees, tx_date, note, created_at) VALUES (?,?,?,?,?,?,?,?,?)", (aid, tk, side, qty, px, f["total_fees"], now_s[:10], f"Ticket courtier {broker} [{ref}]", now_s))
         verify_url = f"{str(req.base_url).rstrip('/')}/verify-order/{ref}"
         chat_url = f"{str(req.base_url).rstrip('/')}/broker-chat/{ref}"
         holder = clean((usr[0] or usr[1] or f"Client #{uid}") if usr else f"Client #{uid}", 80)
@@ -1132,6 +1132,34 @@ async def real_portfolio_ai_audit(req: Request, uid: int = Depends(current_user_
             lines.append(f"- **Conformite CEA :** {cash_pct:.1f}% en liquidites (rappel regle >= 80% investis en actions BVMT).")
         elif cash_pct > 25.0:
             lines.append("- **Capacite d'investissement :** liquidites disponibles exploitables via le Simulateur IA.")
+        if pos:
+            import sqlite3
+            from terminal_charts_engine import compute_models
+            import quant_engine as qe
+            ex_pf = str(target.get("exchange") or "BVMT").strip().upper()
+            dbp = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "bvmt.db")
+            con_q = sqlite3.connect(dbp, timeout=15.0)
+            lines.append("\n#### DIAGNOSTIC QUANTITATIF PAR LIGNE DETENUE")
+            ks_alerts, cvar_tot = [], 0.0
+            for x in sorted(pos, key=_v, reverse=True):
+                tk = str(x.get("ticker") or "").strip().upper()
+                rows_q = con_q.execute("SELECT close FROM prices WHERE UPPER(ticker)=? AND close>0 ORDER BY date ASC", (tk,)).fetchall()
+                cls = [float(r[0]) for r in rows_q[-60:]] if rows_q else []
+                if len(cls) >= 12:
+                    qm = compute_models(cls, 15)
+                    qb = qe.compute_market_brief_metrics(tk, ex_pf, cls)
+                    kf_px, slp = qm["kalman"][-1], qm["slopes"][-1]
+                    k_sc = max(-1.0, min(1.0, round(slp / 3.0, 2)))
+                    ou_m, ou_d, ou_u = qm["ou_mid"][-1], qm["ou_dn"][-1], qm["ou_up"][-1]
+                    ou_s, bpd = qb.get("ou", {}).get("signal", "MEAN_REV"), float(qb.get("ou", {}).get("bpd", 1.0))
+                    v95, cv95 = qm["var95"] * 100.0, qm["cvar95"] * 100.0
+                    ks = bool(qb.get("risk", {}).get("kill_switch"))
+                    w_l = (_v(x) / tot_val) if tot_val > 0 else 0.0
+                    cvar_tot += w_l * cv95
+                    if ks: ks_alerts.append(tk)
+                    lines.append(f"- **{tk}** ({w_l*100:.1f}%) | Kalman 2D : {kf_px:.3f} (Score {k_sc:+.2f}, Slope {slp:+.2f}) | OU : {ou_m:.3f} [{ou_d:.3f}; {ou_u:.3f}] ({ou_s}, bpd {bpd:.1f}) | VaR/CVaR 95% : {v95:.2f}% / {cv95:.2f}% | Kill-Switch : {'HALT / WATCH' if ks else 'ARMED / OK'}")
+            con_q.close()
+            lines.append(f"- **Risque Portefeuille CVaR 95% ponderee :** {cvar_tot:.2f}% / jour | **Alertes Kill-Switch :** {', '.join(ks_alerts) if ks_alerts else 'Aucune (Portefeuille arme)'}")
         return {"ok": True, "report": "\n".join(lines), "cash_balance": cash, "account_type": atype}
     except Exception as e:
         return {"ok": False, "report": f"Erreur technique audit : {e}"}
@@ -1555,3 +1583,15 @@ async def broadcast_global_alert(request: Request):
     return {"ok": True, "message": "Alerte diffusee a tous les appareils."}
 
 
+
+@router.post("/auth/2fa/toggle")
+async def auth_2fa_toggle(req: Request):
+    d = await req.json()
+    uid = int(d.get("user_id") or 0)
+    en = 1 if bool(d.get("enabled")) else 0
+    with db_manager.get_db_connection() as c:
+        try: c.execute("ALTER TABLE users ADD COLUMN two_factor_enabled INTEGER DEFAULT 0")
+        except Exception: pass
+        c.execute("UPDATE users SET two_factor_enabled=? WHERE id=?", (en, uid))
+        c.commit()
+    return {"ok": True, "two_factor_enabled": en}

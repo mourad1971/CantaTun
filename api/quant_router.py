@@ -4,6 +4,10 @@ import lse_bridge
 
 router = APIRouter(prefix="/api/quant", tags=["Quant Engine"])
 
+from fastapi.responses import HTMLResponse
+from terminal_charts_engine import render_terminal_html
+@router.get("/terminal", response_class=HTMLResponse)
+def quant_terminal_view(ticker: str = "BIAT", exchange: str = "BVMT"): return HTMLResponse(render_terminal_html(ticker, exchange))
 @router.get("/macro/overview")
 def macro_overview():
     macros = lse_bridge.load_macro_series()
@@ -14,6 +18,8 @@ def macro_overview():
             chg = round(((cl[-1] / cl[-2]) - 1.0) * 100.0, 2)
             summary[sym] = {"last": round(cl[-1], 4), "chg_1d_pct": chg, "bars": len(cl)}
     return {"status": "ok", "macros": summary}
+
+
 
 @router.get("/{ticker}")
 def get_ticker_quant(ticker: str, exchange: str = Query("BVMT"), region: str = Query(None)):

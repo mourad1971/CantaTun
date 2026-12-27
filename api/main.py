@@ -75,6 +75,7 @@ def health():
 class LoginIn(BaseModel):
     username: str
     password: str
+    otp_code: str = ''
 
 
 _FAILS: dict = {}  # échecs de connexion récents, par identifiant (en mémoire)
@@ -99,10 +100,24 @@ def login(body: LoginIn, request: Request):
         raise HTTPException(401, "Identifiants invalides")
     _ip = (request.headers.get("x-forwarded-for") or (request.client.host if request.client else "")).split(",")[0].strip()
     with db_manager.get_db_connection() as _c:
-        for _col in ("active_ip TEXT", "active_ip_ts REAL", "promo_test_used INTEGER DEFAULT 0"):
+        for _col in ("active_ip TEXT", "active_ip_ts REAL", "promo_test_used INTEGER DEFAULT 0", "two_factor_enabled INTEGER DEFAULT 0"):
             try: _c.execute(f"ALTER TABLE users ADD COLUMN {_col}")
             except Exception: pass
-        _row = _c.execute("SELECT active_ip, active_ip_ts, role FROM users WHERE id=?", (user["id"],)).fetchone()
+        _row = _c.execute("SELECT active_ip, active_ip_ts, role, COALESCE(two_factor_enabled,0), email FROM users WHERE id=?", (user["id"],)).fetchone()
+        if _row and int(_row[3] or 0) == 1:
+            from api.mobile_compat import _verify_api_otp, _send_real_email_otp, _otp_db
+            import random, hashlib, time as _tm
+            _em = str(_row[4] or user.get("email") or "").strip().lower()
+            if not str(body.otp_code or "").strip():
+                _code = f"{random.randint(100000, 999999)}"
+                _h = hashlib.sha256(f"login_2fa|{_em}|{_code}".encode()).hexdigest()
+                with _otp_db() as _oc:
+                    _oc.execute("INSERT OR REPLACE INTO api_otp_codes (scope, target, code_hash, expires_at, tries) VALUES (?,?,?,?,0)", ("login_2fa", _em, _h, _tm.time() + 600))
+                _send_real_email_otp(_em, f"Bonjour,\n\nVotre code de connexion 2FA bTAQ.AI est : {_code} (valable 10 minutes).", "bTAQ.AI - Code 2FA Connexion")
+                raise HTTPException(402, f"2FA_REQUIRED:{_em}")
+            ok2, msg2 = _verify_api_otp("login_2fa", _em, str(body.otp_code).strip())
+            if not ok2:
+                raise HTTPException(401, msg2)
         if _row and (_row[2] or "") != "admin" and _row[0] and _row[0] != _ip and (time.time() - float(_row[1] or 0)) < 1800:
             raise HTTPException(403, f"Compte verrouill\u00e9 sur une autre IP active ({_row[0]}). Contactez l'admin.")
         _c.execute("UPDATE users SET active_ip=?, active_ip_ts=? WHERE id=?", (_ip, time.time(), user["id"]))

@@ -4,7 +4,7 @@ from pathlib import Path
 _BASE_DATA = Path(__file__).resolve().parents[1] / "data"
 
 EXCHANGE_SPECS = {
-    "BVMT":    {"currency": "TND", "decimals": 3, "trading_days": 252, "up_pct": 6.09,  "down_pct": -6.09,  "settlement": "T+2", "div_tax": 10.0, "min_px": 0.05, "max_px": 2000.0},
+    "BVMT":    {"currency": "TND", "decimals": 3, "trading_days": 250, "up_pct": 6.09,  "down_pct": -6.09,  "settlement": "T+2", "div_tax": 10.0, "min_px": 0.05, "max_px": 2000.0},
     "TADAWUL": {"currency": "SAR", "decimals": 2, "trading_days": 250, "up_pct": 10.00, "down_pct": -10.00, "settlement": "T+2", "div_tax": 5.0,  "min_px": 1.00, "max_px": 5000.0},
     "ADX":     {"currency": "AED", "decimals": 2, "trading_days": 252, "up_pct": 15.00, "down_pct": -10.00, "settlement": "T+2", "div_tax": 0.0,  "min_px": 0.05, "max_px": 5000.0},
     "DFM":     {"currency": "AED", "decimals": 2, "trading_days": 252, "up_pct": 15.00, "down_pct": -10.00, "settlement": "T+2", "div_tax": 0.0,  "min_px": 0.05, "max_px": 5000.0},
