@@ -1,4 +1,4 @@
-from fastapi import Request
+﻿from fastapi import Request
 import os
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from fastapi.middleware.cors import CORSMiddleware
@@ -39,6 +39,16 @@ def _seed_cloud_users():
 _seed_cloud_users()
 
 app = FastAPI(title="βTAQ.AI API", version="0.1.0")
+
+import db_cloud_sync
+db_cloud_sync.restore_all()
+
+@app.middleware("http")
+async def _auto_db_backup_middleware(request, call_next):
+    response = await call_next(request)
+    if request.method in ("POST", "PUT", "DELETE", "PATCH") and response.status_code < 400:
+        db_cloud_sync.trigger_backup(delay=4.0)
+    return response
 from api.messaging_hub import router as messaging_hub_router
 app.include_router(messaging_hub_router)
 
@@ -453,4 +463,5 @@ def verify_order(ref: str):
     if not row:
         raise HTTPException(status_code=404, detail="Certificat introuvable")
     return {"status": row[0], "created_at": row[1]}
+
 
