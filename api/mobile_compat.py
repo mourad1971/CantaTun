@@ -1530,7 +1530,7 @@ def _ensure_global_alerts(conn):
         conn.executemany(
             "INSERT INTO global_alerts (category, title, body, action_url, priority) VALUES (?, ?, ?, ?, ?)",
             [
-                ("UPDATE", "Version 1.0.2 disponible", "Correctifs Projection IA 11 bourses, navigation tactile et centre d'alertes global.", "https://onrender.com/mourad1971/CantaTun/releases/latest", "HIGH"),
+                ("UPDATE", "Version 1.0.2 disponible", "Correctifs Projection IA 11 bourses, navigation tactile et centre d'alertes global.", "https://btaq-portal.onrender.com/downloads/btaq-ai.apk/mourad1971/CantaTun/releases/latest", "HIGH"),
                 ("WEEKLY", "Rapport Hebdomadaire Marche & IA", "Synthese hebdomadaire des 11 bourses et signaux quantitatifs prete a consulter.", "", "NORMAL"),
                 ("ADMIN", "Service BTAQ.AI Operationnel", "Connectivite temps reel activee sur BVMT et les 10 places internationales.", "", "NORMAL"),
             ]
@@ -1572,7 +1572,7 @@ def get_global_alerts(request: Request):
     conn.close()
     return {
         "latest_version": "1.0.2",
-        "apk_url": "https://onrender.com/mourad1971/CantaTun/releases/latest",
+        "apk_url": "https://btaq-portal.onrender.com/downloads/btaq-ai.apk/mourad1971/CantaTun/releases/latest",
         "total": len(rows),
         "alerts": rows
     }
