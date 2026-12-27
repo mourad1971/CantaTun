@@ -1,4 +1,4 @@
-from compliance_footer import get_pedagogical_text as _get_ped_txt
+﻿from compliance_footer import get_pedagogical_text as _get_ped_txt
 import re
 import sqlite3
 import numpy as np
@@ -72,7 +72,7 @@ def _bloc_donnees(tk, r=None):
                 f"- **Trailing Stop & Protection :** {stop_txt}\n"
                 f"- **Carnet d'Ordres (Jour J) & Fixing :** {carnet_txt}"
             )
-    return out
+
 
 
 def _current_user_id():
@@ -149,7 +149,7 @@ def _load_ai_knowledge_base(db_path: str = "data/bvmt.db"):
         perf_1m = ((c_last / c_1m) - 1.0) * 100.0
         perf_3m = ((c_last / c_3m) - 1.0) * 100.0
         rets = sub["close"].tail(65).pct_change().dropna()
-        vol_ann = float(rets.std() * np.sqrt(252) * 100.0) if len(rets) >= 2 else 0.0
+        vol_ann = float(rets.std() * np.sqrt(250) * 100.0) if len(rets) >= 2 else 0.0
         avg_cap = float(sub["volume"].tail(22).mean())
 
         records.append({
@@ -170,74 +170,188 @@ def _safe_num(val, default=0.0):
     except Exception:
         return default
 
-def _run_budget_simulator_3_proposals(budget_tnd, capacity_profile, account_type, horizon_years, df_kb, macros):
-    import sqlite3 as _sq
-    bct = _safe_num(macros.get("bct_rate", macros.get("bct", 7.0)), 7.0)
-    inf = _safe_num(macros.get("tn_infl", macros.get("inflation", 5.6)), 5.6)
-
-    if "CEA" in account_type:
-        law_block = (
-            "#### \u2696\ufe0f Cadre L\u00e9gal & Fiscal Tunisien \u2014 Compte \u00c9pargne en Actions (CEA)\n"
-            "- **Avantage fiscal (Loi de Finances / IRPP) :** D\u00e9duction des sommes d\u00e9pos\u00e9es de l'assiette imposable (dans la limite des plafonds l\u00e9gaux en vigueur, sous r\u00e9serve du minimum d'imp\u00f4t).\n"
-            "- **R\u00e8gle d'affectation obligatoire :** Minimum **80 %** investis en actions cot\u00e9es \u00e0 la BVMT (ou parts de FCP CEA) et reliquat en BTA / liquidit\u00e9s.\n"
-            "- **Contrainte de d\u00e9tention :** Blocage des fonds pendant **5 ans** \u00e0 compter du 1er janvier de l'ann\u00e9e suivant celle du d\u00e9p\u00f4t."
-        )
-    else:
-        law_block = (
-            "#### \u2696\ufe0f Cadre L\u00e9gal & Fiscal Tunisien \u2014 Compte Titres Ordinaire (CTO)\n"
-            "- **Libert\u00e9 totale & Liquidit\u00e9 :** Aucun blocage de dur\u00e9e ni contrainte minimale d'investissement en actions (0 % \u00e0 100 % libre).\n"
-            "- **Fiscalit\u00e9 des dividendes :** Retenue \u00e0 la source lib\u00e9ratoire de **10 %** sur les dividendes distribu\u00e9s par les soci\u00e9t\u00e9s cot\u00e9es tunisiennes.\n"
-            "- **Plus-values de cession :** Exon\u00e9ration sous conditions de d\u00e9tention ou imposition au taux sp\u00e9cifique applicable."
-        )
-
-    df_s = df_kb.copy()
-    for col in ["close", "perf_3m", "volatility"]:
-        if col in df_s.columns:
-            df_s[col] = df_s[col].apply(lambda x: _safe_num(x, 0.0))
+def _load_real_opcvm_pool(atype, rf_rate):
+    import sqlite3
+    out, cat_stats = [], {}
     try:
-        _c_hist = _sq.connect("data/bvmt.db")
-        _ok_tks = {r[0] for r in _c_hist.execute("SELECT ticker FROM bvmt_prices GROUP BY ticker HAVING COUNT(*) >= 40 AND SUM(CASE WHEN COALESCE(volume,0)<=0 THEN 1 ELSE 0 END)*1.0/COUNT(*) <= 0.25").fetchall()}
-        _c_hist.close()
-    except Exception:
-        _ok_tks = set(df_s["ticker"].tolist())
-    df_s["perf_1m"] = df_s["perf_1m"].apply(lambda x: _safe_num(x, 0.0)) if "perf_1m" in df_s.columns else 0.0
-    df_s = df_s[(df_s["close"] > 0) & (df_s["avg_cap"] >= 15000) & (df_s["volatility"] > 0.5) & (df_s["ticker"].isin(_ok_tks)) & (~df_s["ticker"].isin(["PX1", "TUNINDEX", "TUNINDEX20"]))]
-    df_bull = df_s[(df_s["perf_3m"] >= 0.0) & (df_s["perf_1m"] >= -2.0)]
-    if len(df_bull) >= 5:
-        df_s = df_bull
-    top_low_vol = df_s.sort_values(by=["volatility", "perf_3m"], ascending=[True, False]).head(5).to_dict("records")
-    top_perf = df_s.sort_values(by=["perf_3m"], ascending=False).head(5).to_dict("records")
-
-    opcvm_list = []
-    try:
-        _c = _sq.connect("data/bvmt.db")
-        _rows = _c.execute("SELECT name, manager, perf_1y FROM opcvm WHERE date = (SELECT MAX(date) FROM opcvm) ORDER BY perf_1y DESC").fetchall()
-        _c.close()
-        _cea = [r for r in _rows if "cea" in str(r[0]).lower()]
-        opcvm_list = (_cea[:3] if _cea else _rows[:3]) if "CEA" in account_type else _rows[:3]
+        conn = sqlite3.connect("data/bvmt.db")
+        rows = conn.execute("SELECT code, name, cmf_category, cea_eligible, vl, perf_1y, risk FROM opcvm WHERE vl > 0 ORDER BY date ASC").fetchall()
+        conn.close()
+        latest = {}
+        for code, name, cat, cea, vl, p1y, rsk in rows:
+            latest[str(code).upper()] = (str(code).upper(), str(name), str(cat or ""), int(cea or 0), float(vl), float(p1y or 0.0), str(rsk or ""))
+        for code, name, cat, cea, vl, p1y, rsk in latest.values():
+            if "CEA" in str(atype).upper() and cea != 1:
+                continue
+            r_ann = max(0.03, min(0.45, (p1y / 100.0) if p1y > 0 else (rf_rate + 0.02)))
+            vol = 13.5 if ("Action" in cat or "Dynamique" in cat) else (7.5 if "Mixte" in cat else 1.8)
+            sh = (r_ann - rf_rate) / max(0.02, vol / 100.0)
+            out.append({"ticker": code, "name": f"[OPCVM] {name}", "price": vl, "vol": vol, "exp_r": r_ann, "sharpe": sh, "v22": 1e9, "cap22": 1e9, "is_opcvm": True, "cat": cat, "perf_1y": p1y})
+        by_c = {}
+        for x in out:
+            by_c.setdefault(x["cat"], []).append(x)
+        for c_name, lst in by_c.items():
+            lst.sort(key=lambda z: -z["perf_1y"])
+            avg_p = sum(z["perf_1y"] for z in lst) / max(1, len(lst))
+            cat_stats[c_name] = {"avg": avg_p, "top": lst[0]}
     except Exception:
         pass
+    out.sort(key=lambda z: -z["perf_1y"])
+    return out, cat_stats
 
-    w_core, w_fcp, w_dyn = (0.50, 0.35, 0.15) if "Prudent" in capacity_profile else ((0.25, 0.25, 0.50) if "Dynamique" in capacity_profile else (0.40, 0.35, 0.25))
+def _build_quant_univ(ex, raw_q, df_kb, rf_rate):
+    import sqlite3, numpy as np
+    stats = {}
+    try:
+        conn = sqlite3.connect("data/bvmt.db")
+        rows = conn.execute("SELECT ticker, close, volume FROM prices WHERE close > 0 ORDER BY date ASC").fetchall()
+        conn.close()
+        by_tk = {}
+        for tk, cl, vl in rows:
+            by_tk.setdefault(str(tk).upper(), []).append((float(cl), float(vl or 0)))
+        for tk, pts in by_tk.items():
+            pts = pts[-250:]
+            cls = np.array([x[0] for x in pts], dtype=float)
+            vls = np.array([x[1] for x in pts], dtype=float)
+            act = int(np.sum(vls > 0))
+            v22 = float(np.mean(vls[-22:])) if len(vls) else 0.0
+            lo52, hi52 = float(np.min(cls)), float(np.max(cls))
+            amp52 = (hi52 - lo52) / max(1e-6, lo52)
+            lr = np.diff(np.log(cls)) if len(cls) > 5 else np.array([0.0])
+            nz = lr[np.abs(lr) > 1e-6]
+            sig = float(np.clip((np.std(nz if len(nz) >= 10 else lr) * np.sqrt(250)) * 100.0, 9.5, 55.0))
+            mu = float(np.clip(np.mean(lr) * 250.0, -0.15, 0.35))
+            stats[tk] = {"act": act, "nz": len(nz), "amp52": amp52, "v22": v22, "cap22": float(cls[-1] * v22), "sig": sig, "mu": mu}
+    except Exception:
+        pass
+    from terminal_charts_engine import compute_models
+    import quant_engine as qe
+    univ = []
+    min_px = 1.5 if ex == "BVMT" else 0.5
+    for q in (raw_q or []):
+        tk = str(q.get("ticker") or "").upper().strip()
+        px = float(q.get("last") or q.get("price") or q.get("close") or 0)
+        if not tk or px < min_px or "OPCVM" in tk: continue
+        st = stats.get(tk)
+        if st and (st["act"] < 45 or st["nz"] < 25 or st["amp52"] < 0.05 or st["cap22"] < 2500): continue
+        sig = st["sig"] if st else max(11.0, min(42.0, abs(float(q.get("change_pct") or 0))*3.0 + 13.5))
+        raw_mu = st["mu"] if st else (rf_rate + 0.03 + float(q.get("change_pct") or 0)*0.004)
+        exp_r = float(max(rf_rate + 0.012, min(0.24, 0.55 * (rf_rate + 0.035) + 0.45 * raw_mu)))
+        sh = (exp_r - rf_rate) / max(0.08, sig / 100.0)
+        cls_q = by_tk.get(tk, [])
+        cls_60 = [x[0] for x in cls_q[-60:]]
+        k_sc, bpd, cv95 = 0.0, 1.0, round(sig / 15.8 * 2.1, 2)
+        if len(cls_60) >= 12:
+            qm = compute_models(cls_60, 15)
+            qb = qe.compute_market_brief_metrics(tk, ex, cls_60)
+            k_sc = max(-1.0, min(1.0, round(qm["slopes"][-1] / 3.0, 2)))
+            bpd = float(qb.get("ou", {}).get("bpd", 1.0))
+            cv95 = round(qm["cvar95"] * 100.0, 2)
+        if bpd >= 2.0: continue
+        univ.append({"ticker": tk, "name": str(q.get("name") or tk), "price": px, "vol": round(sig, 2), "exp_r": exp_r, "sharpe": sh, "k_sc": k_sc, "bpd": bpd, "cvar95": cv95, "v22": st["v22"] if st else 5000.0, "cap22": st["cap22"] if st else px*5000.0})
+    return univ
 
-    p1_lines = "\n".join([f"  - **{r['ticker']}** ({r['name']}) : **{(budget_tnd / max(1, len(top_low_vol))):,.2f} TND** ({100/max(1,len(top_low_vol)):.0f}%) | Cours `{r['close']:.3f} TND` | Volatilit\u00e9 `{r['volatility']:.1f}%`" for r in top_low_vol])
-    fcp_lines = "\n".join([f"  - **{r[0]}** (*{r[1]}*) : **{(budget_tnd * w_fcp / max(1, len(opcvm_list))):,.2f} TND** | Perf. 1 an : **{_safe_num(r[2]):+.3f} %**" for r in opcvm_list]) if opcvm_list else "  - Allocation FCP / OPCVM selon disponibilit\u00e9"
-    act_hyb_lines = "\n".join([f"  - **{r['ticker']}** ({r['name']}) : **{(budget_tnd * (1 - w_fcp) / max(1, len(top_low_vol[:3]))):,.2f} TND** | Cours `{r['close']:.3f} TND`" for r in top_low_vol[:3]])
-    p3_txt = (
-        f"  - **Socle D\u00e9fensif ({w_core*100:.0f}%) :** {', '.join([r['ticker'] for r in top_low_vol[:2]])} (**{budget_tnd * w_core:,.2f} TND**)\n"
-        f"  - **Poche OPCVM ({w_fcp*100:.0f}%) :** {opcvm_list[0][0] if opcvm_list else 'FCP CEA'} (**{budget_tnd * w_fcp:,.2f} TND**)\n"
-        f"  - **Moteur Croissance ({w_dyn*100:.0f}%) :** {', '.join([r['ticker'] for r in top_perf[:2]])} (**{budget_tnd * w_dyn:,.2f} TND**)"
-    )
-
-    return (
-        f"### \U0001f9ee Simulation IA \u03b2TAQ.AI \u2014 3 Propositions ({budget_tnd:,.2f} TND | {account_type})\n"
-        f"**Param\u00e8tres :** Budget **{budget_tnd:,.2f} TND** | Profil **{capacity_profile}** | Horizon **{horizon_years} ans** | BCT `{bct:.2f}%` | Inflation `{inf:.2f}%`\n\n"
-        f"{law_block}\n\n---\n"
-        f"#### \U0001f947 Proposition 1 : Portefeuille Direct Actions BVMT (Faible Volatilit\u00e9)\n{p1_lines}\n\n"
-        f"#### \U0001f948 Proposition 2 : Strat\u00e9gie Hybride (Actions BVMT + OPCVM / FCP)\n{act_hyb_lines}\n{fcp_lines}\n\n"
-        f"#### \U0001f949 Proposition 3 : Allocation C\u0153ur / Satellite ({capacity_profile})\n{p3_txt}\n\n"
-        f"*\u26a0\ufe0f Frais d'interm\u00e9diation BVMT estim\u00e9s : ~0,80 % HT négociable (~1,13 % TTC) par ordre. Simulation quantitative \u00e0 titre informatif.*"
-    )
+def _run_budget_simulator_3_proposals(budget: float, profile: str, atype: str, horizon: int, df_kb, macros: dict, exchange: str = "BVMT", max_lines: int = 4, max_pct: float = 40.0, variant: int = 0, reinvest: bool = True) -> str:
+    import math; ex = (exchange or "BVMT").upper().strip(); prof = (profile or "Equilibre").strip(); hor = max(1, min(10, int(horizon or 3)))
+    curr = "TND" if ex == "BVMT" else ("SAR" if ex == "TADAWUL" else ("AED" if ex in ("DFM", "ADX") else "USD"))
+    def _fm(v, d):
+        try: return float(str(v).replace("%", "").replace(",", ".").strip())
+        except Exception: return d
+    rf_rate = _fm(macros.get("bct_rate"), 7.0) / 100.0 if ex == "BVMT" else 0.045
+    inf_rate = _fm(macros.get("inflation"), 5.6) / 100.0 if ex == "BVMT" else 0.032
+    fee_rate = 0.0113 if ex == "BVMT" else 0.0025
+    try:
+        from api.market_hub_center import get_exchange_quotes
+        hub = get_exchange_quotes(ex) or {}
+        raw_q = hub.get("equities") or hub.get("quotes") or []
+    except Exception: raw_q = []
+    eq_univ = _build_quant_univ(ex, raw_q, None, rf_rate)
+    opc_pool, _ = _load_real_opcvm_pool(atype, rf_rate) if ex == "BVMT" else ([], [])
+    for o in opc_pool:
+        pcat = 0.055 if o["cat"] == "Actions" else (0.035 if o["cat"] == "Mixte" else 0.005)
+        rn = 0.55 * (rf_rate + pcat) + 0.45 * max(-0.10, min(0.35, o["perf_1y"] / 100.0))
+        o["exp_r"] = rn; o["sharpe"] = (rn - rf_rate) / max(0.02, o["vol"] / 100.0); o["is_opcv"] = True
+    mp = max(0.10, min(1.0, float(max_pct or 40.0) / 100.0))
+    nl = max(1, min(10, int(max_lines or 4)))
+    v_idx = max(0, int(variant or 0))
+    def _pick(src, key_fn, n):
+        if n <= 0 or not src: return []
+        s_src = sorted(src, key=key_fn)
+        if len(s_src) <= n: return s_src
+        off = (v_idx * n) % len(s_src)
+        return (s_src[off:] + s_src[:off])[:n]
+    is_cea = ("CEA" in atype.upper() and ex == "BVMT")
+    def _sel_mix(eqs, opcs, key_fn, k):
+        if k <= 1: return _pick(eqs or opcs, key_fn, 1)
+        if not opcs: return _pick(eqs, key_fn, k)
+        if not eqs: return _pick(opcs, key_fn, k)
+        eq_ratio = 0.80 if is_cea else 0.50
+        k_eq = min(len(eqs), max(1, int(math.ceil(k * eq_ratio))))
+        k_op = min(len(opcs), max(1, k - k_eq))
+        if k_eq + k_op < k: k_eq = min(len(eqs), k - k_op)
+        return _pick(eqs, key_fn, k_eq) + _pick(opcs, key_fn, k_op)
+    p1 = _sel_mix(eq_univ, opc_pool, lambda x: (x["vol"], -x["sharpe"]), nl)
+    p2 = _sel_mix(eq_univ, opc_pool, lambda x: (-x["sharpe"], -x["vol"]), nl)
+    p3 = _sel_mix(eq_univ, opc_pool, lambda x: (-x["exp_r"], -x["sharpe"]), nl)
+    def build_alloc(items, gamma, sort_fn=None):
+        if not items: return "   - Aucun actif eligible sur 52 semaines."
+        kf = sort_fn or ((lambda x: (x["vol"], -x["sharpe"])) if gamma < 0.8 else ((lambda x: (-x["exp_r"], -x["sharpe"])) if gamma > 1.2 else (lambda x: (-x["sharpe"], x["vol"]))))
+        ranked = sorted(items, key=kf)
+        n_it = len(ranked)
+        eq_items = [x for x in ranked if not x.get("is_opcv")]
+        op_items = [x for x in ranked if x.get("is_opcv")]
+        eq_share = 0.82 if (is_cea and eq_items) else (0.50 if (eq_items and op_items) else (1.0 if eq_items else 0.0))
+        op_share = max(0.0, 1.0 - eq_share)
+        allocs, rem = [], float(budget)
+        for it in ranked:
+            f_it = 0.002 if it.get("is_opcv") else fee_rate
+            grp_n = len(op_items) if it.get("is_opcv") else max(1, len(eq_items))
+            grp_w = (op_share if it.get("is_opcv") else eq_share) / grp_n
+            tgt_val = min(rem, budget * min(mp, max(grp_w, 1.0 / max(1, n_it) * 0.85)))
+            v22_cap = int(math.floor(it.get("v22", 1e9) * 0.20))
+            qty = max(1 if rem >= it["price"] * (1.0 + f_it) else 0, int(math.floor(tgt_val / (it["price"] * (1.0 + f_it)))))
+            if qty > 0: rem -= qty * it["price"] * (1.0 + f_it)
+            allocs.append({"it": it, "qty": qty, "f": f_it, "v22_cap": v22_cap})
+        for _ in range(250):
+            moved = False
+            for a in allocs:
+                u = a["it"]["price"] * (1.0 + a["f"])
+                lim = budget * min(0.95, mp * 1.05)
+                if rem >= u and ((a["qty"] + 1) * a["it"]["price"] <= lim):
+                    a["qty"] += 1; rem -= u; moved = True
+            if not moved: break
+        lines, inv, fees, rp, vp, low_warn = [], 0.0, 0.0, 0.0, 0.0, False
+        for a in allocs:
+            it, qty = a["it"], a["qty"]
+            if qty <= 0: continue
+            cost = qty * it["price"]; fee = cost * a["f"]
+            inv += cost; fees += fee; rp += (cost / budget) * it["exp_r"]; vp += (cost / budget) * it["vol"]
+            tag_1k = " [ALERTE < 1 000 TND : frais forfaitaires possibles]" if cost < 1000.0 else ""
+            tag_liq = f" [Illiquide: {qty} > 20% vol22j]" if (not it.get("is_opcv") and qty > max(1, a["v22_cap"])) else ""
+            if cost < 1000.0: low_warn = True
+            q_tag = f" | Kalman {it.get('k_sc', 0):+.2f} | OU bpd {it.get('bpd', 1.0):.1f} | CVaR95 {it.get('cvar95', 0):.2f}%" if not it.get("is_opcv") else f" | Cat: {it.get('cat', 'OPCVM')}"
+            lines.append(f"   - {it['ticker']} ({it['name']}) : {qty} x {it['price']:.3f} {curr} = {cost:,.2f} {curr} (Frais {fee:,.2f} {curr}){q_tag}{tag_1k}{tag_liq}")
+        cash = max(0.0, budget - inv - fees); rp += (cash / budget) * (rf_rate * 0.85)
+        c_end = budget * ((1.0 + rp) ** hor) if reinvest else budget * (1.0 + rp * hor)
+        gain_h = c_end - budget
+        c_real = c_end / ((1.0 + inf_rate) ** hor)
+        g5_comp = budget * (((1.0 + rp) ** 5) - 1.0)
+        g5_dist = budget * (rp * 5.0)
+        mode_lbl = "Benefices reinvestis (composes)" if reinvest else "Benefices distribues (simples)"
+        lines.append(f"   * Synthese exacte ({len(lines)}/{nl} lignes) : Investi {inv:,.2f} {curr} ({inv/budget*100:.1f}%) | Frais {fees:,.2f} {curr} | Cash {cash:,.2f} {curr}")
+        lines.append(f"   * Projection {hor}a ({mode_lbl}) : Rdt {rp*100:.1f}%/an | Vol. {vp:.1f}% | Capital {c_end:,.2f} {curr} | Gain cumule {hor}a : +{gain_h:,.2f} {curr} (Reel : {c_real:,.2f} {curr})")
+        lines.append(f"   * Cumul net 5 ans : +{g5_comp:,.2f} {curr} (reinvestis) vs +{g5_dist:,.2f} {curr} (distribues)")
+        if low_warn:
+            lines.append("   ! Conseil Courtage : Au moins une ligne est < 1 000 TND (risque de minimum forfaitaire par ordre) -> negociez ce plafond avec votre courtier.")
+        return chr(10).join(lines)
+    law = ("Cadre Legal CEA (Art. 39 Code IRPP/IS - Decret 99-2773) :" + chr(10) + "  1) Regle Allocation : >= 80% Actions cotees BVMT / FCP CEA (max 20% BTA / liquidites)." + chr(10) + "  2) Regle Fiscale & Blocage : Deduction IRPP plafonnee a 100 000 TND/an + blocage 5 ans (retrait anticipe = reversement impot + penalites).") if is_cea else (f"Cadre Legal CTO ({ex} - Reglementation CMF) :" + chr(10) + "  1) Regle Allocation : Libre (aucun quota 80%, melange equilibre Actions BVMT + tous OPCVM Actions/Mixtes/Obligataires)." + chr(10) + "  2) Regle Fiscale & Blocage : Aucun plafond ni blocage (liquidite immediate ; dividendes 10% RAS, plus-values exonerees apres 1 an).")
+    if is_cea and budget > 100000.0:
+        law += f" | ALERTE PLAFOND FISCAL : {budget:,.0f} TND depasse le plafond annuel deductible de 100 000 TND (excedent non deductible, min. impot 45%)."
+    head = f"Simulation IA Unifiee ({budget:,.2f} {curr} | {ex} | {atype} | {prof} | {hor} an(s))" + chr(10) + law + chr(10)*2
+    b1 = "Proposition 1 : Portefeuille Defensif Optimise (Volatilite Minimale)" + chr(10) + build_alloc(p1, 0.5) + chr(10)*2
+    b2 = "Proposition 2 : Allocation Optimale Unifiee (Max Ratio de Sharpe)" + chr(10) + build_alloc(p2, 1.0) + chr(10)*2
+    b3 = "Proposition 3 : Portefeuille Dynamique Croissance (Haut Potentiel)" + chr(10) + build_alloc(p3, 1.5) + chr(10)*2
+    return head + b1 + b2 + b3 + f"Note : Formules normalisees (55% equilibre + 45% 52s), plafond 20% vol. 22j. Simulation indicative."
 
 def _generate_ai_answer_core(prompt: str, df_kb: pd.DataFrame, macros: dict) -> str:
     from agent_repertoires import route_com_ou_pedago
@@ -369,7 +483,7 @@ def _generate_ai_answer_core(prompt: str, df_kb: pd.DataFrame, macros: dict) -> 
     m_ord = re.search(r"\b(\d{1,6})\s*(?:actions?|titres?)\b", q_low)
     if len(found_tickers) == 1 and m_ord and any(w in q_low for w in ["acheter", "achat", "frais", "pru", "cible", "revendre", "combien"]):
         tk = found_tickers[0]; r = df_kb[df_kb["ticker"] == tk].iloc[0]; qte = int(m_ord.group(1)); px = float(r["close"])
-        brut = qte * px; frais_a = brut * 0.006; total_a = brut + frais_a; pru_net = total_a / qte; cible_7 = (pru_net * 1.07) / 0.994
+        brut = qte * px; frais_a = brut * 0.008; total_a = brut + frais_a; pru_net = total_a / qte; cible_7 = (pru_net * 1.07) / 0.994
         return f"### 🧮 Simulation d'Ordre Net — **{tk}**\n- **Brut ({qte} × {px:.3f} DT) :** `{brut:,.2f} TND`\n- **Frais (0,80 % HT négociable) :** `{frais_a:,.3f} TND`\n- **Coût Total & PRU Net :** **`{total_a:,.2f} TND`** (`{pru_net:.3f} TND`/action)\n- **Cible Vente (+7 % Net) :** **`{cible_7:.3f} TND`**"
 
     # Cas 0c : Classement Top 10 / Palmares Hausses & Baisses BVMT (aligne sur intraday_ref officiel)
@@ -519,7 +633,7 @@ def _generate_ai_answer_core(prompt: str, df_kb: pd.DataFrame, macros: dict) -> 
             f"- **Dynamique de prix :** Tendance **{tendance}** (`{r['perf_1m']:+.2f}%` sur 1 mois | `{r['perf_3m']:+.2f}%` sur 3 mois)\n"
             f"- **Force Relative Sectorielle :** `{rel_sec:+.2f}%` par rapport à la moyenne de son secteur (`{sec_perf_3m:+.2f}%`)\n"
             f"- **Profil de Risque :** **{profil_risque}** (Volatilité annualisée : `{r['volatility']:.1f}%` | Volume moyen : `{r['avg_cap']:,.0f} titres/jour`)\n"
-            f"- **Contexte Macro 2026 :** Avec un taux directeur BCT à **{bct_val}** et une inflation à **{inf_val}**, privilégiez une entrée fractionnée en intégrant les frais d'intermédiation (`0,6 %`) et le plafond réglementaire UCITS (`10 %` max par ligne)."
+            f"- **Contexte Macro 2026 :** Avec un taux directeur BCT à **{bct_val}** et une inflation à **{inf_val}**, privilégiez une entrée fractionnée en intégrant les frais d'intermédiation (`0,80 %` (négociable)) et le plafond réglementaire UCITS (`10 %` max par ligne)."
         ) + _bloc_donnees(tk, r)
 
     # Cas 3 : Recommandation sectorielle / macro
@@ -813,7 +927,7 @@ def _audit_user_virtual_portfolio(db_path: str, df_kb: pd.DataFrame, macros: dic
                 if len(grp) >= 60:
                     rets = grp["close"].pct_change().dropna()
                     if rets.std() > 0:
-                        sharpe_map[tk_g] = float(((rets.mean() * 252) - (tmm_val / 100.0)) / (rets.std() * (252 ** 0.5)))
+                        sharpe_map[tk_g] = float(((rets.mean() * 250) - (tmm_val / 100.0)) / (rets.std() * (250 ** 0.5)))
 
         candidates = []
         if not df_kb.empty and "ticker" in df_kb.columns:
@@ -911,3 +1025,5 @@ def _generate_ai_answer(q, df_kb, macros):
     res = _generate_ai_answer_core(q, df_kb, macros)
     txt = _get_ped_txt()
     return res if txt in str(res) else f"{res}\n\n---\n*{txt}*"
+
+

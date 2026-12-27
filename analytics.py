@@ -269,3 +269,29 @@ def detect_market_anomalies(prices: pd.DataFrame, companies: pd.DataFrame) -> pd
     res = res.sort_values(["Date", "_sev", "Ratio Vol/20j"], ascending=[False, False, False]).drop(columns=["_sev"])
     return res
 
+EXCHANGE_DAYS = {"BVMT": 250, "CSE": 250, "EGX": 248, "ASE": 250, "TADAWUL": 250, "ADX": 252, "DFM": 252, "QSE": 250, "KWX": 250, "JSE": 250, "BRVM": 250}
+
+def get_trading_days(exchange: str = "BVMT") -> int:
+    return int(EXCHANGE_DAYS.get((exchange or "BVMT").upper(), 250))
+
+def ma_slope_pct(close: pd.Series, window: int = 50, lookback: int = 5) -> pd.Series:
+    ma = close.rolling(window).mean()
+    return ((ma - ma.shift(lookback)) / ma.shift(lookback).replace(0, np.nan)) / float(lookback) * 100.0
+
+def obv(close: pd.Series, volume: pd.Series) -> pd.Series:
+    direction = np.sign(close.diff()).fillna(0.0)
+    return (direction * volume.fillna(0.0)).cumsum()
+
+def atr(high: pd.Series, low: pd.Series, close: pd.Series, n: int = 14) -> pd.Series:
+    tr = pd.concat([high - low, (high - close.shift(1)).abs(), (low - close.shift(1)).abs()], axis=1).max(axis=1)
+    return tr.ewm(alpha=1 / n, adjust=False).mean()
+
+def adx(high: pd.Series, low: pd.Series, close: pd.Series, n: int = 14) -> pd.DataFrame:
+    up_m, dn_m = high.diff(), -low.diff()
+    pdm = pd.Series(np.where((up_m > dn_m) & (up_m > 0), up_m, 0.0), index=close.index)
+    ndm = pd.Series(np.where((dn_m > up_m) & (dn_m > 0), dn_m, 0.0), index=close.index)
+    a = atr(high, low, close, n).replace(0, np.nan)
+    pdi = 100.0 * pdm.ewm(alpha=1 / n, adjust=False).mean() / a
+    ndi = 100.0 * ndm.ewm(alpha=1 / n, adjust=False).mean() / a
+    dx = 100.0 * (pdi - ndi).abs() / (pdi + ndi).replace(0, np.nan)
+    return pd.DataFrame({"adx": dx.ewm(alpha=1 / n, adjust=False).mean(), "plus_di": pdi, "minus_di": ndi})

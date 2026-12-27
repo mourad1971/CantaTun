@@ -50,8 +50,8 @@ def _calc_positions_and_caps(conn, aid: int, cash_dt: float):
         lbl = opc_map[tk]["label"] if tk in opc_map else tk
         pos.append({"ticker": tk, "label": lbl, "kind": cat, "qty": round(b["qty"], 3), "pru": round(b["cost_gross"] / b["qty"], 3), "pru_net": round(b["cost_net"] / b["qty"], 3), "cost_net": round(b["cost_net"], 3), "last_price": round(lp, 3), "sell_fees": f_sell, "net_sell_val": net_v, "pnl_dt": pnl_net, "pnl_pct": pnl_pct})
     return pos, round(float(cash_dt) + tot_val, 3)
-def _latest_equities():
-    with db.get_conn() as c:
+def _latest_equities(ex='BVMT'):
+    with db.get_conn(ex) as c:
         names = {r[0]: (r[1] or r[0], r[2] or "") for r in c.execute("SELECT ticker, name, sector FROM companies").fetchall()}
         df = pd.read_sql("SELECT ticker, date, close, volume FROM prices ORDER BY ticker, date", c)
     out = []
@@ -78,8 +78,9 @@ def _latest_opcvm():
         return sorted(res, key=lambda x: x["label"]) if res else [{"ticker": "SICAV-CMF", "label": "SICAV CMF Obligataire", "kind": "opcvm", "price": 114.850, "var_pct": 7.12, "avg_1y": 7.12}]
 
 @router.get("/titres")
-def get_titres():
-    return _latest_equities() + _latest_opcvm()
+def get_titres(req: Request, exchange: str = ''):
+    ex = (exchange or req.headers.get('X-Exchange') or 'BVMT').strip().upper()
+    return _latest_equities(ex) + (_latest_opcvm() if ex == 'BVMT' else [])
 
 @router.get("/market/orderbook")
 def market_orderbook(req: Request, ticker: str):
@@ -131,13 +132,14 @@ def market_orderbook(req: Request, ticker: str):
     return {"ticker": tk, "mode": ob.get("mode", "EMPTY"), "session_date": ob.get("session_date", ""), "captured_at": ob.get("captured_at", ""), "asks": asks, "bids": bids, "bids_qty": bq, "asks_qty": aq, "static_min": float(ob.get("staticMin") or 0), "static_max": float(ob.get("staticMax") or 0), "fear_score": fear, "fear_label": lbl, "spread_pct": sp_pct, "imbalance_pct": imb, "slippage_anomalies": anomalies}
 
 @router.get("/market/instruments")
-def market_instruments():
+def market_instruments(req: Request, exchange: str = ""):
+    ex = (exchange or req.headers.get("X-Exchange") or "BVMT").strip().upper()
     try:
-        eq = _latest_equities()
+        eq = _latest_equities(ex)
     except Exception as e:
         print("instruments/equities:", repr(e)); eq = []
     try:
-        op = _latest_opcvm()
+        op = _latest_opcvm() if ex == "BVMT" else []
     except Exception as e:
         print("instruments/opcvm:", repr(e)); op = []
     return {"actions": eq, "opcvm": op, "total": len(eq) + len(op)}
@@ -491,9 +493,16 @@ def get_comptes(req: Request, uid: int = Depends(current_user_id)):
         accs = _user_accounts(c, suid)
         return {"accounts": accs, "comptes": accs}
 
+def _ensure_b2b_cols(c):
+    c.execute("CREATE TABLE IF NOT EXISTS real_accounts (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, account_name TEXT, envelope TEXT, broker TEXT, cash_dt REAL DEFAULT 0, cea_deposit_year INTEGER DEFAULT 2026, created_at TEXT, broker_client_ref TEXT DEFAULT '', broker_email TEXT DEFAULT '', broker_phone TEXT DEFAULT '')")
+    for col in ("account_number TEXT DEFAULT ''", "rib TEXT DEFAULT ''", "broker_onboarding_url TEXT DEFAULT ''", "broker_api_url TEXT DEFAULT ''", "broker_api_key TEXT DEFAULT ''"):
+        try: c.execute(f"ALTER TABLE real_accounts ADD COLUMN {col}")
+        except Exception: pass
+
 def _user_accounts(c, uid):
+    _ensure_b2b_cols(c)
     rows = c.execute(
-        "SELECT id, account_name, envelope, broker, cash_dt, cea_deposit_year, created_at, COALESCE(broker_client_ref,''), COALESCE(broker_email,'ordres@tunisievaleurs.com'), COALESCE(broker_phone,'+216 71 189 600') FROM real_accounts WHERE user_id=? ORDER BY id ASC",
+        "SELECT id, account_name, envelope, broker, cash_dt, cea_deposit_year, created_at, COALESCE(broker_client_ref,''), COALESCE(broker_email,''), COALESCE(broker_phone,''), COALESCE(account_number,''), COALESCE(rib,''), COALESCE(broker_onboarding_url,''), COALESCE(broker_api_url,''), COALESCE(broker_api_key,'') FROM real_accounts WHERE user_id=? ORDER BY id ASC",
         (uid,),
     ).fetchall()
     if not rows:
@@ -502,11 +511,11 @@ def _user_accounts(c, uid):
             (uid, "Compte Principal", "ORDINAIRE", "COURTIER TEST", 0.0, "", "ordres@tunisievaleurs.com"),
         )
         rows = c.execute(
-            "SELECT id, account_name, envelope, broker, cash_dt, cea_deposit_year, created_at, COALESCE(broker_client_ref,''), COALESCE(broker_email,'ordres@tunisievaleurs.com'), COALESCE(broker_phone,'+216 71 189 600') FROM real_accounts WHERE user_id=? ORDER BY id ASC",
+            "SELECT id, account_name, envelope, broker, cash_dt, cea_deposit_year, created_at, COALESCE(broker_client_ref,''), COALESCE(broker_email,''), COALESCE(broker_phone,''), COALESCE(account_number,''), COALESCE(rib,''), COALESCE(broker_onboarding_url,''), COALESCE(broker_api_url,''), COALESCE(broker_api_key,'') FROM real_accounts WHERE user_id=? ORDER BY id ASC",
             (uid,),
         ).fetchall()
     return [
-        {"id": r[0], "account_name": r[1], "envelope": r[2], "broker": r[3], "cash_dt": float(r[4] or 0.0), "cea_deposit_year": float(r[5] or 0.0), "created_at": r[6], "broker_client_ref": r[7], "broker_email": r[8], "broker_phone": r[9]}
+        {"id": r[0], "account_name": r[1], "envelope": r[2], "broker": r[3], "cash_dt": float(r[4] or 0.0), "cea_deposit_year": float(r[5] or 0.0), "created_at": r[6], "broker_client_ref": r[7], "broker_email": r[8], "broker_phone": r[9], "account_number": r[10], "rib": r[11], "broker_onboarding_url": r[12], "broker_api_url": r[13], "broker_api_key": r[14]}
         for r in rows
     ]
 
@@ -893,12 +902,14 @@ async def send_order_email(req: Request, uid: int = Depends(current_user_id)):
 
 @router.post("/real-portfolio/broker-config")
 async def save_broker_config(req: Request, uid: int = Depends(current_user_id)):
+    uid = _scoped_uid(uid, req.headers.get("X-Exchange", "BVMT"))
     b = await req.json()
     aid = int(b.get("account_id") or 0)
     with db.get_conn() as c:
+        _ensure_b2b_cols(c)
         c.execute(
-            "UPDATE real_accounts SET broker=?, broker_client_ref=?, broker_email=?, broker_phone=? WHERE id=? AND user_id=?",
-            (str(b.get("broker") or "TUNISIE VALEURS").strip(), str(b.get("broker_client_ref") or "").strip(), str(b.get("broker_email") or "").strip(), str(b.get("broker_phone") or "").strip(), aid, uid),
+            "UPDATE real_accounts SET broker=?, broker_client_ref=?, broker_email=?, broker_phone=?, broker_onboarding_url=?, broker_api_url=?, broker_api_key=? WHERE id=? AND user_id=?",
+            (str(b.get("broker") or "").strip(), str(b.get("broker_client_ref") or "").strip(), str(b.get("broker_email") or "").strip(), str(b.get("broker_phone") or "").strip(), str(b.get("broker_onboarding_url") or "").strip(), str(b.get("broker_api_url") or "").strip(), str(b.get("broker_api_key") or "").strip(), aid, uid),
         )
     return {"ok": True}
 
@@ -1394,9 +1405,10 @@ async def create_real_account_api(req: Request, uid: int = Depends(current_user_
     bmail = str(b.get("broker_email") or "contact@btaq.tn").strip()
     bref = str(b.get("broker_client_ref") or "").strip()
     with db.get_conn() as c:
+        _ensure_b2b_cols(c)
         cur = c.execute(
-            "INSERT INTO real_accounts (user_id, account_name, envelope, broker, cash_dt, cea_deposit_year, created_at, broker_client_ref, broker_email) VALUES (?,?,?,?,?,2026,datetime('now'),?,?)",
-            (uid, name, env, broker, cash, bref, bmail),
+            "INSERT INTO real_accounts (user_id, account_name, envelope, broker, cash_dt, cea_deposit_year, created_at, broker_client_ref, broker_email, broker_phone, account_number, rib) VALUES (?,?,?,?,?,2026,datetime('now'),?,?,?,?,?)",
+            (uid, name, env, broker, cash, bref, bmail, str(b.get("broker_phone") or "").strip(), str(b.get("account_number") or "").strip(), str(b.get("rib") or "").strip()),
         )
         acc_id = cur.lastrowid
         if cash > 0:
@@ -1422,7 +1434,7 @@ from datetime import datetime, timedelta
 from fastapi import Request
 from fastapi.responses import RedirectResponse
 
-GITHUB_RELEASE_URL = "https://github.com/mourad1971/CantaTun/releases/latest"
+GITHUB_RELEASE_URL = "https://btaq-portal.onrender.com/downloads/btaq-ai.apk"
 
 def _ensure_telemetry_tables(conn):
     conn.execute("CREATE TABLE IF NOT EXISTS app_downloads (id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT NOT NULL, source TEXT DEFAULT 'github_release', platform TEXT DEFAULT 'web', ip_address TEXT DEFAULT '', user_agent TEXT DEFAULT '', username TEXT DEFAULT '')")
@@ -1518,7 +1530,7 @@ def _ensure_global_alerts(conn):
         conn.executemany(
             "INSERT INTO global_alerts (category, title, body, action_url, priority) VALUES (?, ?, ?, ?, ?)",
             [
-                ("UPDATE", "Version 1.0.2 disponible", "Correctifs Projection IA 11 bourses, navigation tactile et centre d'alertes global.", "https://github.com/mourad1971/CantaTun/releases/latest", "HIGH"),
+                ("UPDATE", "Version 1.0.2 disponible", "Correctifs Projection IA 11 bourses, navigation tactile et centre d'alertes global.", "https://onrender.com/mourad1971/CantaTun/releases/latest", "HIGH"),
                 ("WEEKLY", "Rapport Hebdomadaire Marche & IA", "Synthese hebdomadaire des 11 bourses et signaux quantitatifs prete a consulter.", "", "NORMAL"),
                 ("ADMIN", "Service BTAQ.AI Operationnel", "Connectivite temps reel activee sur BVMT et les 10 places internationales.", "", "NORMAL"),
             ]
@@ -1560,7 +1572,7 @@ def get_global_alerts(request: Request):
     conn.close()
     return {
         "latest_version": "1.0.2",
-        "apk_url": "https://github.com/mourad1971/CantaTun/releases/latest",
+        "apk_url": "https://onrender.com/mourad1971/CantaTun/releases/latest",
         "total": len(rows),
         "alerts": rows
     }
@@ -1595,3 +1607,10 @@ async def auth_2fa_toggle(req: Request):
         c.execute("UPDATE users SET two_factor_enabled=? WHERE id=?", (en, uid))
         c.commit()
     return {"ok": True, "two_factor_enabled": en}
+
+
+
+
+
+
+
