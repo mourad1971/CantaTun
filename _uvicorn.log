@@ -1,0 +1,93 @@
+2026-12-23 17:27:20.491 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
+2026-12-23 17:27:20.495 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
+2026-12-23 17:27:20.500 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
+2026-12-23 17:27:20.502 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
+2026-12-23 17:27:20.502 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
+2026-12-23 17:27:20.507 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
+[32mINFO[0m:     Started server process [[36m32884[0m]
+[32mINFO[0m:     Waiting for application startup.
+[32mINFO[0m:     Application startup complete.
+[32mINFO[0m:     Uvicorn running on [1mhttp://127.0.0.1:8003[0m (Press CTRL+C to quit)
+2026-12-23 17:27:21.626 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
+2026-12-23 17:27:21.626 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
+[31mERROR[0m:    Exception in ASGI application
+Traceback (most recent call last):
+  File "C:\Users\DELL\OneDrive\bvmt_app\venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 422, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\DELL\OneDrive\bvmt_app\venv\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 63, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\DELL\OneDrive\bvmt_app\venv\Lib\site-packages\fastapi\applications.py", line 1222, in __call__
+    await super().__call__(scope, receive, send)
+  File "C:\Users\DELL\OneDrive\bvmt_app\venv\Lib\site-packages\starlette\applications.py", line 96, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\DELL\OneDrive\bvmt_app\venv\Lib\site-packages\starlette\middleware\errors.py", line 186, in __call__
+    raise exc
+  File "C:\Users\DELL\OneDrive\bvmt_app\venv\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "C:\Users\DELL\OneDrive\bvmt_app\venv\Lib\site-packages\fastapi\telemetry\_asgi.py", line 164, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\DELL\OneDrive\bvmt_app\venv\Lib\site-packages\fastapi\_body_limit.py", line 80, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\DELL\OneDrive\bvmt_app\venv\Lib\site-packages\starlette\middleware\cors.py", line 91, in __call__
+    await self.simple_response(scope, receive, send, request_headers=headers)
+  File "C:\Users\DELL\OneDrive\bvmt_app\venv\Lib\site-packages\starlette\middleware\cors.py", line 149, in simple_response
+    await self.app(scope, receive, send)
+  File "C:\Users\DELL\OneDrive\bvmt_app\venv\Lib\site-packages\starlette\middleware\exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "C:\Users\DELL\OneDrive\bvmt_app\venv\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\DELL\OneDrive\bvmt_app\venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\DELL\OneDrive\bvmt_app\venv\Lib\site-packages\fastapi\middleware\asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\DELL\OneDrive\bvmt_app\venv\Lib\site-packages\starlette\routing.py", line 683, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\DELL\OneDrive\bvmt_app\venv\Lib\site-packages\fastapi\routing.py", line 2965, in app
+    await route.handle(scope, receive, send)
+  File "C:\Users\DELL\OneDrive\bvmt_app\venv\Lib\site-packages\fastapi\routing.py", line 1922, in handle
+    await self.original_router.handle(scope, receive, send)
+  File "C:\Users\DELL\OneDrive\bvmt_app\venv\Lib\site-packages\fastapi\routing.py", line 3051, in handle
+    await included_router._handle_selected(scope, receive, send)
+  File "C:\Users\DELL\OneDrive\bvmt_app\venv\Lib\site-packages\fastapi\routing.py", line 1951, in _handle_selected
+    await original_route.handle(scope, receive, send)
+  File "C:\Users\DELL\OneDrive\bvmt_app\venv\Lib\site-packages\fastapi\routing.py", line 1379, in handle
+    await effective_context.app(scope, receive, send)
+  File "C:\Users\DELL\OneDrive\bvmt_app\venv\Lib\site-packages\fastapi\routing.py", line 179, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "C:\Users\DELL\OneDrive\bvmt_app\venv\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\DELL\OneDrive\bvmt_app\venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\DELL\OneDrive\bvmt_app\venv\Lib\site-packages\fastapi\routing.py", line 165, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "C:\Users\DELL\OneDrive\bvmt_app\venv\Lib\site-packages\fastapi\routing.py", line 769, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\DELL\OneDrive\bvmt_app\venv\Lib\site-packages\fastapi\routing.py", line 390, in run_endpoint_function
+    return await run_in_threadpool(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\DELL\OneDrive\bvmt_app\venv\Lib\site-packages\starlette\concurrency.py", line 34, in run_in_threadpool
+    return await anyio.to_thread.run_sync(func)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\DELL\OneDrive\bvmt_app\venv\Lib\site-packages\anyio\to_thread.py", line 65, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\DELL\OneDrive\bvmt_app\venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 2779, in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+  File "C:\Users\DELL\OneDrive\bvmt_app\venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 1124, in run
+    result = context.run(func, *args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\DELL\OneDrive\bvmt_app\venv\Lib\site-packages\fastapi\telemetry\_api.py", line 251, in _run_sync_endpoint
+    return function(**arguments)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\DELL\Desktop\CantaTun\api\mobile_compat.py", line 1130, in real_portfolio_ai_simulator
+    rep = afa._run_budget_simulator_3_proposals(budget, profile, atype, horizon, df_kb, macros, exchange=exchange, max_lines=int(b.get('max_lines') or 4), max_pct=float(b.get('max_pct') or 40.0), variant=int(b.get('variant') or 0))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\DELL\Desktop\CantaTun\ai_financial_agent.py", line 246, in _run_budget_simulator_3_proposals
+    rf_rate = float(macros.get("bct_rate", 7.0)) / 100.0 if ex == "BVMT" else 0.045
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: could not convert string to float: '7,00 %'
