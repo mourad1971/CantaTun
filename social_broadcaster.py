@@ -113,7 +113,9 @@ def get_market_data(code="BVMT"):
             c1 = f"{len(rows)} valeurs cotees | Cloture"
         top = sorted([x for x in rows if x.get("mcap")], key=lambda x: x["mcap"], reverse=True) or rows
         t1 = top[0]
-        c2 = (f"{t1.get('ticker','') if (t1.get('name') or '').strip().upper()==t1.get('ticker','') else f'{t1.get('ticker','')} - {(t1.get('name') or '')[:20]}'} ({t1['close']:,.3f} {m['cur']})".replace(",", " ") + t1.get("var_txt", ""))
+        tk1, nm1 = t1.get("ticker", ""), (t1.get("name") or "").strip()
+        lbl1 = tk1 if nm1.upper() == tk1.upper() else f"{tk1} - {nm1[:20]}"
+        c2 = f"{lbl1} ({t1['close']:,.3f} {m['cur']})".replace(",", " ") + t1.get("var_txt", "")
         if len(top) > 1:
             t2 = top[1]
             per = f" | PER {t2['per']:.1f}x" if t2.get("per") else ""
