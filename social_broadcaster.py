@@ -610,6 +610,13 @@ def run_market(code, live=False, force_lang=None, scan_cross=False, theme=None):
     if live: broadcast_live(posts, img, vid, code)
 
 if __name__ == "__main__":
+    if "--greetings" in sys.argv:
+        g_posts = {
+            "short": "Meilleurs Vœux 2027 | Happy New Year 2027 - bTAQ.AI Institutional Terminal",
+            "long": "Toute l'équipe bTAQ.AI vous présente ses meilleurs vœux de réussite, de précision quantique et de performance pour l'année 2027.\n\nThe entire bTAQ.AI team wishes you a prosperous, precise, and high-performing New Year 2027 across all global markets.\n\n#bTAQ #Finance #Quant #AI #2027"
+        }
+        broadcast_live(g_posts, r"exports/voeux_2027/bTAQ_Voeux_2027_HD.png", r"exports/voeux_2027/bTAQ_Voeux_2027.mp4", "BTAQ")
+        sys.exit(0)
     live = "--live" in sys.argv
     scan_cross = "--cross" in sys.argv
     force_lang = sys.argv[sys.argv.index("--lang") + 1].lower() if "--lang" in sys.argv else None

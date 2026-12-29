@@ -22,6 +22,11 @@ on:
     - cron: '30 18 * * *'
   workflow_dispatch:
     inputs:
+      broadcast_greetings:
+        description: 'Diffuser la carte de voeux 2027'
+        required: false
+        default: false
+        type: boolean
       force_feat:
         description: 'Forcer la capsule 19:30 meme si deja envoyee'
         type: boolean
@@ -58,4 +63,5 @@ jobs:
         env:
           EVENT_NAME: ${{ github.event_name }}
           FORCE_FEAT: ${{ github.event.inputs.force_feat }}
-        run: python cron_runner.py
+        run: |
+          if [ "${{ github.event.inputs.broadcast_greetings }}" = "true" ]; then python social_broadcaster.py --greetings; else python cron_runner.py; fi
