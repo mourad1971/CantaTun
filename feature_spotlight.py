@@ -1,98 +1,77 @@
-import json, os, pathlib, textwrap, asyncio, requests
+import os, json, textwrap, asyncio, pathlib, requests
 from PIL import Image, ImageDraw, ImageFont
-from social_broadcaster import post_to_meta, post_to_linkedin, create_short_video, post_to_youtube, post_to_tiktok, post_to_tiktok
+from social_broadcaster import post_to_meta, post_to_linkedin, post_to_youtube, post_to_tiktok, create_short_video
 
-for l in pathlib.Path(".env").read_text(encoding="utf-8-sig").splitlines():
-    if "=" in l and not l.strip().startswith("#"):
-        k, v = l.split("=", 1); os.environ.setdefault(k.strip(), v.strip())
+if os.path.exists(".env"):
+    for l in pathlib.Path(".env").read_text(encoding="utf-8-sig").splitlines():
+        if "=" in l and not l.strip().startswith("#"):
+            k, v = l.split("=", 1); os.environ.setdefault(k.strip(), v.strip())
 
 FEATURES = [
-    ("Jour 1 • GPS Antibrouillard", "Filtre de Kalman 2D", "Acheter sur un bruit de seance isole par peur de rater le train (FOMO).", "Le filtre de Kalman 2D gomme le bruit et isole la vraie tendance avec cone 15j/30j.", "Acheter sur une rumeur ou suivre la vraie tendance ? Sur BTAQ.AI, le filtre de Kalman 2D elimine le bruit de seance et trace la trajectoire probable a 30 jours. Investissez avec methode sur btaq.ai."),
-    ("Jour 2 • Elastique Boursier", "Bandes Ornstein-Uhlenbeck", "Courir apres une action deja surchauffee apres +15% en trois seances.", "Les bandes Ornstein-Uhlenbeck (+/-2 sigma) detectent l'exces et le retour a l'equilibre.", "En bourse, un cours trop eloigne de sa moyenne agit comme un elastique. Les bandes Ornstein-Uhlenbeck de BTAQ.AI reperent les zones de surchauffe avant le repli. Testez le terminal sur btaq.ai."),
-    ("Jour 3 • Airbag Portefeuille", "Kill-Switch & VaR 95%", "Garder une position perdante en esperant qu'elle remonte toute seule.", "Le Kill-Switch et la VaR 95% alertent des qu'un seuil de risque est franchi.", "L'espoir n'est pas une strategie de gestion du risque. Le Kill-Switch et le calcul VaR 95% de BTAQ.AI protegent votre capital des les premiers signes de retournement. Decouvrez-le sur btaq.ai."),
-    ("Jour 4 • Bouclier Fiscal BVMT", "Simulateur CEA Tunisie", "Investir sur un compte classique sans optimiser sa fiscalite annuelle.", "Le Simulateur CEA calcule instantanement votre economie d'impot legale sur la BVMT.", "Savez-vous combien d'impots vous pouvez economiser legalement grace au Compte Epargne en Actions ? Simulez votre gain fiscal en quelques secondes sur BTAQ.AI."),
-    ("Jour 5 • Passeport Infalsifiable", "Audit Quant Certifie SHA-256", "Se fier aux avis des forums sans verifier les niveaux S20/R20 ni la liquidite.", "Chaque Audit BTAQ.AI est horodate, signe en SHA-256 et calibre sur 11 bourses MEA.", "Fini les avis approximatifs : generez un rapport d'audit quantitatif complet avec niveaux S20, R20 et signature SHA-256 pour chaque valeur cotee sur btaq.ai."),
-    ("Jour 6 • Profondeur Reelle", "Carnet d'Ordres Direct BVMT", "Passer un ordre au marche a l'aveugle et subir un decalage de prix defavorable.", "Visualisez les meilleures offres et demandes en direct pour caler vos ordres limites.", "Un ordre mal calibre coute cher des l'execution. Observez la profondeur reelle du carnet d'ordres sur BTAQ.AI pour placer vos limites au meilleur prix."),
-    ("Jour 7 • Terrain d'Entrainement", "Portefeuille Virtuel 11 Bourses", "Risquer son epargne reelle pour tester une nouvelle strategie de trading.", "Entrainez-vous sans risque sur 11 places boursieres MEA avec frais reels et IA.", "Entrainez-vous avant d'engager votre capital : le portefeuille virtuel BTAQ.AI vous ouvre 11 bourses arabes et africaines avec carnet d'ordres et frais reels."),
+    ("Jour 1  \u2022  GPS Antibrouillard", "Filtre de Kalman 2D", "Acheter sur un bruit de s\u00e9ance isol\u00e9 par panique.", "Filtrage du bruit intraday en temps r\u00e9el pour isoler la tendance pure."),
+    ("Jour 2  \u2022  \u00c9lastique Boursier", "Bandes Ornstein-Uhlenbeck", "Courir apr\u00e8s une action d\u00e9j\u00e0 surchauff\u00e9e.", "D\u00e9tection math\u00e9matique du retour \u00e0 la moyenne avant inversion."),
+    ("Jour 3  \u2022  Airbag Portefeuille", "Kill-Switch & VaR 95%", "Garder une position perdante en esp\u00e9rant un rebond.", "Calcul d'exposition maximale et seuil d'alerte automatique."),
+    ("Jour 4  \u2022  Bouclier Fiscal BVMT", "Simulateur CEA Tunisie", "Investir sur un compte classique sans avantage fiscal.", "Optimisation de l'\u00e9conomie d'imp\u00f4t sur le Compte \u00c9pargne Actions."),
+    ("Jour 5  \u2022  Passeport Infalsifiable", "Audit Quant Certifi\u00e9 SHA-256", "Se fier aux rumeurs non v\u00e9rifi\u00e9es des forums.", "Horodatage cryptographique de chaque analyse et ordre courtier."),
+    ("Jour 6  \u2022  Profondeur R\u00e9elle", "Carnet d'Ordres Direct", "Passer un ordre au march\u00e9 sans voir la liquidit\u00e9.", "Analyse du carnet 5 limites et d\u00e9s\u00e9quilibre acheteur/vendeur (OBI)."),
+    ("Jour 7  \u2022  Terrain d'Entra\u00eenement", "Portefeuille Virtuel 11 Bourses", "Risquer son \u00e9pargne r\u00e9elle sans tester sa strat\u00e9gie.", "Simulation en conditions r\u00e9elles sur 11 places financi\u00e8res MEA."),
 ]
 
-PALETTES = [
-    {"bg": (6, 32, 27), "card": (11, 46, 39), "accent": (16, 185, 129), "title": (255, 255, 255), "txt": (226, 232, 240), "btn": (7, 19, 30)},
-    {"bg": (7, 19, 30), "card": (15, 31, 48), "accent": (212, 175, 55), "title": (255, 255, 255), "txt": (226, 232, 240), "btn": (7, 19, 30)},
-    {"bg": (248, 250, 252), "card": (255, 255, 255), "accent": (180, 138, 30), "title": (7, 19, 30), "txt": (51, 65, 85), "btn": (255, 255, 255)},
-    {"bg": (9, 13, 22), "card": (17, 24, 39), "accent": (6, 182, 212), "title": (255, 255, 255), "txt": (207, 250, 254), "btn": (9, 13, 22)},
-]
-
-def _f(sz, bold=False):
-    win = f"C:/Windows/Fonts/{'arialbd.ttf' if bold else 'arial.ttf'}"
-    lin = f"/usr/share/fonts/truetype/dejavu/{'DejaVuSans-Bold.ttf' if bold else 'DejaVuSans.ttf'}"
-    return ImageFont.truetype(win if os.path.exists(win) else lin, sz)
+def _f(sz, bold=False, serif=False):
+    cands = [r"C:\Windows\Fonts\georgiab.ttf" if bold else r"C:\Windows\Fonts\georgia.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf" if bold else "/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf"] if serif else [r"C:\Windows\Fonts\segoeuib.ttf" if bold else r"C:\Windows\Fonts\segoeui.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf" if bold else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"]
+    for c in cands:
+        if os.path.exists(c): return ImageFont.truetype(c, sz)
+    return ImageFont.load_default()
 
 def main(only_tg_fb=False):
     st_p = pathlib.Path("exports/feature_state.json")
     st_p.parent.mkdir(exist_ok=True)
     idx = json.loads(st_p.read_text()).get("idx", 0) if st_p.exists() else 0
-    jour, title, emo, algo, pitch = FEATURES[idx % len(FEATURES)]
-    pal = PALETTES[idx % len(PALETTES)]
+    jour, title, emo, algo = FEATURES[idx % len(FEATURES)]
     st_p.write_text(json.dumps({"idx": (idx + 1) % len(FEATURES)}))
-
-    dot = chr(46)
-    prompt = f"Redige un post financier captivant et pedagogique (100 mots max, francais) mettant en avant '{title}' sur BTAQ.AI ({pitch}). Termine par un appel a l'action pour s'abonner et visiter btaq{dot}ai. Sans markdown."
-    try:
-        r = requests.post(f"https://openrouter{dot}ai/api/v1/chat/completions",
-            headers={"Authorization": f"Bearer {os.getenv('OPENROUTER_API_KEY')}"},
-            json={"model": "openrouter/free", "messages": [{"role": "user", "content": prompt}]}, timeout=25)
-        text = r.json()["choices"][0]["message"]["content"].strip()
-    except Exception:
-        text = f"{title} sur BTAQ.AI : {pitch}\n\nAbonnez-vous et activez la cloche pour nos analyses quotidiennes ! Plateforme : https://btaq{dot}ai"
-
+    text = f"{title} ({jour}) sur bTAQ.AI : {algo}\n\nAbonnez-vous et activez la cloche pour suivre nos analyses quantitatives en direct."
     img_path = "exports/feature_card.png"
-    img = Image.new("RGB", (1080, 1080), pal["bg"])
+    img = Image.new("RGB", (1080, 1080), (6, 16, 31))
     d = ImageDraw.Draw(img)
-    for g in range(0, 1080, 60):
-        d.line([(g, 0), (g, 1080)], fill=(18, 32, 52), width=1)
-        d.line([(0, g), (1080, g)], fill=(18, 32, 52), width=1)
-    d.rectangle([36, 36, 1044, 1044], outline=pal["accent"], width=4)
-    d.rounded_rectangle([76, 66, 845, 118], radius=12, fill=pal["accent"])
-    d.text((98, 79), f"BTAQ.AI  |  {jour.upper()} • 19H30", fill=pal["btn"], font=_f(19, True))
+    for g in range(60, 1080, 90):
+        d.line([(g, 0), (g, 1080)], fill=(15, 31, 56), width=1)
+        d.line([(0, g), (1080, g)], fill=(15, 31, 56), width=1)
+    d.rectangle([36, 36, 1044, 1044], outline=(212, 175, 55), width=3)
+    d.rounded_rectangle([72, 68, 790, 128], radius=12, fill=(212, 175, 55))
+    d.text((96, 98), f"bTAQ.AI   |   {jour.upper()}", fill=(6, 16, 31), font=_f(24, True), anchor="lm")
     if os.path.exists("assets/btaq_logo.png"):
-        lg = Image.open("assets/btaq_logo.png").convert("RGBA").resize((156, 156))
-        img.paste(lg, (856, 52), lg)
-    for i, tline in enumerate(textwrap.wrap(title.upper(), width=23)[:2]):
-        d.text((80, 144 + i * 54), tline, fill=pal["title"], font=_f(39, True))
-    d.rounded_rectangle([76, 285, 522, 780], radius=20, fill=(38, 18, 28), outline=(239, 68, 68), width=3)
-    d.text((104, 312), "PIEGE EMOTIONNEL", fill=(248, 113, 113), font=_f(23, True))
-    for i, ln in enumerate(textwrap.wrap(emo, width=22)[:7]):
-        d.text((104, 368 + i * 48), ln, fill=(254, 226, 226), font=_f(27, False))
-    d.rounded_rectangle([558, 285, 1004, 780], radius=20, fill=pal["card"], outline=(16, 185, 129), width=3)
-    d.text((586, 312), "REFLEXE BTAQ.AI", fill=(52, 211, 153), font=_f(23, True))
-    for i, ln in enumerate(textwrap.wrap(algo, width=22)[:7]):
-        d.text((586, 368 + i * 48), ln, fill=pal["title"], font=_f(27, True))
-    d.rounded_rectangle([76, 815, 1004, 888], radius=16, fill=pal["accent"])
-    d.text((110, 837), "BTAQ.AI  |  btaq.ai", fill=pal["btn"], font=_f(26, True))
-    d.text((620, 837), "S'ABONNER + CLOCHE", fill=pal["btn"], font=_f(24, True))
-    d.text((80, 965), "#BTAQAI   •   #EmotionVsAlgorithme   •   #BVMT   •   #FinanceMEA", fill=pal["accent"], font=_f(21, True))
+        lg = Image.open("assets/btaq_logo.png").convert("RGBA")
+        lg.thumbnail((155, 155), Image.Resampling.LANCZOS)
+        img.paste(lg, (855, 58), lg)
+    d.text((76, 195), title, fill=(253, 230, 138), font=_f(52, True, True), anchor="lm")
+    d.line([(76, 245), (1004, 245)], fill=(212, 175, 55), width=2)
+    d.rounded_rectangle([72, 280, 1008, 505], radius=18, fill=(36, 18, 28), outline=(239, 68, 68), width=3)
+    d.text((104, 322), "PI\u00c8GE \u00c9MOTIONNEL", fill=(252, 165, 165), font=_f(26, True), anchor="lm")
+    for i, ln in enumerate(textwrap.wrap(emo, width=44)[:2]):
+        d.text((104, 382 + i * 48), ln, fill=(254, 226, 226), font=_f(34, False), anchor="lm")
+    d.rounded_rectangle([72, 540, 1008, 785], radius=18, fill=(13, 35, 58), outline=(16, 185, 129), width=3)
+    d.text((104, 582), "R\u00c9FLEXE QUANTITATIF bTAQ.AI", fill=(110, 231, 183), font=_f(26, True), anchor="lm")
+    for i, ln in enumerate(textwrap.wrap(algo, width=44)[:3]):
+        d.text((104, 642 + i * 48), ln, fill=(255, 255, 255), font=_f(34, True), anchor="lm")
+    d.rounded_rectangle([72, 825, 1008, 910], radius=16, fill=(212, 175, 55))
+    d.text((104, 868), "bTAQ.AI   |   Terminal Institutionnel", fill=(6, 16, 31), font=_f(28, True), anchor="lm")
+    d.text((976, 868), "S'ABONNER + CLOCHE", fill=(6, 16, 31), font=_f(25, True), anchor="rm")
+    d.text((540, 968), "#bTAQAI    \u2022    #QuantFinance    \u2022    #BVMT    \u2022    #FinanceMEA", fill=(212, 175, 55), font=_f(24, True), anchor="mm")
     img.save(img_path)
-
-    cta_footer = "\n\nAbonnez-vous et activez la cloche pour suivre BTAQ.AI !\nPlateforme : https://btaq.ai #FinanceMEA #Bourse #EducationFinanciere"
-    full_text = text + cta_footer
+    full_text = text + "\nPlateforme : https://btaq.ai"
     posts = {"long": full_text, "short": text[:220]}
-
     tok, chat = os.getenv("TELEGRAM_BOT_TOKEN"), os.getenv("TELEGRAM_CHAT_ID")
     if tok and chat:
-        kb = json.dumps({"inline_keyboard": [[{"text": "🔔 S'abonner & Suivre BTAQ.AI", "url": "https://btaq.ai"}]]})
+        kb = json.dumps({"inline_keyboard": [[{"text": "S'abonner & Suivre bTAQ.AI", "url": "https://btaq.ai"}]]})
         with open(img_path, "rb") as f:
-            tr = requests.post(f"https://api{dot}telegram{dot}org/bot{tok}/sendPhoto", data={"chat_id": chat, "caption": full_text[:950], "reply_markup": kb}, files={"photo": f}, timeout=20)
-        print("[FEATURE] Telegram :", tr.status_code)
-
+            requests.post(f"https://api.telegram.org/bot{tok}/sendPhoto", data={"chat_id": chat, "caption": full_text[:1020], "reply_markup": kb}, files={"photo": f}, timeout=20)
     post_to_meta(posts, img_path, "", "FEATURE", None)
     if not only_tg_fb:
         post_to_linkedin(full_text, img_path, "FEATURE")
         vid_path = asyncio.run(create_short_video(text, img_path, "feature", "fr"))
-        post_to_youtube({"short": f"{title} | S'abonner + Cloche", "long": full_text}, vid_path, "BTAQ", "fr")
-        post_to_tiktok(vid_path, f"{title} | btaq.ai #BTAQAI #FinanceMEA #Bourse", "FEATURE")
+        post_to_youtube({"short": f"{title} | S'abonner + Cloche", "long": full_text}, vid_path, "BTAQ")
+        post_to_tiktok(vid_path, f"{title} | btaq.ai #bTAQAI #FinanceMEA #Bourse", "FEATURE")
     print(f"Spotlight publie : {title}")
 
 if __name__ == "__main__":
-    import sys
-    main(only_tg_fb="--test-tg-fb" in sys.argv)
+    main("--tg-fb-only" in __import__("sys").argv)

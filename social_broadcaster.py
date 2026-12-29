@@ -117,7 +117,9 @@ def get_market_data(code="BVMT"):
         if len(top) > 1:
             t2 = top[1]
             per = f" | PER {t2['per']:.1f}x" if t2.get("per") else ""
-            c3 = (f"{t2.get('ticker','') if (t2.get('name') or '').strip().upper()==t2.get('ticker','') else f'{t2.get('ticker','')} - {(t2.get('name') or '')[:18]}'} ({t2['close']:,.3f} {m['cur']})".replace(",", " ") + t2.get("var_txt", "") + per)
+        tk2, nm2 = t2.get("ticker", ""), (t2.get("name") or "").strip()
+        lbl2 = tk2 if nm2.upper() == tk2.upper() else f"{tk2} - {nm2[:18]}"
+        c3 = f"{lbl2} {t2['close']:,.3f} {m['cur']}".replace(",", " ") + t2.get("var_txt", "") + per
 
     return {"code": code, "exchange_name": m["name"], "index_name": m["index"], "lang": m["lang"], "tags": m["tag"], "c1": c1, "c2": c2, "c3": c3, "rows": rows}
 
@@ -262,51 +264,43 @@ def create_card_image(d, cross=None, theme=None):
 
 
 def ensure_intro_clip():
-    intro_mp4 = os.path.join("exports", "btaq_intro.mp4")
-    if os.path.exists(intro_mp4) and os.path.getsize(intro_mp4) > 5000:
-        return intro_mp4
+    intro_mp4 = os.path.join("exports", "btaq_intro_v2.mp4")
+    if os.path.exists(intro_mp4) and os.path.getsize(intro_mp4) > 5000: return intro_mp4
     os.makedirs("exports", exist_ok=True)
     import math, struct, wave
     from PIL import Image, ImageDraw, ImageFont
     from moviepy import ImageClip, AudioFileClip
-
-    intro_png = os.path.join("exports", "btaq_intro_frame.png")
-    intro_wav = os.path.join("exports", "btaq_intro.wav")
-    img = Image.new("RGB", (1080, 1080), (7, 19, 30))
+    intro_png, intro_wav = os.path.join("exports", "btaq_intro_v2.png"), os.path.join("exports", "btaq_intro_v2.wav")
+    img = Image.new("RGB", (1080, 1080), (6, 16, 31))
     dr = ImageDraw.Draw(img)
-    for x in range(60, 1080, 90):
-        dr.line([(x, 0), (x, 1080)], fill=(15, 31, 48), width=1)
-    for y in range(60, 1080, 90):
-        dr.line([(0, y), (1080, y)], fill=(15, 31, 48), width=1)
-    dr.rounded_rectangle([320, 180, 760, 900], radius=46, fill=(12, 26, 40), outline=(212, 175, 55), width=5)
-    dr.rounded_rectangle([475, 205, 605, 222], radius=8, fill=(30, 58, 86))
-    try:
-        f_logo = ImageFont.truetype("arialbd.ttf", 72)
-        f_sub = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf" if not os.path.exists("C:/Windows/Fonts/arialbd.ttf") else "arialbd.ttf", 28)
-        f_tag = ImageFont.truetype("arial.ttf", 24)
-    except Exception:
-        f_logo = f_sub = f_tag = ImageFont.load_default()
-    dr.text((375, 360), "βTAQ.AI", font=f_logo, fill=(212, 175, 55))
-    dr.text((375, 455), "TERMINAL MOBILE", font=f_sub, fill=(255, 255, 255))
-    dr.rounded_rectangle([365, 540, 715, 610], radius=14, fill=(16, 185, 129))
-    dr.text((382, 560), "11 BOURSES MEA LIVE", font=f_sub, fill=(7, 19, 30))
-    dr.text((415, 790), "btaq.ai  |  App & Web", font=f_tag, fill=(148, 163, 184))
+    for g in range(60, 1080, 90):
+        dr.line([(g, 0), (g, 1080)], fill=(15, 31, 56), width=1)
+        dr.line([(0, g), (1080, g)], fill=(15, 31, 56), width=1)
+    dr.rectangle([42, 42, 1038, 1038], outline=(212, 175, 55), width=4)
+    if os.path.exists("assets/btaq_logo.png"):
+        lg = Image.open("assets/btaq_logo.png").convert("RGBA")
+        lg.thumbnail((280, 280), Image.Resampling.LANCZOS)
+        img.paste(lg, ((1080 - lg.width) // 2, 160), lg)
+    fp_b = r"C:\Windows\Fonts\georgiab.ttf" if os.path.exists(r"C:\Windows\Fonts\georgiab.ttf") else "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf"
+    fp_s = r"C:\Windows\Fonts\segoeui.ttf" if os.path.exists(r"C:\Windows\Fonts\segoeui.ttf") else "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+    dr.text((540, 520), "bTAQ.AI", font=ImageFont.truetype(fp_b, 84), fill=(212, 175, 55), anchor="mm")
+    dr.text((540, 605), "TERMINAL QUANTITATIF & IA", font=ImageFont.truetype(fp_s, 34), fill=(248, 250, 252), anchor="mm")
+    dr.rounded_rectangle([240, 680, 840, 750], radius=16, fill=(16, 185, 129))
+    dr.text((540, 715), "11 BOURSES MEA EN DIRECT", font=ImageFont.truetype(fp_s, 34), fill=(6, 16, 31), anchor="mm")
+    dr.text((540, 860), "btaq.ai  |  Intelligence Financiere & Execution", font=ImageFont.truetype(fp_s, 28), fill=(180, 198, 220), anchor="mm")
     img.save(intro_png)
-
-    sr, dur = 44100, 2.2
+    sr, dur = 44100, 2.0
     with wave.open(intro_wav, "w") as wf:
         wf.setnchannels(1); wf.setsampwidth(2); wf.setframerate(sr)
         frames = bytearray()
         for i in range(int(sr * dur)):
             t = i / sr
-            freq = 523.25 if t < 0.7 else (659.25 if t < 1.4 else 783.99)
-            env = min(1.0, t * 12) * math.exp(-1.6 * (t % 0.7))
-            val = int(14000 * env * math.sin(2 * math.pi * freq * t))
-            frames.extend(struct.pack("<h", max(-32767, min(32767, val))))
+            freq = 523.25 if t < 0.65 else (659.25 if t < 1.3 else 783.99)
+            env = min(1.0, t * 14) * math.exp(-1.5 * (t % 0.65))
+            frames.extend(struct.pack("<h", max(-32767, min(32767, int(13000 * env * math.sin(2 * math.pi * freq * t))))))
         wf.writeframes(frames)
-
     au = AudioFileClip(intro_wav)
-    cl = ImageClip(intro_png).with_duration(au.duration).with_audio(au)
+    cl = ImageClip(intro_png).with_duration(dur).with_audio(au)
     cl.write_videofile(intro_mp4, fps=24, codec="libx264", audio_codec="aac", logger=None)
     cl.close(); au.close()
     return intro_mp4
